@@ -1,0 +1,79 @@
+import { beforeEach, expect, it } from 'vitest';
+import { CHALLENGES } from '../src/config/challenges';
+import { GEAR } from '../src/config/gear';
+import { LOCATION_IDS } from '../src/config/locations';
+import { buy, equip, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
+import type { RunStats } from '../src/sim/sim';
+
+const stats = (p: Partial<RunStats> = {}): RunStats => ({
+  time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
+  avalanchesSurvived: 0, yetisBeaten: 0, bearsDodged: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
+});
+beforeEach(() => profile.set(parseProfile(null)));
+
+it('survives garbage', () => {
+  for (const raw of ['', 'x{', 'null', '42', '[]', '{"owned":7,"equipped":3,"challenges":"a","leaderboard":{},"settings":null}']) {
+    expect(parseProfile(raw)).toEqual(parseProfile(null));
+  }
+  const p = parseProfile(JSON.stringify({
+    name: {}, coins: -5, runs: 1e99, owned: ['nope', 4, 'fit-mustard'], equipped: { skis: 'fit-mustard' },
+    leaderboard: [null, { name: {}, loc: 'mars', score: 1, distance: 1, topSpeed: 1 }, { name: {}, loc: 'hirafu', score: 1, distance: 1, topSpeed: 1, at: 'x' }],
+    challenges: { 'speed-120': { best: 1e9, done: true } },
+  }));
+  expect(p.coins).toBe(0);
+  expect(p.equipped.skis).toBe('ski-rental');
+  expect(p.leaderboard).toEqual([{ name: 'Skier', loc: 'hirafu', score: 1, distance: 1, topSpeed: 1, at: 0 }]);
+  expect(p.challenges['speed-120'].best).toBe(120);
+  expect(p.owned).toContain('ski-race'); // a finished challenge keeps its reward
+});
+
+it('buys and equips only what the rules allow', () => {
+  expect(buy('ski-carver')).toBe(false);
+  profile.set({ coins: 7000 });
+  expect(equip('ski-carver')).toBe(false);
+  expect(buy('ski-race')).toBe(false);
+  expect(buy('ski-carver')).toBe(true);
+  expect(buy('ski-carver')).toBe(false);
+  expect(equip('ski-carver')).toBe(true);
+  expect(profile.get().coins).toBe(1000);
+});
+
+it('pays every challenge exactly once', () => {
+  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, shortcuts: 4, avalanchesSurvived: 1, yetisBeaten: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
+  expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
+  expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc).map((c) => c.id).sort());
+  expect(updateChallenges(full, 'midnight')).toEqual(['midnight-2000']);
+  expect(updateChallenges(full, 'midnight')).toEqual([]);
+  expect(updateChallenges(stats({ bearsDodged: 1, distance: 500 }), 'teine').sort()).toEqual(['bear-1', 'teine-500']);
+  expect(profile.get().coins).toBe(CHALLENGES.reduce((n, c) => n + c.coins, 0));
+  for (const g of GEAR.filter((x) => x.challenge)) expect(profile.get().owned).toContain(g.id);
+});
+
+it('banks coins and keeps ten runs per location', () => {
+  for (let i = 0; i < 14; i++) recordRun(stats({ score: i, coins: 10 }), 'hirafu', i);
+  recordRun(stats({ score: 1 }), 'furano', 99);
+  const board = profile.get().leaderboard;
+  expect(board.filter((r) => r.loc === 'hirafu').map((r) => r.score)).toEqual([13, 12, 11, 10, 9, 8, 7, 6, 5, 4]);
+  expect(board.filter((r) => r.loc === 'furano')).toHaveLength(1);
+  expect(profile.get().coins).toBe(140);
+});
+
+it("Yuki's comments stay on unless switched off", () => {
+  expect(parseProfile('{"settings":{"music":0.5}}').settings.yuki).toBe(true);
+  expect(parseProfile('{"settings":{"yuki":"no"}}').settings.yuki).toBe(true);
+  expect(parseProfile('{"settings":{"yuki":false}}').settings.yuki).toBe(false);
+});
+
+it('opens Sapporo Teine after a run on each of the other mountains, also for an older save', () => {
+  profile.set({ played: [] });
+  for (const id of LOCATION_IDS.filter((x) => x !== 'teine')) { expect(isOpen(profile.get(), 'teine')).toBe(false); recordRace(stats(), id, 0); }
+  expect(isOpen(profile.get(), 'teine')).toBe(true);
+  const run = { name: 'A', score: 1, distance: 1, topSpeed: 1, at: 1 };
+  expect(parseProfile(JSON.stringify({ leaderboard: [{ ...run, loc: 'hirafu' }] })).played).toEqual(['hirafu']);
+  expect(parseProfile(JSON.stringify({ setup: { finish: true, rivals: 99 } })).setup).toEqual({ finish: true, rivals: 5 });
+});
+it('banks a race prize once and keeps the race off the board', () => {
+  profile.set({ coins: 0, leaderboard: [] });
+  recordRace(stats({ score: 9999 }), 'hirafu', 9000);
+  expect(profile.get()).toMatchObject({ coins: 9000, leaderboard: [] });
+});

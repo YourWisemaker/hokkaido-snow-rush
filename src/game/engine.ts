@@ -1,0 +1,331 @@
+import * as THREE from 'three';
+import { WebGPURenderer } from 'three/webgpu';
+import { createAudio } from '../audio';
+import { gearById } from '../config/gear';
+import { CHALLENGES } from '../config/challenges';
+import { LOCATIONS } from '../config/locations';
+import type { FrameCtx, GameApi, GameEvents, InputState, LocationId, PickupKind, PostStack, Quality, RunSetup, SkierState, VisualFactory, VisualModule } from '../contracts';
+import { Emitter } from '../core/events';
+import { lerp, wrapAngle } from '../core/math';
+import { createAtmosphere, sceneFog } from '../render/atmosphere';
+import { CameraRig } from '../render/camera';
+import { createForest } from '../render/forest';
+import { createFx } from '../render/fx';
+import { createPost } from '../render/post';
+import { createProps } from '../render/props';
+import { createSkiers } from '../render/skier';
+import { createSky } from '../render/sky';
+import { createSnow } from '../render/snow';
+import { autopilot } from '../sim/autopilot';
+import { DT, MAX_FALLS, SHIELD_TIME, Sim } from '../sim/sim';
+import { createSkier } from '../sim/skier';
+import { YETI_TIME } from '../sim/yeti';
+import { game, toast } from '../state/game';
+import { gearLook, isOpen, LOCKED, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
+import { gpuName, strongGpu } from './gpu';
+import { Input } from './input';
+
+// Sky first: it sets the shared atmosphere the other modules read while building.
+const MODULES: Record<string, VisualFactory> = { sky: createSky, snow: createSnow, forest: createForest, props: createProps, skiers: createSkiers, fx: createFx };
+
+// `?webgl` forces the WebGL2 backend.
+const query = new URLSearchParams(location.search);
+
+const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
+  low: { pixelRatio: 1, shadowSize: 1024, viewDistance: 560, particles: 0.4, post: false },
+  medium: { pixelRatio: 1, shadowSize: 1536, viewDistance: 800, particles: 0.7, post: true },
+  high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
+};
+let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
+const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
+function pickQuality(): Quality {
+  const want = profile.get().settings.quality;
+  const tier = want !== 'auto' ? want : autoTier();
+  return { tier, ...TIERS[tier] };
+}
+
+const ALONE: RunSetup = { finish: false, rivals: 0 };
+
+export interface GameHandle { api: GameApi; rig: CameraRig; dispose(): void }
+
+export function createGame(canvas: HTMLCanvasElement): GameHandle {
+  // The post stack does its own anti-aliasing. Falls back to WebGL2 by itself where WebGPU is missing.
+  const renderer = new WebGPURenderer({ canvas, antialias: false, powerPreference: 'high-performance', forceWebGL: query.has('webgl') });
+  renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  const events = new Emitter<GameEvents>();
+  const audio = createAudio(events);
+  const rig = new CameraRig();
+  const input = new Input(onEscape, () => game.get().screen === 'playing');
+  const wish: InputState = { steer: 0, accel: false, brake: false, jump: false, boost: false };
+
+  let modules: [string, VisualModule][] = [];
+  let post: PostStack;
+  let posing = false; // trying on gear: the camera circles the skier like photo mode
+  let builtFor = ''; // the quality setting the scene was built with
+  let auto = false; // test hook: let the autopilot drive a real run
+  let manual = false; // test hook: frames advance only through step()
+  let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
+  let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, slow = 0;
+
+  const skier = createSkier();
+  const ctx = {
+    renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(60, 1, 0.1, 6000), atmos: createAtmosphere(), quality: pickQuality(),
+    skier, events, gear: gearLook(profile.get()), time: 0, dt: 0, screen: 'menu',
+  } as unknown as FrameCtx;
+
+  let setup = ALONE; // of the run on screen, so Retry repeats it
+  function build(id: LocationId, seed: number, how = ALONE): void {
+    for (const [, m] of modules) m.dispose();
+    ctx.quality = pickQuality();
+    builtFor = profile.get().settings.quality;
+    ctx.loc = LOCATIONS[id];
+    posing = false;
+    ctx.gear = gearLook(profile.get());
+    ctx.sim = new Sim(ctx.loc, seed, events, skiStats(profile.get()), how);
+    ctx.terrain = ctx.sim.terrain;
+    Object.assign(skier, ctx.sim.skier);
+    rig.reset();
+    acc = 0;
+    ctx.dt = 1 / 60;
+    rig.update(ctx);
+    ctx.scene.fogNode = sceneFog(ctx.atmos);
+    modules = Object.entries(MODULES).map(([name, make]) => [name, make(ctx)]);
+    post?.dispose();
+    post = createPost(ctx);
+    resize();
+    game.set({ loc: id });
+  }
+
+  const newSeed = () => (Date.now() ^ (performance.now() * 1000)) & 0xffffff;
+  const setScreen = (screen: FrameCtx['screen']) => { ctx.screen = screen; input.clear(); game.set({ screen }); };
+
+  /** Redress the menu skier. Only that module is rebuilt, the mountain stays. */
+  function dress(id?: string): void {
+    const p = profile.get(), g = id ? gearById(id) : undefined;
+    const look = gearLook(g ? { ...p, equipped: { ...p.equipped, [g.slot]: g.id } } : p);
+    if (JSON.stringify(look) === JSON.stringify(ctx.gear)) return;
+    ctx.gear = look;
+    const entry = modules.find(([name]) => name === 'skiers')!;
+    entry[1].dispose();
+    entry[1] = MODULES.skiers(ctx);
+  }
+
+  function simulate(dt: number): void {
+    const demo = ctx.screen === 'menu';
+    if (demo || ctx.screen === 'playing') {
+      acc = Math.min(acc + dt, 0.1);
+      while (acc >= DT) {
+        if (demo || auto) autopilot(ctx.sim, wish); else input.read(wish);
+        if (demo) wish.accel = wish.boost = false;
+        ctx.sim.step(wish);
+        acc -= DT;
+        if (demo) { ctx.sim.stats.falls = 0; ctx.sim.avalanche.active = ctx.sim.yeti.active = false; ctx.sim.shield = 0; ctx.sim.yeti.mode = ctx.sim.bear.mode = 'off'; }
+      }
+    }
+    // Interpolate between fixed steps so motion stays smooth at any refresh rate.
+    const a = ctx.sim.prev, b = ctx.sim.skier, t = acc / DT;
+    Object.assign(skier, b);
+    for (const key of ['x', 'y', 'z', 'lean', 'nx', 'ny', 'nz'] as const satisfies (keyof SkierState)[]) skier[key] = lerp(a[key], b[key], t);
+    // Landing resets these by whole turns, so take the short way round.
+    for (const key of ['yaw', 'flip'] as const) skier[key] = b[key] - wrapAngle(b[key] - a[key]) * (1 - t);
+  }
+
+  function frame(dt: number): void {
+    const live = ctx.screen === 'menu' || ctx.screen === 'playing' || ctx.screen === 'over';
+    ctx.dt = live ? dt : 0;
+    ctx.time += ctx.dt;
+    ctx.atmos.uTime.value = ctx.time;
+    simulate(dt);
+    const shown = ctx.screen;
+    if (posing && shown === 'menu') ctx.screen = 'photo';
+    rig.update(ctx);
+    ctx.screen = shown;
+    ctx.camera.updateMatrixWorld();
+    for (const [, m] of modules) m.update(ctx);
+    audio.update(ctx);
+    renderer.info.reset(); // several passes a frame, but info should describe the whole frame
+    post.render(ctx);
+    hud();
+  }
+
+  function hud(): void {
+    if (ctx.screen !== 'playing' || ctx.time - hudAt < 0.08 && ctx.time >= hudAt) return;
+    hudAt = ctx.time;
+    const { sim } = ctx, st = sim.stats, av = sim.avalanche, y = sim.yeti, standings = setup.rivals ? sim.standings() : [];
+    game.set({
+      kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
+      coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
+      airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
+      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, bear: sim.bear.mode === 'leaving' ? 0 : sim.bear.left, bears: st.bearsDodged, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
+    });
+    if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
+  }
+  function checkChallenges(): void {
+    for (const id of updateChallenges(ctx.sim.stats, ctx.loc.id)) {
+      const c = CHALLENGES.find((x) => x.id === id)!;
+      toast({ kind: 'challenge', en: c.nameEn, jp: c.nameJp, points: c.coins });
+      events.emit('challenge', { id });
+    }
+  }
+
+  function loop(now: number): void {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    if (manual) return;
+    frame(dt);
+    frames++;
+    if (warm > 0 && --warm === 0) game.set({ ready: true });
+    if (now - fpsAt > 1000) {
+      const fps = (frames * 1000) / (now - fpsAt);
+      frames = 0; fpsAt = now;
+      game.set({ fps: Math.round(fps) });
+      // On auto quality, trade resolution for frame rate after three slow seconds in a row.
+      slow = fps < 50 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
+      if (slow >= 3 && profile.get().settings.quality === 'auto' && ctx.quality.pixelRatio > 0.75) {
+        ctx.quality.pixelRatio = Math.max(0.75, ctx.quality.pixelRatio * 0.85);
+        slow = 0; resize();
+      }
+    }
+  }
+  function resize(): void {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, ctx.quality.pixelRatio));
+    renderer.setSize(w, h, false);
+    ctx.camera.aspect = w / h;
+    ctx.camera.updateProjectionMatrix();
+    post?.resize(w, h);
+  }
+  function onEscape(): void {
+    const s = game.get().screen;
+    if (s === 'playing') api.pause(); else if (s === 'paused') api.resume(); else if (s === 'photo') api.exitPhoto();
+  }
+
+  events.on('trick', (e) => toast({ kind: 'trick', en: e.nameEn, jp: e.nameJp, points: e.points }));
+  events.on('nearMiss', (e) => toast({ kind: 'near', en: 'Close!', jp: '紙一重', points: e.points }));
+  events.on('shortcut', (e) => toast({ kind: 'shortcut', en: 'Hidden trail', jp: '隠しコース', points: e.points }));
+  const FOUND = { heart: { en: 'Extra life!', jp: 'ライフ＋1' }, shield: { en: `${SHIELD_TIME} s shield! Stay on the piste`, jp: `シールド${SHIELD_TIME}秒！コース内なら転ばない` }, boost: { en: 'Boost full!', jp: 'ブースト満タン！' } };
+  events.on('pickup', ({ kind }) => toast({ kind: 'info', ...FOUND[kind] }));
+  events.on('shieldEnd', () => toast({ kind: 'info', en: 'Shield lost', jp: 'シールド消滅' }));
+  events.on('avalancheStart', () => toast({ kind: 'avalanche', en: 'Avalanche! Go!', jp: '雪崩だ！逃げろ！' }));
+  events.on('avalancheEnd', (e) => { if (e.survived) toast({ kind: 'avalanche', en: 'You outran it', jp: '生還！' }); });
+  events.on('yetiStart', () => toast({ kind: 'avalanche', en: 'Yeti challenge! Overtake him', jp: 'イエティ勝負！追い抜け！' }));
+  events.on('yetiEnd', (e) => toast(e.passed ? { kind: 'avalanche', en: 'You beat the Yeti!', jp: 'イエティに勝った！' } : { kind: 'info', en: 'The Yeti got away', jp: 'イエティの勝ち' }));
+  events.on('bearStart', () => toast({ kind: 'avalanche', en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }));
+  events.on('snowmenStart', () => toast({ kind: 'avalanche', en: 'Snowmen! They jump at you', jp: '雪だるまだ！飛んでくるぞ！' }));
+  events.on('bearEnd', (e) => toast(e.escaped ? { kind: 'avalanche', en: 'You shook off the bear!', jp: '熊をまいた！' } : { kind: 'info', en: 'The bear lost interest', jp: '熊は去った' }));
+  events.on('land', (e) => rig.kick(Math.min(0.6, e.impact / 18)));
+  events.on('crash', () => rig.kick(1));
+  events.on('runEnd', ({ reason }) => {
+    if (ctx.screen === 'menu') return;
+    checkChallenges();
+    const stats = { ...ctx.sim.stats };
+    const { place: at, prize, finish } = ctx.sim;
+    const race = finish ? { place: at, prize, standings: ctx.sim.standings() } : null;
+    const shut = !isOpen(profile.get(), LOCKED);
+    if (race) recordRace(stats, ctx.loc.id, prize);
+    const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now());
+    game.set({ result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED) } });
+    setScreen('over');
+  });
+
+  const begin = (id: LocationId, seed = newSeed(), how = setup) => {
+    if (!game.get().ready) return;
+    setup = how;
+    build(id, seed, setup);
+    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, bear: 0, bears: 0, toGo: ctx.sim.finish, place: 0, standings: [] });
+    setScreen('playing');
+  };
+  const api: GameApi = {
+    start: (id, how = profile.get().setup) => { audio.unlock(); begin(id, undefined, how); },
+    preview: (id) => { if (!game.get().ready) return; build(id, 7); setScreen('menu'); },
+    tryOn: (id) => {
+      if (ctx.screen !== 'menu' || !game.get().ready) return;
+      if (posing && !id) rig.reset();
+      posing = !!id;
+      dress(id);
+    },
+    pause: () => { if (ctx.screen === 'playing') setScreen('paused'); },
+    resume: () => { if (ctx.screen === 'paused') setScreen('playing'); },
+    restart: () => begin(ctx.loc.id),
+    quitRun: () => { if (ctx.screen === 'paused' || ctx.screen === 'playing') ctx.sim.end('quit'); },
+    toMenu: () => api.preview(ctx.loc.id),
+    enterPhoto: () => { if (ctx.screen === 'paused') { rig.photo = { yaw: skier.yaw + 2.4, pitch: 0.12, dist: 5.5, fov: 45 }; setScreen('photo'); } },
+    exitPhoto: () => { if (ctx.screen === 'photo') setScreen('paused'); },
+    capture: async () => { post.render(ctx); return canvas.toDataURL('image/png'); },
+    touch: input.touch,
+  };
+
+  const offProfile = profile.subscribe(() => {
+    const p = profile.get();
+    audio.setVolumes(p.settings.music, p.settings.sfx);
+    if (ctx.screen !== 'menu' || !game.get().ready) return;
+    if (p.settings.quality !== builtFor) build(ctx.loc.id, 7); else dress();
+  });
+  audio.setVolumes(profile.get().settings.music, profile.get().settings.sfx);
+
+  // Browsers only allow sound after a gesture, so the first one anywhere starts the menu music.
+  const unlock = () => audio.unlock();
+  addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
+  const hide = () => { if (document.hidden) api.pause(); };
+  addEventListener('resize', resize);
+  addEventListener('blur', api.pause);
+  document.addEventListener('visibilitychange', hide);
+  let gone = false;
+  renderer.init().then(() => {
+    if (gone) return;
+    build(game.get().loc, 7);
+    last = performance.now();
+    raf = requestAnimationFrame(loop);
+  }, (e: unknown) => { console.error(e); game.set({ failed: true }); });
+
+  // Test and screenshot hooks. See AGENTS.md.
+  Object.assign(window, {
+    __game: {
+      ctx, api, rig, events,
+      state: () => game.get(),
+      start: (id: LocationId, seed = 5, how = ALONE) => begin(id, seed, how),
+      auto: (on: boolean) => { auto = on; },
+      /** Freeze real time; frames then advance only through step(). */
+      manual: (on: boolean) => { manual = on; },
+      /** Advance n frames of 1/60 s. Only the last few are drawn unless draw is true. */
+      step: (n = 1, draw = false) => {
+        for (let i = 0; i < n; i++) {
+          if (draw || i >= n - 40) frame(1 / 60);
+          else { ctx.time += 1 / 60; simulate(1 / 60); }
+        }
+        return { s: ctx.sim.s, kmh: skier.speed * 3.6, mode: skier.mode };
+      },
+      input: (p: Partial<InputState>) => Object.assign(input.touch, p),
+      crash: () => ctx.sim.crash('test'),
+      avalanche: () => ctx.sim.startAvalanche(),
+      yeti: () => ctx.sim.startYeti(),
+      bear: () => ctx.sim.startBear(),
+      snowmen: () => ctx.sim.startSnowmen(),
+      /** Puts a find on the skier's line, some metres ahead. */
+      drop: (kind: PickupKind, ahead = 40) => {
+        const { sim } = ctx, z = sim.skier.z - ahead, x = sim.skier.x;
+        sim.chunks.get(Math.floor(-z / 64))!.pickups.push({ kind, x, y: sim.terrain.height(x, z) + 1.2, z, taken: false });
+      },
+      gl: () => ('isWebGPUBackend' in renderer.backend ? 'webgpu' : 'webgl2'),
+      info: () => ({ ...renderer.info.render, ...renderer.info.memory }),
+    },
+  });
+
+  return {
+    api, rig,
+    dispose() {
+      gone = true;
+      cancelAnimationFrame(raf);
+      game.set({ ready: false });
+      removeEventListener('resize', resize); removeEventListener('blur', api.pause); document.removeEventListener('visibilitychange', hide);
+      removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock);
+      offProfile(); input.dispose(); audio.dispose();
+      for (const [, m] of modules) m.dispose();
+      post?.dispose(); void renderer.dispose();
+    },
+  };
+}

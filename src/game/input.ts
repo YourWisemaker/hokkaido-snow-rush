@@ -1,0 +1,33 @@
+import type { InputState } from '../contracts';
+import { clamp } from '../core/math';
+
+const KEYS: Record<string, string> = {
+  KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyW: 'accel', ArrowUp: 'accel',
+  KeyS: 'brake', ArrowDown: 'brake', Space: 'jump', ShiftLeft: 'boost', ShiftRight: 'boost',
+};
+export class Input {
+  readonly touch = { steer: 0, accel: false, brake: false, jump: false, boost: false };
+  private down = new Set<string>();
+  private off: () => void;
+
+  constructor(onEscape: () => void, active: () => boolean) {
+    const key = (e: KeyboardEvent) => {
+      if (e.code === 'Escape' && e.type === 'keydown' && !e.repeat) { onEscape(); return; }
+      const act = KEYS[e.code];
+      if (!act) return;
+      if (e.type === 'keyup') this.down.delete(act);
+      else if (active()) { this.down.add(act); e.preventDefault(); }
+    };
+    const clear = () => this.clear();
+    addEventListener('keydown', key); addEventListener('keyup', key); addEventListener('blur', clear);
+    this.off = () => { removeEventListener('keydown', key); removeEventListener('keyup', key); removeEventListener('blur', clear); };
+  }
+  clear(): void { this.down.clear(); Object.assign(this.touch, { steer: 0, accel: false, brake: false, jump: false, boost: false }); }
+  read(out: InputState): void {
+    const d = this.down, t = this.touch;
+    out.steer = clamp((d.has('right') ? 1 : 0) - (d.has('left') ? 1 : 0) + t.steer, -1, 1);
+    out.accel = d.has('accel') || t.accel; out.brake = d.has('brake') || t.brake;
+    out.jump = d.has('jump') || t.jump; out.boost = d.has('boost') || t.boost;
+  }
+  dispose(): void { this.off(); }
+}

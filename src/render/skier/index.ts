@@ -1,0 +1,218 @@
+import * as THREE from 'three';
+import type { FrameCtx, NpcState, SkierState, Snowman, VisualFactory } from '../../contracts';
+import { clamp, smoothstep, wrapAngle } from '../../core/math';
+import { JOINTS, REST, type Joint } from '../../sim/ragdoll';
+import { createSkier } from '../../sim/skier';
+import type { Terrain } from '../../sim/terrain';
+import { loadCostume, TIED } from './costume';
+import { dress, skiSize, type SkiSize } from './gear';
+import { Loose } from './loose';
+import { createSkierMaterial, type Outfit, type SkierUniforms } from './material';
+import { FOLDS, LODS, SHADE } from './model';
+import { Poser } from './pose';
+import { createShape, GRIP_UP, Rig, TURNS, turnsFromJoints } from './rig';
+import { BearFigure } from './bear';
+import { Snowmen } from './snowmen';
+import { YetiFigure } from './yeti';
+import { ghostly } from './ghost';
+
+/** Other people on the hill. None of them dresses like the player's starting outfit. */
+const CROWD: Outfit[] = [
+  { jacket: '#d9402f', jacketAccent: '#f6efe2', pants: '#232a3a', hat: '#232a3a', skis: '#f2f2f0', skisAccent: '#d9402f', goggles: '#ffb648', shapes: ['carver', 'cuff', 'classic'] },
+  { jacket: '#f2b632', jacketAccent: '#2d3550', pants: '#4a5570', hat: '#f4f1e8', skis: '#2d3550', skisAccent: '#f2b632', goggles: '#6fd0ff', shapes: ['powder', 'pom', 'mirror'] },
+  { jacket: '#3f8f6b', jacketAccent: '#e9dcae', pants: '#d8cdb4', hat: '#c8553d', skis: '#e9dcae', skisAccent: '#3f8f6b', goggles: '#ff9a4a', shapes: ['allround', 'cuff', 'retro'] },
+  { jacket: '#7a5fc0', jacketAccent: '#f7a8c4', pants: '#2c2b45', hat: '#f7a8c4', skis: '#f7a8c4', skisAccent: '#4b3a86', goggles: '#b7a4ff', shapes: ['park', 'pom', 'classic'] },
+  { jacket: '#eceff3', jacketAccent: '#2f62b3', pants: '#2f62b3', hat: '#d64545', skis: '#2f62b3', skisAccent: '#eceff3', goggles: '#ff7d6a', shapes: ['race', 'cuff', 'mirror'] },
+  { jacket: '#e97a9c', jacketAccent: '#fff4f0', pants: '#8b95ad', hat: '#5a6b92', skis: '#fff4f0', skisAccent: '#e97a9c', goggles: '#ffd36b', shapes: ['allround', 'pom', 'retro'] },
+];
+const MEN = 24; // more than the chunks alive at once
+const NPC_RANGE = 340, NPC_NEAR = 30, NPC_FINE = 2; // no more than this many in full detail
+const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+/** [from, to, radius]: the limbs that throw shadow on the rest of the figure. Slimmer than the clothes, so nothing shades itself. */
+const LIMBS: [Joint, Joint, number][] = [
+  ['pelvis', 'chest', 0.12], ['shoulderL', 'shoulderR', 0.075], ['head', 'head', 0.095],
+  ...(['L', 'R'] as const).flatMap((s): [Joint, Joint, number][] => [[`shoulder${s}`, `elbow${s}`, 0.05], [`elbow${s}`, `hand${s}`, 0.042], [`hip${s}`, `knee${s}`, 0.075]]),
+  ['kneeL', 'footL', 0.06],
+];
+
+class Figure {
+  readonly mesh: THREE.SkinnedMesh;
+  readonly shape = createShape();
+  readonly poser = new Poser();
+  readonly rig = new Rig();
+  private mat: THREE.Material;
+  private set: SkierUniforms;
+  private gone = false;
+  private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
+  private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
+
+  constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number) {
+    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos));
+    this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
+    this.poser.half = skiSize(look.shapes).half + 0.004;
+    // Bones stay in figure space: float precision holds however far down the hill we are.
+    this.mesh.bindMode = THREE.DetachedBindMode;
+    this.mesh.bind(this.rig.skeleton, new THREE.Matrix4());
+    this.mesh.frustumCulled = false;
+    this.mesh.castShadow = this.mesh.receiveShadow = true;
+    scene.add(this.mesh);
+    // The plain outfit shows until the costume is here.
+    if (look.costume) loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = g; } }, (e) => console.warn('costume', e));
+  }
+  wear(lod: number): THREE.BufferGeometry { return (this.worn[lod] ??= dress(LODS[lod], lod, this.look.shapes)); }
+  ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
+    this.shape.limp = false;
+    this.poser.update(k, terrain, dt, this.shape);
+    this.rig.apply(this.shape, this.poser.hem, this.poser.pom, this.poser.dangle);
+    this.place(k, dt, time);
+  }
+  place(k: SkierState, dt: number, time: number): void {
+    const { set, rig: { flex: f }, shape: { j } } = this, fall = k.mode === 'crash';
+    this.mesh.position.set(k.x, k.y, k.z);
+    set.wind.value = 0.0045 * smoothstep(6, 32, k.speed) * (k.boosting ? 1.35 : 1);
+    set.clock.value = time % 60;
+    set.legs.set(f[0], f[1], f[2], f[3]); set.arms.set(f[4], f[5], f[6], 0);
+    this.low = clamp(this.low + dt * (k.powder * smoothstep(3, 14, k.speed) * 0.22 + k.skid * 0.12 - 0.035), 0.12, 0.85);
+    this.all = clamp(this.all + dt * (fall ? 0.9 * smoothstep(0.5, 4, k.speed) : -0.05), 0, 0.75);
+    set.dust.set(this.low, this.all);
+    LIMBS.forEach(([a, b, r], i) => { const p = j[a], q = j[b]; set.capA[i].set(p.x, p.y, p.z, r); set.capB[i].set(q.x, q.y + 0.001, q.z, 0); });
+  }
+  dispose(): void {
+    this.gone = true;
+    this.scene.remove(this.mesh); this.rig.skeleton.dispose(); this.mat.dispose();
+    for (const g of this.worn) g?.dispose();
+    for (const t of [this.set.folds, this.set.shade]) if (t !== FOLDS && t !== SHADE) t.dispose();
+  }
+}
+
+/** The player's crash: the ragdoll wears the figure, and the kit scatters. */
+class Crash {
+  private from = createShape(); // the pose at the moment of impact, joints relative to the pelvis
+  private time = -1;
+  private off = v(0, 0, 0);
+  private kit: { bone: string; after: number; loose: Loose; kick: number[] }[];
+  constructor(private size: SkiSize, tied: boolean) { // tied: headgear that does not fly off
+    this.kit = [
+      { bone: 'skiR', after: 0.03, loose: this.ski(1, 0.3), kick: [1.6, 2.6, 0.5, 2.2] },
+      { bone: 'skiL', after: 0.22, loose: this.ski(-1, 0.36), kick: [-1.9, 3.1, -0.4, -2.8] },
+      { bone: 'poleL', after: 0.12, loose: this.pole(-1), kick: [-2.4, 3.4, 0.6, 3.5] },
+      { bone: 'poleR', after: 0.24, loose: this.pole(1), kick: [2.2, 2.7, -0.6, -4] },
+      { bone: 'hat', after: 0.16, loose: new Loose([v(-0.09, 1.63, 0.09), v(0.09, 1.63, 0.09), v(0, 1.71, -0.11)], 0.75, 0.05), kick: [0.3, 3.6, 1.6, 2.4] },
+    ].slice(0, tied ? -1 : undefined);
+  }
+  private ski(s: number, grip: number): Loose { // both ends, and a point to the side
+    const { tip, tail } = this.size;
+    return new Loose([v(0.13 * s, tip[0], tip[1] + 0.03), v(0.13 * s, tail[0] + 0.008, tail[1] - 0.03), v(0.27 * s, 0.02, 0)], grip, 0.015);
+  }
+  private pole(s: number): Loose { // grip, basket, and a point to the side of the shaft
+    const g = v(...REST.handR), up = GRIP_UP.clone();
+    g.x *= s; up.x *= s;
+    return new Loose([g.clone().addScaledVector(up, 0.09), g.clone().addScaledVector(up, -1), g.clone().add(v(0.06 * s, 0, 0.03))], 0.45, 0.014);
+  }
+
+  get running(): boolean { return this.time >= 0; }
+  stop(): void { this.time = -1; for (const i of this.kit) i.loose.live = false; }
+
+  update(fig: Figure, k: SkierState, { sim, terrain, dt, time }: FrameCtx): void {
+    const { shape: s, rig } = fig, { from } = this;
+    if (!this.running) {
+      this.time = 0;
+      for (const n of JOINTS) from.j[n].subVectors(s.j[n], s.j.pelvis);
+      for (const t of TURNS) from[t].copy(s[t]);
+    }
+    this.time += dt;
+    // The body is raw simulation, the figure is interpolated: measure from the raw pelvis.
+    s.limp = true;
+    const raw = sim.skier, fade = 1 - smoothstep(0, 0.26, this.time);
+    for (const n of JOINTS) { sim.ragdoll.get(n, s.j[n]); s.j[n].x -= raw.x; s.j[n].y -= k.y; s.j[n].z -= raw.z; }
+    if (fade > 0) for (const n of JOINTS) s.j[n].lerp(this.off.addVectors(from.j[n], s.j.pelvis), fade); // pelvis comes first and stays put
+    turnsFromJoints(s);
+    if (fade > 0) for (const t of TURNS) s[t].slerp(from[t], fade);
+    rig.apply(s, fig.poser.hem.identity(), fig.poser.pom, fig.poser.dangle.identity());
+    for (const { bone, after, loose, kick } of this.kit) {
+      if (this.time < after) continue;
+      const m = rig.matrix(bone);
+      const sy = Math.sin(k.yaw), cy = Math.cos(k.yaw);
+      if (!loose.live) loose.release(m, k.x, k.y, k.z, raw.vx * 0.75 + kick[0] * cy - kick[2] * sy, kick[1], raw.vz * 0.75 + kick[0] * sy + kick[2] * cy, kick[3]);
+      loose.step(dt, terrain);
+      loose.matrix(m, k.x, k.y, k.z);
+    }
+    rig.hang(fig.poser.pom, fig.poser.dangle);
+    fig.place(k, dt, time);
+  }
+}
+
+/** Player and other skiers. One skinned mesh, one draw call each. */
+export const createSkiers: VisualFactory = (ctx) => {
+  const { scene, sim } = ctx;
+  const player = new Figure(scene, ctx.gear, ctx, 0), crash = new Crash(skiSize(ctx.gear.shapes), TIED.has(ctx.gear.costume));
+  const others = sim.npcs.map((p) => new Figure(scene, CROWD[p.variant % CROWD.length], ctx, 1));
+  const yeti = new YetiFigure(ctx);
+  const wild = ctx.loc.wild ? { bear: new BearFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
+  const men = ctx.loc.snowmen ? new Snowmen(ctx, MEN) : null, pack: Snowman[] = [];
+  if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
+  let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
+  const state = createSkier(), npc = createSkier(), n = { x: 0, y: 1, z: 0 };
+  let lx = NaN, lz = NaN;
+
+  const updatePlayer = (c: FrameCtx) => {
+    Object.assign(state, c.skier);
+    // Landing resets flip and wraps yaw in a single step. Interpolating across that would show half a turn for one frame.
+    const { prev, skier: raw } = c.sim;
+    if (Math.abs(prev.yaw - raw.yaw) > 1) state.yaw = raw.yaw;
+    if (prev.mode !== raw.mode) state.flip = raw.flip;
+    if (state.mode === 'crash' && raw.crashTime < 0.02) { state.x = raw.x; state.y = raw.y; state.z = raw.z; } // the sim's origin moves from feet to pelvis here
+    if (state.mode === 'crash') { crash.update(player, state, c); lx = NaN; return; }
+    if (crash.running || Math.hypot(state.x - lx, state.z - lz) > 6 || Number.isNaN(lx)) { crash.stop(); player.poser.reset(); }
+    lx = state.x; lz = state.z;
+    player.ski(state, c.terrain, c.dt, c.time);
+  };
+
+  /** Somebody who follows a line, as a skier for the poser. */
+  const pose = (c: FrameCtx, p: NpcState): SkierState => {
+    c.terrain.normal(p.x, p.z, n);
+    const vx = Math.sin(p.yaw) * p.speed, vz = -Math.cos(p.yaw) * p.speed;
+    return Object.assign(npc, { x: p.x, y: p.y, z: p.z, vx, vz, vy: -(vx * n.x + vz * n.z) / n.y, yaw: wrapAngle(p.yaw), lean: p.lean, steer: clamp(p.lean * 1.5, -1, 1), nx: n.x, ny: n.y, nz: n.z, speed: p.speed, powder: c.terrain.powder(p.x, p.z) });
+  };
+
+  const updateNpcs = (c: FrameCtx) => {
+    let fine = 0;
+    c.sim.npcs.forEach((p, i) => {
+      const f = others[i], ahead = c.camera.position.z - p.z, far = Math.hypot(p.x - c.camera.position.x, ahead);
+      const seen = p.active && far < Math.min(NPC_RANGE, c.quality.viewDistance) && (ahead > -4 || c.screen === 'photo');
+      if (seen && !f.mesh.visible) f.poser.reset();
+      f.mesh.visible = seen;
+      if (!seen) return;
+      f.mesh.geometry = f.wear(far < NPC_NEAR && fine++ < NPC_FINE ? 0 : 1);
+      f.mesh.castShadow = far < 60;
+      f.ski(pose(c, p), c.terrain, c.dt, c.time + i * 3);
+    });
+  };
+
+  return {
+    update(c) {
+      updatePlayer(c); updateNpcs(c);
+      const y = c.sim.yeti;
+      yeti.visible = y.active || warm > 0;
+      if (y.active || warm > 0) yeti.ski(pose(c, y), c.terrain, c.dt, c.time);
+      if (wild) {
+        const b = c.sim.bear, out = b.mode !== 'off' || warm > 0;
+        wild.bear.visible = out;
+        if (out) wild.bear.update(b, c.terrain, c.dt, c.time);
+        const g = c.sim.phantom, near = g.active || warm > 0;
+        if (near && !wild.ghost.mesh.visible) wild.ghost.poser.reset();
+        wild.ghost.mesh.visible = near;
+        wild.veil.fade.value = g.fade;
+        if (near) wild.ghost.ski(pose(c, g), c.terrain, c.dt, c.time);
+      }
+      if (men) {
+        pack.length = 0;
+        for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
+        men.update(pack, c.time);
+      }
+      if (warm > 0) warm--;
+    },
+    dispose() { player.dispose(); yeti.dispose(); wild?.bear.dispose(); men?.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+  };
+};

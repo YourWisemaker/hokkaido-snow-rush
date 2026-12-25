@@ -1,0 +1,162 @@
+import { useId } from 'react';
+import type { GearItem } from '../config/gear';
+import { PRINT_BACK, PRINTS } from '../config/prints';
+import type { GearShape, OutfitPattern } from '../contracts';
+
+/** Two-tone 24px icons: solid shapes in currentColor, `d2` at half strength. */
+const ICONS = {
+  gacha: { d: 'M12 6.5l1.6 3.9 3.9 1.6-3.9 1.6L12 17.5l-1.6-3.9L6.5 12l3.9-1.6z', d2: 'M12 1l9.5 5.5v11L12 23l-9.5-5.5v-11zM12 3.4L4.6 7.7v8.6l7.4 4.3 7.4-4.3V7.7z' },
+  shop: { d: 'M5 8h14l1.5 13h-17zM8.6 11.5l3.4 5 3.4-5h-2L12 13.6l-1.4-2.1z', d2: 'M7.5 8V6.5a4.5 4.5 0 0 1 9 0V8h-2V6.5a2.5 2.5 0 0 0-5 0V8z' },
+  challenges: { d: 'M4 2h2.5v20H4z', d2: 'M8 3.5h12.5L17 8.5l3.5 5H8z' },
+  records: { d: 'M9 5h6v16H9z', d2: 'M2 12h6v9H2zM16 9h6v12h-6z' },
+  photo: { d: 'M2 7h5l2-3h6l2 3h5v13H2zM12 9a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z', d2: 'M12 11a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z' },
+  help: { d: 'M12 1l11 11-11 11L1 12zM10.9 14h2.2c0-1.7 2.5-2 2.5-4.4 0-1.9-1.5-3.1-3.6-3.1-1.9 0-3.2 1-3.6 2.8l2.1.5c.2-.8.7-1.3 1.5-1.3s1.3.5 1.3 1.2c0 1.3-2.4 1.6-2.4 4.3zM10.8 15.3v2.3h2.4v-2.3z', d2: '' },
+  settings: { d: 'M9 2h6l.6 3 2 1.2L20.5 5l2 4-2.3 2v2l2.3 2-2 4-2.9-1.2-2 1.2L15 22H9l-.6-3-2-1.2L3.5 19l-2-4 2.3-2v-2L1.5 9l2-4 2.9 1.2 2-1.2zM12 8.2a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6z', d2: '' },
+  coin: { d: 'M12 1.5a10.5 10.5 0 1 0 0 21 10.5 10.5 0 0 0 0-21zM7.3 6.5h2.5L12 10l2.2-3.5h2.5L13.7 11H16v1.5h-3V14h3v1.5h-3V18h-2v-2.5H8V14h3v-1.5H8V11h2.3z', d2: '' },
+  lock: { d: 'M4 10h16v12H4zM11 14v4h2v-4z', d2: 'M7 10V7a5 5 0 0 1 10 0v3h-2.2V7a2.8 2.8 0 0 0-5.6 0v3z' },
+  check: { d: 'M2.5 12.5l3-3 4.5 4.5L18.5 5l3 3L10 19.5z', d2: '' },
+  prev: { d: 'M17 2v20L5 12z', d2: '' },
+  next: { d: 'M7 2v20l12-10z', d2: '' },
+  close: { d: 'M5.5 3L12 9.5 18.5 3 21 5.5 14.5 12l6.5 6.5-2.5 2.5-6.5-6.5L5.5 21 3 18.5 9.5 12 3 5.5z', d2: '' },
+  sun: { d: 'M12 7l5 5-5 5-5-5z', d2: 'M11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM4.2 5.6l1.4-1.4 2.6 2.6-1.4 1.4zM15.8 17.2l1.4-1.4 2.6 2.6-1.4 1.4zM4.2 18.4l2.6-2.6 1.4 1.4-2.6 2.6zM15.8 6.8l2.6-2.6 1.4 1.4-2.6 2.6z' },
+  snow: { d: 'M11 2h2v20h-2zM2.8 7.9l1-1.7 17.4 9.9-1 1.7zM2.8 16.1l17.4-9.9 1 1.7-17.4 9.9z', d2: 'M8 3l4 3.5L16 3v2.8L12 9.3 8 5.8zM8 21l4-3.5 4 3.5v-2.8l-4-3.5-4 3.5z' },
+  wind: { d: 'M2 11h13.5a2.7 2.7 0 1 0-2.7-2.7h-2A4.7 4.7 0 1 1 15.5 13H2z', d2: 'M2 15h10a3.5 3.5 0 1 1-3.5 3.5h2A1.5 1.5 0 1 0 12 17H2z' },
+};
+export type IconName = keyof typeof ICONS;
+export const Icon = ({ name }: { name: IconName }) => (
+  <svg className="icon" viewBox="0 0 24 24" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path opacity=".55" d={ICONS[name].d2} /><path d={ICONS[name].d} /></svg>
+);
+
+const ARM = 'M0-14V-46M0-22l-10-8M0-22l10-8M0-33l-8-7M0-33l8-7';
+export const Crystal = ({ className = '' }: { className?: string }) => (
+  <svg className={`crystal ${className}`} viewBox="-50 -50 100 100" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`rotate(${a})`} d={ARM} />)}
+    <path d="M0-14L12-7V7L0 14-12 7V-7z" /><path fill="currentColor" d="M0-7L6-3.5V3.5L0 7-6 3.5V-3.5z" />
+  </svg>
+);
+
+const JACKET = 'M44 10l16 6 16-6 20 12 14 46-15 5-9-24v36H34V49l-9 24-15-5 14-46z';
+/** A hint of each print, drawn inside the jacket outline: [tile width, tile height, drawing in the accent colour]. */
+const PATTERNS: Partial<Record<OutfitPattern, [number, number, (accent: string) => React.ReactNode]>> = {
+  waves: [18, 9, (c) => <g fill="none" stroke={c} strokeWidth="1.3"><circle cx="9" cy="9" r="8" /><circle cx="9" cy="9" r="4.5" /><circle cx="0" cy="4.5" r="8" /><circle cx="18" cy="4.5" r="8" /></g>],
+  leaf: [20, 23, (c) => <path fill="none" stroke={c} strokeWidth="1.2" d="M10 0v23M0 6l20 11M20 6L0 17M10 0L5 8.7 0 6M10 0l5 8.7 5-2.7M10 23l-5-8.7-5 2.7M10 23l5-8.7 5 2.7M5 8.7v5.6M15 8.7v5.6" />],
+  check: [16, 16, (c) => <path fill={c} d="M0 0h8v8H0zM8 8h8v8H8z" />],
+  arrow: [14, 20, (c) => <path fill={c} d="M0 5l3.5-5v10L0 15zM7 5L3.5 0v10L7 15zM7 15l3.5-5v10L7 25zM14 15l-3.5-5v10l3.5 5z" />],
+  koi: [120, 120, (c) => <><path fill={c} d="M30 26q16-9 24 4t-8 20-22-6zM70 52q15-4 19 9t-9 19-19-10zM12 52q10-5 13 5t-8 12zM92 30q10 0 12 12t-11 8zM42 70q9 0 8 9t-13 4z" /><path fill="#22252c" d="M62 34q7-3 8 4t-8 5zM52 62q5-1 5 5t-7 2z" /></>],
+  aurora: [120, 120, (c) => <g fill="none" strokeLinecap="round"><path stroke={c} strokeWidth="9" opacity=".85" d="M6 70q26-34 50-14t58-26" /><path stroke="#a77bff" strokeWidth="7" opacity=".8" d="M8 84q30-28 54-12t52-20" /><path stroke="#e9fff6" strokeWidth="2.5" d="M6 66q26-34 50-14t58-26" /></g>],
+  kintsugi: [120, 120, (c) => <path fill="none" stroke={c} strokeWidth="2.8" strokeLinejoin="round" d="M24 30l16 12 6 18 14 6 10-14 22-6 12 14M46 60l-6 24M60 66l4 20M70 52l-6-16 8-14M40 42l-22 22" />],
+  meteor: [120, 120, (c) => <><g stroke={c} strokeLinecap="round"><path strokeWidth="3" d="M52 60l24-26" /><path strokeWidth="2" d="M20 58l12-14M84 66l14-16M66 82l12-13" /></g><path fill="#fff" d="M52 54l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM36 28h2v2h-2zM46 40h2v2h-2zM78 56h2v2h-2zM90 34h2v2h-2zM42 76h2v2h-2zM30 62h2v2h-2z" /></>],
+  diamond: [30, 30, (c) => <path fill="#fff" stroke={c} strokeWidth=".8" d="M8 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM23 15l1.5 4.5L29 21l-4.5 1.5L23 27l-1.5-4.5L17 21l4.5-1.5z" />],
+};
+
+type Draw = (colors: string[], id: string) => React.ReactNode;
+const INK = '#0a1836';
+/** A pair of skis seen from above, drawn around x = 0 with the tip up. `top` is painted inside the outline. */
+const skis = (outline: string, gap: number, top: (base: string, accent: string) => React.ReactNode): Draw => ([base, accent], id) => (
+  <g transform="rotate(28 60 60)">
+    <clipPath id={id}><path d={outline} /></clipPath>
+    {[60 - gap, 60 + gap].map((x) => (
+      <g key={x} transform={`translate(${x} 0)`}>
+        <g clipPath={`url(#${id})`}><path d="M-20-5h40v130h-40z" fill={base} />{top(base, accent)}<path d="M3-5h20v130H3z" fill={INK} opacity=".16" /></g>
+        <path d={outline} fill="none" stroke={INK} strokeWidth="2.5" strokeLinejoin="round" />
+        <path d="M-5 62H5v22H-5z" fill="#18233f" /><path d="M-3.5 65h7v5h-7zM-3.5 76h7v5h-7z" fill="#c9d6e6" />
+      </g>
+    ))}
+  </g>
+);
+const goggle = (strap: string, front: React.ReactNode) => (
+  <g strokeLinejoin="round"><path d={strap} fill="#e3174c" stroke={INK} strokeWidth="2.5" />{front}</g>
+);
+const hat = (body: React.ReactNode) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">{body}</g>;
+
+/** One drawing per 3D shape in the item's own colours, with flat cel shading on top. */
+const SHAPES: Record<GearShape, Draw> = {
+  allround: skis('M-9 112V24Q-9 6 0 0q9 6 9 24v88q-9 6-18 0z', 15, (_, accent) => <path fill={accent} d="M-10 34L10 18v14L-10 48zM-10 54L10 38v5L-10 59zM-10 98L10 82v14l-20 16z" />),
+  // Deep sidecut, gusts swept back from the shovel
+  carver: skis('M0 6Q10 8 11 24Q4 60 9.5 108H-9.5Q-4 60-11 24Q-10 8 0 6z', 15, (_, accent) => <path fill={accent} d="M0 12l12 14v7L0 19-12 33v-7zM0 26l12 14v5L0 33-12 45v-5zM0 39l12 13v3L0 45-12 55v-3zM-10 90h20v4h-20zM-10 98h20v12h-20z" />),
+  // Fat, with a long rockered nose: a gold sun over a snowy ridge
+  powder: skis('M0 0Q12 10 13.5 30Q11.5 62 12.5 92Q12 112 0 118Q-12 112-12.5 92Q-11.5 62-13.5 30Q-12 10 0 0z', 17, (_, accent) => <><circle cx="1" cy="21" r="7" fill={accent} /><path fill="#fff" d="M-15 42l7-10 5 6 6-9 12 13v6l-9-5-6 5-7-5-8 6z" /><path fill="none" stroke={accent} strokeWidth="1.8" d="M-14 93q8-6 14 0t14 0M-14 100q8-6 14 0t14 0M-14 107q8-6 14 0t14 0" /></>),
+  // Both ends turn up: two halves in opposite colours
+  park: skis('M0 3Q11 4 11 20Q7.5 60 11 100Q11 116 0 117Q-11 116-11 100Q-7.5 60-11 20Q-11 4 0 3z', 15, (base, accent) => <><path fill={accent} d="M-12 58l6-6 6 6 6-6 6 6v62h-24z" /><path fill="none" stroke="#fff" strokeWidth="3" d="M-12 56l6-6 6 6 6-6 6 6" /><path fill={accent} d="M-12 8h6v6h-6zM0 8h6v6H0zM-6 14h6v6h-6zM6 14h6v6H6z" /><path fill={base} d="M-6 90a3 3 0 1 0 .1 0zM5 95a3 3 0 1 0 .1 0zM-4 102a3 3 0 1 0 .1 0z" /></>),
+  // Long and narrow with a square tail: a barred wing at the tip and a metal plate
+  race: skis('M0-4Q7-2 8 13Q5 60 7 120H-7Q-5 60-8 13Q-7-2 0-4z', 12, (_, accent) => <><path fill={accent} d="M0-6l10 15v5L0 4-10 14V9zM0 9l10 11v4L0 14-10 24v-4zM0 19l10 11v3L0 24-10 33v-3zM0 29l10 10v2L0 33-10 41v-2zM-8 112H8v10H-8zM-1 88h2v24h-2z" /><path fill={accent} d="M-6 56H6v34H-6z" /></>),
+
+  classic: ([lens]) => goggle('M0 48l22-6v32L0 68zM120 48l-22-6v32l22-6z', <>
+    <path d="M14 38q46-14 92 0 8 28-7 44-20 10-31-7H52Q41 92 21 82 6 66 14 38z" fill="#fff" stroke={INK} strokeWidth="2.5" />
+    <path d="M21 43q39-11 78 0 6 22-6 34-14 6-22-8H49q-8 14-22 8-12-12-6-34z" fill={lens} />
+    <path d="M30 40l16-2-22 34q-6-10-3-29zM56 37h9L46 69l-7 9q-4 1-8 0z" fill="#fff" opacity=".6" /><path d="M99 43q6 22-6 34-14 6-22-8l24-27z" fill={INK} opacity=".2" />
+  </>),
+  // One tall frameless mirror
+  mirror: ([lens], id) => goggle('M0 44l18-6v42L0 74zM120 44l-18-6v42l18-6z', <>
+    <clipPath id={id}><path d="M18 30q42-14 84 0 12 24 2 50-16 14-32 6-7-12-12-12t-12 12q-16 8-32-6Q6 54 18 30z" /></clipPath>
+    <g clipPath={`url(#${id})`}><path d="M0 0h120v120H0z" fill={lens} /><path d="M0 0h120v46Q90 36 60 46T0 48z" fill="#0b3c78" opacity=".55" /><path d="M0 62q30-10 60 0t60-2v60H0z" fill="#fff" opacity=".45" /><path d="M34 14h14L22 96H8zM56 14h6L36 96h-6z" fill="#fff" opacity=".7" /></g>
+    <path d="M18 30q42-14 84 0 12 24 2 50-16 14-32 6-7-12-12-12t-12 12q-16 8-32-6Q6 54 18 30z" fill="none" stroke={INK} strokeWidth="4" />
+  </>),
+  // Two round lenses in an ivory frame
+  retro: ([lens]) => goggle('M0 54l16-3v16L0 64zM120 54l-16-3v16l16-3z', <>
+    <path d="M46 48h28v14H46z" fill="#efe3c8" stroke={INK} strokeWidth="2.5" />
+    {[33, 87].map((x) => <g key={x}><circle cx={x} cy="59" r="26" fill="#efe3c8" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="59" r="19" fill={lens} stroke={INK} strokeWidth="2" /><path d={`M${x - 13} 61a13 13 0 0 1 11-15`} fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".8" /></g>)}
+    <path d="M10 50h5v5h-5zM105 50h5v5h-5z" fill="#c98f35" />
+  </>),
+
+  pom: ([knit]) => hat(<>
+    <path d="M18 84Q14 26 60 24q46 2 42 60z" fill={knit} />
+    <path d="M60 24q46 2 42 60H78Q84 40 60 24z" fill={INK} opacity=".2" stroke="none" />
+    <path d="M60 24q-22 14-22 60M60 24q22 14 22 60M60 24v60" fill="none" opacity=".35" strokeWidth="2" />
+    <path d="M12 78h96v24H12z" fill="#fff" /><path d="M24 78v24M36 78v24M48 78v24M60 78v24M72 78v24M84 78v24M96 78v24" opacity=".25" strokeWidth="2" />
+    <path d="M60 2l6 5 8-1 1 8 6 6-6 6-1 7-8-1-6 5-6-5-8 1-1-7-6-6 6-6 1-8 8 1z" fill="#fff" />
+  </>),
+  // A deep fold and no pom, dyed paler towards the crown
+  cuff: ([knit]) => hat(<>
+    <path d="M16 74Q14 20 46 14q8 5 14-1 6 6 14 1 32 6 30 60z" fill={knit} />
+    <path d="M27 42Q34 17 46 14q8 5 14-1 6 6 14 1 12 3 19 28-9 8-17 1t-16 3-16-3-17-1z" fill="#8fb2d8" stroke="none" />
+    <path d="M60 13v60M46 14Q34 34 36 74M74 14q12 20 10 60M30 24q-8 20-6 50M90 24q8 20 6 50" fill="none" opacity=".35" strokeWidth="2" />
+    <path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={knit} /><path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={INK} opacity=".28" />
+    <path d="M22 62v38M34 60v42M47 59v44M60 59v44M73 59v44M86 60v42M98 62v38" stroke="#8fb2d8" opacity=".55" strokeWidth="2.5" />
+  </>),
+  // A carved grin with a candle behind it
+  pumpkin: ([rind]) => hat(<>
+    <path d="M56 24q-2-14 8-20l9 5q-8 5-5 16z" fill="#6f7a34" />
+    <path d="M60 24q14-8 28-2 24 8 24 42 0 36-24 44-14 6-28 0-14 6-28 0Q8 100 8 64q0-34 24-42 14-6 28 2z" fill={rind} />
+    <path d="M60 24q-16 40 0 84M60 24q16 40 0 84M34 22q-20 40-2 86M86 22q20 40 2 86" fill="none" opacity=".3" strokeWidth="2" />
+    <path d="M26 46l22 14-20 4zM94 46L72 60l20 4zM60 62l6 11H54z" fill="#ffd65a" /><path d="M22 76l10 5 4-5 6 9 6-5 6 8h12l6-8 6 5 6-9 4 5 10-5q-8 24-38 24T22 76z" fill="#ffd65a" />
+  </>),
+  // Ears, ear flaps and a sleeping face
+  fox: ([fur]) => hat(<>
+    <path d="M22 50L20 4l30 24M98 50l2-46-30 24" fill={fur} /><path d="M28 34L26 15l14 12zM92 34l2-19-14 12z" fill="#fff0d8" stroke="none" />
+    <path d="M12 84Q8 24 60 22q52 2 48 62l2 24q-12 8-22-2l-4-20H36l-4 20q-10 10-22 2z" fill={fur} />
+    <path d="M20 5l-1 12 9-5zM100 5l1 12-9-5z" fill="#2a1a16" stroke="none" />
+    <path d="M14 78q14-14 30-8l16 10 16-10q16-6 30 8l-1 8H15z" fill="#fff0d8" stroke="none" /><path d="M11 98l22 0-1 8q-10 10-22 2zM109 98l-22 0 1 8q10 10 22 2z" fill="#fff0d8" stroke="none" />
+    <path d="M30 60q8-9 16 0M74 60q8-9 16 0M22 72l12 1M98 72l-12 1" fill="none" strokeWidth="3" strokeLinecap="round" /><path d="M54 69h12l-6 7z" fill="#2a1a16" />
+  </>),
+};
+const OUTFIT = ([jacket, accent, pants]: string[], print: React.ReactNode) => (
+  <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M35 74h50l5 42H65l-5-24-5 24H30z" fill={pants} />
+    <path d={JACKET} fill={jacket} />{print}
+    <path d="M44 10l16 6 16-6 18 11-34 22-34-22z" fill={accent} />
+    <g stroke="none"><path d="M60 43l26-17v59H60z" fill={INK} opacity=".17" /><path d="M58.5 18h3v67h-3z" fill={INK} /><path d="M39 60l13-4v6l-13 4zM68 56l13 4v6l-13-4z" fill="#fff" opacity=".55" /><path d="M60 92l5 24h25l-5-29H60z" fill={INK} opacity=".18" /></g>
+  </g>
+);
+export function GearArt({ g }: { g: GearItem }) {
+  const id = useId(), [w, h, draw] = (g.pattern && PATTERNS[g.pattern]) ?? [0, 0, null], picture = g.pattern && PRINTS[g.pattern];
+  return (
+    <svg className="gear-art" viewBox="0 0 120 120" aria-hidden="true">
+      {picture && <clipPath id={id}><path d={JACKET} /></clipPath>}
+      {draw && <pattern id={id} width={w} height={h} patternUnits="userSpaceOnUse">{draw(g.colors[1])}</pattern>}
+      {g.shape ? SHAPES[g.shape](g.colors, id) : OUTFIT(g.colors, draw ? <path d={JACKET} fill={`url(#${id})`} /> : picture && (
+        <g clipPath={`url(#${id})`}><svg x="33" y="10" width="54" height="78.5" viewBox={`0 0 ${PRINT_BACK} 1`} preserveAspectRatio="none"><image href={picture} width="1" height="1" /></svg></g>
+      ))}
+    </svg>
+  );
+}
+
+/** Title lockup: heavy slanted type over a ridge line cut. */
+export const Logo = () => (
+  <div className="logo">
+    <Crystal />
+    <h1><small>Hokkaido</small> <span className="logo-main"><b>Snow</b> <b>Rush</b></span></h1>
+    <svg className="logo-cut" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34L210 26 236 4l16 13 12-9 26 16L600 10 292 34l-30-15-10 8-14-11-20 20z" /></svg>
+    <p lang="ja">北海道スノーラッシュ</p>
+  </div>
+);

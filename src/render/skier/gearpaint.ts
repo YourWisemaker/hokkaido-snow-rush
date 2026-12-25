@@ -1,0 +1,153 @@
+import {
+  abs, cos, float, floor, fract, length, max, min, mix, mx_noise_float, sin, smoothstep, step, vec2, vec3, If,
+} from 'three/tsl';
+import type { Node } from 'three/webgpu';
+import { PUMPKIN } from './pumpkin';
+
+type F = Node<'float'>;
+type V3 = Node<'vec3'>;
+type I = Node<'int'>;
+interface Var<T> { assign(v: unknown): T }
+
+// Capitals as pen strokes on a grid three wide and four high.
+const FONT: Record<string, number[][]> = {
+  A: [[0, 0, 0, 2.6, 1.1, 4, 1.9, 4, 3, 2.6, 3, 0], [0, 1.5, 3, 1.5]], B: [[0, 2.1, 2.3, 2.1, 3, 1.4, 3, 0.7, 2.3, 0, 0, 0, 0, 4, 2.1, 4, 2.8, 3.4, 2.8, 2.7, 2.3, 2.1]], F: [[0, 0, 0, 4, 3, 4], [0, 2, 2.4, 2]],
+  H: [[0, 0, 0, 4], [3, 0, 3, 4], [0, 2, 3, 2]], I: [[1.5, 0, 1.5, 4]], K: [[0, 0, 0, 4], [3, 4, 0.2, 1.7], [1.2, 2.5, 3, 0]], O: [[0.9, 0, 2.1, 0, 3, 0.9, 3, 3.1, 2.1, 4, 0.9, 4, 0, 3.1, 0, 0.9, 0.9, 0]],
+  T: [[0, 4, 3, 4], [1.5, 4, 1.5, 0]], U: [[0, 4, 0, 0.9, 0.9, 0, 2.1, 0, 3, 0.9, 3, 4]], Y: [[0, 4, 1.5, 2, 3, 4], [1.5, 2, 1.5, 0]], Z: [[0, 4, 3, 4, 0, 0, 3, 0]], E: [[3, 4, 0, 4, 0, 0, 3, 0], [0, 2, 2.4, 2]],
+};
+/** Paint cover of a word that runs from the tail towards the tip, tops to the left, the same on both skis. `right` is metres to the right of the ski's middle, `start` where the word begins, `size` a quarter of a capital's height. */
+export function lettering(word: string, along: F, right: F, start: number, size: number, px: F): F {
+  const y = float(2).sub(right.div(size)), x = float(start).sub(along).div(size).sub(y.mul(0.18)), p = vec2(x, y).toVar();
+  let d = float(9) as F;
+  [...word].forEach((letter, n) => FONT[letter].forEach((s) => {
+    for (let k = 0; k + 3 < s.length; k += 2) {
+      const dx = s[k + 2] - s[k], dy = s[k + 3] - s[k + 1], o = p.sub(vec2(s[k] + n * 4.5, s[k + 1])), t = o.x.mul(dx).add(o.y.mul(dy)).div(dx * dx + dy * dy).clamp(0, 1);
+      d = min(d, length(o.sub(vec2(dx, dy).mul(t)))) as unknown as F;
+    }
+  }));
+  return smoothstep(px.negate(), px, float(0.46).sub(d).mul(size)) as unknown as F;
+}
+
+export interface GearCanvas {
+  part: I; p: V3; q: V3; px: F; wear: F; head: V3; // place on the figure, the same mirrored, size of a pixel, noise, middle of the head
+  top: V3; accent: V3; knit: V3; tint: V3;
+  c: V3 & Var<V3>; rough: F & Var<F>; metal: F & Var<F>; sheen: V3 & Var<V3>; coat: F & Var<F>; h: F & Var<F>; glow: V3 & Var<V3>;
+}
+
+/** Colours of the parts in gear.bin. The ids are the ones tools/blender/gear.py writes. */
+export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint, c, rough, metal, sheen, coat, h, glow }: GearCanvas): void {
+  const over = (d: F) => smoothstep(px.negate(), px, d), line = (d: F, w: number) => over(float(w).sub(abs(d)) as unknown as F), fine = (size: number) => smoothstep(size * 0.55, size * 0.2, px);
+  const put = (colour: Node<'vec3'>, k: Node<'float'>) => c.assign(mix(c, colour, k));
+  const ink = vec3(0.022, 0.024, 0.03), paper = vec3(0.82), side = p.x.sign(), w = q.x.sub(0.13).mul(side).toVar() as unknown as F, z = p.z;
+  const words = (name: string, at: number, size: number, colour: Node<'vec3'>) => put(colour, max(lettering('YUKI', z, w, at, 0.009, px), lettering(name, z, w, -0.38, size, px)));
+  const sheet = () => { c.mulAssign(wear.mul(0.08).add(1)); rough.assign(0.28); coat.assign(1); };
+
+  If(part.equal(40), () => { // running base, stone ground
+    c.assign(mix(ink, accent.mul(0.55), step(0.2, abs(z.add(0.05))).mul(0.8)));
+    c.mulAssign(sin(q.x.mul(2600)).mul(0.1).mul(fine(0.0024)).add(1)); rough.assign(0.42);
+  }).ElseIf(part.equal(41), () => { // carver: gusts sweeping back from the shovel
+    c.assign(top);
+    const lean = z.add(abs(w).mul(1.5));
+    const gust = fract(lean.mul(4.2)).sub(0.5), thick = smoothstep(0.15, -0.95, z).mul(0.4);
+    put(accent, over(thick.sub(abs(gust)).mul(0.24) as unknown as F).mul(step(z, -0.57)));
+    put(top.mul(0.3), line(gust.sub(thick).sub(0.06).mul(0.24) as unknown as F, 0.004).mul(step(z, -0.57)));
+    put(accent, line(abs(w).sub(0.021) as unknown as F, 0.0016).mul(step(0.3, z)));
+    words('KAZE', 0.55, 0.0095, paper);
+    sheet();
+  }).ElseIf(part.equal(42), () => { // powder: height lines of a snowed-in ridge under a gold sun
+    c.assign(mix(top, top.mul(2.1).add(vec3(0.01, 0.02, 0.05)), smoothstep(0.3, -1, z)));
+    const land = mx_noise_float(vec3(p.x.mul(7), 2.7, z.mul(3.4))).add(mx_noise_float(vec3(p.x.mul(19), 5.1, z.mul(9))).mul(0.25)).toVar();
+    const contour = abs(fract(land.mul(7)).sub(0.5));
+    put(accent, smoothstep(0.42, 0.47, contour).mul(0.8).mul(mix(float(1), float(0.25), smoothstep(-0.2, 0.1, z))));
+    const sun = length(vec2(w.sub(0.012), z.add(0.79))).toVar() as unknown as F;
+    put(top.mul(0.6), over(float(0.052).sub(sun) as unknown as F)); put(accent, over(float(0.044).sub(sun) as unknown as F));
+    const range = abs(fract(w.mul(16).add(0.2)).sub(0.5)).mul(0.05).add(abs(fract(w.mul(41)).sub(0.5)).mul(0.012));
+    put(paper, over(z.add(0.785).sub(range) as unknown as F).mul(step(z, -0.72)));
+    words('FUKA', 0.6, 0.0155, paper);
+    sheet();
+  }).ElseIf(part.equal(43), () => { // park: two halves in opposite colours, a zigzag between them, stickers
+    const zig = z.sub(0.04).add(abs(fract(w.mul(20)).sub(0.5)).mul(0.16)), half = over(zig.negate() as unknown as F);
+    c.assign(mix(accent, top, half));
+    put(paper, line(zig as unknown as F, 0.012));
+    const cell = vec2(w.div(0.019), z.div(0.019)), check = step(0.5, fract(floor(cell.x).add(floor(cell.y)).mul(0.5)));
+    put(accent, check.mul(over(float(-0.67).sub(z) as unknown as F))); put(top, check.mul(over(z.sub(0.72) as unknown as F)));
+    const dots = length(vec2(fract(w.div(0.022)).sub(0.5), fract(z.div(0.022)).sub(0.5)));
+    put(top.mul(0.9), over(float(0.34).sub(dots).mul(0.022) as unknown as F).mul(step(0.5, z)).mul(step(z, 0.7)));
+    words('TOBI', 0.47, 0.0135, mix(paper, ink, half));
+    sheet();
+  }).ElseIf(part.equal(44), () => { // race: carbon with a falcon's barred wing at the shovel
+    const weave = step(0.5, fract(floor(w.mul(330)).add(floor(z.mul(330))).mul(0.5))).mul(fine(0.004));
+    c.assign(top.mul(weave.mul(0.9).add(1.2)));
+    const v = z.add(abs(w).mul(1.9)).toVar();
+    put(accent, over(float(-0.92).sub(v) as unknown as F));
+    put(accent, step(-0.92, v).mul(over(fract(v.mul(16)).sub(smoothstep(-0.96, -0.6, v)).mul(0.06) as unknown as F)).mul(over(float(-0.6).sub(v) as unknown as F)));
+    put(accent, line(w, 0.0022).mul(step(0.64, z)));
+    put(accent, over(z.sub(0.86) as unknown as F));
+    words('HAYA', 0.6, 0.0085, paper);
+    sheet();
+  }).ElseIf(part.equal(45), () => { // race plate: milled aluminium in the accent colour, with bolts
+    const bolt = length(vec2(abs(w).sub(0.024), abs(fract(z.mul(9)).sub(0.5)).div(9)));
+    c.assign(mix(vec3(0.42, 0.44, 0.47), accent, 0.75)); metal.assign(0.85); rough.assign(float(0.3).add(sin(z.mul(3000)).mul(0.06).mul(fine(0.002))));
+    put(ink, over(float(0.0042).sub(bolt) as unknown as F).mul(step(0.02, p.y)));
+  }).ElseIf(part.equal(46), () => { // deep ribs, dipped in the indigo vat: pale where the dye did not take
+    const f = p.sub(head).sub(vec3(0, 0.04, 0.014)).toVar(), l = f.y.add(0.032).add(f.z.mul(0.3)).toVar(), angle = f.x.atan(f.z);
+    const cuff = over(float(0.0675).sub(l) as unknown as F), rib = mix(abs(sin(angle.mul(22))), abs(sin(angle.mul(32))), cuff).toVar();
+    const v = abs(fract(l.mul(150).add(rib.mul(0.45))).sub(0.5)).mul(2).mul(fine(0.006));
+    const cloud = mx_noise_float(vec3(cos(angle).mul(1.8), l.mul(17), sin(angle).mul(1.8))).mul(0.6).add(mx_noise_float(p.mul(62)).mul(0.3)).add(mx_noise_float(vec3(angle.mul(26), l.mul(9), 1)).mul(0.25)).toVar();
+    const vat = smoothstep(0.17, 0.05, l.add(cloud.mul(0.05))).toVar(); // the crown was dipped fewest times
+    c.assign(mix(mix(knit, vec3(0.36, 0.52, 0.68), 0.62), knit.mul(0.62), mix(vat, vat.mul(0.45), cuff)));
+    c.mulAssign(cloud.mul(0.75).add(1).clamp(0.45, 1.7));
+    put(vec3(0.55, 0.64, 0.7), smoothstep(0.32, 0.62, cloud).mul(0.45));
+    c.mulAssign(rib.mul(0.5).add(0.55).add(v.mul(0.16)));
+    c.mulAssign(mix(float(0.5), float(1), smoothstep(0, 0.009, abs(l.sub(0.0695))))); // shade under the fold
+    h.addAssign(rib.mul(0.0034).add(v.mul(0.0005)).add(mx_noise_float(p.mul(520)).mul(0.0003)));
+    rough.assign(0.97); sheen.assign(c.mul(1).add(0.03));
+  }).ElseIf(part.equal(47), () => { // fox fleece
+    const f = p.sub(head).toVar(), a = abs(f.x), front = smoothstep(0, -0.03, f.z), l = f.y.sub(0.008).add(f.z.sub(0.014).mul(0.3));
+    const pile = mx_noise_float(p.mul(260)).mul(0.6).add(mx_noise_float(p.mul(610)).mul(0.4)).toVar(), cream = vec3(0.72, 0.62, 0.48), thread = vec3(0.03, 0.018, 0.014);
+    c.assign(knit.mul(0.92));
+    const fluff = pile.mul(0.004);
+    // Cream cheeks that meet under the nose, cream in the ears, dark ear tips, cream flap ends.
+    const cheek = over(float(0.031).sub(l).add(smoothstep(0.004, 0.05, a).mul(0.026)).sub(smoothstep(0.05, 0.085, a).mul(0.055)).add(fluff) as unknown as F);
+    put(cream, cheek.mul(front));
+    const ear = step(1.07, length(f.sub(vec3(0, 0.05, 0.018)).div(vec3(0.0965, 0.108, 0.112)))).mul(step(0.12, f.y)).toVar(), up = f.y.sub(0.134).div(0.102), mid = a.sub(up.mul(0.035).add(0.052));
+    put(cream, ear.mul(step(f.z, 0.012)).mul(over(float(0.036).mul(up.oneMinus().max(0)).sub(abs(mid)).add(fluff) as unknown as F)));
+    put(thread.mul(1.4), over(f.y.sub(0.192).add(fluff) as unknown as F));
+    put(cream, over(float(-0.045).sub(f.y).add(fluff) as unknown as F));
+    c.mulAssign(pile.mul(0.3).add(1));
+    // Stitched face: closed smiling eyes, whiskers, a nose at the end of the muzzle.
+    const dash = (t: Node<'float'>, n: number) => step(0.24, fract(t.mul(n)));
+    const e = vec2(a.sub(0.040), l.sub(0.068)), r = length(e);
+    const eye = line(r.sub(0.0125) as unknown as F, 0.0019).mul(step(-0.002, e.y)).mul(dash(e.x.atan(e.y), 3.2));
+    const t = a.sub(0.036), whisker = min(abs(l.sub(0.036).add(t.mul(0.10))), abs(l.sub(0.026).add(t.mul(0.32))));
+    const lines = max(eye, over(float(0.0010).sub(whisker) as unknown as F).mul(step(0, t)).mul(step(t, 0.026)).mul(dash(t, 170))).mul(front);
+    put(thread, lines);
+    put(thread, over(float(1).sub(length(vec2(a.div(0.0095), l.sub(0.052).div(0.0065)))).mul(0.006) as unknown as F).mul(front));
+    h.addAssign(pile.mul(0.0016).add(lines.mul(0.0012))); rough.assign(1); sheen.assign(c.mul(0.9).add(0.04));
+  }).ElseIf(part.equal(49), () => { // mirror coating: deep above, pale ice below
+    const y = p.y.sub(head.y), high = smoothstep(-0.035, 0.045, y.add(mx_noise_float(p.mul(14)).mul(0.012)));
+    c.assign(mix(tint.mul(0.75).add(vec3(0.2)), tint.mul(tint).mul(0.4), high)); rough.assign(0.05); metal.assign(1); coat.assign(1);
+  }).ElseIf(part.equal(51), () => { // pumpkin, with a candle inside.
+    const f = p.sub(vec3(PUMPKIN.x, PUMPKIN.y, PUMPKIN.z)).toVar(), a = abs(f.x), y = f.y.add(0.006), crease = abs(cos(f.x.atan(f.z).mul(5))).pow(0.55);
+    const skin = mx_noise_float(p.mul(vec3(46, 11, 46))).mul(0.16).add(mx_noise_float(p.mul(190)).mul(0.07)).add(1);
+    c.assign(mix(knit.mul(vec3(0.62, 0.42, 0.5)), knit, crease).mul(skin)); rough.assign(0.42); coat.assign(0.25);
+    const stalk = over(f.y.sub(0.136) as unknown as F).mul(step(length(f.xz.sub(vec2(0.012, 0.006))), 0.05));
+    put(mix(vec3(0.07, 0.09, 0.03), vec3(0.24, 0.2, 0.09), sin(f.x.atan(f.z).mul(8)).mul(0.5).add(0.5)), stalk);
+    // Slanted eyes, a nose, and a grin with teeth. Distances to straight cuts, as a knife would make them.
+    const eye = min(min(y.sub(0.022), float(0.088).sub(a).add(y.sub(0.022).mul(-0.25))), a.sub(0.03).sub(y.sub(0.022).mul(0.95)));
+    const nose = min(y.add(0.012), float(0.014).sub(a).sub(y.add(0.012).mul(0.62)));
+    const arc = a.mul(a).mul(4.2), tooth = abs(fract(a.mul(17).add(0.25)).sub(0.5)).mul(0.036), low = y.add(0.088).sub(arc).sub(max(tooth.sub(0.008), 0)), high = arc.sub(0.036).sub(y).sub(max(float(0.009).sub(tooth), 0));
+    const mouth = min(min(low, high), float(0.108).sub(a));
+    const cut = max(max(eye, nose), mouth).toVar() as unknown as F, hole = over(cut).mul(step(f.z, -0.05));
+    put(vec3(0.3, 0.13, 0.03), over(cut.add(0.006) as unknown as F).mul(step(f.z, -0.05))); // the pale flesh at the edge of the cut
+    put(vec3(0.02, 0.008, 0), hole);
+    glow.assign(mix(vec3(1.5, 0.42, 0.03), vec3(3, 1.5, 0.3), smoothstep(0, 0.02, cut).mul(smoothstep(0.09, -0.06, y))).mul(hole));
+    h.addAssign(skin.mul(0.0006));
+  }).Else(() => { // retro frame: ivory acetate with brass pins
+    const f = q.sub(head), pin = length(vec2(f.x.sub(0.0665), f.y.sub(0.011)));
+    c.assign(vec3(0.66, 0.57, 0.42).mul(mx_noise_float(p.mul(vec3(40, 90, 40))).mul(0.16).add(1))); rough.assign(0.3); coat.assign(0.7);
+    const brass = over(float(0.0026).sub(pin) as unknown as F).mul(step(f.z, -0.05));
+    put(vec3(0.72, 0.5, 0.2), brass); metal.assign(brass);
+    put(ink.mul(1.6), step(0.0805, f.x)); // the hinge and the strap buckle
+  });
+}

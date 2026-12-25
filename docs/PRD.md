@@ -1,0 +1,67 @@
+# PRD: Hokkaido Snow Rush (北海道スノーラッシュ)
+
+Owner: Arief Fitranto. Status: in build, 2026-12-25.
+
+## What it is
+A free browser game that feels like a relaxing winter holiday in Hokkaido with an exciting downhill in the middle. Open the page, ski within ten seconds, stay for "one more run".
+
+## Who plays
+Someone with five minutes and a laptop or phone. No install, no account, no tutorial wall.
+
+## What good looks like
+- A first-time player links carves within 30 seconds and grins at the first big plume.
+- Any paused frame is worth a screenshot.
+- 60 FPS at 1280x720 on an M-series laptop, 30+ on a mid-range phone.
+- No console errors in a five-minute run in any location.
+
+## Requirements
+| # | Requirement | Owner area | How it is checked |
+|---|---|---|---|
+| R1 | Third-person chase camera, tilts in carves | render/camera | screenshot in a turn |
+| R2 | Momentum, carving, drifting, jumping | sim | tests, real key input |
+| R3 | Endless procedural hill | sim | soak tests |
+| R4 | Hazards: trees, rocks, snowbanks, other skiers | sim, forest, skier | tests, screenshots |
+| R5 | Yen coins, aerial tricks (spins, flips, grabs) | sim, props | tests |
+| R6 | Hidden forest shortcuts | sim, props | test, screenshot of a trail mouth |
+| R7 | Avalanche chases | sim, fx, audio | `__game.avalanche()` |
+| R8 | Challenges that unlock skis and outfits | config, state, ui | test, UI walkthrough |
+| R9 | Five distinct locations, Sapporo Teine opens after the other four | config, all render | side-by-side screenshots |
+| R10 | Mount Yōtei on the horizon | sky | screenshot |
+| R11 | Pines and white birches, deep powder | forest, snow | screenshot |
+| R12 | Villages, trail signs, cabins, lanterns | props | screenshot |
+| R13 | Lifts, resort, outdoor onsen with steam | props | screenshot |
+| R14 | Snowfall, morning, sunset and night light, drifting weather and fog | sky | screenshots over time |
+| R15 | Spray, plume, persistent ski tracks | fx, snow | screenshot |
+| R16 | Speed effects | fx, post | screenshot at 100+ km/h |
+| R17 | Animated skier with believable body, outfits show | skier | orbit screenshots |
+| R18 | Physical crash body | sim/ragdoll, skier | orbit screenshots, test |
+| R19 | WASD and arrows, Space, Shift, ESC | game/input | real key presses |
+| R20 | Touch controls | ui | mobile viewport |
+| R21 | Original Japanese-inspired music, ski, wind, village sound, separate volumes | audio | offline render, listen |
+| R22 | Animated main menu over Yōtei | ui, engine | screenshot |
+| R23 | Speed, distance, altitude, score, coins | ui | screenshot |
+| R24 | Shop and customisation | ui, state | buy, equip, reload |
+| R25 | Local leaderboard and records | ui, state | reload |
+| R26 | Photo mode | ui, engine | capture an image |
+| R27 | Japanese and English type | ui | screenshot |
+| R28 | Saves in localStorage, survives bad data | state | test |
+| R29 | 60 FPS: instancing, pooling | all | profile run |
+| R30 | Skier detail: moving cloth, distinct materials, hair, believable falls | skier | `docs/ART.md` skier bar, orbit screenshots |
+| R31 | Detailed moon that lights the scene | sky | `docs/ART.md` moon bar, close-up |
+| R32 | Sun and moon reflection on snow: glare path, sparkle, sheen | snow, sky | `docs/ART.md` light bar, screenshots into the sun |
+| R33 | Lake Tōya below Rusutsu with a sun path on the water | sky | screenshot |
+| R34 | Outfit gacha: R, SR, SSR, pulls of 1 and 10, paid with run coins (ADR 14) | ui, state, skier | `tests/gacha.test.ts`, pull and reload, screenshot per SR and SSR outfit |
+| R35 | Skis, hats, goggles and four costumes change the 3D model (ADR 16) | skier | contact sheet of every item, layer check |
+| R36 | Yuki the mascot: menu, gacha, shop, results, preset dialogue, icons (ADR 15) | ui | screenshots, lines checked against the config |
+| R37 | One metal song for every danger: avalanche, Yeti, bear, snowmen | audio | switching test, by ear |
+| R38 | README in English and Japanese with screenshots of menu, gameplay, shop and gacha | docs | read on GitHub |
+| R39 | Hearts (one more fall, five in hand at most), shields (no falls for 15 seconds, or until the skier leaves the piste) and bolts (a full boost bar), all rare: a find about every 300 m | sim, fx, ui | `tests/rescue.test.ts`, screenshots |
+| R40 | The avalanche throws snowy boulders that land ahead and knock the skier down | sim, fx | `tests/rescue.test.ts`, survival test in `tests/play.test.ts` |
+| R41 | Auto quality is Low below an RTX 4060 or its equal | game | `tests/gpu.test.ts` |
+| R42 | Sapporo Teine's night has no moon: the aurora lights it, and burns on while thundersnow comes and goes with a few gentle flashes | sky, audio | `src/render/sky/timeline.test.ts`, screenshots |
+| R43 | Skiing 500 m on Sapporo Teine earns a pumpkin head | config, skier | `tests/gear.test.ts`, `tests/profile.test.ts` |
+| R44 | With a finish line, boost fills by itself, earned boost counts double, and dangers follow about every 500 m | sim | `tests/race.test.ts` |
+| R45 | Yuki greets by the player's clock, and the pause screen opens How to play | ui | `src/ui/yukiMotion.test.ts`, screenshots |
+
+## Not in scope
+Multiplayer, accounts, online leaderboard, level editor, gamepad.

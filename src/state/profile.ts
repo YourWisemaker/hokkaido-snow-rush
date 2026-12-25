@@ -1,0 +1,145 @@
+import { CHALLENGES } from '../config/challenges';
+import { draw, PITY, POOL, PULL_COST, type PullCount, type Pulled } from '../config/gacha';
+import { DEFAULT_EQUIPPED, forSale, GEAR, gearById, type GearSlot } from '../config/gear';
+import { LOCATION_IDS } from '../config/locations';
+import type { GearLook, LocationId, RunSetup } from '../contracts';
+import { createStore } from '../core/store';
+import { MAX_RIVALS } from '../sim/race';
+import type { RunStats } from '../sim/sim';
+
+const KEY = 'hokkaido-snow-rush/v1';
+export interface RunRecord { name: string; loc: LocationId; score: number; distance: number; topSpeed: number; at: number }
+export interface Settings { music: number; sfx: number; quality: 'auto' | 'low' | 'medium' | 'high'; yuki: boolean }
+export interface Profile {
+  name: string; coins: number; owned: string[]; equipped: Record<GearSlot, string>;
+  challenges: Record<string, { best: number; done: boolean }>; leaderboard: RunRecord[]; settings: Settings; runs: number;
+  setup: RunSetup; // how the next run is played
+  played: LocationId[]; // mountains with a finished run
+  pity: number; // pulls since the last SSR
+}
+const fresh = (): Profile => ({
+  name: 'Skier', coins: 0, owned: Object.values(DEFAULT_EQUIPPED), equipped: { ...DEFAULT_EQUIPPED },
+  challenges: {}, leaderboard: [], settings: { music: 0.6, sfx: 0.8, quality: 'auto', yuki: true }, runs: 0, setup: { finish: false, rivals: 0 }, played: [], pity: 0,
+});
+
+/** Best ten per location, best first. */
+function trim(board: RunRecord[]): RunRecord[] {
+  const seen: Record<string, number> = {};
+  return [...board].sort((a, b) => b.score - a.score).filter((r) => (seen[r.loc] = (seen[r.loc] ?? 0) + 1) <= 10);
+}
+const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e9, Math.max(0, v)) : d);
+const text = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.slice(0, 16) : d);
+
+/** Saved data is untrusted: it may be old, hand edited or truncated. Anything malformed falls back to a default. */
+export function parseProfile(raw: string | null): Profile {
+  const base = fresh();
+  if (!raw) return base;
+  try {
+    const p = JSON.parse(raw) as Partial<Profile>;
+    const vol = (v: unknown, d: number) => Math.min(1, num(v, d));
+    const owned = [...new Set([...base.owned, ...(Array.isArray(p.owned) ? p.owned.filter((id) => gearById(id)) : [])])];
+    const quality = p.settings?.quality;
+    const challenges: Profile['challenges'] = {};
+    for (const c of CHALLENGES) {
+      const got = p.challenges?.[c.id];
+      if (!got) continue;
+      const done = got.done === true;
+      challenges[c.id] = { best: Math.min(c.goal, num(got.best)), done };
+      if (done) for (const g of GEAR) if (g.challenge === c.id && !owned.includes(g.id)) owned.push(g.id);
+    }
+    const leaderboard = (Array.isArray(p.leaderboard) ? p.leaderboard : [])
+      .filter((r) => r && LOCATION_IDS.includes(r.loc) && [r.score, r.distance, r.topSpeed].every(Number.isFinite))
+      .map((r) => ({ name: text(r.name, base.name), loc: r.loc, score: num(r.score), distance: num(r.distance), topSpeed: num(r.topSpeed), at: num(r.at) }));
+    const equipped = { ...base.equipped };
+    for (const slot of Object.keys(equipped) as GearSlot[]) {
+      const id = p.equipped?.[slot];
+      if (id && owned.includes(id) && gearById(id)?.slot === slot) equipped[slot] = id;
+    }
+    return {
+      name: text(p.name, base.name),
+      coins: num(p.coins), owned, equipped, challenges,
+      leaderboard: trim(leaderboard),
+      settings: { music: vol(p.settings?.music, 0.6), sfx: vol(p.settings?.sfx, 0.8), quality: quality === 'low' || quality === 'medium' || quality === 'high' ? quality : 'auto', yuki: p.settings?.yuki !== false },
+      setup: { finish: p.setup?.finish === true, rivals: Math.min(MAX_RIVALS, Math.floor(num(p.setup?.rivals))) },
+      played: LOCATION_IDS.filter((id) => (Array.isArray(p.played) && p.played.includes(id)) || leaderboard.some((r) => r.loc === id)), // older saves only have the board
+      runs: num(p.runs), pity: Math.min(PITY - 1, Math.floor(num(p.pity))),
+    };
+  } catch { return base; }
+}
+const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export const profile = createStore<Profile>(parseProfile(read()));
+profile.subscribe(() => { try { localStorage.setItem(KEY, JSON.stringify(profile.get())); } catch { /* storage blocked: the session still works */ } });
+
+export function buy(id: string): boolean {
+  const g = gearById(id), p = profile.get();
+  if (!g || !forSale(g) || p.owned.includes(id) || p.coins < g.price) return false;
+  profile.set({ coins: p.coins - g.price, owned: [...p.owned, id] });
+  return true;
+}
+/** Every outfit in the gacha is owned: there is nothing left to pay for. */
+export const poolComplete = (p: Profile) => POOL.every((g) => p.owned.includes(g.id));
+/** Pays, draws and saves in one step, so closing the page during the animation loses nothing. Null if it cannot be paid. */
+export function pull(count: PullCount, rand: () => number = Math.random): Pulled[] | null {
+  const p = profile.get(), cost = PULL_COST[count];
+  if (p.coins < cost || poolComplete(p)) return null;
+  const { pulled, pity } = draw(count, p.pity, p.owned, rand);
+  const back = pulled.reduce((sum, x) => sum + x.refund, 0);
+  profile.set({ coins: p.coins - cost + back, pity, owned: [...new Set([...p.owned, ...pulled.map((x) => x.item.id)])] });
+  return pulled;
+}
+export function equip(id: string): boolean {
+  const g = gearById(id), p = profile.get();
+  if (!g || !p.owned.includes(id)) return false;
+  profile.set({ equipped: { ...p.equipped, [g.slot]: id } });
+  return true;
+}
+export function gearLook(p: Profile): GearLook {
+  const c = (s: GearSlot) => gearById(p.equipped[s])!.colors;
+  const outfit = gearById(p.equipped.outfit)!;
+  const [jacket, jacketAccent, pants] = c('outfit'), [skis, skisAccent] = c('skis');
+  return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume,
+    shapes: (['skis', 'hat', 'goggles'] as const).map((s) => gearById(p.equipped[s])!.shape!) };
+}
+export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
+
+/** Challenges this run has just completed. Pays out and unlocks gear at once, so quitting never loses them. */
+export function updateChallenges(stats: RunStats, loc: LocationId): string[] {
+  const p = profile.get();
+  const next = { ...p.challenges };
+  const done: string[] = [];
+  let coins = p.coins, owned = p.owned, changed = false;
+  for (const c of CHALLENGES) {
+    if (c.loc && c.loc !== loc) continue;
+    const value = Math.floor(c.value(stats)), had = next[c.id];
+    if (had?.done || value <= (had?.best ?? 0)) continue;
+    const finished = value >= c.goal;
+    next[c.id] = { best: Math.min(value, c.goal), done: finished };
+    changed = true;
+    if (finished) {
+      done.push(c.id);
+      coins += c.coins;
+      owned = [...owned, ...GEAR.filter((g) => g.challenge === c.id).map((g) => g.id)];
+    }
+  }
+  if (changed) profile.set({ challenges: next, coins, owned });
+  return done;
+}
+const withPlayed = (p: Profile, loc: LocationId) => (p.played.includes(loc) ? p.played : [...p.played, loc]);
+/** Sapporo Teine opens once every other mountain has been skied. */
+export const LOCKED: LocationId = 'teine';
+export const toUnlock = (p: Pick<Profile, 'played'>) => LOCATION_IDS.filter((id) => id !== LOCKED && !p.played.includes(id));
+export const isOpen = (p: Pick<Profile, 'played'>, loc: LocationId) => loc !== LOCKED || toUnlock(p).length === 0;
+/** Banks a finished run. Returns its place on the board for this location, 0 = first. */
+export function recordRun(stats: RunStats, loc: LocationId, at: number): number {
+  const p = profile.get();
+  const rec: RunRecord = { name: p.name, loc, score: Math.round(stats.score), distance: Math.round(stats.distance), topSpeed: Math.round(stats.topSpeed * 3.6), at };
+  const board = [...p.leaderboard, rec].sort((a, b) => b.score - a.score);
+  const place = board.filter((r) => r.loc === loc).indexOf(rec);
+  profile.set({ coins: p.coins + stats.coins, runs: p.runs + 1, played: withPlayed(p, loc), leaderboard: trim(board) });
+  return place;
+}
+/** Banks a race. Its score is not comparable with an endless run, so it stays off the board. */
+export function recordRace(stats: RunStats, loc: LocationId, prize: number): void {
+  const p = profile.get();
+  profile.set({ coins: p.coins + stats.coins + prize, runs: p.runs + 1, played: withPlayed(p, loc) });
+}

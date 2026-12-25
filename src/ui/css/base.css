@@ -1,0 +1,92 @@
+:root{
+  --ink:#0c1b3a; --ink-soft:#46567a; --navy:10,24,54; --deep:#071230; --white:#fff; --frost:#eef5fc; --rule:#c9d8ea;
+  --ice:#8fdcff; --ice-deep:#0b6ca8; --gold:#f5cf73; --gold-deep:#7d5300; --hot:#e3174c; --hot-deep:#b90d3c;
+  --focus:var(--gold); --ease:cubic-bezier(.16,.9,.24,1); --snap:cubic-bezier(.3,1.5,.5,1);
+  --type:'Zen Kaku Gothic New','Hiragino Sans',system-ui,sans-serif;
+  /* Every plate is cut on the same two corners. */
+  --cut:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px);
+  --cut-s:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);
+  --slant:polygon(16px 0,100% 0,calc(100% - 16px) 100%,0 100%);
+  --slant-s:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%);
+  --gem:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  --hex:polygon(50% 0,96% 25%,96% 75%,50% 100%,4% 75%,4% 25%);
+  --dots:radial-gradient(circle,currentColor 1.4px,transparent 1.7px) 0 0/9px 9px;
+  --safe-t:env(safe-area-inset-top,0px); --safe-r:env(safe-area-inset-right,0px); --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px);
+  --pad:clamp(14px,1.9vw,24px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--deep);overflow:hidden;overscroll-behavior:none}
+body{font:400 15px/1.45 var(--type);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+h1,h2,h3{margin:0;font:900 1em/1.1 var(--type)}
+p,ul,dl,dd,figure{margin:0;padding:0}
+ul{list-style:none}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+button,input,a{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
+em,i{font-style:normal}
+b{font-weight:900}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.pointer :focus-visible{outline:none}
+[role=dialog]:focus{outline:none}
+kbd{font:700 11px/1 var(--type);border:1px solid currentColor;padding:4px 7px;opacity:.85}
+@media (pointer:coarse){kbd{display:none}}
+.icon{width:1em;height:1em;flex:none;display:block}
+.num i{display:inline-block;width:.6em;text-align:center}
+.num i.sep{width:.28em}
+
+.scene{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+/* Menus frame the skier: closer on the home screen, up and to the left in the shop, clear of Yuki and the sheet. */
+.scene:is(.show,.aside){transition:transform .7s var(--ease)}
+.scene.show{transform:translate(-10.5vw,-3vh) scale(1.27)}
+.scene.aside{transform:translate(-24.5vw,-14vh) scale(1.3)}
+
+/* Stars, chips and the yen counter */
+.stars{display:inline-flex;gap:2px}
+.stars i{width:13px;height:13px;background:#8494b4;opacity:.5;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)}
+.stars i.on{background:linear-gradient(135deg,#fff3c4,#f3b83a);opacity:1}
+.chip{display:inline-flex;align-items:center;gap:5px;min-height:22px;padding:0 11px;font-size:12px;font-weight:700;white-space:nowrap;background:rgba(var(--navy),.78);color:#fff;clip-path:var(--slant-s)}
+.chip.pay{background:var(--ink);color:var(--gold)}
+.tag{display:inline-flex;align-items:center;gap:6px;background:var(--hot);color:#fff;font-size:12px;font-weight:900;line-height:20px;padding:0 11px;clip-path:var(--slant-s)}
+.yen{position:relative;isolation:isolate;display:flex;align-items:center;gap:9px;height:44px;color:#fff;font-size:19px;font-variant-numeric:tabular-nums}
+.yen .icon{color:var(--gold);font-size:20px}
+.exp,.meter,.bar{display:block;height:6px;background:rgba(143,220,255,.28);overflow:hidden;position:relative}
+.exp>i,.meter>i{display:block;height:100%;background:linear-gradient(90deg,var(--ice),#fff);transform-origin:left;animation:grow .8s .25s var(--ease) backwards}
+@keyframes grow{from{transform:scaleX(0)}}
+.lv{position:relative;display:grid;place-content:center;text-align:center;width:58px;height:62px;flex:none;color:var(--ink);line-height:1}
+.lv::before,.lv::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,#fff0bd,#e0a432);clip-path:var(--hex)}
+.lv::after{inset:3px;background:linear-gradient(160deg,#fff,#cfe8fb)}
+.lv small{font-size:11px;font-weight:700}
+.lv b{font-size:23px}
+
+/* The hot button */
+.cta{position:relative;isolation:isolate;display:flex;align-items:center;gap:14px;min-height:64px;padding:0 26px 0 32px;color:#fff;text-decoration:none;transition:transform .16s var(--snap)}
+.cta-bg{position:absolute;inset:0;z-index:-1;overflow:hidden;clip-path:var(--slant);background:var(--dots),linear-gradient(100deg,var(--hot-deep),var(--hot) 60%);background-blend-mode:normal;color:rgba(255,255,255,.09)}
+.cta-bg::after{content:'';position:absolute;inset:4px 9px;border:1px solid rgba(255,255,255,.6);border-width:1px 0}
+.cta-bg i{position:absolute;inset:-20% auto -20% 0;width:60px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-100px) skewX(-18deg);animation:shine 3.6s 1.4s ease-in-out infinite}
+@keyframes shine{0%{transform:translateX(-100px) skewX(-18deg)}28%,100%{transform:translateX(620px) skewX(-18deg)}}
+.cta-text{display:flex;flex-direction:column;margin:-3px auto 0 0;line-height:1.1}
+.cta-text b{font-size:25px;letter-spacing:.01em;transform:skewX(-8deg);transform-origin:left bottom;white-space:nowrap}
+.cta-text span{font-size:12px;font-weight:700}
+.cta>.icon{font-size:20px}
+/* The focus ring follows the slant */
+.cta:focus-visible{outline:none}
+:root:not(.pointer) .cta:focus-visible::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--focus);clip-path:var(--slant)}
+:root:not(.pointer) .cta:focus-visible .cta-bg{inset:4px 5px}
+.cta:hover{transform:translateX(5px)}
+.cta:active{transform:scale(.96)}
+.cta.alt .cta-bg{background:linear-gradient(100deg,#0a5b90,var(--ice-deep))}
+.cta.off{color:var(--ink-soft);cursor:default;transform:none}
+.cta.off .cta-bg{background:#d5e0ee}
+.cta.off :is(.cta-bg i,.icon){display:none}
+.quiet{min-height:44px;padding:0 18px;font-size:14px;font-weight:700;white-space:nowrap;border-bottom:2px solid currentColor;transition:transform .16s var(--snap)}
+.quiet:active{transform:scale(.95)}
+
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes from-l{from{opacity:0;transform:translateX(-34px)}}
+@keyframes from-r{from{opacity:0;transform:translateX(34px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes slam{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.94)}}
+@keyframes sweep{from{transform:translateX(-112%)}}

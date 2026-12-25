@@ -1,0 +1,117 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { LocationId } from '../contracts';
+import { useStore } from '../core/store';
+import { createGame, type GameHandle } from '../game/engine';
+import { game } from '../state/game';
+import { isOpen, profile } from '../state/profile';
+import { Hud } from './Hud';
+import { Menu } from './Menu';
+import { Panel, type PanelId } from './Panels';
+import { Photo } from './Photo';
+import { Pause, Results } from './Screens';
+import { Boot, Title, Wipe, type Cover } from './Title';
+import { Touch } from './Touch';
+import { isCalm, ui } from './meta';
+import { useCoarse, useKey } from './parts';
+
+/** How the camera films the skier. In the shop they share the space with Yuki, so they are smaller, and smaller still above an upright phone's sheet. */
+const CLOSE = { dist: 5.2, fov: 32 };
+const shopCam = () => (matchMedia('(max-aspect-ratio:4/5)').matches ? { dist: 8, fov: 63 } : matchMedia('(max-height:500px)').matches ? CLOSE : { dist: 6.5, fov: 43 });
+
+const doneIds = () => new Set(Object.entries(profile.get().challenges).filter(([, c]) => c.done).map(([id]) => id));
+
+export function App() {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [handle, setHandle] = useState<GameHandle | null>(null);
+  const [broken, setBroken] = useState(false);
+  const [titled, setTitled] = useState(false); // the title screen shows once per visit
+  const [panel, setPanel] = useState<PanelId | null>(null);
+  const [picked, setPicked] = useState<LocationId>(game.get().loc);
+  const [cover, setCover] = useState<Cover | null>(null);
+  const before = useRef(doneIds());
+  const photoFromHome = useRef(false);
+  const opening = useRef<PanelId | null>(null); // a panel to open once the next screen is up
+  const screen = useStore(game, (s) => s.screen);
+  const ready = useStore(game, (s) => s.ready);
+  const failed = useStore(game, (s) => s.failed) || broken;
+  const calm = useStore(ui, (s) => s.calm);
+  const coarse = useCoarse();
+
+  useEffect(() => {
+    let h: GameHandle | undefined, timer = 0;
+    // createGame blocks while it builds the world, so let the loading screen paint first.
+    const raf = requestAnimationFrame(() => {
+      timer = window.setTimeout(() => {
+        try { h = createGame(canvas.current!); setHandle(h); }
+        catch (e) { console.warn('Could not start the game', e); setBroken(true); }
+      }, 30);
+    });
+    const noZoom = (e: Event) => e.preventDefault(); // iOS ignores the viewport limit for pinch
+    document.addEventListener('gesturestart', noZoom);
+    return () => { cancelAnimationFrame(raf); clearTimeout(timer); h?.dispose(); document.removeEventListener('gesturestart', noZoom); };
+  }, []);
+
+  const api = ready ? handle?.api : undefined;
+  useLayoutEffect(() => {
+    setPanel(opening.current);
+    opening.current = null;
+    if (screen !== 'menu') setTitled(true);
+    // Photo mode only exists inside a run, so home opens one and leaves it again on the way out.
+    if (screen === 'paused' && photoFromHome.current) api?.toMenu();
+    if (screen !== 'photo') photoFromHome.current = false;
+    // A focused button would fire again on Space during the run.
+    if (screen === 'playing') (document.activeElement as HTMLElement | null)?.blur();
+  }, [screen, api]);
+  // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.
+  useLayoutEffect(() => { dispatchEvent(new Event('resize')); }, [screen === 'menu']);
+  useEffect(() => { document.documentElement.classList.toggle('calm', calm); }, [calm]);
+  // Screens move the focus themselves, and the browser would ring that button even for a mouse. Only a key brings the ring back.
+  useEffect(() => {
+    const mark = (e: Event) => document.documentElement.classList.toggle('pointer', e.type === 'pointerdown');
+    addEventListener('pointerdown', mark, true); addEventListener('keydown', mark, true);
+    return () => { removeEventListener('pointerdown', mark, true); removeEventListener('keydown', mark, true); };
+  }, []);
+  // Holding Enter must not press the button on the next screen.
+  useKey((e) => { if (e.key === 'Enter' && (e.repeat || cover)) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+  /** Building a world blocks for a moment: hide it behind a wipe. */
+  const under = (go: () => void, loc?: LocationId) => { if (cover) return; if (isCalm()) go(); else setCover({ go, loc }); };
+  const begin = (run: () => void, loc: LocationId) => under(() => { before.current = doneIds(); run(); }, loc);
+  const photo = () => under(() => { api!.start(picked, { finish: false, rivals: 0 }); api!.pause(); api!.enterPhoto(); photoFromHome.current = true; }, picked);
+  // The picker shows pictures. The mountain itself is built once, on the way out.
+  const close = () => {
+    if (!isOpen(profile.get(), picked)) { setPicked(game.get().loc); setPanel(null); return; }
+    if (screen === 'menu' && picked !== game.get().loc) under(() => { api!.preview(picked); setPanel(null); }, picked);
+    else setPanel(null);
+  };
+  // The engine shows the gear on the skier without saving it and films them with the photo camera, which turns slowly here.
+  const turn = useRef(0);
+  const tryOn = useCallback((id?: string) => {
+    cancelAnimationFrame(turn.current);
+    api?.tryOn(id);
+    if (!id || !handle) return;
+    const from = performance.now(), calm = isCalm();
+    handle.rig.photo = { yaw: 2.5, pitch: 0.1, ...(panel === 'shop' ? shopCam() : CLOSE) };
+    const spin = (now: number) => { handle.rig.photo.yaw = 2.5 + (now - from) / 2600; turn.current = requestAnimationFrame(spin); };
+    if (!calm) turn.current = requestAnimationFrame(spin);
+  }, [api, handle, panel]);
+  const home = screen === 'menu' && titled;
+  const pose = screen !== 'menu' ? '' : ' menu' + (!home ? '' : panel === 'shop' ? ' aside' : panel ? '' : ' show');
+  return (
+    <>
+      <canvas ref={canvas} className={`scene${pose}`} aria-label="Ski slope" />
+      {!api && <Boot failed={failed} />}
+      {api && screen === 'menu' && !titled && <Title onDone={() => under(() => setTitled(true))} />}
+      {api && home && <Menu picked={picked} onStart={() => begin(() => api.start(picked), picked)} onPhoto={photo} panel={panel} onPanel={setPanel} />}
+      {api && screen === 'playing' && <Hud coarse={coarse} onPause={api.pause} />}
+      {api && screen === 'playing' && coarse && <Touch input={api.touch} />}
+      {api && screen === 'paused' && <Pause api={api} panel={panel} onPanel={setPanel} onRestart={() => begin(api.restart, game.get().loc)} />}
+      {api && screen === 'over' && <Results api={api} onGacha={() => under(() => { opening.current = 'gacha'; api.toMenu(); })} before={before.current} onRetry={() => begin(api.restart, game.get().loc)} />}
+      {api && handle && screen === 'photo' && <Photo handle={handle} />}
+      {panel && (home || screen === 'paused') && (
+        <Panel key={panel} id={panel} inRun={screen === 'paused'} picked={picked} onPick={setPicked} onStart={() => begin(() => api!.start(picked), picked)} onGo={setPanel} onTry={tryOn} onClose={close} />
+      )}
+      {cover && <Wipe cover={cover} onDone={() => setCover(null)} />}
+    </>
+  );
+}

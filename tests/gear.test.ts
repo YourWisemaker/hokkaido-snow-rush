@@ -1,0 +1,26 @@
+import { expect, it } from 'vitest';
+import { GEAR } from '../src/config/gear';
+import { dress, hasShape } from '../src/render/skier/gear';
+import { LODS } from '../src/render/skier/model';
+import { PUMPKIN } from '../src/render/skier/pumpkin';
+
+const items = GEAR.filter((g) => g.slot !== 'outfit');
+it.each(items)('$id has a 3D shape of its own', ({ shape }) => {
+  expect(shape && hasShape(shape)).toBeTruthy();
+  expect(items.filter((g) => g.shape === shape)).toHaveLength(1);
+});
+it('the heaviest kit stays inside the 60k triangle budget', () => {
+  const size = (lod: number) => dress(LODS[lod], lod, ['race', 'fox', 'retro']).index!.count / 3;
+  expect(size(0)).toBeLessThan(60_000);
+  expect(size(1)).toBeLessThan(size(0) / 4);
+});
+
+it('the pumpkin covers the head and whatever goggles are on it', () => {
+  for (const goggles of ['classic', 'mirror', 'retro'] as const) {
+    const g = dress(LODS[0], 0, ['allround', 'pumpkin', goggles]), p = g.getAttribute('position'), part = g.getAttribute('aMeta').array;
+    for (const i of g.index!.array) {
+      if (![5, 6, 9, 10, 48, 49].includes(part[i * 4]) || p.getY(i) < 1.6) continue; // skin, hair and goggles, above the scarf
+      expect(Math.hypot((p.getX(i) - PUMPKIN.x) / PUMPKIN.rx, (p.getY(i) - PUMPKIN.y) / PUMPKIN.ry, (p.getZ(i) - PUMPKIN.z) / PUMPKIN.rz)).toBeLessThan(0.89);
+    }
+  }
+});

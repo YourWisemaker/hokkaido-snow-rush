@@ -1,0 +1,192 @@
+/* Yuki and her speech bubble. Places differ in where she stands, set by .yuki-<place>.
+   The rule: she stands in a corner, on the bottom edge of the screen or behind the solid top edge of a panel, with her hair at the side edge.
+   --w is her size and --ar the shape of her frame: .7 shows her down to the hips, .8 to the waist.
+   Without room for that she is a framed portrait. */
+.yuki{--w:170px;--ar:.7;--z:1;--focus:var(--gold);color:var(--ink);pointer-events:none}
+.waiting .bubble,.waiting .yuki-snow{visibility:hidden}
+.yuki-art,.bubble,.yuki .ask-btn{pointer-events:auto}
+.yuki-tap{display:flex;align-items:flex-end;text-align:left}
+.yuki-art,.bubble{animation:rise .5s .2s var(--ease) backwards}
+.yuki-art{position:relative;flex:none;width:var(--w);aspect-ratio:var(--ar);margin-left:calc(var(--w)*-.03)}
+.yuki-stage{position:absolute;inset:0}
+.yuki-stage canvas{display:block;width:100%;height:100%}
+.yuki-snow .crystal{position:absolute;width:16%;height:16%;color:#fff;opacity:.9;animation:drift 7s ease-in-out infinite}
+.yuki-snow .crystal:nth-child(1){left:2%;top:18%}
+.yuki-snow .crystal:nth-child(2){right:0;top:6%;width:11%;height:11%;animation-delay:-2s}
+.yuki-snow .crystal:nth-child(3){right:3%;top:52%;animation-delay:-4s}
+.yuki-snow .crystal:nth-child(4){left:5%;top:60%;width:10%;height:10%;animation-delay:-5.5s}
+@keyframes drift{50%{transform:translate(8px,16px) rotate(90deg)}}
+.bubble,.yuki .ask-btn{zoom:var(--z)}
+.bubble{position:relative;isolation:isolate;display:block;align-self:flex-end;width:300px;padding:20px 22px 14px 26px;filter:drop-shadow(0 0 1px rgb(var(--navy))) drop-shadow(0 4px 9px rgba(var(--navy),.45))} /* outlined: it often lies on snow */
+.bubble::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ice-deep) 5px,transparent 5px),var(--dots),linear-gradient(120deg,#fff,#e3effb);background-position:10px 0,0 0,0 0;color:rgba(11,108,168,.08);clip-path:polygon(10px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,10px 100%,10px 74%,0 66%,10px 58%)}
+.bubble em{position:absolute;left:20px;top:-10px;padding:1px 14px;font-size:13px;font-weight:900;color:#fff;background:var(--ice-deep);clip-path:var(--slant-s)}
+.bubble em i{margin-left:6px;font-size:11px}
+.bubble-en{display:block;font-size:15px;font-weight:700;line-height:1.35}
+.untyped{visibility:hidden}
+.bubble-jp{display:block;margin-top:5px;font-size:12px;line-height:1.4;color:var(--ink-soft)}
+
+/* Home: bottom left, half the screen high. Her words are level with her face, --at is where her hair ends there. */
+.yuki-home{position:absolute;left:var(--safe-l);bottom:0;--w:38vh;--at:calc(var(--w)*.93/var(--z))}
+.yuki-home .bubble{width:264px;margin:0 0 calc(var(--w)*.96/var(--z)) calc(var(--at) - var(--w)*.97/var(--z))}
+.ask-btn{position:absolute;isolation:isolate;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 24px;font-size:14px;font-weight:900;color:#fff;white-space:nowrap}
+.yuki-home .ask-btn{left:calc(var(--at) + 6px);bottom:calc(var(--w)*.96/var(--z) - 52px)}
+.yuki-help .ask-btn{left:calc(var(--w)*.95);bottom:calc(var(--w)*.85 - 52px)}
+.yuki-home.alone .ask-btn,.yuki-help.alone .ask-btn{left:calc(var(--pad) + var(--safe-l));bottom:calc(20px + var(--safe-b))}
+.ask-btn::before{content:'';position:absolute;inset:3px 0;z-index:-1;background:linear-gradient(90deg,var(--ice) 4px,rgba(var(--navy),.88) 4px);clip-path:var(--slant-s)}
+.ask-btn:hover::before{background:var(--ice-deep)}
+.ask-btn span{font-size:11px}
+
+/* Pause: bottom right, so she faces the menu. Her words are mirrored to point at her. */
+.yuki-pause{position:fixed;right:var(--safe-r);bottom:0;--w:40vh}
+.yuki-pause .yuki-tap{flex-direction:row-reverse}
+.yuki-pause .yuki-art{margin:0 calc(var(--w)*-.03) 0 0}
+.yuki-pause .bubble{width:250px;margin:0 calc(var(--w)*-.05/var(--z)) calc(var(--w)*.8/var(--z)) 0}
+:is(.yuki-pause,.buddy) .bubble{padding:18px 26px 13px 20px}
+:is(.yuki-pause,.buddy) .bubble::before{transform:scaleX(-1)}
+
+/* Gacha: bottom left, in the first column, words above her head */
+.yuki-gacha{position:fixed;z-index:1;left:var(--safe-l);bottom:0;--w:min(38vh,20vw)}
+.yuki-gacha .yuki-tap{flex-direction:column;align-items:flex-start}
+.yuki-gacha .bubble{order:-1;align-self:auto;width:min(250px,19vw);margin:0 0 -4px calc(var(--pad)*.6);padding:18px 16px 22px 18px}
+.yuki-gacha .bubble::before{clip-path:polygon(8px 0,100% 0,100% calc(100% - 18px),calc(100% - 8px) calc(100% - 10px),54% calc(100% - 10px),48% 100%,42% calc(100% - 10px),0 calc(100% - 10px),0 8px);background-position:0 0}
+/* A single pull: bottom left */
+.yuki-pull{position:absolute;z-index:2;left:var(--safe-l);bottom:0;--w:min(36vh,24vw)}
+.yuki-pull .bubble{width:min(205px,16vw);margin:0 0 calc(var(--w)*.85/var(--z)) calc(var(--w)*.06/var(--z))}
+
+/* Shop: bottom left of the preview, below the skier */
+.yuki-shop{position:fixed;z-index:1;left:var(--safe-l);bottom:0;--w:min(28vh,17vw)}
+.yuki-shop .yuki-art,.yuki-shop .bubble{animation-delay:.45s} /* until the sheet has settled its animation moves her too */
+.yuki-shop .bubble{width:min(230px,17.6vw);margin:0 0 calc(var(--w)*.6) calc(var(--w)*.05);padding:18px 14px 12px 24px}
+.yuki-shop .bubble-en{font-size:14px}
+
+/* Results: bottom left, below the rank */
+.yuki-results{position:absolute;left:var(--safe-l);bottom:0;text-align:left;--w:min(30vh,20vw)}
+.yuki-results .yuki-art{animation-delay:.55s} /* upright she stands behind the slip, which slides in first */
+.yuki-results .bubble{width:min(230px,18vw);margin:0 0 calc(var(--w)*.7/var(--z)) calc(var(--w)*.06/var(--z));padding:17px 16px 11px 24px}
+.yuki-results .bubble-en{font-size:14px}
+.rank:has(.yuki){padding-bottom:calc(min(30vh,20vw)*1.4)}
+.rank:has(.yuki)>b{font-size:min(14vw,27vh)}
+.rank:has(.yuki)>.crystal{width:min(24vw,44vh);height:min(24vw,44vh);top:calc((100% - min(30vh,20vw)*1.4)/2 - 16px - min(12vw,22vh))}
+.rank .yuki .crystal{position:absolute;z-index:auto;color:#fff}
+
+/* How to play and Ask Yuki: bottom left, with the space beside the sheet to herself */
+.yuki-help,.yuki-ask{--free:max(46vw,100vw - 640px);position:fixed;z-index:1;left:var(--safe-l);bottom:0}
+.yuki-help{--w:min(38vh,var(--free)*.55)}
+.yuki-ask{--w:min(44vh,var(--free)*.52)}
+:is(.yuki-help,.yuki-ask) :is(.yuki-art,.bubble){animation-delay:.45s}
+:is(.yuki-help,.yuki-ask) .bubble{width:min(300px,var(--free) - var(--w)*1.03 - 8px);margin:0 0 calc(var(--w)*.6) calc(var(--w)*.06)}
+.yuki-help .bubble{margin:0 0 calc(var(--w)*.85) calc(var(--w)*-.06)}
+.asks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.asks button{position:relative;isolation:isolate;width:100%;min-height:54px;padding:6px 20px;font-size:15px;font-weight:900;line-height:1.2;transition:transform .16s var(--snap)}
+.asks button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ice-deep) 4px,#fff 4px);clip-path:var(--cut-s)}
+.asks button:hover{transform:translateX(5px)}
+.asks [aria-pressed=true]::before{background:var(--ink)}
+.asks [aria-pressed=true]{color:#fff}
+.asks span{display:block;font-size:11px;font-weight:700}
+
+/* Wide enough for her, too narrow for words beside her */
+@media (max-aspect-ratio:3/2){
+  .yuki-home .bubble{width:min(215px,20vw)}
+  .yuki-pull .yuki-tap{flex-direction:column;align-items:flex-start}
+  .yuki-pull .bubble{order:-1;align-self:auto;width:min(230px,26vw);margin:0 0 6px 12px}
+}
+/* The sheets zoom their contents by 1.3 here, so sizes taken from the screen are divided by it */
+@media (min-width:1700px) and (min-height:950px){
+  .yuki-pull,.yuki-results,.yuki-pause{--z:1.3}.yuki-home{--z:1.5}
+  .gacha{grid-template-columns:15vw minmax(0,1fr) minmax(360px,31%)}
+  .yuki-gacha{--w:calc(min(38vh,20vw)/1.3)}.yuki-gacha .bubble{width:min(250px,14.6vw)}
+  .yuki-shop{--w:calc(min(28vh,17vw)/1.3)}.yuki-shop .bubble{width:min(230px,14vw)}
+  .yuki-help,.yuki-ask{--free:calc(44vw/1.3)}
+  .yuki-help{--w:calc(38vh/1.3)}.yuki-ask{--w:calc(44vh/1.3)}
+}
+@media (max-height:500px){
+  .bubble-jp{display:none}
+  .bubble{padding:15px 16px 10px 21px}
+  .bubble-en{font-size:12px}
+  .yuki-home{--w:calc(74vh - 172px)}
+  .yuki-home .bubble{width:min(230px,100vw - 450px);margin-bottom:calc(var(--w)*.5)}
+  .yuki-home .ask-btn{bottom:calc(var(--w)*.5 - 48px);padding:0 16px;font-size:12px}
+  .yuki-pull{--w:34vh}
+  .yuki-pause{--w:36vh}
+  .yuki-pause .yuki-tap{flex-direction:column;align-items:flex-end}
+  .yuki-pause .bubble{order:-1;align-self:auto;width:min(200px,24vw);margin:0 8px 0 0;padding:14px 14px 9px}.yuki-pause .bubble::before{clip-path:var(--cut-s);background-position:0 0}
+  .yuki-pull .yuki-tap{flex-direction:column;align-items:flex-start}
+  .yuki-pull .bubble{order:-1;align-self:auto;width:160px;margin:0 0 0 8px}
+  :is(.yuki-pull,.yuki-shop,.yuki-help,.yuki-ask) .bubble::before{clip-path:var(--cut-s);background-position:0 0}
+  .yuki-help,.yuki-ask{--free:max(32vw,100vw - 560px);--w:min(42vh,var(--free)*.7)}
+  :is(.yuki-help,.yuki-ask) .yuki-tap{flex-direction:column;align-items:flex-start}
+  :is(.yuki-help,.yuki-ask) .bubble{order:-1;align-self:auto;width:calc(var(--free) - 18px);margin:0 0 -6px 8px}
+  .yuki-ask .bubble-en{font-size:13px}
+  .yuki-help .ask-btn{bottom:calc(8px + var(--safe-b));padding:0 14px;font-size:12px}.yuki-help .ask-btn span{display:none}
+  .rank:has(.yuki){padding-bottom:84px}
+  .rank:has(.yuki)>b{font-size:min(20vw,38vh)}
+  .rank:has(.yuki)>.crystal{width:min(31vw,58vh);height:min(31vw,58vh);top:calc(50% - 42px - min(17vw,32vh))}
+}
+@media (max-aspect-ratio:4/5){
+  .bubble-jp{display:none}
+  .bubble{padding:16px 14px 11px 21px}
+  .bubble-en{font-size:13px}
+  /* Behind the top edge of the destination card: 14 + 78 + 12 + 74 px (the mode picker) and the card, as in .depart */
+  .yuki-home{--w:46vw;right:calc(10px + var(--safe-r));bottom:calc(176px + min(160px,21vh) + var(--safe-b))}
+  .yuki-home .bubble{flex:1;width:auto;margin:0 0 calc(var(--w)*1.02) calc(var(--w)*.05)}
+  .yuki-home .ask-btn{left:auto;right:0;bottom:calc(var(--w)*1.02 - 50px);padding:0 18px;font-size:12px}.yuki-home .ask-btn span{display:none}
+  .yuki-home.alone .ask-btn{left:14px;right:auto;bottom:8px}
+  .pause-box:has(.yuki){margin-top:4vh}
+  .yuki-pause{--w:min(38vw,19vh)}.yuki-pause .bubble{width:44vw;margin-bottom:calc(var(--w)*.5);padding:14px 21px 10px 14px}
+  .yuki-pull{--w:26vw;right:14px}
+  .yuki-pull .yuki-tap{width:100%;flex-direction:row;align-items:flex-end}
+  .yuki-pull .bubble{order:0;flex:1;width:auto;margin:0 0 34px -6px}
+  /* Behind the top edge of the sheet: she is part of it, one layer below its background */
+  .yuki-shop,.yuki-help,.yuki-ask{--free:100vw;--ar:.8;z-index:-2;bottom:calc(66vh - 2px)}
+  .yuki-shop{--w:15.5vh;bottom:calc(78vh - 2px)}
+  .yuki-shop .bubble{width:38vw;margin:0 0 6vh 4px;padding:14px 10px 9px 22px}
+  .yuki-shop .bubble-en{font-size:12px}
+  .yuki-help,.yuki-ask{--w:min(24vh,44vw)}
+  :is(.yuki-help,.yuki-ask) .bubble{margin-bottom:calc(var(--w)*.3)}
+  .yuki-help .bubble{margin-bottom:calc(var(--w)*.6)}
+  .yuki-help .ask-btn{bottom:calc(var(--w)*.6 - 50px)}.yuki-help.alone .ask-btn{bottom:14px}
+  .asks{grid-template-columns:1fr}
+  /* Behind the top edge of the slip */
+  .rank:has(.yuki){padding:0 0 0 62%}
+  .rank:has(.yuki)>b{font-size:14vh}
+  .rank:has(.yuki)>.crystal{width:24vh;height:24vh;top:-2vh}
+  .rank:has(.yuki)>p{font-size:15px}
+  .yuki-results{--ar:.8;--w:min(16vh,32vw);bottom:calc(6px - 2vh)}
+  .yuki-results .bubble{width:33vw;margin:0 0 5vh 2px;padding:14px 10px 9px 20px}.yuki-results .bubble-en{font-size:12px}
+}
+@media (max-aspect-ratio:4/5) and (max-height:740px){
+  .yuki-pause{--w:24vw}.yuki-pause .bubble{width:46vw;margin-bottom:8px;padding:12px 18px 7px 12px}.yuki-pause .bubble-en{font-size:12px}
+  .yuki-home{--w:38vw}.yuki-home .bubble{margin-bottom:calc(var(--w)*.6)}.yuki-home .ask-btn{display:none} /* How to play has the same button */
+}
+/* The smallest phones: her longest answer still fits, and a won outfit stays in full view */
+@media (max-aspect-ratio:4/5) and (max-height:740px){
+  .yuki-ask{--w:34vw}.yuki-ask .bubble{margin-bottom:12px}.yuki-ask .bubble-en{font-size:12px}
+  .playback:has(.yuki-pull) .playback-in{padding-bottom:112px}.playback:has(.yuki-pull) .reveal-card{width:30vh}
+}
+@media (max-height:500px) and (max-width:760px){
+  .yuki-ask .bubble-en{font-size:11px}
+  .playback:has(.yuki-pull) .one{transform:translateX(74px)}
+  .sheet-shop .sheet-head h2 span{display:none}
+}
+/* No room to stand: a framed portrait */
+@media (max-height:500px){
+  .yuki-shop{--w:42px;left:calc(50vw + var(--safe-l));bottom:auto;top:calc(6px + var(--safe-t))}
+  .yuki-shop .bubble{align-self:center;width:calc(33vw - 74px);margin:0;padding:5px 12px 5px 14px}.yuki-shop .bubble em{display:none}
+  .yuki-shop .bubble-en{font-size:11px;line-height:1.25}
+  .yuki-results{--w:62px;left:calc(14px + var(--safe-l));bottom:calc(14px + var(--safe-b))}
+  .yuki-results .bubble{width:23vw;margin:0 0 0 2px;padding:15px 14px 10px 21px}.yuki-results .bubble-en{font-size:11px}
+  :is(.yuki-shop,.yuki-results) .yuki-art{aspect-ratio:1;margin:0;overflow:hidden;clip-path:var(--cut-s);background:linear-gradient(0deg,var(--gold) 3px,transparent 3px),linear-gradient(160deg,#e3f4ff,#5b9ade)}
+  :is(.yuki-shop,.yuki-results) .yuki-stage{inset:-9% auto auto -42.5%;width:185%;height:calc(109% - 3px)}
+  :is(.yuki-shop,.yuki-results) .yuki-snow{display:none}
+}
+@media (max-width:1150px),(max-height:500px){
+  .yuki-gacha{--w:84px;position:static;grid-area:yuki;order:-3}
+  .yuki-gacha .yuki-tap{width:100%;flex-direction:row;align-items:center}
+  .yuki-gacha .bubble{order:0;flex:1;width:auto;margin:0 0 0 8px;padding:18px 16px 12px 24px}
+  .yuki-gacha .bubble::before{clip-path:polygon(10px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,10px 100%,10px 64%,0 56%,10px 48%);background-position:10px 0,0 0,0 0}
+  .yuki-gacha .bubble-en{font-size:13px}
+  .yuki-gacha .yuki-art{aspect-ratio:1;margin:0;overflow:hidden;clip-path:var(--cut-s);background:linear-gradient(0deg,var(--gold) 3px,transparent 3px),linear-gradient(160deg,#e3f4ff,#5b9ade)}
+  .yuki-gacha .yuki-stage{inset:-9% auto auto -42.5%;width:185%;height:calc(109% - 3px)}
+  .yuki-gacha .yuki-snow{display:none}
+}
+@media (max-height:500px){.yuki-gacha{--w:62px}.yuki-gacha .bubble-en{font-size:12px}}
