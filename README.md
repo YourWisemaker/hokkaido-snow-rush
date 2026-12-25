@@ -7,6 +7,11 @@
 A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, no account, no backend.
 
 <p align="center">
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="Play the trailer" width="98%"></a><br>
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ Watch the 45 second trailer with sound</a>
+</p>
+
+<p align="center">
   <img src="docs/images/menu.jpg" alt="Main menu with Yuki" width="49%">
   <img src="docs/images/teine.jpg" alt="Aurora and lightning over Sapporo Teine" width="49%">
   <img src="docs/images/yeti.jpg" alt="A Yeti on skis to overtake" width="49%">

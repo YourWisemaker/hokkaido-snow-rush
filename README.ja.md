@@ -7,6 +7,11 @@
 ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールもアカウント登録も不要で、サーバーも使いません。
 
 <p align="center">
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 45秒のトレーラーを見る(音声あり)</a>
+</p>
+
+<p align="center">
   <img src="docs/images/menu.jpg" alt="ユキがいるメインメニュー" width="49%">
   <img src="docs/images/teine.jpg" alt="サッポロテイネの空に広がるオーロラと雷" width="49%">
   <img src="docs/images/yeti.jpg" alt="スキーで現れるイエティとの勝負" width="49%">
