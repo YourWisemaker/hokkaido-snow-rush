@@ -92,6 +92,8 @@ npm run build    # output in dist/
 
 Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The game rules live in `src/sim/` and know nothing about rendering, so they can be tested without a browser. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
 
+Yuki's voice in the trailer: [VOICEVOX](https://voicevox.hiroshiba.jp/):冥鳴ひまり.
+
 - Scope: `docs/PRD.md`
 - Decisions and why: `docs/adr/`
 - Working rules for people and coding agents: `AGENTS.md`
