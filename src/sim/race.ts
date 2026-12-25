@@ -10,8 +10,8 @@ export const CRASH_SECONDS = 2.8;
 export const EDGE = 1; // m the other skiers keep from the edge of the piste
 const STRETCH = 150, SLIP = 0.06; // metres between chances to fall, and how likely each is for somebody of skill 1
 const REST_AFTER = 6; // seconds until a body lies still
-/** Yen for finishing, by how many rivals were beaten: last of six earns the first, a win over five the last. Two kilometres of coins are worth about 6,700. */
-export const PRIZE = [500, 1200, 2200, 3500, 5500, 9000];
+/** Yen for finishing, by how many rivals were beaten: last of six earns the first, a win over five the last, which is one gacha pull. Two kilometres of coins are worth about 6,700. */
+export const PRIZE = [2000, 4000, 8000, 13000, 20000, 30000];
 const LENGTH = 2000;
 const NAMES = ['Haru', 'Mio', 'Sota', 'Rin', 'Kaito'];
 

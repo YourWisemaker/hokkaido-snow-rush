@@ -6,7 +6,7 @@
 - Two separate choices before a run: Unlimited or Finish line, and 0 to 5 computer rivals.
 - Rivals have three hearts like the player. They catch an edge now and then, the weaker ones more often, get up twice, and are out after the third fall. While skiing they never leave the piste.
 - Rivals take coins, hearts, shields and boosts, first come first served. They reach half as far for coins and leave most finds alone, or nothing is left for the player. The bear, oni, avalanche and snowmen are shared: his charges at a rival come on top of the three at the player, so a reward is never won by somebody else's dodge. The Yeti and Yuki-onna race one person at a time, because one figure on screen is what the triangle budget allows.
-- Unlimited pays coins and counts for the records. A race has no coins and stays off the score board; its times have a board of their own. It pays by rivals beaten: ¥500, 1,200, 2,200, 3,500, 5,500, 9,000. Giving up, or running out of falls, pays nothing.
+- Unlimited pays coins and counts for the records. A race has no coins and stays off the score board; its times have a board of their own. It pays by rivals beaten: ¥2,000, 4,000, 8,000, 13,000, 20,000, 30,000, so a full win buys one gacha pull. Giving up, or running out of falls, pays nothing.
 - Dangers come one at a time and take turns, so each is as likely as the next: avalanche, Yeti, snowmen and bear on every map, and the Yuki-onna on Teine. Every 1,500 to 2,500 m in Unlimited, every 450 to 600 m in a race, none in the last 350 m.
 - In a race boost fills by itself in 25 seconds and earned boost counts double, because there are no coins to fill it.
 - A heart, shield or boost lies on the usual line about every 300 m. A shield lasts 15 seconds and ends off the piste.

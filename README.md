@@ -42,7 +42,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
-- **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥500 to ¥9,000. Boost fills by itself, and dangers come more often.
+- **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
 
