@@ -1,8 +1,8 @@
 import type { AvalancheState, ChunkContent, GameEvents, InputState, LocationDef, NpcState, Obstacle, RunSetup, SkierState, SnowBlock } from '../contracts';
 import { Emitter } from '../core/events';
 import { clamp, hash, lerp } from '../core/math';
-import { clear, glide } from './npc';
-import { finishLine, lineUp, PRIZE, ranked, rivalPace, type Standing } from './race';
+import { clear, glide, LAG } from './npc';
+import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
 import { Terrain } from './terrain';
@@ -15,13 +15,11 @@ const MAGNET = 8; // m, how far a flying skier pulls coins from
 export const DT = 1 / 120;
 export const CHUNKS_AHEAD = 16;
 export const CHUNKS_BEHIND = 2;
-export const MAX_FALLS = 3;
 const MOST_LEFT = 5; // falls in hand, however many hearts were found
 const PACK = 480; // m with snowmen on them once they turn up
 export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
 const BLOCKS = 6, FLIGHT = 1.5; // snow blocks in play, and seconds one is in the air
-const CRASH_SECONDS = 2.8;
 const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where no coins fill the bar
 const RACE_LAST = 350; // m before the line where nothing new turns up
 const GATE = 1.6; // m from the edge of the piste to a post of the finish arch
@@ -62,6 +60,7 @@ export class Sim {
   private nextEvent: number;
   private turn: number; // whose it is among the dangers
   private packEnd = 0; // s where the snowmen end
+  private packHit = false;
   private maxS = 0;
   private cleanFrom = 0;
   private shortcutDone = -1;
@@ -283,6 +282,7 @@ export class Sim {
     }
     if (this.passed.size > 200) this.passed.clear();
     for (const p of this.npcs) {
+      if (p.rival?.fell) continue;
       const dx = k.x - p.x, dz = k.z - p.z, d = Math.hypot(dx, dz);
       if (d >= 0.95 || Math.abs(k.y - p.y) >= 1.6 || k.invuln > 0) continue;
       // Only a real collision floors you. A brush just shoves you aside.
@@ -367,6 +367,7 @@ export class Sim {
     const k = this.skier, t = this.terrain;
     for (const p of this.npcs) {
       if (!p.rival && p.z - k.z > 45) this.placeNpc(p, 380 + 220 * hash(Math.floor(p.z), 75, t.seed));
+      if (p.rival && stumble(p, t, DT)) continue;
       p.phase += DT * 0.95;
       const s = -p.z, w = t.halfWidth(s), gap = p.z - k.z;
       let x = t.center(s) + w * (p.laneBias * 0.6 + 0.32 * Math.sin(p.phase));
@@ -379,15 +380,19 @@ export class Sim {
         if (gap > 0 && !p.rival) speed = Math.min(speed, Math.max(2, -k.vz - 1)); // coming from behind: ease off
       }
       for (const q of this.npcs) if (q !== p && Math.abs(q.z - p.z) < 6 && Math.abs(x - q.x) < 2.5) x = q.x + (p.x < q.x ? -2.5 : 2.5);
-      if (p.rival) x = clamp(x, t.center(s) - w, t.center(s) + w);
-      glide(p, x, speed, t, DT);
+      // Nobody leaves the piste. In a bend part of their speed goes sideways, and they turn in with it rather than after it.
+      const bend = (t.center(s + 3) - t.center(s - 3)) / 6;
+      speed /= Math.hypot(1, bend);
+      x = clamp(x, t.center(s) - w + EDGE, t.center(s) + w - EDGE) + (bend * speed) / LAG;
+      glide(p, x, speed, t, DT, 20);
+      p.x = clamp(p.x, t.center(-p.z) - t.halfWidth(-p.z) + EDGE, t.center(-p.z) + t.halfWidth(-p.z) - EDGE);
     }
   }
 
   /** Everybody in the race, first to last. */
   standings(): Standing[] {
-    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime };
-    return ranked([you, ...this.npcs.flatMap((p) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time }] : []))]);
+    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime, hearts: Math.max(0, this.lives - this.stats.falls) };
+    return ranked([you, ...this.npcs.flatMap((p) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time, hearts: p.rival.hearts }] : []))]);
   }
 
   private race(): void {
@@ -440,7 +445,8 @@ export class Sim {
 
   startSnowmen(): void {
     if (this.hunted) return;
-    this.packEnd = this.s + PACK;
+    this.packEnd = this.finish ? Math.min(this.s + PACK, this.finish - 10) : this.s + PACK; // settled before the line
+    this.packHit = false;
     for (let i = Math.floor(this.s / CHUNK) + 2; i * CHUNK < this.packEnd; i++) for (const m of this.chunks.get(i)?.snowmen ?? []) m.active = true;
     this.events.emit('snowmenStart', {});
   }
@@ -451,17 +457,29 @@ export class Sim {
     else if (up && bearHits(this)) this.crash('bear');
     if (this.terrain.loc.wild) stepGhost(this, DT);
     if (!this.terrain.loc.snowmen) return;
+    if (this.packEnd && this.s >= this.packEnd && k.mode !== 'crash') this.endSnowmen();
     for (let i = Math.floor(this.s / CHUNK) - 1, last = i + 2; i <= last; i++) for (const m of this.chunks.get(i)?.snowmen ?? []) {
       stepSnowman(m, this, DT);
       if (!up || !snowmanHits(m, this)) continue;
       m.active = false; // it falls apart, shield or not
       this.events.emit('blockLand', { x: m.x, y: m.y, z: m.z, r: 1.2 });
+      if (!this.shield) this.packHit = true;
       this.crash('snowman');
     }
   }
 
+  private endSnowmen(): void {
+    const dodged = !this.packHit;
+    this.packEnd = 0;
+    if (dodged) {
+      this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
+      this.skier.boost = 1;
+    }
+    this.events.emit('snowmenEnd', { dodged });
+  }
+
   private endBear(escaped: boolean): void {
-    this.bear.mode = 'leaving'; this.bear.time = 0;
+    this.bear.mode = 'leaving'; this.bear.time = 0; this.bear.left = 0;
     if (escaped) {
       this.stats.bearsDodged++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);

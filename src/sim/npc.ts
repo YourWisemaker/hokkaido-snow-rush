@@ -11,9 +11,10 @@ export function clear(x: number, near: Obstacle[], room: number): number {
   return x;
 }
 
+export const LAG = 1.8; // 1/s, how quickly they close in on their line
 /** One step of somebody who follows a line instead of physics: slides towards x, looks where they go. */
 export function glide(p: NpcState, x: number, speed: number, terrain: Terrain, dt: number, agile = 6): void {
-  const vx = p.x === 0 ? 0 : clamp((x - p.x) * 1.8, -agile, agile);
+  const vx = p.x === 0 ? 0 : clamp((x - p.x) * LAG, -agile, agile);
   p.x = p.x === 0 ? x : p.x + vx * dt;
   p.z -= speed * dt;
   p.y = terrain.height(p.x, p.z);

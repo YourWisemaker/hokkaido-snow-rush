@@ -3,7 +3,7 @@ import { LOCATIONS, LOCATION_IDS } from '../src/config/locations';
 import type { GameEvents, InputState, LocationId } from '../src/contracts';
 import { Emitter } from '../src/core/events';
 import { autopilot } from '../src/sim/autopilot';
-import { PRIZE } from '../src/sim/race';
+import { MAX_FALLS, PRIZE, trip } from '../src/sim/race';
 import { DT, Sim } from '../src/sim/sim';
 
 const make = (id: LocationId, seed: number, rivals: number) => new Sim(LOCATIONS[id], seed, new Emitter<GameEvents>(), undefined, { finish: true, rivals });
@@ -13,12 +13,13 @@ test.each(LOCATION_IDS)('%s: a clean run places well, and the prize fits the pla
   const ends: string[] = [], places: number[] = [];
   for (const seed of [1, 2]) {
     const sim = make(id, seed, 5), input = idle();
-    let dangers = 0;
+    let dangers = 0, strays = 0;
     for (const e of ['yetiStart', 'avalancheStart', 'bearStart', 'snowmenStart'] as const) sim.events.on(e, () => { dangers++; });
     sim.events.on('runEnd', (e) => ends.push(e.reason));
     for (let i = 0; i < 200 / DT && !sim.over; i++) {
       autopilot(sim, input); sim.step(input);
       sim.stats.falls = 0;
+      if (i % 12 === 0) for (const p of sim.npcs) if (!p.rival!.fell && Math.abs(p.x - sim.terrain.center(-p.z)) > sim.terrain.halfWidth(-p.z)) strays++;
       if (i % 600 === 0) for (const c of sim.chunks.values()) expect(c.coins).toEqual([]);
     }
     places.push(sim.place);
@@ -26,7 +27,7 @@ test.each(LOCATION_IDS)('%s: a clean run places well, and the prize fits the pla
     expect(sim.standings().findIndex((r) => r.you) + 1).toBe(sim.place);
     expect(sim.prize).toBe(PRIZE[6 - sim.place]);
     expect(sim.stats.coins).toBe(0);
-    expect(dangers).toBeGreaterThanOrEqual(2);
+    expect(dangers).toBeGreaterThanOrEqual(2); expect(strays).toBe(0);
   }
   expect(ends).toEqual(['finish', 'finish']);
   for (const p of places) expect(p).toBeLessThanOrEqual(5);
@@ -54,4 +55,20 @@ test('beating fewer rivals pays less', () => { for (let i = 1; i < PRIZE.length;
 test('the boost bar fills by itself in a race, and only there', () => {
   const fill = (finish: boolean) => { const sim = new Sim(LOCATIONS.hirafu, 3, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }); sim.skier.boost = 0; for (let i = 0; i < 5 / DT; i++) sim.step({ ...idle(), brake: true }); return sim.skier.boost; };
   expect(fill(true)).toBeGreaterThan(0.15); expect(fill(false)).toBe(0);
+});
+
+test('a rival gets up twice, and the third fall puts them out, last on the list', () => {
+  const sim = make('hirafu', 3, 5), p = sim.npcs[4], brake = { ...idle(), brake: true };
+  const wait = (s: number) => { for (let i = 0; i < s / DT; i++) sim.step(brake); };
+  wait(2);
+  for (let left = MAX_FALLS - 1; left >= 0; left--) {
+    while (p.rival!.fell) wait(0.1);
+    const z = p.z;
+    trip(p, sim.terrain);
+    expect(p.rival!.hearts).toBe(left);
+    wait(2); expect(p.rival!.fell).toBeGreaterThan(1); expect(z - p.z).toBeLessThan(60);
+  }
+  wait(8);
+  const { z } = p; wait(1);
+  expect(p.z).toBe(z); expect(sim.standings().at(-1)!.name).toBe(p.rival!.name);
 });

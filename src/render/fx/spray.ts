@@ -142,7 +142,7 @@ export class Spray {
     const { dt, quality } = this.c;
     for (const p of list) {
       const ahead = k.z - p.z;
-      if (!p.active || ahead < -14 || ahead > 95 || Math.abs(p.x - k.x) > 45) continue;
+      if (!p.active || (p.rival?.fell && p.speed < 1) || ahead < -14 || ahead > 95 || Math.abs(p.x - k.x) > 45) continue;
       const edge = clamp(Math.abs(p.lean) * 2, 0, 1), side = -Math.sign(p.lean) || 1, fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw);
       const g = this.ground.at(p.x, p.z);
       this.shade(p.x, p.y, p.z);

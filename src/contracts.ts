@@ -2,6 +2,7 @@
 import type * as THREE from 'three';
 import type { WebGPURenderer } from 'three/webgpu';
 import type { createAtmosphere } from './render/atmosphere';
+import type { Ragdoll } from './sim/ragdoll';
 import type { Terrain } from './sim/terrain';
 import type { Sim } from './sim/sim';
 import type { Emitter } from './core/events';
@@ -83,8 +84,8 @@ export interface SkierState {
 }
 
 export interface NpcState { x: number; y: number; z: number; yaw: number; lean: number; speed: number; variant: number; phase: number; laneBias: number; active: boolean; rival?: Rival }
-/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. */
-export interface Rival { name: string; skill: number; time: number }
+/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. */
+export interface Rival { name: string; skill: number; time: number; hearts: number; fell: number; body: Ragdoll }
 /** Chosen before a run: down to a finish line or without end, alone or against up to five. */
 export interface RunSetup { finish: boolean; rivals: number }
 /** He storms past, has to be overtaken before `left` runs out, and then drops back or gets away. */
@@ -114,6 +115,7 @@ export interface GameEvents {
   yetiEnd: { passed: boolean };
   bearStart: Record<string, never>;
   snowmenStart: Record<string, never>;
+  snowmenEnd: { dodged: boolean };
   thunder: { near: number }; // 0..1, sent by the sky: it is the only one who knows
   bearRoar: Record<string, never>;
   bearEnd: { escaped: boolean };

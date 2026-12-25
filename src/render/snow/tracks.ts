@@ -207,7 +207,7 @@ export class Tracks {
     }
     this.others.forEach((p, i) => {
       const t = this.trails[i + 1];
-      if (!p.active) { t.lift(); return; }
+      if (!p.active || p.rival?.fell) { t.lift(); return; }
       const s = -p.z;
       t.press(p.x, p.z, p.x - terrain.center(s), terrain.center(s + 0.5) - terrain.center(s - 0.5), terrain.powder(p.x, p.z), clamp(Math.abs(p.lean) - 0.3, 0, 0.5), clamp(p.lean * 0.7, -0.5, 0.5), 0, 0);
     });

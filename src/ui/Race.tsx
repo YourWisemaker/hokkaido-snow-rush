@@ -17,7 +17,7 @@ export function StandingList({ list }: { list: Standing[] }) {
     <ol className="standings">
       {list.map((r, i) => {
         const gap = Math.round(r.s - me.s);
-        return <li key={r.name} className={r.you ? 'you' : undefined}><i>{i + 1}</i><b>{r.you ? name : r.name}</b><span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
+        return <li key={r.name} className={r.you ? 'you' : undefined}><i>{i + 1}</i><b>{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em><span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
       })}
     </ol>
   );

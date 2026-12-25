@@ -62,6 +62,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R43 | Skiing 500 m on Sapporo Teine earns a pumpkin head | config, skier | `tests/gear.test.ts`, `tests/profile.test.ts` |
 | R44 | With a finish line, boost fills by itself, earned boost counts double, and dangers follow about every 500 m | sim | `tests/race.test.ts` |
 | R45 | Yuki greets by the player's clock, and the pause screen opens How to play | ui | `src/ui/yukiMotion.test.ts`, screenshots |
+| R46 | Rivals stay on the piste, fall like the player, and are out after three falls | sim, skier, ui | `tests/race.test.ts` |
+| R47 | Every danger that is dodged says so with a sign | sim, game | `tests/wild.test.ts` |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

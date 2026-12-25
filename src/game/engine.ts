@@ -17,7 +17,8 @@ import { createSkiers } from '../render/skier';
 import { createSky } from '../render/sky';
 import { createSnow } from '../render/snow';
 import { autopilot } from '../sim/autopilot';
-import { DT, MAX_FALLS, SHIELD_TIME, Sim } from '../sim/sim';
+import { MAX_FALLS } from '../sim/race';
+import { DT, SHIELD_TIME, Sim } from '../sim/sim';
 import { createSkier } from '../sim/skier';
 import { YETI_TIME } from '../sim/yeti';
 import { game, toast } from '../state/game';
@@ -158,7 +159,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
-      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, bear: sim.bear.mode === 'leaving' ? 0 : sim.bear.left, bears: st.bearsDodged, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, bear: sim.bear.left, bears: st.bearsDodged, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
@@ -216,6 +217,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   events.on('yetiEnd', (e) => toast(e.passed ? { kind: 'avalanche', en: 'You beat the Yeti!', jp: 'イエティに勝った！' } : { kind: 'info', en: 'The Yeti got away', jp: 'イエティの勝ち' }));
   events.on('bearStart', () => toast({ kind: 'avalanche', en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }));
   events.on('snowmenStart', () => toast({ kind: 'avalanche', en: 'Snowmen! They jump at you', jp: '雪だるまだ！飛んでくるぞ！' }));
+  events.on('snowmenEnd', (e) => { if (e.dodged) toast({ kind: 'avalanche', en: 'You dodged the snowmen!', jp: '雪だるまをかわした！' }); });
   events.on('bearEnd', (e) => toast(e.escaped ? { kind: 'avalanche', en: 'You shook off the bear!', jp: '熊をまいた！' } : { kind: 'info', en: 'The bear lost interest', jp: '熊は去った' }));
   events.on('land', (e) => rig.kick(Math.min(0.6, e.impact / 18)));
   events.on('crash', () => rig.kick(1));

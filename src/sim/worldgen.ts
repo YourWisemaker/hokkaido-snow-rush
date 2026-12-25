@@ -168,7 +168,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
   const pickups: Pickup[] = [], luck = hash(index, 97, seed);
   if (index >= PICKUPS_FROM && luck < HEART + SHIELD + BOOST) {
     const s = s0 + CHUNK / 2;
-    const spots = [0, 1, -1, 2, -2, 3, -3].map((d) => terrain.lane(s) + d); // on the line most people ski, in the middle of the piste
+    const spots = [0, 0.7, -0.7, 1.4, -1.4, 2, -2].map((d) => terrain.center(s) + d); // the middle of the piste, or as near to it as is free
     const x = spots.find((at) => free(at, -s, 1.8));
     if (x !== undefined) pickups.push({ kind: luck < HEART ? 'heart' : luck < HEART + SHIELD ? 'shield' : 'boost', x, y: y(x, -s) + 1.2, z: -s, taken: false });
   }

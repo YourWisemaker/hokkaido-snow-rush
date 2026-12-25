@@ -6,7 +6,7 @@ import { autopilot } from '../src/sim/autopilot';
 import { DT, Sim } from '../src/sim/sim';
 import { Terrain } from '../src/sim/terrain';
 import { LUNGES, stepGhost } from '../src/sim/wild';
-import { generateChunk } from '../src/sim/worldgen';
+import { CHUNK, generateChunk } from '../src/sim/worldgen';
 
 const idle = (): InputState => ({ steer: 0, accel: false, brake: false, jump: false, boost: false });
 const make = (seed: number) => new Sim(LOCATIONS.teine, seed, new Emitter<GameEvents>());
@@ -100,3 +100,33 @@ test('every danger comes as often as the others', () => {
     expect(Object.keys(seen).sort()).toEqual(kinds.map((k) => `${k}Start`)); expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(1);
   }
 }, 60000);
+
+test('a bear who caught the skier has no charges left, so the sign goes away for good', () => {
+  const sim = new Sim(LOCATIONS.teine, 5, new Emitter<GameEvents>()), idle = { steer: 0, accel: false, brake: false, jump: false, boost: false };
+  sim.startBear();
+  sim.crash('bear');
+  for (let i = 0; i < 3 / DT; i++) sim.step(idle);
+  expect(sim.bear.left).toBe(0);
+});
+
+test('getting through the snowmen pays and says so, being hit does not', () => {
+  const idle = { steer: 0, accel: false, brake: false, jump: false, boost: false };
+  for (const hit of [false, true]) {
+    const sim = new Sim(LOCATIONS.rusutsu, 5, new Emitter<GameEvents>()), k = sim.skier, ends: boolean[] = [];
+    sim.events.on('snowmenEnd', (e) => ends.push(e.dodged));
+    for (let i = 0; i < 4 / DT; i++) sim.step(idle);
+    sim.startSnowmen();
+    if (hit) {
+      const m = { active: true, x: k.x, y: k.y, z: k.z, yaw: 0, wake: 0, hop: 0, r: 0.8, beat: 0, home: k.x };
+      k.invuln = 0;
+      sim.chunks.get(Math.floor(sim.s / CHUNK))!.snowmen.push(m);
+      sim.step(idle); expect(sim.stats.falls).toBe(1);
+      for (let i = 0; i < 3 / DT; i++) sim.step(idle);
+    }
+    const { score } = sim.stats;
+    k.z -= 500; k.y = sim.terrain.height(k.x, k.z);
+    sim.step(idle);
+    expect(ends).toEqual([!hit]);
+    if (!hit) expect(sim.stats.score - score).toBeGreaterThan(1000);
+  }
+});

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { FrameCtx, NpcState, SkierState, Snowman, VisualFactory } from '../../contracts';
 import { clamp, smoothstep, wrapAngle } from '../../core/math';
-import { JOINTS, REST, type Joint } from '../../sim/ragdoll';
+import { JOINTS, REST, type Joint, type Ragdoll } from '../../sim/ragdoll';
 import { createSkier } from '../../sim/skier';
 import type { Terrain } from '../../sim/terrain';
 import { loadCostume, TIED } from './costume';
@@ -86,7 +86,7 @@ class Figure {
   }
 }
 
-/** The player's crash: the ragdoll wears the figure, and the kit scatters. */
+/** A crash, the player's or a rival's: the ragdoll wears the figure, and the kit scatters. */
 class Crash {
   private from = createShape(); // the pose at the moment of impact, joints relative to the pelvis
   private time = -1;
@@ -114,7 +114,7 @@ class Crash {
   get running(): boolean { return this.time >= 0; }
   stop(): void { this.time = -1; for (const i of this.kit) i.loose.live = false; }
 
-  update(fig: Figure, k: SkierState, { sim, terrain, dt, time }: FrameCtx): void {
+  update(fig: Figure, k: SkierState, raw: SkierState, body: Ragdoll, { terrain, dt, time }: FrameCtx): void {
     const { shape: s, rig } = fig, { from } = this;
     if (!this.running) {
       this.time = 0;
@@ -124,8 +124,8 @@ class Crash {
     this.time += dt;
     // The body is raw simulation, the figure is interpolated: measure from the raw pelvis.
     s.limp = true;
-    const raw = sim.skier, fade = 1 - smoothstep(0, 0.26, this.time);
-    for (const n of JOINTS) { sim.ragdoll.get(n, s.j[n]); s.j[n].x -= raw.x; s.j[n].y -= k.y; s.j[n].z -= raw.z; }
+    const fade = 1 - smoothstep(0, 0.26, this.time);
+    for (const n of JOINTS) { body.get(n, s.j[n]); s.j[n].x -= raw.x; s.j[n].y -= k.y; s.j[n].z -= raw.z; }
     if (fade > 0) for (const n of JOINTS) s.j[n].lerp(this.off.addVectors(from.j[n], s.j.pelvis), fade); // pelvis comes first and stays put
     turnsFromJoints(s);
     if (fade > 0) for (const t of TURNS) s[t].slerp(from[t], fade);
@@ -148,6 +148,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const { scene, sim } = ctx;
   const player = new Figure(scene, ctx.gear, ctx, 0), crash = new Crash(skiSize(ctx.gear.shapes), TIED.has(ctx.gear.costume));
   const others = sim.npcs.map((p) => new Figure(scene, CROWD[p.variant % CROWD.length], ctx, 1));
+  const falls = sim.npcs.map((p) => new Crash(skiSize(CROWD[p.variant % CROWD.length].shapes), false));
   const yeti = new YetiFigure(ctx);
   const wild = ctx.loc.wild ? { bear: new BearFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
   const men = ctx.loc.snowmen ? new Snowmen(ctx, MEN) : null, pack: Snowman[] = [];
@@ -163,7 +164,7 @@ export const createSkiers: VisualFactory = (ctx) => {
     if (Math.abs(prev.yaw - raw.yaw) > 1) state.yaw = raw.yaw;
     if (prev.mode !== raw.mode) state.flip = raw.flip;
     if (state.mode === 'crash' && raw.crashTime < 0.02) { state.x = raw.x; state.y = raw.y; state.z = raw.z; } // the sim's origin moves from feet to pelvis here
-    if (state.mode === 'crash') { crash.update(player, state, c); lx = NaN; return; }
+    if (state.mode === 'crash') { crash.update(player, state, raw, c.sim.ragdoll, c); lx = NaN; return; }
     if (crash.running || Math.hypot(state.x - lx, state.z - lz) > 6 || Number.isNaN(lx)) { crash.stop(); player.poser.reset(); }
     lx = state.x; lz = state.z;
     player.ski(state, c.terrain, c.dt, c.time);
@@ -173,7 +174,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const pose = (c: FrameCtx, p: NpcState): SkierState => {
     c.terrain.normal(p.x, p.z, n);
     const vx = Math.sin(p.yaw) * p.speed, vz = -Math.cos(p.yaw) * p.speed;
-    return Object.assign(npc, { x: p.x, y: p.y, z: p.z, vx, vz, vy: -(vx * n.x + vz * n.z) / n.y, yaw: wrapAngle(p.yaw), lean: p.lean, steer: clamp(p.lean * 1.5, -1, 1), nx: n.x, ny: n.y, nz: n.z, speed: p.speed, powder: c.terrain.powder(p.x, p.z) });
+    return Object.assign(npc, { x: p.x, y: p.y, z: p.z, vx, vz, vy: -(vx * n.x + vz * n.z) / n.y, yaw: wrapAngle(p.yaw), lean: p.lean, steer: clamp(p.lean * 1.5, -1, 1), nx: n.x, ny: n.y, nz: n.z, speed: p.speed, powder: c.terrain.powder(p.x, p.z), mode: p.rival?.fell ? 'crash' : 'ground' });
   };
 
   const updateNpcs = (c: FrameCtx) => {
@@ -181,12 +182,15 @@ export const createSkiers: VisualFactory = (ctx) => {
     c.sim.npcs.forEach((p, i) => {
       const f = others[i], ahead = c.camera.position.z - p.z, far = Math.hypot(p.x - c.camera.position.x, ahead);
       const seen = p.active && far < Math.min(NPC_RANGE, c.quality.viewDistance) && (ahead > -4 || c.screen === 'photo');
-      if (seen && !f.mesh.visible) f.poser.reset();
+      const down = !!p.rival?.fell;
+      if ((seen && !f.mesh.visible) || (!down && falls[i].running)) { f.poser.reset(); falls[i].stop(); }
       f.mesh.visible = seen;
       if (!seen) return;
       f.mesh.geometry = f.wear(far < NPC_NEAR && fine++ < NPC_FINE ? 0 : 1);
       f.mesh.castShadow = far < 60;
-      f.ski(pose(c, p), c.terrain, c.dt, c.time + i * 3);
+      const k = pose(c, p);
+      if (down) falls[i].update(f, k, k, p.rival!.body, c);
+      else f.ski(k, c.terrain, c.dt, c.time + i * 3);
     });
   };
 

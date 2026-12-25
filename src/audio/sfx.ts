@@ -111,6 +111,7 @@ export class Sfx {
       this.kit.burst(this.out, 'brown', 'bandpass', 230, 3, this.now, 1, 0.12, 0.75);
       this.kit.burst(this.out, 'pink', 'bandpass', 620, 4, this.now + 0.04, 0.5, 0.1, 0.5);
     },
+    snowmenEnd: ({ dodged }) => { if (dodged) this.on.shortcut!({ points: 0 }); },
     bearEnd: ({ escaped }) => { if (escaped) this.on.shortcut!({ points: 0 }); },
     finish: ({ place }) => { if (place <= 3) this.on.challenge!({ id: '' }); else this.on.respawn!({}); },
     boost: ({ on }) => { if (on) this.kit.burst(this.out, 'pink', 'lowpass', 1100, 0.5, this.now, 0.8, 0.25, 0.7); },

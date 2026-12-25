@@ -2,7 +2,8 @@ import { expect, test } from 'vitest';
 import { LOCATIONS, LOCATION_IDS } from '../src/config/locations';
 import type { GameEvents, InputState, Pickup } from '../src/contracts';
 import { Emitter } from '../src/core/events';
-import { DT, MAX_FALLS, SHIELD_TIME, Sim } from '../src/sim/sim';
+import { MAX_FALLS } from '../src/sim/race';
+import { DT, SHIELD_TIME, Sim } from '../src/sim/sim';
 import { Terrain } from '../src/sim/terrain';
 import { generateChunk } from '../src/sim/worldgen';
 
@@ -14,11 +15,11 @@ const give = (sim: Sim, kind: Pickup['kind']) => {
   sim.step(idle);
 };
 
-test('hearts, shields and boosts are rare and lie on the line most people ski', () => {
+test('hearts, shields and boosts are rare and lie in the middle of the piste', () => {
   const found = { heart: 0, shield: 0, boost: 0 };
   for (const id of LOCATION_IDS) for (let seed = 1; seed <= 3; seed++) {
     const t = new Terrain(LOCATIONS[id], seed);
-    for (let i = 0; i < 150; i++) for (const p of generateChunk(t, i).pickups) { found[p.kind]++; expect(Math.abs(p.x - t.lane(-p.z))).toBeLessThan(3.1); }
+    for (let i = 0; i < 150; i++) for (const p of generateChunk(t, i).pickups) { found[p.kind]++; expect(Math.abs(p.x - t.center(-p.z))).toBeLessThan(2.1); }
   }
   for (const n of Object.values(found)) { expect(n).toBeGreaterThan(100); expect(n).toBeLessThan(230); } // in 144 km
 });
