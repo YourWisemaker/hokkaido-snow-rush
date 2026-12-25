@@ -1,7 +1,7 @@
 import { GEAR, type GearItem, type Rarity } from './gear';
 
 /** Prices in yen earned on the hill. A casual two minute run pays about 7,000. See ADR 14. */
-export const PULL_COST = { 1: 1500, 10: 13500 } as const;
+export const PULL_COST = { 1: 30000, 10: 300000 } as const;
 export type PullCount = keyof typeof PULL_COST;
 /** Chances in percent, shown to the player as they are. */
 export const RATES: Record<Rarity, number> = { r: 78, sr: 17, ssr: 5 };

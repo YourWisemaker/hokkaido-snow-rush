@@ -11,7 +11,7 @@
 | Look | plain colours | printed Japanese pattern or picture | animated or glowing effect, or a full costume |
 | Coins back for a duplicate | ¥300 | ¥900 | ¥5,000 |
 
-- 1 pull costs ¥1,500, 10 pulls cost ¥13,500 (one is free) and always hold an SR or better.
+- 1 pull costs ¥30,000, 10 pulls cost ¥300,000 and always hold an SR or better.
 - An SSR comes on the 50th pull at the latest. The counter is saved. An SSR never repeats while another is missing.
 - When every outfit is owned, pulling closes.
 - A pull is paid, drawn and saved before its animation starts, so closing the page loses nothing.
@@ -19,7 +19,7 @@
 - Two SR outfits come from a challenge and are not in the pool: Yoru Shinobi, and Snow Friends for overtaking the Yeti. The pool holds 20 outfits: 6 R, 6 SR and 8 SSR.
 - Manga Page and Snow Friends (SR) wear a picture instead of a pattern. Each is one webp of at most 150 KB, drawn by `tools/prints` and loaded only when that outfit is worn. Every picture is original.
 
-**Prices.** Measured on the real sim, two minutes on autopilot earn about ¥2,600 to ¥14,000, ¥7,000 on average, and a player who aims for coins earns more. So one casual run buys about four single pulls and two buy a ten-pull.
+**Prices.** Measured on the real sim, two minutes on autopilot earn about ¥2,600 to ¥14,000, ¥7,000 on average, and a player who aims for coins earns more. Pulls first cost ¥1,500 and ¥13,500, which gave four pulls for one casual run. Arief raised them to ¥30,000 and ¥300,000, so a pull is now four or five casual runs and a ten-pull is a long goal.
 
 **What brings players back.** The run itself: the results screen shows how close the next pull is, and duplicates pay coins back.
 
