@@ -97,8 +97,6 @@ npm run build    # 本番ビルド（dist/ に出力）
 
 React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（非対応の環境では WebGL2）。ゲームのルールは `src/sim/` にまとまっていて、描画処理に依存しないため、ブラウザなしでテストできます。曲はすべてオリジナルで、録音された楽器の音を使っています。効果音の多くはコードで生成しています。クレジットは `docs/CREDITS.md` にあります。
 
-トレーラーのユキの声:[VOICEVOX](https://voicevox.hiroshiba.jp/):冥鳴ひまり
-
 ### フォルダ構成
 | パス | 内容 |
 |---|---|

@@ -22,6 +22,4 @@ Her painting was made with an OpenAI image model and split into layers with [See
 
 ## Yuki's voice in the trailer
 
-VOICEVOX:冥鳴ひまり
-
-Her lines in the trailer were spoken by [VOICEVOX](https://voicevox.hiroshiba.jp/) with the voice of [冥鳴ひまり](https://www.meimeihimari.com/terms-of-use) (Meimei Himari). The game itself has no spoken voice, and no voice files are in this repository.
+Her lines in the trailer were made with [Voicebox](https://github.com/jamiepine/voicebox) (MIT) and Qwen3-TTS VoiceDesign (Apache 2.0). The voice is an original design, not a copy of a real person. The game itself has no spoken voice, and no voice files are in this repository.
