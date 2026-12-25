@@ -3,6 +3,7 @@ import { float, normalView, positionGeometry, positionViewDirection, smoothstep,
 import type { MeshBasicNodeMaterial } from 'three/webgpu';
 import type { FrameCtx, Pickup, PickupKind } from '../../contracts';
 import { damp } from '../../core/math';
+import { MAX_RIVALS } from '../../sim/race';
 import { veiled } from './swarm';
 
 const SEEN = 420, POOL = 2; // metres, and how many of a kind can be in view at once
@@ -53,6 +54,7 @@ export class Rescue {
   });
   private uOn = uniform(0);
   private bubble: THREE.Mesh<THREE.SphereGeometry, MeshBasicNodeMaterial>;
+  private others: THREE.Mesh[]; // the same bubble round every shielded rival
   private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 4).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: '#ff2440', emissive: '#ff2440', emissiveIntensity: 1.1, roughness: 0.4, flatShading: true }));
 
   constructor() {
@@ -60,7 +62,10 @@ export class Rescue {
     mat.colorNode = vec4(vec3(0.42, 0.82, 1.25), rim.pow(2.6).mul(0.85).add(0.05).mul(this.uOn));
     this.bubble = new THREE.Mesh(new THREE.SphereGeometry(1.3, 32, 20), mat);
     this.bubble.renderOrder = 18;
-    this.meshes.push(this.bubble, this.arrow);
+    const steady = veiled();
+    steady.colorNode = vec4(vec3(0.42, 0.82, 1.25), rim.pow(2.6).mul(0.85).add(0.05));
+    this.others = Array.from({ length: MAX_RIVALS }, () => { const m = new THREE.Mesh(this.bubble.geometry, steady); m.renderOrder = 18; return m; });
+    this.meshes.push(this.bubble, this.arrow, ...this.others);
     for (const m of this.meshes) m.visible = false;
   }
 
@@ -80,9 +85,10 @@ export class Rescue {
     this.uOn.value = damp(this.uOn.value, sim.shield > 3 || sim.shield % 0.5 > 0.2 ? 1 : 0, 9, dt); // blinks for its last 3 seconds
     this.bubble.visible = this.uOn.value > 0.02;
     this.bubble.position.set(k.x, k.y + 0.85, k.z);
+    this.others.forEach((m, i) => { const p = sim.npcs[i]; m.visible = !!p?.rival?.shield; if (m.visible) m.position.set(p.x, p.y + 0.85, p.z); });
     // White fur on white snow is hard to find, and the bear's warning has to be seen at a glance.
     const { yeti, bear } = sim, warns = bear.mode === 'rear' || bear.mode === 'dash', who = warns ? bear : yeti;
-    this.arrow.visible = warns || yeti.mode === 'chase';
+    this.arrow.visible = warns || (yeti.mode === 'chase' && !yeti.who);
     this.arrow.position.set(who.x, who.y + (warns ? bear.oni ? 3.9 : 3.4 : yeti.onna ? 2.9 : 3.9) + 0.15 * Math.sin(time * (warns ? 14 : 4)), who.z);
     this.arrow.rotation.y = time * 2.5;
     this.bubble.scale.setScalar(1.35 - 0.35 * this.uOn.value + 0.02 * Math.sin(time * 5));

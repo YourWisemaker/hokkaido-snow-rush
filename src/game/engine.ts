@@ -4,7 +4,7 @@ import { createAudio } from '../audio';
 import { gearById } from '../config/gear';
 import { CHALLENGES } from '../config/challenges';
 import { LOCATIONS } from '../config/locations';
-import type { FrameCtx, GameApi, GameEvents, InputState, LocationId, PickupKind, PostStack, Quality, RunSetup, SkierState, VisualFactory, VisualModule } from '../contracts';
+import type { FrameCtx, GameApi, GameEvents, InputState, LocationId, PickupKind, PostStack, Quality, RivalNews, RunSetup, SkierState, VisualFactory, VisualModule } from '../contracts';
 import { Emitter } from '../core/events';
 import { lerp, wrapAngle } from '../core/math';
 import { createAtmosphere, sceneFog } from '../render/atmosphere';
@@ -164,7 +164,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
-      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, oni: sim.bear.oni, onis: st.onisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, oni: sim.bear.oni, onis: st.onisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
@@ -221,6 +221,11 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   events.on('shortcut', (e) => toast({ kind: 'shortcut', en: 'Hidden trail', jp: '隠しコース', points: e.points }));
   const FOUND = { heart: { en: 'Extra life!', jp: 'ライフ＋1' }, shield: { en: `${SHIELD_TIME} s shield! Stay on the piste`, jp: `シールド${SHIELD_TIME}秒！コース内なら転ばない` }, boost: { en: 'Boost full!', jp: 'ブースト満タン！' } };
   events.on('pickup', ({ kind }) => toast({ kind: 'info', ...FOUND[kind] }));
+  const NEWS: Partial<Record<RivalNews, { en: string; jp: string }>> = {
+    heart: { en: 'found a heart', jp: 'がライフ獲得' }, shield: { en: 'has a shield', jp: 'がシールド獲得' }, boost: { en: 'got a boost', jp: 'がブースト獲得' }, down: { en: 'is down!', jp: 'が転倒！' },
+    yeti: { en: 'races the Yeti', jp: ' vs イエティ' }, onna: { en: 'races the Yuki-onna', jp: ' vs 雪女' }, won: { en: 'won the duel', jp: 'が勝負に勝った' }, lost: { en: 'lost the duel', jp: 'が勝負に負けた' },
+  };
+  events.on('rival', ({ name, what }) => { const say = NEWS[what]; if (say) toast({ kind: 'info', en: `${name} ${say.en}`, jp: name + say.jp }); });
   events.on('shieldEnd', () => toast({ kind: 'info', en: 'Shield lost', jp: 'シールド消滅' }));
   events.on('avalancheStart', () => toast({ kind: 'avalanche', en: 'Avalanche! Go!', jp: '雪崩だ！逃げろ！' }));
   events.on('avalancheEnd', (e) => { if (e.survived) toast({ kind: 'avalanche', en: 'You outran it', jp: '生還！' }); });

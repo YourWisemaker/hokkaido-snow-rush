@@ -74,7 +74,7 @@ test('a rival gets up twice, and the third fall puts them out, last on the list'
 });
 
 test('an endless run is won by being the farthest down, from 1,000 m on, against somebody', () => {
-  const who = (you: boolean, s: number) => ({ name: 'x', you, s, time: 0, hearts: 3 });
+  const who = (you: boolean, s: number) => ({ name: 'x', you, s, time: 0, hearts: 3, coins: 0 });
   expect(outran([who(true, 1500), who(false, 1400)], 1500)).toBe(true);
   expect(outran([who(true, 1500), who(false, 1600)], 1500)).toBe(false);
   expect(outran([who(true, 900), who(false, 100)], 900)).toBe(false);

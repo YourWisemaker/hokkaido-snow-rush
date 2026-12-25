@@ -8,14 +8,14 @@ export const MAX_RIVALS = 5;
 export const MAX_FALLS = 3; // for the player and for every rival
 export const CRASH_SECONDS = 2.8;
 export const EDGE = 1; // m the other skiers keep from the edge of the piste
-const STRETCH = 150, SLIP = 0.1; // metres between chances to fall, and how likely each is for somebody of skill 1
+const STRETCH = 150, SLIP = 0.06; // metres between chances to fall, and how likely each is for somebody of skill 1
 const REST_AFTER = 6; // seconds until a body lies still
 /** Yen for finishing, by how many rivals were beaten: last of six earns the first, a win over five the last. Two kilometres of coins are worth about 6,700. */
 export const PRIZE = [500, 1200, 2200, 3500, 5500, 9000];
 const LENGTH = 2000;
 const NAMES = ['Haru', 'Mio', 'Sota', 'Rin', 'Kaito'];
 
-export interface Standing { name: string; you: boolean; s: number; time: number; hearts: number } // time over the line, 0 = still skiing
+export interface Standing { name: string; you: boolean; s: number; time: number; hearts: number; coins: number } // time over the line, 0 = still skiing
 
 /** About two kilometres down, where no jump throws anybody over the line. */
 export function finishLine(t: Terrain): number {
@@ -30,7 +30,7 @@ export function lineUp(t: Terrain, count: number): NpcState[] {
     const lane = (i % 2 ? 1 : -1) * (Math.floor(i / 2) + 1), s = 8 + (i % 2) * 3, x = t.center(s) + lane * Math.min(2.6, (t.halfWidth(s) - 1.5) / 3);
     return {
       x, z: -s, y: t.height(x, -s), yaw: 0, lean: 0, speed: 5, variant: i, phase: hash(i, 72, t.seed) * 6.28, laneBias: hash(i, 73, t.seed) * 1.4 - 0.7, active: true,
-      rival: { name, skill: lerp(0.88, 1.12, (i + 1) / (count + 1)), time: 0, hearts: MAX_FALLS, fell: 0, body: new Ragdoll() },
+      rival: { name, skill: lerp(0.88, 1.12, (i + 1) / (count + 1)), time: 0, hearts: MAX_FALLS, fell: 0, body: new Ragdoll(), coins: 0, shield: 0, boost: 0, invuln: 0, facing: false },
     };
   });
 }
@@ -56,7 +56,7 @@ export function stumble(p: NpcState, t: Terrain, dt: number): boolean {
   const r = p.rival!, s = -p.z;
   if (!r.fell) {
     const at = Math.floor(s / STRETCH);
-    if (at > 0 && !r.time && Math.floor((s - p.speed * dt) / STRETCH) < at && hash(at, 110 + p.variant, t.seed) < SLIP * (1 + 5 * (1 - r.skill))) trip(p, t);
+    if (at > 0 && !r.time && !r.shield && !r.invuln && Math.floor((s - p.speed * dt) / STRETCH) < at && hash(at, 110 + p.variant, t.seed) < SLIP * (1 + 5 * (1 - r.skill))) trip(p, t);
     return r.fell > 0;
   }
   r.fell += dt;
@@ -68,7 +68,7 @@ export function stumble(p: NpcState, t: Terrain, dt: number): boolean {
   p.speed = r.fell < 3 * dt ? p.speed : Math.hypot(p.x - x, p.z - z) / dt; // the first step jumps from the feet to the pelvis
   if (r.fell < CRASH_SECONDS || !r.hearts) return true;
   const c = t.center(-p.z), w = t.halfWidth(-p.z) - EDGE;
-  r.fell = 0; p.x = clamp(p.x, c - w, c + w); p.y = t.height(p.x, p.z); p.yaw = p.lean = 0; p.speed = 7;
+  r.fell = 0; r.invuln = 3; p.x = clamp(p.x, c - w, c + w); p.y = t.height(p.x, p.z); p.yaw = p.lean = 0; p.speed = 7;
   return false;
 }
 

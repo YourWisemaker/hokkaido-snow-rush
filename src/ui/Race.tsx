@@ -12,12 +12,12 @@ export const clockTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixe
 
 /** Names in order, with the time over the line, or how far each is from the player. */
 export function StandingList({ list }: { list: Standing[] }) {
-  const name = useStore(profile, (p) => p.name), me = list.find((r) => r.you)!;
+  const name = useStore(profile, (p) => p.name), me = list.find((r) => r.you)!, coins = list.some((r) => r.coins > 0);
   return (
     <ol className="standings">
       {list.map((r, i) => {
         const gap = Math.round(r.s - me.s);
-        return <li key={r.name} className={r.you ? 'you' : undefined}><i>{i + 1}</i><b>{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em><span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
+        return <li key={r.name} className={r.you ? 'you' : undefined}><i>{i + 1}</i><b>{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em>{coins && <small>¥{fmt(r.coins)}</small>}<span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
       })}
     </ol>
   );
@@ -52,7 +52,7 @@ export function Setup() {
         <output><b>{rivals ? `VS ${rivals}` : 'Solo'}</b><span lang="ja" aria-hidden="true">{rivals ? '対戦' : 'ひとり'}</span></output>
         <button aria-label="One rival more" disabled={rivals === MAX_RIVALS} onClick={() => set({ rivals: rivals + 1 })}>+</button>
       </div>
-      <p>{!finish ? 'Coins on the way, no end' : rivals ? <>No coins on the way. Prize <b>¥{fmt(PRIZE[0])} to ¥{fmt(PRIZE[rivals])}</b></> : <>No coins on the way. Prize <b>¥{fmt(PRIZE[0])}</b>, more with rivals</>}</p>
+      <p>{!finish ? rivals ? 'Coins on the way, no end. Rivals take them too' : 'Coins on the way, no end' : rivals ? <>No coins on the way. Prize <b>¥{fmt(PRIZE[0])} to ¥{fmt(PRIZE[rivals])}</b></> : <>No coins on the way. Prize <b>¥{fmt(PRIZE[0])}</b>, more with rivals</>}</p>
     </div>
   );
 }

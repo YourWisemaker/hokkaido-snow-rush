@@ -5,6 +5,7 @@ import { clear, glide, LAG } from './npc';
 import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
+import { befall, face, gather, haste, knock, outlast, RIVAL_BOOST, steer, tell, upright } from './share';
 import { Terrain } from './terrain';
 import { scoreTrick } from './tricks';
 import { CHUNK, generateChunk } from './worldgen';
@@ -16,7 +17,7 @@ const MAGNET = 8; // m, how far a flying skier pulls coins from
 export const DT = 1 / 120;
 export const CHUNKS_AHEAD = 16;
 export const CHUNKS_BEHIND = 2;
-const MOST_LEFT = 5; // falls in hand, however many hearts were found
+export const MOST_LEFT = 5; // falls in hand, however many hearts were found
 const PACK = 480; // m with snowmen on them once they turn up
 export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
@@ -25,6 +26,7 @@ const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where 
 const ONI_EVERY = 5000, ONI_ROOM = 600; // m between two visits of the oni in an endless run, and before one where nothing else turns up
 const RACE_LAST = 350; // m before the line where nothing new turns up
 const GATE = 1.6; // m from the edge of the piste to a post of the finish arch
+const DUELS = [500, 1400]; // m between two rivals' races against the Yeti: with a finish line, without
 const COAST = 2.4; // seconds the skier glides on after the line
 const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, boost: false };
 
@@ -58,6 +60,9 @@ export class Sim {
   over = false;
   lives = MAX_FALLS; // falls this run can take in all
   shield = 0; // seconds left
+  dangers = 0; // so far
+  private nextDuel: number;
+  private duels = 0;
   private nextBlock = 0;
   private stat: SkiStats;
   private nextEvent: number;
@@ -80,6 +85,7 @@ export class Sim {
     this.events = events;
     this.stat = stat;
     this.nextEvent = setup.finish ? 250 + hash(1, 71, seed) * 150 : 1100 + hash(1, 71, seed) * 700;
+    this.nextDuel = this.nextEvent + 300;
     this.turn = Math.floor(hash(2, 71, seed) * 12);
     this.finish = setup.finish ? finishLine(this.terrain) : 0;
     const k = this.skier;
@@ -141,6 +147,7 @@ export class Sim {
     if (this.finish && k.mode !== 'crash') k.boost = Math.min(1, k.boost + Math.max(0, k.boost - this.prev.boost) + (k.boosting ? 0 : RACE_FILL * DT));
     this.stepNpcs();
     this.callEvent();
+    this.callDuel();
     this.stepYeti();
     this.stepWild();
     if (!this.finish && this.s >= this.nextSanta && !this.hunted) this.startSanta(); // after the oni, who comes at the same mark: a photo needs a quiet moment
@@ -204,7 +211,7 @@ export class Sim {
     k.speed = Math.hypot(k.vx, k.vz);
     if (k.crashTime < CRASH_SECONDS) return;
     if (this.stats.falls >= this.lives) { this.end('falls'); return; }
-    if (this.yeti.mode === 'chase') this.endYeti(false);
+    if (this.yeti.mode === 'chase' && !this.yeti.who) this.endYeti(false);
     if (this.bear.mode !== 'off' && this.bear.mode !== 'leaving') this.endBear(false);
     if (this.avalanche.active) this.endAvalanche(false); // one fall, not a second one on standing up
     const s = this.s;
@@ -374,12 +381,18 @@ export class Sim {
     const k = this.skier, t = this.terrain;
     for (const p of this.npcs) {
       if (!p.rival && p.z - k.z > 45) this.placeNpc(p, 380 + 220 * hash(Math.floor(p.z), 75, t.seed));
-      if (p.rival && stumble(p, t, DT)) continue;
+      if (p.rival) {
+        if (stumble(p, t, DT)) continue;
+        gather(this, p, DT);
+        if (!p.rival.time) befall(this, p);
+        if (p.rival.fell) continue;
+      }
       p.phase += DT * 0.95;
       const s = -p.z, w = t.halfWidth(s), gap = p.z - k.z;
       let x = t.center(s) + w * (p.laneBias * 0.6 + 0.32 * Math.sin(p.phase));
+      if (p.rival) x = steer(this, p, x);
       x = clear(x, this.near(x, p.z - 6, 7), 2);
-      if (p.rival) p.speed += (rivalPace(p, -gap, this.finish ? 0.08 : 0.25, t) * (p.rival.time ? 0.4 : 1) - p.speed) * DT * 0.5;
+      if (p.rival) p.speed += (rivalPace(p, -gap, this.finish ? 0.08 : 0.25, t) * (p.rival.time ? 0.4 : haste(this, p)) - p.speed) * DT * (p.rival.boost ? 1.5 : 0.5);
       let speed = p.speed;
       // Give the player and each other room.
       if (Math.abs(gap) < 10 && Math.abs(x - k.x) < 3) {
@@ -398,8 +411,8 @@ export class Sim {
 
   /** Everybody in the race, first to last. */
   standings(): Standing[] {
-    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime, hearts: Math.max(0, this.lives - this.stats.falls) };
-    return ranked([you, ...this.npcs.flatMap((p) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time, hearts: p.rival.hearts }] : []))]);
+    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime, hearts: Math.max(0, this.lives - this.stats.falls), coins: this.stats.coins };
+    return ranked([you, ...this.npcs.flatMap((p) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time, hearts: p.rival.hearts, coins: p.rival.coins }] : []))]);
   }
 
   private race(): void {
@@ -414,10 +427,10 @@ export class Sim {
   }
 
   /** One danger at a time. */
-  private get hunted(): boolean { return this.avalanche.active || this.yeti.active || this.bear.mode !== 'off' || this.s < this.packEnd; }
+  private get hunted(): boolean { return this.avalanche.active || (this.yeti.active && !this.yeti.who) || this.bear.mode !== 'off' || this.s < this.packEnd; }
 
   /** Something is after the skier right now, and can still be got away from. */
-  get chased(): boolean { return this.avalanche.active || this.yeti.mode === 'coming' || this.yeti.mode === 'chase' || (this.bear.mode !== 'off' && this.bear.mode !== 'leaving') || this.s < this.packEnd; }
+  get chased(): boolean { return this.avalanche.active || (!this.yeti.who && (this.yeti.mode === 'coming' || this.yeti.mode === 'chase')) || (this.bear.mode !== 'off' && this.bear.mode !== 'leaving') || this.s < this.packEnd; }
 
   /** The dangers take turns, so each is as likely as the next. A race is short, so there they follow close on each other. */
   private callEvent(): void {
@@ -431,8 +444,26 @@ export class Sim {
     }
     if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > this.nextOni - ONI_ROOM)) return;
     const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : [])];
-    kinds[this.turn++ % kinds.length].call(this);
+    const start = kinds[this.turn % kinds.length];
+    if (this.yeti.active && (start === this.startYeti || start === this.startOnna)) return; // he is busy with a rival
+    this.turn++;
+    start.call(this);
     this.nextEvent = this.s + (this.finish ? 450 + 150 * hash(Math.floor(this.s), 76, this.terrain.seed) : 1500 + 1000 * hash(Math.floor(this.s), 76, this.terrain.seed));
+  }
+
+  /** The Yeti and the Yuki-onna race one person at a time, and every rival near the player gets a turn. */
+  private callDuel(): void {
+    if (this.s < this.nextDuel || this.hunted || this.yeti.active || (this.finish && this.s > this.finish - RACE_LAST)) return;
+    const { length } = this.npcs;
+    for (let i = 0; i < length; i++) {
+      const p = this.npcs[(this.duels + i) % length], ahead = this.skier.z - p.z;
+      if (!upright(p) || ahead < -30 || ahead > 60) continue;
+      this.duels += i + 1; this.dangers++;
+      this.nextDuel = this.s + DUELS[this.finish ? 0 : 1];
+      callYeti(this, !!this.terrain.loc.wild && this.duels % 2 === 0, p);
+      tell(this, p, this.yeti.onna ? 'onna' : 'yeti');
+      return;
+    }
   }
 
   startSanta(): void {
@@ -443,19 +474,26 @@ export class Sim {
   startYeti(): void { this.startDuel(false); }
   startOnna(): void { this.startDuel(true); }
   private startDuel(onna: boolean): void {
-    if (this.hunted) return;
-    callYeti(this, onna);
+    if (this.hunted || this.yeti.active) return;
+    callYeti(this, onna, null);
     this.events.emit('yetiStart', { onna });
   }
 
   private stepYeti(): void {
-    const k = this.skier, end = stepYeti(this, DT), y = this.yeti;
+    const k = this.skier, y = this.yeti, { who } = y;
+    if (who && y.mode === 'chase' && (!who.rival!.hearts || who.rival!.time)) y.mode = 'won';
+    const end = stepYeti(this, DT);
+    if (who && end) {
+      tell(this, who, end === 'passed' ? 'won' : 'lost');
+      if (end === 'passed') who.rival!.boost = RIVAL_BOOST; else { y.mode = 'won'; knock(this, who); }
+      return;
+    }
     if (end === 'passed') { this.endYeti(true); return; }
     const kind = y.onna ? 'onna' : 'yeti';
     if (end === 'late') { this.crash(kind); this.endYeti(false); return; }
     if (k.mode === 'crash' || k.invuln > 0 || !yetiHits(this)) return;
     // Running into him while he can be overtaken hurts. Otherwise he only shoulders the skier aside.
-    if (y.mode === 'chase' && !this.shield) this.crash(kind); else k.x += Math.sign(k.x - y.x || 1) * 3 * DT;
+    if (y.mode === 'chase' && !this.shield && !who) this.crash(kind); else k.x += Math.sign(k.x - y.x || 1) * 3 * DT;
   }
 
   startBear(): void { this.startCharges(false); }
@@ -463,6 +501,7 @@ export class Sim {
   private startCharges(oni: boolean): void {
     if (this.hunted) return;
     callBear(this, oni);
+    this.dangers++; face(this, this.s - 60);
     this.events.emit('bearStart', { oni });
   }
 
@@ -470,6 +509,7 @@ export class Sim {
     if (this.hunted) return;
     this.packEnd = this.finish ? Math.min(this.s + PACK, this.finish - 10) : this.s + PACK; // settled before the line
     this.packHit = false;
+    this.dangers++; face(this, this.s - 60);
     for (let i = Math.floor(this.s / CHUNK) + 2; i * CHUNK < this.packEnd; i++) for (const m of this.chunks.get(i)?.snowmen ?? []) m.active = true;
     this.events.emit('snowmenStart', {});
   }
@@ -480,7 +520,7 @@ export class Sim {
     else if (up && bearHits(this)) this.crash(this.bear.oni ? 'oni' : 'bear');
     if (this.terrain.loc.wild) stepGhost(this, DT);
     if (this.packEnd && this.s >= this.packEnd && k.mode !== 'crash') this.endSnowmen();
-    for (let i = Math.floor(this.s / CHUNK) - 1, last = i + 2; i <= last; i++) for (const m of this.chunks.get(i)?.snowmen ?? []) {
+    for (const c of this.chunks.values()) for (const m of c.snowmen) {
       stepSnowman(m, this, DT);
       if (!up || !snowmanHits(m, this)) continue;
       m.active = false; // it falls apart, shield or not
@@ -493,6 +533,7 @@ export class Sim {
   private endSnowmen(): void {
     const dodged = !this.packHit;
     this.packEnd = 0;
+    outlast(this);
     if (dodged) {
       this.stats.snowmenDodged++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
@@ -503,6 +544,7 @@ export class Sim {
 
   private endBear(escaped: boolean): void {
     this.bear.mode = 'leaving'; this.bear.time = 0; this.bear.left = 0;
+    outlast(this);
     if (escaped) {
       if (this.bear.oni) this.stats.onisDodged++; else this.stats.bearsDodged++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
@@ -525,6 +567,7 @@ export class Sim {
     if (this.hunted) return;
     Object.assign(this.avalanche, { active: true, s: this.s - 85, speed: 16, intensity: 0, time: 0 });
     this.nextBlock = 0;
+    this.dangers++; face(this, this.avalanche.s + 3);
     this.events.emit('avalancheStart', {});
   }
 
@@ -588,6 +631,7 @@ export class Sim {
 
   private endAvalanche(survived: boolean): void {
     this.avalanche.active = false; this.avalanche.intensity = 0;
+    outlast(this);
     if (survived) {
       this.stats.avalanchesSurvived++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);

@@ -1,6 +1,7 @@
 import type { NpcState, YetiState } from '../contracts';
 import { clamp, lerp } from '../core/math';
-import { clear, glide } from './npc';
+import { clear, glide, runner } from './npc';
+import { heeds } from './share';
 import type { Sim } from './sim';
 
 export const YETI_TIME = 20; // seconds to get past him
@@ -8,21 +9,22 @@ export const YETI_R = 1.1;
 const LEAD = 17; // m ahead of the skier when the clock starts
 
 const body = (): NpcState => ({ x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, variant: 0, phase: 0, laneBias: 0, active: false });
-export const createYeti = (): YetiState => ({ ...body(), onna: false, mode: 'off', left: 0 });
+export const createYeti = (): YetiState => ({ ...body(), who: null, onna: false, mode: 'off', left: 0 });
 
-/** He starts out of sight behind the skier, on the roomier side. The Yuki-onna plays by the same rules. */
-export function callYeti(sim: Sim, onna: boolean): void {
-  const y = sim.yeti, t = sim.terrain, s = sim.s - 32, side = sim.skier.x > t.center(sim.s) ? -1 : 1;
-  Object.assign(y, body(), { onna, mode: 'coming', active: true, left: YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
+/** He starts out of sight behind whoever he races, on the roomier side. The Yuki-onna plays by the same rules. */
+export function callYeti(sim: Sim, onna: boolean, who: NpcState | null): void {
+  const y = sim.yeti, t = sim.terrain, k = runner(sim, who), s = -k.z - 32, side = k.x > t.center(-k.z) ? -1 : 1;
+  Object.assign(y, body(), { who, onna, mode: 'coming', active: true, left: YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
   y.y = t.height(y.x, y.z);
 }
 
 /** Storms past, then sways down the piste ahead until he is overtaken or time is up. Says how it ended, in the step it does. */
 export function stepYeti(sim: Sim, dt: number): 'passed' | 'late' | null {
-  const y = sim.yeti, k = sim.skier, t = sim.terrain;
+  const y = sim.yeti, k = runner(sim, y.who), t = sim.terrain;
   if (y.mode === 'off') return null;
-  const s = -y.z, lead = s - sim.s, w = t.halfWidth(s), c = t.center(s);
-  const chase = 12.8 + 4 * t.loc.terrain.groom - (y.left < 8 ? 1 : 0); // he tires
+  const s = -y.z, lead = s + k.z, w = t.halfWidth(s), c = t.center(s);
+  // Against a rival their skill decides. Against the player he tires.
+  const chase = y.who ? k.speed + (heeds(y.who, sim) ? -3.5 : 1) : 12.8 + 4 * t.loc.terrain.groom - (y.left < 8 ? 1 : 0);
   const want = { coming: k.speed + 10, chase, won: 30, beaten: 8 }[y.mode];
   y.speed = lerp(y.speed || want, want, dt * 1.5);
   y.phase += dt * 0.8;

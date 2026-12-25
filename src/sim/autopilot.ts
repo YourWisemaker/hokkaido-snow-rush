@@ -16,7 +16,7 @@ export function autopilot(sim: Sim, out: InputState): void {
   const want = clamp(Math.atan2(p.x - k.x, look * 0.8), -1.1, 1.1);
   const air = k.mode === 'air';
   out.steer = air ? 0 : clamp((want - k.yaw) * 3.5, -1, 1);
-  const fleeing = sim.avalanche.active || sim.yeti.mode === 'chase' || sim.finish > 0 || sim.bear.mode === 'dash';
+  const fleeing = sim.avalanche.active || (sim.yeti.mode === 'chase' && !sim.yeti.who) || sim.finish > 0 || sim.bear.mode === 'dash';
   const narrow = sim.terrain.halfWidth(sim.s) < 13; // tree runs: go gently
   const steep = sim.terrain.loc.terrain.grade > 0.37 && k.speed > (fleeing ? 21 : 16); // runs away with whoever lets it
   out.brake = !air && (steep || p.danger > (fleeing ? 50 : 25) && k.speed > (fleeing ? 22 : narrow ? 11 : 14));

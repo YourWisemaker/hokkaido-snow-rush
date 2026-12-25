@@ -70,6 +70,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R51 | Records: hours played, race times, wins kept apart for Finish line and Unlimited. Leaderboard open from the start | state, ui | `tests/profile.test.ts`, `tests/race.test.ts` |
 | R52 | Yuki talks more while skiing: combos, distance, places won and lost, small talk for each map | ui | `src/ui/buddy.test.ts` |
 | R53 | Four goggles won by missions: Night Vision (SSR), Ballistic, Shounen and Boss (SR) | skier, config, ui | `tests/gear.test.ts`, `tests/profile.test.ts`, screenshots |
+| R54 | Rivals take coins and finds, and share the bear, oni, avalanche and snowmen with the player. Yeti and Yuki-onna duels are one person at a time, rivals included | sim, fx, ui | `tests/share.test.ts` |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

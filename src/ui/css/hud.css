@@ -122,6 +122,8 @@
 .standings i{width:14px;font-style:normal;font-weight:900;color:var(--ice)}
 .standings b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .standings em{font-style:normal;font-size:12px;letter-spacing:1px;color:#ff4d78}
+.standings small{font-size:12px;color:var(--gold);font-variant-numeric:tabular-nums}.standings .you small{color:inherit}.coarse .standings small{display:none}
+.ranks:has(small){width:292px}.coarse .ranks:has(small){width:232px}
 .standings span{font-variant-numeric:tabular-nums}
 .standings .you{color:var(--ink)}.standings .you::before{background:var(--gold)}.standings .you i{color:inherit}
 .slip .standings{gap:4px;margin-bottom:4px}

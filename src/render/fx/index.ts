@@ -52,6 +52,7 @@ export const createFx: VisualFactory = (ctx) => {
     events.on('coin', ({ x, y, z, value }) => { sparkle(1, x, y, z, 0, 0.9, 0); sparkle(value > 100 ? 26 : 12, x, y, z, 4.5, 0.42, 0); }),
     events.on('trick', ({ points }) => { const k = ctx.sim.skier; sparkle(clamp(points / 40, 10, 34), k.x, k.y + 0.9, k.z, 6, 0.5, 1); }),
     events.on('pickup', ({ kind, x, y, z }) => sparkle(40, x, y, z, 7, 0.6, kind === 'shield' ? 1 : 0)),
+    events.on('rival', ({ what, x, y, z }) => { if (what === 'coin') sparkle(8, x, y + 0.9, z, 4.5, 0.4, 0); else if (what === 'heart' || what === 'shield' || what === 'boost') sparkle(30, x, y + 0.9, z, 7, 0.6, what === 'shield' ? 1 : 0); }),
     events.on('shieldEnd', () => { const k = ctx.sim.skier; sparkle(30, k.x, k.y + 0.9, k.z, 7, 0.45, 1); }),
     events.on('blockLand', ({ x, z, r }) => spray.burst(x, z, 0, -7, 0.4 + r * 0.3, 1, 1.1)),
     events.on('finish', ({ place }) => { const k = ctx.sim.skier; sparkle(place <= 3 ? 60 : 24, k.x, k.y + 1.2, k.z, 9, 0.6, place === 1 ? 0 : 1); }),

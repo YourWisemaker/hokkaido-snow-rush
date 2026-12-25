@@ -52,8 +52,8 @@ export interface Landmark { kind: LandmarkKind; x: number; y: number; z: number;
 export interface ChunkContent { index: number; obstacles: Obstacle[]; coins: Coin[]; pickups: Pickup[]; landmarks: Landmark[]; snowmen: Snowman[] }
 /** Stands on the piste, wakes and hops into the way. hop is 0..1 height off the ground, beat counts its hops. */
 export interface Snowman { active: boolean; x: number; y: number; z: number; yaw: number; wake: number; hop: number; r: number; beat: number; home: number }
-/** Runs beside the skier and charges `left` more times. lunge 0..1 is how far he has reared up. */
-export interface BearState { oni: boolean; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
+/** Runs beside his prey (null = the player) and charges at the player `left` more times. lunge 0..1 is how far he has reared up. */
+export interface BearState { prey: NpcState | null; oni: boolean; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
 
 export interface InputState { steer: number; accel: boolean; brake: boolean; jump: boolean; boost: boolean }
 
@@ -83,8 +83,10 @@ export interface SkierState {
 }
 
 export interface NpcState { x: number; y: number; z: number; yaw: number; lean: number; speed: number; variant: number; phase: number; laneBias: number; active: boolean; rival?: Rival }
-/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. */
-export interface Rival { name: string; skill: number; time: number; hearts: number; fell: number; body: Ragdoll }
+/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. shield, boost and invuln are seconds left, facing says they are in the danger of the moment. */
+export interface Rival { name: string; skill: number; time: number; hearts: number; fell: number; body: Ragdoll; coins: number; shield: number; boost: number; invuln: number; facing: boolean }
+/** What the player hears about a rival nearby: something taken, knocked down by a danger, or a race against the Yeti (or the Yuki-onna). */
+export type RivalNews = PickupKind | 'coin' | 'down' | 'yeti' | 'onna' | 'won' | 'lost';
 /** Chosen before a run: down to a finish line or without end, alone or against up to five. */
 export interface RunSetup { finish: boolean; rivals: number }
 /** He storms past, has to be overtaken before `left` runs out, and then drops back or gets away. */
@@ -92,7 +94,8 @@ export interface RunSetup { finish: boolean; rivals: number }
 export interface GhostState extends NpcState { time: number; fade: number }
 /** Santa's sleigh in the sky. time 0 = not here, side 1 = flying to the right, aim = the middle of his path. */
 export interface SantaState { time: number; side: number; aim: number; x: number; y: number; z: number; yaw: number }
-export interface YetiState extends NpcState { onna: boolean; mode: 'off' | 'coming' | 'chase' | 'beaten' | 'won'; left: number }
+/** who = the rival he races, null = the player. */
+export interface YetiState extends NpcState { who: NpcState | null; onna: boolean; mode: 'off' | 'coming' | 'chase' | 'beaten' | 'won'; left: number }
 export interface AvalancheState { active: boolean; s: number; speed: number; intensity: number; time: number; blocks: SnowBlock[] }
 /** A slab thrown over the skier by the avalanche. It lands ahead of them and knocks them down on touch. */
 export interface SnowBlock { active: boolean; landed: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number }
@@ -104,6 +107,7 @@ export interface GameEvents {
   trick: { nameEn: string; nameJp: string; points: number };
   coin: { value: number; x: number; y: number; z: number };
   pickup: { kind: PickupKind; x: number; y: number; z: number };
+  rival: { name: string; what: RivalNews; x: number; y: number; z: number };
   shieldEnd: Record<string, never>;
   blockLand: { x: number; y: number; z: number; r: number };
   nearMiss: { points: number };

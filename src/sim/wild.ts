@@ -1,7 +1,8 @@
-import type { BearState, GhostState, Snowman } from '../contracts';
+import type { BearState, GhostState, NpcState, Snowman } from '../contracts';
 import { clamp, lerp } from '../core/math';
 import { hash } from '../core/math';
-import { clear, glide } from './npc';
+import { clear, glide, runner } from './npc';
+import { upright } from './share';
 import type { Sim } from './sim';
 
 export const LUNGES = 3;
@@ -10,7 +11,7 @@ const WARN = 1, BETWEEN = 3.2; // seconds: rearing up, crossing over, running be
 const BESIDE = 4.5, AHEAD = 9; // m from the skier, where the camera sees him
 export const SNOWMAN_H = 1.9;
 
-export const createBear = (): BearState => ({ oni: false, mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0 });
+export const createBear = (): BearState => ({ prey: null, oni: false, mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0 });
 
 /** He breaks out of the forest beside the skier. The oni plays by the same rules. */
 export function callBear(sim: Sim, oni: boolean): void {
@@ -18,10 +19,18 @@ export function callBear(sim: Sim, oni: boolean): void {
   Object.assign(sim.bear, createBear(), { oni, mode: 'beside', left: LUNGES, side, x: k.x + side * 24, z: k.z - 16, speed: k.speed });
 }
 
-/** Runs beside the skier, rears up, then charges at where they are heading. Whoever turns or changes speed is missed. True once he gives up. */
+/** Between two charges at the player he may go for a rival close by. */
+function nextPrey(sim: Sim): NpcState | null {
+  if (sim.bear.prey) return null;
+  return sim.npcs.find((p) => upright(p) && sim.skier.z - p.z > -10 && sim.skier.z - p.z < 45) ?? null;
+}
+
+/** Runs beside his prey, rears up, then charges at where they are heading. Whoever turns or changes speed is missed. True once he gives up. */
 export function stepBear(sim: Sim, dt: number): boolean {
-  const b = sim.bear, k = sim.skier, t = sim.terrain;
+  const b = sim.bear, t = sim.terrain;
   if (b.mode === 'off') return false;
+  if (b.prey && !upright(b.prey)) b.prey = null;
+  const k = runner(sim, b.prey);
   b.time += dt;
   const x0 = b.x, z0 = b.z;
   if (b.mode === 'dash') {
@@ -42,7 +51,9 @@ export function stepBear(sim: Sim, dt: number): boolean {
   else if (b.mode === 'rear' && b.time > WARN) { b.mode = 'dash'; b.time = 0; b.toX = k.x + k.vx * DASH; b.toZ = k.z + k.vz * DASH; }
   else if (b.mode === 'dash' && b.time > DASH) {
     b.side = b.x > k.x ? 1 : -1; b.time = 0;
-    b.mode = --b.left ? 'beside' : 'leaving';
+    if (!b.prey) b.left--;
+    b.mode = b.left ? 'beside' : 'leaving';
+    b.prey = nextPrey(sim);
     return b.left === 0;
   } else if (b.mode === 'leaving' && b.time > 5) b.mode = 'off';
   return false;
@@ -51,7 +62,9 @@ export const bearHits = ({ bear: b, skier: k }: Sim): boolean => b.mode === 'das
 
 /** Snowmen wake when somebody comes near and hop sideways into their way, but stop aiming at the last moment. */
 export function stepSnowman(m: Snowman, sim: Sim, dt: number): void {
-  const k = sim.skier, t = sim.terrain, ahead = k.z - m.z;
+  let k: { x: number; z: number } = sim.skier;
+  for (const p of sim.npcs) if (upright(p) && p.z > m.z && (k.z < m.z || p.z < k.z)) k = p; // the next one to come by
+  const t = sim.terrain, ahead = k.z - m.z;
   if (!m.active || ahead > 48 || ahead < -30) return;
   m.wake = Math.min(1, m.wake + dt * 1.6);
   m.beat += dt * 1.25 * m.wake;

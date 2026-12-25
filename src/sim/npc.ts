@@ -1,6 +1,16 @@
-import type { NpcState, Obstacle } from '../contracts';
+import type { NpcState, Obstacle, SkierState } from '../contracts';
 import { clamp, wrapAngle } from '../core/math';
+import type { Sim } from './sim';
 import type { Terrain } from './terrain';
+
+type Runner = Pick<SkierState, 'x' | 'y' | 'z' | 'vx' | 'vz' | 'speed' | 'mode'>;
+const other: Runner = { x: 0, y: 0, z: 0, vx: 0, vz: 0, speed: 0, mode: 'ground' };
+/** Whoever a danger is after, null = the player. Rivals share one object, so use it before asking again. */
+export function runner(sim: Sim, who: NpcState | null): Runner {
+  if (!who) return sim.skier;
+  const { x, y, z, yaw, speed } = who;
+  return Object.assign(other, { x, y, z, speed, vx: Math.sin(yaw) * speed, vz: -Math.cos(yaw) * speed, mode: who.rival?.fell ? 'crash' : 'ground' });
+}
 
 /** Moves a wish line sideways until it clears everything solid. */
 export function clear(x: number, near: Obstacle[], room: number): number {
