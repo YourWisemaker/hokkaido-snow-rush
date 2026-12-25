@@ -10,6 +10,7 @@ from skier import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/assets/gear.bin')
 # Paint ids of src/render/skier/gearpaint.ts. The body's own ids stay below 40.
 BASE_, CARVER, POWDER, PARK, RACE, PLATE, RIB, FOX, RETRO, MIRROR = range(40, 50)
+NIGHT, NIGHT_LENS, BALLISTIC, HERO, HERO_LENS, WIRE = range(54, 60)  # 50 to 53 belong to the pumpkin and the repainted skis
 
 # Metres. Widths are half widths from tail (0) to tip (1). ends: share of the length that rounds off, and how square. rise: where it starts, how high, how sharply.
 SKIS = {
@@ -147,6 +148,79 @@ def retro_frame(p):
     return np.minimum.reduce([rim_, arm, clip_at(p, .013)])
 
 
+def tubes(p, r, z0, z1, k=.004):
+    """Two cylinders pointing forward from the eyes."""
+    q = mir(p) - HD
+    return smax(np.hypot(q[..., 0] - .0345, q[..., 1] - .006) - r, np.maximum(q[..., 2] - z0, z1 - q[..., 2]), k)
+
+
+def night_body(p):
+    """Night vision: a housing over the brow and two eyepieces with focus rings, open in front for the lens."""
+    q = mir(p) - HD
+    bar = box(mir(p), HD + V(0, .012, -.118), (.060, .017, .013), .007)
+    bar = smin(bar, box(p, HD + V(0, .040, -.112), (.019, .020, .014), .005), .006)  # mount
+    d = smin(bar, tubes(p, .0250, -.100, -.166), .006)
+    for z in (-.134, -.146, -.162): d = np.minimum(d, tubes(p, .0282, z + .004, z - .004, .0015))
+    d = smax(d, -tubes(p, .0205, -.158, -.200, .001), .0015)
+    pod = cone(q, V(.062, .014, -.108), V(.092, .012, -.050), .0085, .0075)
+    return np.minimum.reduce([d, pod, clip_at(p, .017)])
+
+
+night_lens = lambda p: ell(mir(p), HD + V(.0345, .006, -.156), (.0212, .0212, .0062))
+
+
+def armour(p):
+    """Ballistic: the first goggles' lens in a deep square frame, vented along the top."""
+    q = mir(p) - HD
+    f = smax(goggles(p, .0100), -box(p, HD + V(0, .011, -.10), (.074, .0290, .085), .016), .003)
+    vent = np.maximum(np.abs(np.mod(q[..., 0] + .009, .018) - .009) - .0055, np.maximum(np.abs(q[..., 0]) - .062, np.abs(q[..., 1] - .0465) - .0022))
+    return np.minimum(smax(f, -vent, .001), box(mir(p), HD + V(.096, .012, -.050), (.007, .020, .019), .004))
+
+
+def keen(p, grow=0.):
+    """Outline of two big eyes that sweep up at the outside, joined over the nose."""
+    q = mir(p) - HD
+    x, y = q[..., 0] - .0385, q[..., 1] - .008 - .20 * (q[..., 0] - .0385)
+    d = np.hypot(np.maximum(np.abs(x) - .0190, 0), np.maximum(np.abs(y) - .0140 - .10 * x, 0)) - .0150
+    return smin(d, box(np.stack([q[..., 0], q[..., 1], 0 * q[..., 2]], -1), V(0, .010, 0), (.014, .0075, .1), .003), .008) - grow
+
+
+keen_lens = lambda p: smax(smax(ell(p, HD + V(0, .004, -.014), (.0930, .130, .1060)), keen(p), .004), p[..., 2] - HD[2] + .030, .004)
+
+
+def keen_frame(p):
+    q = mir(p) - HD
+    rim_ = smax(smax(ell(p, HD + V(0, .004, -.014), (.0985, .134, .1130)), keen(p, .0100), .004), q[..., 2] + .020, .005)
+    rim_ = smax(rim_, -np.maximum(keen(p, -.0010), q[..., 2] + .058), .002)
+    bolt = smax(np.hypot(q[..., 1] - .014, q[..., 2] + .044) - .0125, np.abs(q[..., 0] - .0985) - .0050, .002)
+    return np.minimum(rim_, bolt)
+
+
+def coins(p):
+    """Outline of two small round glasses."""
+    q = mir(p) - HD
+    return np.hypot(q[..., 0] - .0335, q[..., 1] - .003) - .0255
+
+
+def disc(p, inner, outer):
+    q = p - HD
+    shell = lambda k: ell(p, HD + V(0, .004, -.014), (.0890 + k, .120 + k, .1050 + k))
+    return smax(smax(shell(outer), -shell(inner), .0008), q[..., 2] + .040, .002)
+
+
+coin_lens = lambda p: smax(disc(p, -.0014, .0014), coins(p), .0008)
+
+
+def wire(p):
+    """Thin round rims, a bridge, and arms over the ears."""
+    q = mir(p) - HD
+    rims = smax(disc(p, -.0024, .0024), np.abs(coins(p)) - .0021, .0010)
+    bridge = np.hypot(np.hypot(q[..., 0], q[..., 1] - .002) - .0095, q[..., 2] + .1185) - .0021
+    bridge = np.maximum(bridge, .004 - q[..., 1])
+    arm = np.minimum(cone(q, V(.0585, .007, -.0990), V(.0900, .012, -.0480), .0023, .0023), cone(q, V(.0900, .012, -.0480), V(.0935, .012, .0100), .0023, .0023))
+    return np.minimum.reduce([rims, bridge, arm])
+
+
 def soft(f, lo, hi, h, keep):
     return surface(f, HD + V(*lo), HD + V(*hi), h, keep)
 
@@ -168,6 +242,15 @@ def shapes(lod):
                                 (*soft(visor_frame, (-.12, -.07, -.15), (.12, .08, .01), .0040, [.10, .015][lod]), STRAP, 'head'), band(.021)], {}
     out['retro'] = 'goggles', [(*soft(retro_lens, (-.10, -.06, -.14), (.10, .07, .0), .0045, [.16, .04][lod]), LENS, 'head'),
                                (*soft(retro_frame, (-.12, -.06, -.14), (.12, .07, .01), .0032, [.12, .015][lod]), RETRO, 'head'), band(.0125)], {}
+    face_box = (-.12, -.06, -.14), (.12, .08, .01)
+    out['night'] = 'goggles', [(*soft(night_lens, (-.07, -.03, -.17), (.07, .04, -.14), .0026, [.30, .08][lod]), NIGHT_LENS, 'head'),
+                               (*soft(night_body, (-.12, -.04, -.18), (.12, .08, .01), .0030, [.13, .015][lod]), NIGHT, 'head'), band(.018)], {}
+    out['ballistic'] = 'goggles', [(*soft(goggles, *face_box, .0045, [.16, .04][lod]), LENS, 'head'),
+                                   (*soft(armour, *face_box, .0030, [.11, .013][lod]), BALLISTIC, 'head'), band(.023)], {}
+    out['hero'] = 'goggles', [(*soft(keen_lens, *face_box, .0042, [.18, .04][lod]), HERO_LENS, 'head'),
+                              (*soft(keen_frame, *face_box, .0032, [.13, .015][lod]), HERO, 'head'), band(.016)], {}
+    out['coin'] = 'goggles', [(*soft(coin_lens, (-.07, -.03, -.13), (.07, .04, -.05), .0014, [.10, .02][lod]), LENS, 'head'),
+                              (*soft(wire, (-.10, -.03, -.13), (.10, .04, .02), .0014, [.09, .02][lod]), WIRE, 'head')], {}  # arms over the ears, so no strap
     return out
 
 

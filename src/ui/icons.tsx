@@ -74,6 +74,10 @@ const SHAPES: Record<GearShape, Draw> = {
   allround: skis('M-9 112V24Q-9 6 0 0q9 6 9 24v88q-9 6-18 0z', 15, (_, accent) => <path fill={accent} d="M-10 34L10 18v14L-10 48zM-10 54L10 38v5L-10 59zM-10 98L10 82v14l-20 16z" />),
   // Deep sidecut, gusts swept back from the shovel
   carver: skis('M0 6Q10 8 11 24Q4 60 9.5 108H-9.5Q-4 60-11 24Q-10 8 0 6z', 15, (_, accent) => <path fill={accent} d="M0 12l12 14v7L0 19-12 33v-7zM0 26l12 14v5L0 33-12 45v-5zM0 39l12 13v3L0 45-12 55v-3zM-10 90h20v4h-20zM-10 98h20v12h-20z" />),
+  // The carver's outline: a gold moon, blossoms and falling petals
+  sakura: skis('M0 6Q10 8 11 24Q4 60 9.5 108H-9.5Q-4 60-11 24Q-10 8 0 6z', 15, (_, accent) => <><circle cx="3" cy="19" r="5" fill="#f3c14b" />{[[-4, 31], [4, 40], [-2, 50]].map(([x, y]) => <g key={y}>{[0, 72, 144, 216, 288].map((d) => <ellipse key={d} cx={x} cy={y - 3} rx="2.1" ry="3" fill={accent} transform={`rotate(${d} ${x} ${y})`} />)}<circle cx={x} cy={y} r="1.3" fill="#e3174c" /></g>)}<path fill={accent} d="M-6 90q4-4 7 0-4 3-7 0zM1 98q4-4 7 0-4 3-7 0zM-7 104q4-4 7 0-4 3-7 0z" /></>),
+  // The powder ski's outline: antlers, a red nose, a knitted band and pale spots
+  reindeer: skis('M0 0Q12 10 13.5 30Q11.5 62 12.5 92Q12 112 0 118Q-12 112-12.5 92Q-11.5 62-13.5 30Q-12 10 0 0z', 17, (_, accent) => <><ellipse cx="0" cy="15" rx="6.5" ry="7" fill={accent} /><circle cx="0" cy="12" r="3.6" fill="#e3174c" /><path fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" d="M-3 26L-7 34-6 46M-6 31l-4-1M-7 39l-4-3M3 26L7 34 6 46M6 31l4-1M7 39l4-3" /><path fill="#c2202b" d="M-15 50h30v10h-30z" /><path fill="#fff" d="M-9 55l3-3 3 3-3 3zM-3 55l3-3 3 3-3 3zM3 55l3-3 3 3-3 3z" /><path fill={accent} d="M-6 90a2 2 0 1 0 .1 0zM4 93a2.4 2.4 0 1 0 .1 0zM-3 100a2.4 2.4 0 1 0 .1 0zM5 104a2 2 0 1 0 .1 0z" /></>),
   // Fat, with a long rockered nose: a gold sun over a snowy ridge
   powder: skis('M0 0Q12 10 13.5 30Q11.5 62 12.5 92Q12 112 0 118Q-12 112-12.5 92Q-11.5 62-13.5 30Q-12 10 0 0z', 17, (_, accent) => <><circle cx="1" cy="21" r="7" fill={accent} /><path fill="#fff" d="M-15 42l7-10 5 6 6-9 12 13v6l-9-5-6 5-7-5-8 6z" /><path fill="none" stroke={accent} strokeWidth="1.8" d="M-14 93q8-6 14 0t14 0M-14 100q8-6 14 0t14 0M-14 107q8-6 14 0t14 0" /></>),
   // Both ends turn up: two halves in opposite colours
@@ -98,6 +102,27 @@ const SHAPES: Record<GearShape, Draw> = {
     {[33, 87].map((x) => <g key={x}><circle cx={x} cy="59" r="26" fill="#efe3c8" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="59" r="19" fill={lens} stroke={INK} strokeWidth="2" /><path d={`M${x - 13} 61a13 13 0 0 1 11-15`} fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".8" /></g>)}
     <path d="M10 50h5v5h-5zM105 50h5v5h-5z" fill="#c98f35" />
   </>),
+  // Two eyepieces with green light in them
+  night: ([lens]) => goggle('M0 50l18-6v30L0 70zM120 50l-18-6v30l18-4z', <>
+    <path d="M12 42h96v26H12z" fill="#4c5638" stroke={INK} strokeWidth="2.5" /><path d="M46 24h28v26H46z" fill="#38402a" stroke={INK} strokeWidth="2.5" />
+    {[34, 86].map((x) => <g key={x}><circle cx={x} cy="61" r="25" fill="#23271c" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="61" r="17" fill="#0d3a18" stroke={INK} strokeWidth="2" /><circle cx={x} cy="61" r="13" fill={lens} /><circle cx={x} cy="61" r="6" fill="#eafff0" /><path d={`M${x} 37v5`} stroke="#fff" strokeWidth="2.5" /></g>)}
+  </>),
+  // One smoky lens in a deep vented frame
+  ballistic: ([lens]) => goggle('M0 42l18-4v42L0 76zM120 42l-18-4v42l18-4z', <>
+    <path d="M12 32h96l6 14-6 32-14 8H74l-8-9H54l-8 9H26l-14-8-6-32z" fill="#c4a472" stroke={INK} strokeWidth="2.5" />
+    <path d="M23 45h74l4 9-5 20-9 4H77l-9-9H52l-9 9H33l-9-4-5-20z" fill={lens} stroke={INK} strokeWidth="2.5" />
+    <path d="M36 47h12L36 74h-6zM54 47h5L50 66l-5 5z" fill="#fff" opacity=".6" /><path d="M28 36h8v4h-8zM42 36h8v4h-8zM56 36h8v4h-8zM70 36h8v4h-8zM84 36h8v4h-8z" fill={INK} />
+  </>),
+  // Big swept lenses with two drawn streaks of light
+  hero: ([lens]) => goggle('M0 46l16-5v28L0 66zM120 46l-16-5v28l16-3z', <>
+    {[1, -1].map((k) => <g key={k} transform={k > 0 ? undefined : 'matrix(-1 0 0 1 120 0)'}><path d="M62 50L108 30q8 24-3 42-8 12-24 11-15-1-19-19z" fill="#e3174c" stroke={INK} strokeWidth="2.5" /><path d="M69 54l32-14q3 16-4 27-6 8-16 7-9-1-12-12z" fill={lens} stroke={INK} strokeWidth="2" /></g>)}
+    <path d="M88 46l7-3-12 30-6-2zM100 47l2 0-9 23-3 2zM30 46l7 3-9 24-7-5zM42 51l3 1-9 22-3 0z" fill="#fff" opacity=".85" />
+  </>),
+  // Small round black glasses on gold wire
+  coin: ([lens]) => <g strokeLinejoin="round" strokeLinecap="round">
+    <path d="M50 56q10-9 20 0M10 54L2 46M110 54l8-8" fill="none" stroke={INK} strokeWidth="7" /><path d="M50 56q10-9 20 0M10 54L2 46M110 54l8-8" fill="none" stroke="#f3c14b" strokeWidth="3" />
+    {[30, 90].map((x) => <g key={x}><circle cx={x} cy="62" r="24" fill="#f3c14b" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="62" r="19.5" fill={lens} stroke={INK} strokeWidth="2" /><path d={`M${x - 12} 62a12 12 0 0 1 10-12`} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /></g>)}
+  </g>,
 
   pom: ([knit]) => hat(<>
     <path d="M18 84Q14 26 60 24q46 2 42 60z" fill={knit} />

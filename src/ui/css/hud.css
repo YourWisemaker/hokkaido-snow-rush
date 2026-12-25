@@ -126,7 +126,7 @@
 .standings .you{color:var(--ink)}.standings .you::before{background:var(--gold)}.standings .you i{color:inherit}
 .slip .standings{gap:4px;margin-bottom:4px}
 .slip .standings li{height:36px}.slip .standings li:not(.you)::before{background:#e1ecf7}.slip .standings li:not(.you) i{color:var(--ink-soft)}
-.hud:has(.ranks) .combo{top:190px}.hud:has(.ranks.open) .combo{display:none}
+.hud:has(.ranks) .combo{top:190px}.hud:has(.ranks.open) .combo{top:400px}
 .aval-meter em{width:16px;height:18px;background:rgba(255,255,255,.28);clip-path:var(--gem)}.aval-meter em.on{background:#ff4d78}
 .yeti::before,.bear::before{background:linear-gradient(var(--ice),var(--ice)) 0 0/100% 4px no-repeat rgba(var(--navy),.88)}
 .yeti>i>i{background:linear-gradient(90deg,#fff,var(--ice))}.yeti.late>i>i{background:linear-gradient(90deg,var(--gold),#ff4d78)}
@@ -191,6 +191,7 @@
 .coarse .ranks button{height:44px;padding:0 14px 0 26px}.coarse .ranks button b{font-size:26px}
 .coarse .standings{font-size:13px}.coarse .standings li{height:25px}
 .coarse:has(.ranks) .combo{top:132px}
+@media (orientation:landscape) and (max-height:500px){.coarse .standings{position:absolute;top:0;right:132px;width:184px;gap:1px;font-size:12px}.coarse .standings li{height:22px}.hud.coarse:has(.ranks.open) .combo{top:132px}} /* clear of the buttons */
 
 @media (min-width:1700px) and (min-height:950px){.speed,.tally,.course,.combo,.calls,.banners,.aval-meter,.hint,.pause-btn,.buddy,.ranks{zoom:1.35}}
 @media (max-height:500px){
@@ -203,7 +204,7 @@
   .coarse .course{top:calc(84px + var(--safe-t));right:var(--safe-r);padding-right:14px}
   .coarse .course::before{clip-path:polygon(0 0,100% 0,100% 100%,14px 100%)}
   .coarse .combo{top:calc(180px + var(--safe-t))}
-  .coarse .ranks{right:var(--safe-r);top:calc(156px + var(--safe-t))}.coarse:has(.ranks) .combo{top:calc(206px + var(--safe-t))}
+  .coarse .ranks{right:var(--safe-r);top:calc(156px + var(--safe-t))}.coarse:has(.ranks) .combo{top:calc(206px + var(--safe-t))}.hud.coarse:has(.ranks.open) .combo{top:calc(376px + var(--safe-t))}
   .coarse .calls{top:calc(134px + var(--safe-t))}
   .hud:has(.aval) .calls{top:calc(172px + var(--safe-t))}
   .coarse .calls b{font-size:19px}.coarse .calls em{font-size:17px}

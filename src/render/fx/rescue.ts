@@ -32,7 +32,7 @@ function bolt(): THREE.Shape {
 const LOOK = { heart: { shape: heart, color: '#ff2f5e' }, shield: { shape: crest, color: '#49b8ff' }, boost: { shape: bolt, color: '#ffae00' } } satisfies Record<PickupKind, { shape(): THREE.Shape; color: string }>;
 const KINDS = Object.keys(LOOK) as PickupKind[];
 
-/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, and the arrow over the Yeti or the bear. */
+/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, and the arrow over the Yeti, the bear or the oni. */
 export class Rescue {
   readonly meshes: THREE.Mesh[] = [];
   private kinds = KINDS.map((kind) => {
@@ -83,7 +83,7 @@ export class Rescue {
     // White fur on white snow is hard to find, and the bear's warning has to be seen at a glance.
     const { yeti, bear } = sim, warns = bear.mode === 'rear' || bear.mode === 'dash', who = warns ? bear : yeti;
     this.arrow.visible = warns || yeti.mode === 'chase';
-    this.arrow.position.set(who.x, who.y + (warns ? 3.4 : 3.7) + 0.15 * Math.sin(time * (warns ? 14 : 4)), who.z);
+    this.arrow.position.set(who.x, who.y + (warns ? bear.oni ? 3.9 : 3.4 : yeti.onna ? 2.9 : 3.9) + 0.15 * Math.sin(time * (warns ? 14 : 4)), who.z);
     this.arrow.rotation.y = time * 2.5;
     this.bubble.scale.setScalar(1.35 - 0.35 * this.uOn.value + 0.02 * Math.sin(time * 5));
   }

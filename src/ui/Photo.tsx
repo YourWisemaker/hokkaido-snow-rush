@@ -6,7 +6,7 @@ import { Dialog, useKey } from './parts';
 
 export function Photo({ handle }: { handle: GameHandle }) {
   const [hidden, setHidden] = useState(false);
-  const [shot, setShot] = useState<string | null>(null);
+  const [shot, setShot] = useState<{ url: string; santa: boolean } | null>(null);
   const [flash, setFlash] = useState(0);
   const [fov, setFov] = useState(() => handle.rig.photo.fov);
   const points = useRef(new Map<number, { x: number; y: number }>());
@@ -14,7 +14,7 @@ export function Photo({ handle }: { handle: GameHandle }) {
 
   // enterPhoto replaces rig.photo, so read it on every use.
   const zoom = (factor: number) => { const p = handle.rig.photo; p.dist = clamp(p.dist * factor, 2, 30); };
-  const orbit = (dx: number, dy: number) => { const p = handle.rig.photo; p.yaw -= dx * 0.006; p.pitch = clamp(p.pitch + dy * 0.005, -0.1, 1.3); };
+  const orbit = (dx: number, dy: number) => { const p = handle.rig.photo; p.yaw -= dx * 0.006; p.pitch = clamp(p.pitch + dy * 0.005, -0.35, 1.3); };
   const spread = () => { const [a, b] = [...points.current.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 
   const down = (e: React.PointerEvent) => {
@@ -35,9 +35,9 @@ export function Photo({ handle }: { handle: GameHandle }) {
     if (points.current.delete(e.pointerId) && hidden && moved.current < 6) setHidden(false);
   };
   const capture = async () => {
-    const url = await handle.api.capture();
+    const taken = await handle.api.capture();
     setFlash((n) => n + 1);
-    setShot(url);
+    setShot(taken);
   };
   useKey((e) => {
     if (shot) {
@@ -75,10 +75,11 @@ export function Photo({ handle }: { handle: GameHandle }) {
       {flash > 0 && <div key={flash} className="flash" />}
       {shot && (
         <Dialog label="Your photo" className="shot">
-          <img src={shot} alt="Your captured view of the slope" />
+          <img src={shot.url} alt="Your captured view of the slope" />
+          {shot.santa && <p className="caught"><b>You caught Santa's sleigh!</b> <span lang="ja">サンタのソリを撮影！</span></p>}
           <p>Long-press or right-click the picture to save it if the button does nothing.</p>
           <div>
-            <a className="cta" href={shot} download="hokkaido-snow-rush.png" data-autofocus><span className="cta-bg"><i /></span><span className="cta-text"><b>Save photo</b><span lang="ja">保存する</span></span><Icon name="next" /></a>
+            <a className="cta" href={shot.url} download="hokkaido-snow-rush.png" data-autofocus><span className="cta-bg"><i /></span><span className="cta-text"><b>Save photo</b><span lang="ja">保存する</span></span><Icon name="next" /></a>
             <button className="quiet" onClick={() => setShot(null)}>Close</button>
           </div>
         </Dialog>

@@ -23,10 +23,10 @@ export function StandingList({ list }: { list: Standing[] }) {
   );
 }
 
-/** The player's place during a run. Tab, or a tap, opens the whole leaderboard. */
+/** The player's place during a run. The whole leaderboard shows until Tab, or a tap, folds it away. */
 export function Ranks({ coarse }: { coarse: boolean }) {
   const place = useStore(game, (s) => s.place), list = useStore(game, (s) => s.standings);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
   useKey((e) => { if (e.key !== 'Tab') return; e.preventDefault(); if (!e.repeat) setOpen((o) => !o); });
   if (!place) return null;
   return (

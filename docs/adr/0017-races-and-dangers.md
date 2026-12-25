@@ -5,11 +5,16 @@
 **Decision.**
 - Two separate choices before a run: Unlimited or Finish line, and 0 to 5 computer rivals.
 - Rivals have three hearts like the player. They catch an edge now and then, the weaker ones more often, get up twice, and are out after the third fall. While skiing they never leave the piste.
-- Unlimited pays coins and counts for the records. A race has no coins and stays off the score board. It pays by rivals beaten: ¥500, 1,200, 2,200, 3,500, 5,500, 9,000. Giving up, or running out of falls, pays nothing.
-- Dangers come one at a time and take turns, so each is as likely as the next: avalanche, Yeti, snowmen (Rusutsu and Teine), bear (Teine). Every 1,500 to 2,500 m in Unlimited, every 450 to 600 m in a race, none in the last 350 m.
+- Unlimited pays coins and counts for the records. A race has no coins and stays off the score board; its times have a board of their own. It pays by rivals beaten: ¥500, 1,200, 2,200, 3,500, 5,500, 9,000. Giving up, or running out of falls, pays nothing.
+- Dangers come one at a time and take turns, so each is as likely as the next: avalanche, Yeti, snowmen and bear on every map, and the Yuki-onna on Teine. Every 1,500 to 2,500 m in Unlimited, every 450 to 600 m in a race, none in the last 350 m.
 - In a race boost fills by itself in 25 seconds and earned boost counts double, because there are no coins to fill it.
 - A heart, shield or boost lies on the usual line about every 300 m. A shield lasts 15 seconds and ends off the piste.
-- Sapporo Teine opens after the other four maps. No moon: the aurora lights it, and thundersnow passes under it. Lightning is at most two soft pulses, seconds apart. It alone has the bear, ghosts, the shrine and rare torii on hidden trails.
+- A blue oni from Japanese folklore comes every 5,000 m of an Unlimited run, on every map and never in a race. He uses the bear's rules, three charges to dodge, so there is one set of rules to learn and test. Nothing else turns up in the 600 m before him.
+- The Yuki-onna races by the Yeti's rules, so there is nothing new to learn or balance. The first win gives sakura skis that nobody can buy or pull.
+- Santa's sleigh crosses the sky every 10,000 m of an Unlimited run, for 40 seconds and always about as far away, so there is time to pause and take his photo. He waits until the oni of the same mark has left. The photo counts when the sleigh is inside the frame; a tree in front of it is not noticed.
+- A race is won by crossing first. An Unlimited run is won by being the farthest down when it ends, from 1,000 m on. The records count the two apart.
+- The leaderboard is open from the start and folds away with Tab or a tap.
+- Sapporo Teine opens after the other four maps. No moon: the aurora lights it, and thundersnow passes under it. Lightning is at most two soft pulses, seconds apart. It alone has the Yuki-onna, ghosts, the shrine and rare torii on hidden trails.
 - Over 100 km/h the skier leaves the snow on any bump. The brake stays a brake there and only flips after a real jump.
 
 **Rejected.** Online rivals: they need a server. Random dangers: the same one could come three times in a row.

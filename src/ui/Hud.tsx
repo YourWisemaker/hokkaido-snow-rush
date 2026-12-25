@@ -108,14 +108,14 @@ function Avalanche() {
   );
 }
 
-/** The time left to get past him. */
+/** The time left to get past the Yeti or the Yuki-onna. */
 function Yeti() {
-  const left = useStore(game, (s) => s.yeti);
+  const left = useStore(game, (s) => s.yeti), who = useStore(game, (s) => s.onna) ? 'Yuki-onna' : 'Yeti';
   if (left <= 0) return null;
   return (
     <div className="aval">
-      <div className={left < 0.35 ? 'aval-meter yeti late' : 'aval-meter yeti'} role="meter" aria-label="Time left to overtake the Yeti" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}>
-        <span>Overtake the Yeti<span lang="ja">追い抜け</span></span><i><i style={{ transform: `scaleX(${left})` }} /></i>
+      <div className={left < 0.35 ? 'aval-meter yeti late' : 'aval-meter yeti'} role="meter" aria-label={`Time left to overtake the ${who}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(left * 100)}>
+        <span>Overtake the {who}<span lang="ja">追い抜け</span></span><i><i style={{ transform: `scaleX(${left})` }} /></i>
       </div>
     </div>
   );
@@ -123,11 +123,11 @@ function Yeti() {
 
 /** One mark for each charge still to come. */
 function Bear() {
-  const left = useStore(game, (s) => s.bear);
+  const left = useStore(game, (s) => s.bear), oni = useStore(game, (s) => s.oni);
   if (!left) return null;
   return (
     <div className="aval">
-      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge the bear<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
+      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge the {oni ? 'oni' : 'bear'}<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
     </div>
   );
 }

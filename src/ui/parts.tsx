@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, useId } from 'react';
 import type { GearItem } from '../config/gear';
 import { Icon } from './icons';
 import { isCalm, rarity } from './meta';
@@ -38,8 +38,8 @@ export const Stars = ({ n, label }: { n: number; label: string }) => (
   <span className="stars" role="img" aria-label={`${label}: ${n} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= n ? 'on' : undefined} style={{ '--i': i } as React.CSSProperties} />)}</span>
 );
 
-/** Outfits carry a printed rarity, everything else is graded in stars. */
-export const Grade = ({ g }: { g: GearItem }) => (g.slot !== 'outfit' ? <Stars n={rarity(g)} label="Rarity" /> : <em className={`grade g-${g.rarity ?? 'basic'}`}>{g.rarity ?? 'Basic'}</em>);
+/** Outfits and SSR skis carry a printed rarity, everything else is graded in stars. */
+export const Grade = ({ g }: { g: GearItem }) => (g.slot !== 'outfit' && !g.rarity ? <Stars n={rarity(g)} label="Rarity" /> : <em className={`grade g-${g.rarity ?? 'basic'}`}>{g.rarity ?? 'Basic'}</em>);
 
 /** The one hot button on a screen. */
 export function Cta({ en, jp, kbd, price, className = '', ...rest }: { en: string; jp: string; kbd?: string; price?: number } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
@@ -94,12 +94,13 @@ export function Dialog({ label, className, children }: { label: string; classNam
 }
 
 export function Tabs<T extends string>({ label, items, value, onChange }: { label: string; items: { id: T; en: string; jp: string }[]; value: T; onChange(v: NoInfer<T>): void }) {
+  const name = useId(); // two rows with the same label may be on the page at once
   return (
     <fieldset className="tabs">
       <legend className="sr">{label}</legend>
       {items.map((t) => (
         <label key={t.id}>
-          <input type="radio" name={label} checked={value === t.id} onChange={() => onChange(t.id)} />
+          <input type="radio" name={name} checked={value === t.id} onChange={() => onChange(t.id)} />
           <b>{t.en}</b><span lang="ja" aria-hidden="true">{t.jp}</span>
         </label>
       ))}

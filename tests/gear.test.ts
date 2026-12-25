@@ -16,7 +16,7 @@ it('the heaviest kit stays inside the 60k triangle budget', () => {
 });
 
 it('the pumpkin covers the head and whatever goggles are on it', () => {
-  for (const goggles of ['classic', 'mirror', 'retro'] as const) {
+  for (const goggles of ['classic', 'mirror', 'retro', 'night', 'ballistic', 'hero', 'coin'] as const) {
     const g = dress(LODS[0], 0, ['allround', 'pumpkin', goggles]), p = g.getAttribute('position'), part = g.getAttribute('aMeta').array;
     for (const i of g.index!.array) {
       if (![5, 6, 9, 10, 48, 49].includes(part[i * 4]) || p.getY(i) < 1.6) continue; // skin, hair and goggles, above the scarf

@@ -9,24 +9,29 @@ import type { RunStats } from '../sim/sim';
 
 const KEY = 'hokkaido-snow-rush/v1';
 export interface RunRecord { name: string; loc: LocationId; score: number; distance: number; topSpeed: number; at: number }
+/** A race over the line. Times are not comparable with scores, so they have a board of their own. */
+export interface RaceRecord { name: string; loc: LocationId; time: number; place: number; of: number; at: number }
 export interface Settings { music: number; sfx: number; quality: 'auto' | 'low' | 'medium' | 'high'; yuki: boolean }
 export interface Profile {
   name: string; coins: number; owned: string[]; equipped: Record<GearSlot, string>;
   challenges: Record<string, { best: number; done: boolean }>; leaderboard: RunRecord[]; settings: Settings; runs: number;
+  races: RaceRecord[]; wins: { line: number; free: number }; // finish line and unlimited, against rivals
+  playTime: number; // seconds on the snow
   setup: RunSetup; // how the next run is played
   played: LocationId[]; // mountains with a finished run
   pity: number; // pulls since the last SSR
 }
 const fresh = (): Profile => ({
   name: 'Skier', coins: 0, owned: Object.values(DEFAULT_EQUIPPED), equipped: { ...DEFAULT_EQUIPPED },
-  challenges: {}, leaderboard: [], settings: { music: 0.6, sfx: 0.8, quality: 'auto', yuki: true }, runs: 0, setup: { finish: false, rivals: 0 }, played: [], pity: 0,
+  challenges: {}, leaderboard: [], settings: { music: 0.6, sfx: 0.8, quality: 'auto', yuki: true }, runs: 0, races: [], wins: { line: 0, free: 0 }, playTime: 0, setup: { finish: false, rivals: 0 }, played: [], pity: 0,
 });
 
 /** Best ten per location, best first. */
-function trim(board: RunRecord[]): RunRecord[] {
+function top<T extends { loc: LocationId }>(board: T[], order: (a: T, b: T) => number): T[] {
   const seen: Record<string, number> = {};
-  return [...board].sort((a, b) => b.score - a.score).filter((r) => (seen[r.loc] = (seen[r.loc] ?? 0) + 1) <= 10);
+  return [...board].sort(order).filter((r) => (seen[r.loc] = (seen[r.loc] ?? 0) + 1) <= 10);
 }
+const trim = (board: RunRecord[]) => top(board, (a, b) => b.score - a.score), fastest = (races: RaceRecord[]) => top(races, (a, b) => a.time - b.time);
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? Math.min(1e9, Math.max(0, v)) : d);
 const text = (v: unknown, d: string) => (typeof v === 'string' && v.trim() ? v.slice(0, 16) : d);
 
@@ -50,6 +55,9 @@ export function parseProfile(raw: string | null): Profile {
     const leaderboard = (Array.isArray(p.leaderboard) ? p.leaderboard : [])
       .filter((r) => r && LOCATION_IDS.includes(r.loc) && [r.score, r.distance, r.topSpeed].every(Number.isFinite))
       .map((r) => ({ name: text(r.name, base.name), loc: r.loc, score: num(r.score), distance: num(r.distance), topSpeed: num(r.topSpeed), at: num(r.at) }));
+    const races = (Array.isArray(p.races) ? p.races : [])
+      .filter((r) => r && LOCATION_IDS.includes(r.loc) && [r.time, r.place, r.of].every((v) => Number.isFinite(v) && v > 0))
+      .map((r) => ({ name: text(r.name, base.name), loc: r.loc, time: num(r.time), place: num(r.place), of: num(r.of), at: num(r.at) }));
     const equipped = { ...base.equipped };
     for (const slot of Object.keys(equipped) as GearSlot[]) {
       const id = p.equipped?.[slot];
@@ -62,7 +70,7 @@ export function parseProfile(raw: string | null): Profile {
       settings: { music: vol(p.settings?.music, 0.6), sfx: vol(p.settings?.sfx, 0.8), quality: quality === 'low' || quality === 'medium' || quality === 'high' ? quality : 'auto', yuki: p.settings?.yuki !== false },
       setup: { finish: p.setup?.finish === true, rivals: Math.min(MAX_RIVALS, Math.floor(num(p.setup?.rivals))) },
       played: LOCATION_IDS.filter((id) => (Array.isArray(p.played) && p.played.includes(id)) || leaderboard.some((r) => r.loc === id)), // older saves only have the board
-      runs: num(p.runs), pity: Math.min(PITY - 1, Math.floor(num(p.pity))),
+      runs: num(p.runs), races: fastest(races), wins: { line: num(p.wins?.line), free: num(p.wins?.free) }, playTime: num(p.playTime), pity: Math.min(PITY - 1, Math.floor(num(p.pity))),
     };
   } catch { return base; }
 }
@@ -130,16 +138,20 @@ export const LOCKED: LocationId = 'teine';
 export const toUnlock = (p: Pick<Profile, 'played'>) => LOCATION_IDS.filter((id) => id !== LOCKED && !p.played.includes(id));
 export const isOpen = (p: Pick<Profile, 'played'>, loc: LocationId) => loc !== LOCKED || toUnlock(p).length === 0;
 /** Banks a finished run. Returns its place on the board for this location, 0 = first. */
-export function recordRun(stats: RunStats, loc: LocationId, at: number): number {
+export function recordRun(stats: RunStats, loc: LocationId, at: number, won = false): number {
   const p = profile.get();
   const rec: RunRecord = { name: p.name, loc, score: Math.round(stats.score), distance: Math.round(stats.distance), topSpeed: Math.round(stats.topSpeed * 3.6), at };
   const board = [...p.leaderboard, rec].sort((a, b) => b.score - a.score);
   const place = board.filter((r) => r.loc === loc).indexOf(rec);
-  profile.set({ coins: p.coins + stats.coins, runs: p.runs + 1, played: withPlayed(p, loc), leaderboard: trim(board) });
+  profile.set({ coins: p.coins + stats.coins, runs: p.runs + 1, played: withPlayed(p, loc), leaderboard: trim(board), wins: won ? { ...p.wins, free: p.wins.free + 1 } : p.wins });
   return place;
 }
-/** Banks a race. Its score is not comparable with an endless run, so it stays off the board. */
-export function recordRace(stats: RunStats, loc: LocationId, prize: number): void {
-  const p = profile.get();
-  profile.set({ coins: p.coins + stats.coins + prize, runs: p.runs + 1, played: withPlayed(p, loc) });
+/** Banks a race. `result` is null for whoever did not reach the line. */
+export function recordRace(stats: RunStats, loc: LocationId, prize: number, result: Pick<RaceRecord, 'time' | 'place' | 'of' | 'at'> | null): void {
+  const p = profile.get(), won = result?.place === 1 && result.of > 1;
+  profile.set({
+    coins: p.coins + stats.coins + prize, runs: p.runs + 1, played: withPlayed(p, loc),
+    races: result ? fastest([...p.races, { name: p.name, loc, ...result }]) : p.races, wins: won ? { ...p.wins, line: p.wins.line + 1 } : p.wins,
+  });
 }
+export const addPlayTime = (seconds: number): void => { if (seconds > 0) profile.set({ playTime: profile.get().playTime + seconds }); };

@@ -14,18 +14,21 @@ export interface GameState {
   fallsLeft: number; shield: number; /* seconds left */ combo: number; comboTime: number; airborne: boolean; avalanche: number; // 0 none .. 1 on top of you
   yeti: number; // share of the time left to overtake him, 0 = he is not here
   yetis: number; // overtaken so far
+  onna: boolean; onnas: number; // it is the Yuki-onna who races, and how many were beaten
   bear: number; // charges still to come, 0 = he is not here
   bears: number; // shaken off so far
+  oni: boolean; onis: number; // it is the oni who charges, and how many were shaken off
+  santa: boolean; // his sleigh is in the sky
   toGo: number; // m to the finish line, 0 = none
   place: number; standings: Standing[]; // 0 and empty when nobody else is racing
   toasts: Toast[];
   /** place is the position on the score board, -1 = not on it. race is there after a run to a finish line, with place 0 for whoever did not get there. */
-  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[] } | null; opened: boolean } | null; // opened: this run unlocked Sapporo Teine
+  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[] } | null; opened: boolean; won: boolean } | null; // won: farthest of all in an endless run with rivals. opened: this run unlocked Sapporo Teine
   fps: number;
 }
 export const game = createStore<GameState>({
   screen: 'menu', ready: false, failed: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
-  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, bear: 0, bears: 0, toGo: 0, place: 0, standings: [], toasts: [], result: null, fps: 60,
+  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, oni: false, onis: 0, santa: false, toGo: 0, place: 0, standings: [], toasts: [], result: null, fps: 60,
 });
 let id = 0;
 export function toast(t: Omit<Toast, 'id'>): void {

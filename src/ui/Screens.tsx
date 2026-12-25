@@ -54,7 +54,7 @@ export function Results({ api, before, onRetry, onGacha }: { api: GameApi; befor
   const done = CHALLENGES.filter((c) => challenges[c.id]?.done && !before.has(c.id));
   const cue = useMemo(() => ({ topic: result?.race ? raceTopic(result.race.place, result.race.standings.length) : result ? resultTopic(result.stats, result.place === 0, before.size === 0 && done.length > 0) : 'goodRun' as const }), [result]);
   if (!result) return null;
-  const { stats, place, reason, race, opened } = result, rivals = game.get().standings;
+  const { stats, place, reason, race, opened, won } = result, rivals = game.get().standings;
   const goal = coins < PULL_COST[1] ? 1 : 10; // what the next yen are saving towards
   const record = place === 0 && stats.score > 0;
   const score = rankOf(stats.score), [rank, word, wordJp] = race ? (race.standings.length === 1 && race.place ? ['A', 'Across the line', '完走'] : PLACE_WORD[race.place]) : [score, ...RANK_WORD[score]];
@@ -81,7 +81,7 @@ export function Results({ api, before, onRetry, onGacha }: { api: GameApi; befor
         {race ? <p className="final"><small>Time</small><b>{race.place ? clockTime(race.standings.find((r) => r.you)!.time) : '–'}</b></p>
           : <p className="final"><small>Score</small><b><CountUp to={stats.score} delay={250} /></b></p>}
         <p className="spot">{race ? (race.place ? `${ordinal(race.place)} of ${race.standings.length}` : 'Reach the line to win the prize')
-          : (place >= 0 && place < 10 ? `Number ${place + 1} on this mountain's board` : 'Not on the board this time') + (rivals.length ? `, ${ordinal(rivals.findIndex((r) => r.you) + 1)} of ${rivals.length} on the hill` : '')}</p>
+          : (place >= 0 && place < 10 ? `Number ${place + 1} on this mountain's board` : 'Not on the board this time') + (rivals.length ? `, ${ordinal(rivals.findIndex((r) => r.you) + 1)} of ${rivals.length} on the hill${won ? '. You won!' : ''}` : '')}</p>
         {race ? <StandingList list={race.standings} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
         <ul className="haul">
           <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>

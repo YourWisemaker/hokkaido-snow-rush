@@ -37,8 +37,7 @@ export interface LocationDef {
   terrain: TerrainParams;
   density: { pine: number; birch: number; rock: number; bank: number; npc: number; coin: number; kicker: number; courseTree: number };
   lanterns: boolean;
-  wild?: boolean; // the bear, the ghost and the shrine are here
-  snowmen?: boolean; // the snowmen that jump at people live here
+  wild?: boolean; // the ghost, the Yuki-onna and the shrine are here
   scoreMul: number;
 }
 
@@ -54,7 +53,7 @@ export interface ChunkContent { index: number; obstacles: Obstacle[]; coins: Coi
 /** Stands on the piste, wakes and hops into the way. hop is 0..1 height off the ground, beat counts its hops. */
 export interface Snowman { active: boolean; x: number; y: number; z: number; yaw: number; wake: number; hop: number; r: number; beat: number; home: number }
 /** Runs beside the skier and charges `left` more times. lunge 0..1 is how far he has reared up. */
-export interface BearState { mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
+export interface BearState { oni: boolean; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
 
 export interface InputState { steer: number; accel: boolean; brake: boolean; jump: boolean; boost: boolean }
 
@@ -91,7 +90,9 @@ export interface RunSetup { finish: boolean; rivals: number }
 /** He storms past, has to be overtaken before `left` runs out, and then drops back or gets away. */
 /** Rides along for a few seconds, through trees and all. fade is 0..1 how much of them is there. */
 export interface GhostState extends NpcState { time: number; fade: number }
-export interface YetiState extends NpcState { mode: 'off' | 'coming' | 'chase' | 'beaten' | 'won'; left: number }
+/** Santa's sleigh in the sky. time 0 = not here, side 1 = flying to the right, aim = the middle of his path. */
+export interface SantaState { time: number; side: number; aim: number; x: number; y: number; z: number; yaw: number }
+export interface YetiState extends NpcState { onna: boolean; mode: 'off' | 'coming' | 'chase' | 'beaten' | 'won'; left: number }
 export interface AvalancheState { active: boolean; s: number; speed: number; intensity: number; time: number; blocks: SnowBlock[] }
 /** A slab thrown over the skier by the avalanche. It lands ahead of them and knocks them down on touch. */
 export interface SnowBlock { active: boolean; landed: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number }
@@ -111,14 +112,15 @@ export interface GameEvents {
   shortcut: { points: number };
   avalancheStart: Record<string, never>;
   avalancheEnd: { survived: boolean };
-  yetiStart: Record<string, never>;
-  yetiEnd: { passed: boolean };
-  bearStart: Record<string, never>;
+  yetiStart: { onna: boolean }; // the Yuki-onna races just like the Yeti
+  yetiEnd: { passed: boolean; onna: boolean };
+  bearStart: { oni: boolean }; // the oni charges just like the bear
   snowmenStart: Record<string, never>;
   snowmenEnd: { dodged: boolean };
   thunder: { near: number }; // 0..1, sent by the sky: it is the only one who knows
-  bearRoar: Record<string, never>;
-  bearEnd: { escaped: boolean };
+  bearRoar: { oni: boolean };
+  bearEnd: { escaped: boolean; oni: boolean };
+  santaStart: Record<string, never>;
   finish: { place: number; prize: number };
   boost: { on: boolean };
   challenge: { id: string };
@@ -157,7 +159,7 @@ export interface FrameCtx {
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
 /** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin is built in pumpkin.ts. */
-export type GearShape = 'allround' | 'carver' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'classic' | 'mirror' | 'retro';
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
 export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
@@ -192,6 +194,7 @@ export interface GameApi {
   toMenu(): void;
   enterPhoto(): void; // from paused
   exitPhoto(): void; // back to paused
-  capture(): Promise<string>; // PNG data URL of the current frame, without UI
+  capture(): Promise<{ url: string; santa: boolean }>; // santa: his sleigh is in the picture
+  // PNG data URL of the current frame, without UI
   touch: { steer: number; accel: boolean; brake: boolean; jump: boolean; boost: boolean };
 }

@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
-import { LOCATIONS } from '../src/config/locations';
-import type { GameEvents, InputState } from '../src/contracts';
+import { LOCATIONS, LOCATION_IDS } from '../src/config/locations';
+import type { GameEvents, InputState, LocationId } from '../src/contracts';
 import { Emitter } from '../src/core/events';
 import { autopilot } from '../src/sim/autopilot';
 import { DT, Sim } from '../src/sim/sim';
 import { Terrain } from '../src/sim/terrain';
+import { FLIGHT } from '../src/sim/santa';
 import { LUNGES, stepGhost } from '../src/sim/wild';
 import { CHUNK, generateChunk } from '../src/sim/worldgen';
 
@@ -39,10 +40,10 @@ test('the bear charges three times, misses whoever turns away, and hits whoever 
   expect(run(false).hits).toBe(1);
 });
 
-test('snowmen live only on Rusutsu and Sapporo Teine, wake up near somebody, and floor whoever hits one', () => {
-  expect(generateChunk(new Terrain(LOCATIONS.midnight, 1), 9).snowmen).toEqual([]);
-  const t = new Terrain(LOCATIONS.teine, 1), all = Array.from({ length: 80 }, (_, i) => generateChunk(t, i).snowmen).flat();
-  expect(all.length).toBeGreaterThan(40);
+test('snowmen live on every map, wake up near somebody, and floor whoever hits one', () => {
+  const on = (id: LocationId) => { const t = new Terrain(LOCATIONS[id], 1); return Array.from({ length: 80 }, (_, i) => generateChunk(t, i).snowmen).flat(); };
+  for (const id of LOCATION_IDS) expect(on(id).length, id).toBeGreaterThan(30);
+  const all = on('teine');
   expect(all.some((m) => m.active)).toBe(false); // asleep until it is their turn
   const sim = make(1), k = sim.skier, m = { ...all[0], active: true, x: k.x + 3, z: k.z - 30, home: k.x + 3 };
   sim.chunks.get(0)!.snowmen.push(m);
@@ -92,9 +93,10 @@ test('only Sapporo Teine has gates, on some of its hidden trails, and one can sk
 });
 
 test('every danger comes as often as the others', () => {
-  for (const [id, kinds] of [['hirafu', ['avalanche', 'yeti']], ['rusutsu', ['avalanche', 'snowmen', 'yeti']], ['teine', ['avalanche', 'bear', 'snowmen', 'yeti']]] as const) {
+  const everywhere = ['avalanche', 'bear', 'snowmen', 'yeti'];
+  for (const [id, kinds] of [['hirafu', everywhere], ['midnight', everywhere], ['teine', ['avalanche', 'bear', 'onna', 'snowmen', 'yeti']]] as const) {
     const events = new Emitter<GameEvents>(), sim = new Sim(LOCATIONS[id], 4, events), seen: Record<string, number> = {}, input = idle();
-    for (const e of ['yetiStart', 'avalancheStart', 'bearStart', 'snowmenStart'] as const) events.on(e, () => { seen[e] = (seen[e] ?? 0) + 1; });
+    for (const e of ['yetiStart', 'avalancheStart', 'bearStart', 'snowmenStart'] as const) events.on(e, (x) => { const kind = 'onna' in x && x.onna ? 'onnaStart' : e; if (!('oni' in x && x.oni)) seen[kind] = (seen[kind] ?? 0) + 1; });
     for (let i = 0; i < 1500 / DT && sim.s < 13000; i++) { autopilot(sim, input); sim.stats.falls = 0; sim.shield = 9; sim.step(input); }
     const n = Object.values(seen);
     expect(Object.keys(seen).sort()).toEqual(kinds.map((k) => `${k}Start`)); expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(1);
@@ -129,4 +131,45 @@ test('getting through the snowmen pays and says so, being hit does not', () => {
     expect(ends).toEqual([!hit]);
     if (!hit) expect(sim.stats.score - score).toBeGreaterThan(1000);
   }
+});
+
+test('the oni comes every 5,000 m of an endless run, on every map, and never in a race', () => {
+  const idle = { steer: 0, accel: false, brake: false, jump: false, boost: false };
+  for (const [id, finish] of [['hirafu', false], ['teine', false], ['hirafu', true]] as const) {
+    const sim = new Sim(LOCATIONS[id], 5, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }), k = sim.skier, at: number[] = [];
+    sim.events.on('bearStart', ({ oni }) => { if (oni) at.push(sim.s); });
+    if (finish) Object.assign(sim, { finish: 20000 });
+    for (let s = 100; s < 15400; s += 50) { // carried down by hand, with whatever turned up sent away
+      Object.assign(k, { mode: 'ground', invuln: 0, x: sim.terrain.center(s), z: -s, vx: 0, vz: -10 });
+      sim.step(idle);
+      sim.avalanche.active = sim.yeti.active = false; sim.yeti.mode = sim.bear.mode = 'off'; sim.stats.falls = 0;
+      Object.assign(sim, { packEnd: 0 });
+    }
+    expect(at.map((s) => Math.round(s / 1000))).toEqual(finish ? [] : [5, 10, 15]);
+    for (const s of at) expect(s % 5000).toBeLessThan(60);
+  }
+});
+
+test('Santa crosses the sky every 10,000 m of an endless run, in view ahead, and never in a race', () => {
+  for (const finish of [false, true]) {
+    const sim = new Sim(LOCATIONS.hirafu, 5, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }), k = sim.skier, at: number[] = [];
+    sim.events.on('santaStart', () => at.push(sim.s));
+    if (finish) Object.assign(sim, { finish: 40000 });
+    for (let s = 100; s < 20400; s += 50) {
+      Object.assign(k, { mode: 'ground', invuln: 0, x: sim.terrain.center(s), z: -s, vx: 0, vz: -10 });
+      sim.step(idle());
+      sim.avalanche.active = sim.yeti.active = false; sim.yeti.mode = sim.bear.mode = 'off'; sim.stats.falls = 0;
+      Object.assign(sim, { packEnd: 0 }); sim.santa.time = 0;
+    }
+    expect(at.map((s) => Math.round(s / 1000))).toEqual(finish ? [] : [10, 20]);
+  }
+  const sim = make(5), f = sim.santa;
+  sim.startSanta();
+  for (let i = 0; i < (FLIGHT - 1) / DT; i++) {
+    Object.assign(sim.skier, { mode: 'ground', invuln: 1, vx: 0, vz: 0 }); sim.step(idle());
+    if (i % 600 === 0) { expect(f.z).toBeLessThan(sim.skier.z); expect(f.y).toBeGreaterThan(sim.terrain.height(f.x, f.z) + 1); }
+  }
+  expect(f.time).toBeGreaterThan(0);
+  for (let i = 0; i < 2 / DT; i++) sim.step(idle());
+  expect(f.time).toBe(0);
 });

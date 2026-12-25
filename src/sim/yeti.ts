@@ -8,12 +8,12 @@ export const YETI_R = 1.1;
 const LEAD = 17; // m ahead of the skier when the clock starts
 
 const body = (): NpcState => ({ x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, variant: 0, phase: 0, laneBias: 0, active: false });
-export const createYeti = (): YetiState => ({ ...body(), mode: 'off', left: 0 });
+export const createYeti = (): YetiState => ({ ...body(), onna: false, mode: 'off', left: 0 });
 
-/** He starts out of sight behind the skier, on the roomier side. */
-export function callYeti(sim: Sim): void {
+/** He starts out of sight behind the skier, on the roomier side. The Yuki-onna plays by the same rules. */
+export function callYeti(sim: Sim, onna: boolean): void {
   const y = sim.yeti, t = sim.terrain, s = sim.s - 32, side = sim.skier.x > t.center(sim.s) ? -1 : 1;
-  Object.assign(y, body(), { mode: 'coming', active: true, left: YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
+  Object.assign(y, body(), { onna, mode: 'coming', active: true, left: YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
   y.y = t.height(y.x, y.z);
 }
 
@@ -40,5 +40,5 @@ export function stepYeti(sim: Sim, dt: number): 'passed' | 'late' | null {
 
 export const yetiHits = (sim: Sim): boolean => {
   const y = sim.yeti, k = sim.skier;
-  return y.active && Math.hypot(y.x - k.x, y.z - k.z) < YETI_R + 0.35 && clamp(k.y - y.y, 0, 9) < 2.3;
+  return y.active && Math.hypot(y.x - k.x, y.z - k.z) < (y.onna ? 0.6 : YETI_R) + 0.35 && clamp(k.y - y.y, 0, 9) < 2.3;
 };

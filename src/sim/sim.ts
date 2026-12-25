@@ -9,6 +9,7 @@ import { Terrain } from './terrain';
 import { scoreTrick } from './tricks';
 import { CHUNK, generateChunk } from './worldgen';
 import { bearHits, callBear, createBear, createGhost, snowmanHits, stepBear, stepGhost, stepSnowman } from './wild';
+import { callSanta, createSanta, SANTA_EVERY, stepSanta } from './santa';
 import { callYeti, createYeti, stepYeti, yetiHits } from './yeti';
 
 const MAGNET = 8; // m, how far a flying skier pulls coins from
@@ -21,6 +22,7 @@ export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
 const BLOCKS = 6, FLIGHT = 1.5; // snow blocks in play, and seconds one is in the air
 const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where no coins fill the bar
+const ONI_EVERY = 5000, ONI_ROOM = 600; // m between two visits of the oni in an endless run, and before one where nothing else turns up
 const RACE_LAST = 350; // m before the line where nothing new turns up
 const GATE = 1.6; // m from the edge of the piste to a post of the finish arch
 const COAST = 2.4; // seconds the skier glides on after the line
@@ -28,7 +30,7 @@ const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, bo
 
 export interface RunStats {
   time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; bestTrick: number;
-  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; bearsDodged: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
+  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
 /** The whole game without a renderer: fixed step, no Three, no DOM. Tests and autopilot run this directly. */
@@ -42,11 +44,12 @@ export class Sim {
   readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
     time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-    avalanchesSurvived: 0, yetisBeaten: 0, bearsDodged: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
+    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
   readonly bear = createBear();
   readonly phantom = createGhost();
+  readonly santa = createSanta();
   readonly finish: number; // m down the hill, 0 = the run has no end
   place = 0; // over the line in this place, 0 = not yet
   prize = 0;
@@ -58,6 +61,8 @@ export class Sim {
   private nextBlock = 0;
   private stat: SkiStats;
   private nextEvent: number;
+  private nextOni = ONI_EVERY;
+  private nextSanta = SANTA_EVERY;
   private turn: number; // whose it is among the dangers
   private packEnd = 0; // s where the snowmen end
   private packHit = false;
@@ -138,6 +143,8 @@ export class Sim {
     this.callEvent();
     this.stepYeti();
     this.stepWild();
+    if (!this.finish && this.s >= this.nextSanta && !this.hunted) this.startSanta(); // after the oni, who comes at the same mark: a photo needs a quiet moment
+    stepSanta(this, DT);
     this.stepAvalanche();
     this.stepBlocks();
     if (this.s > this.maxS) {
@@ -415,32 +422,48 @@ export class Sim {
   /** The dangers take turns, so each is as likely as the next. A race is short, so there they follow close on each other. */
   private callEvent(): void {
     const k = this.skier;
-    if (this.s < this.nextEvent || (this.finish && this.s > this.finish - RACE_LAST) || this.hunted || k.mode === 'crash' || k.invuln > 0) return;
-    const { wild, snowmen } = this.terrain.loc;
-    const kinds = [this.startYeti, this.startAvalanche, ...(snowmen ? [this.startSnowmen] : []), ...(wild ? [this.startBear] : [])];
+    if (this.hunted || k.mode === 'crash' || k.invuln > 0) return;
+    if (!this.finish && this.s >= this.nextOni) {
+      this.startOni();
+      this.nextOni += ONI_EVERY;
+      this.nextEvent = Math.max(this.nextEvent, this.s + 1000);
+      return;
+    }
+    if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > this.nextOni - ONI_ROOM)) return;
+    const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : [])];
     kinds[this.turn++ % kinds.length].call(this);
     this.nextEvent = this.s + (this.finish ? 450 + 150 * hash(Math.floor(this.s), 76, this.terrain.seed) : 1500 + 1000 * hash(Math.floor(this.s), 76, this.terrain.seed));
   }
 
-  startYeti(): void {
+  startSanta(): void {
+    this.nextSanta += SANTA_EVERY;
+    callSanta(this);
+    this.events.emit('santaStart', {});
+  }
+  startYeti(): void { this.startDuel(false); }
+  startOnna(): void { this.startDuel(true); }
+  private startDuel(onna: boolean): void {
     if (this.hunted) return;
-    callYeti(this);
-    this.events.emit('yetiStart', {});
+    callYeti(this, onna);
+    this.events.emit('yetiStart', { onna });
   }
 
   private stepYeti(): void {
     const k = this.skier, end = stepYeti(this, DT), y = this.yeti;
     if (end === 'passed') { this.endYeti(true); return; }
-    if (end === 'late') { this.crash('yeti'); this.endYeti(false); return; }
+    const kind = y.onna ? 'onna' : 'yeti';
+    if (end === 'late') { this.crash(kind); this.endYeti(false); return; }
     if (k.mode === 'crash' || k.invuln > 0 || !yetiHits(this)) return;
     // Running into him while he can be overtaken hurts. Otherwise he only shoulders the skier aside.
-    if (y.mode === 'chase' && !this.shield) this.crash('yeti'); else k.x += Math.sign(k.x - y.x || 1) * 3 * DT;
+    if (y.mode === 'chase' && !this.shield) this.crash(kind); else k.x += Math.sign(k.x - y.x || 1) * 3 * DT;
   }
 
-  startBear(): void {
+  startBear(): void { this.startCharges(false); }
+  startOni(): void { this.startCharges(true); }
+  private startCharges(oni: boolean): void {
     if (this.hunted) return;
-    callBear(this);
-    this.events.emit('bearStart', {});
+    callBear(this, oni);
+    this.events.emit('bearStart', { oni });
   }
 
   startSnowmen(): void {
@@ -454,9 +477,8 @@ export class Sim {
   private stepWild(): void {
     const k = this.skier, up = k.mode !== 'crash' && k.invuln <= 0;
     if (stepBear(this, DT)) { if (k.mode !== 'crash') this.endBear(true); }
-    else if (up && bearHits(this)) this.crash('bear');
+    else if (up && bearHits(this)) this.crash(this.bear.oni ? 'oni' : 'bear');
     if (this.terrain.loc.wild) stepGhost(this, DT);
-    if (!this.terrain.loc.snowmen) return;
     if (this.packEnd && this.s >= this.packEnd && k.mode !== 'crash') this.endSnowmen();
     for (let i = Math.floor(this.s / CHUNK) - 1, last = i + 2; i <= last; i++) for (const m of this.chunks.get(i)?.snowmen ?? []) {
       stepSnowman(m, this, DT);
@@ -481,21 +503,21 @@ export class Sim {
   private endBear(escaped: boolean): void {
     this.bear.mode = 'leaving'; this.bear.time = 0; this.bear.left = 0;
     if (escaped) {
-      this.stats.bearsDodged++;
+      if (this.bear.oni) this.stats.onisDodged++; else this.stats.bearsDodged++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
       this.skier.boost = 1;
     }
-    this.events.emit('bearEnd', { escaped });
+    this.events.emit('bearEnd', { escaped, oni: this.bear.oni });
   }
 
   private endYeti(passed: boolean): void {
     if (this.yeti.mode === 'chase') this.yeti.mode = 'won';
     if (passed) {
-      this.stats.yetisBeaten++;
+      if (this.yeti.onna) this.stats.onnasBeaten++; else this.stats.yetisBeaten++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
       this.skier.boost = 1;
     }
-    this.events.emit('yetiEnd', { passed });
+    this.events.emit('yetiEnd', { passed, onna: this.yeti.onna });
   }
 
   startAvalanche(): void {

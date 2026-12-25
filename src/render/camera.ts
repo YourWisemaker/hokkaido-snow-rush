@@ -52,8 +52,10 @@ export class CameraRig {
   private photoOrbit({ camera: cam, skier: k, terrain }: FrameCtx): void {
     const p = this.photo, cp = Math.cos(p.pitch);
     cam.position.set(k.x + Math.sin(p.yaw) * cp * p.dist, k.y + 1 + Math.sin(p.pitch) * p.dist, k.z + Math.cos(p.yaw) * cp * p.dist);
-    cam.position.y = Math.max(cam.position.y, terrain.height(cam.position.x, cam.position.z) + 0.25);
-    cam.up.set(0, 1, 0); cam.lookAt(k.x, k.y + CHEST, k.z);
+    const lift = Math.max(0, terrain.height(cam.position.x, cam.position.z) + 0.25 - cam.position.y);
+    cam.position.y += lift;
+    // Tilted up, it keeps looking at the sky even where the hill behind pushes the camera higher.
+    cam.up.set(0, 1, 0); cam.lookAt(k.x, k.y + CHEST + lift * clamp(-p.pitch * 10, 0, 1), k.z);
     this.fov(cam, p.fov);
   }
 

@@ -70,6 +70,8 @@ progress::-moz-progress-bar{background:var(--ice-deep)}
 .pass .exp{grid-column:1/-1}
 .pass-note{grid-column:1/-1;font-size:12px}
 .board-loc{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 6px;font-weight:900;font-size:18px}
+.wins{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:15px;font-weight:700}
+.wins .icon{flex:none;font-size:20px;color:var(--gold)}.wins b{font-size:24px;font-weight:900}.wins small{margin-left:auto;font-size:12px;text-align:right;color:var(--ink-soft)}
 .board-loc span{font-size:12px;font-weight:700;color:var(--ink-soft)}
 .empty{display:grid;justify-items:center;gap:14px;padding:34px 0;text-align:center;color:var(--ink-soft)}
 .empty .crystal{width:64px;height:64px;color:var(--ice-deep)}

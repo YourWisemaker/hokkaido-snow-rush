@@ -11,6 +11,7 @@ interface Var<T> { assign(v: unknown): T }
 
 // Capitals as pen strokes on a grid three wide and four high.
 const FONT: Record<string, number[][]> = {
+  N: [[0, 0, 0, 4, 3, 0, 3, 4]], S: [[3, 3.4, 2.2, 4, 0.8, 4, 0, 3.3, 0.2, 2.5, 2.8, 1.5, 3, 0.7, 2.2, 0, 0.8, 0, 0, 0.6]], R: [[0, 0, 0, 4, 2.2, 4, 3, 3.3, 3, 2.6, 2.2, 1.9, 0, 1.9], [1.4, 1.9, 3, 0]],
   A: [[0, 0, 0, 2.6, 1.1, 4, 1.9, 4, 3, 2.6, 3, 0], [0, 1.5, 3, 1.5]], B: [[0, 2.1, 2.3, 2.1, 3, 1.4, 3, 0.7, 2.3, 0, 0, 0, 0, 4, 2.1, 4, 2.8, 3.4, 2.8, 2.7, 2.3, 2.1]], F: [[0, 0, 0, 4, 3, 4], [0, 2, 2.4, 2]],
   H: [[0, 0, 0, 4], [3, 0, 3, 4], [0, 2, 3, 2]], I: [[1.5, 0, 1.5, 4]], K: [[0, 0, 0, 4], [3, 4, 0.2, 1.7], [1.2, 2.5, 3, 0]], O: [[0.9, 0, 2.1, 0, 3, 0.9, 3, 3.1, 2.1, 4, 0.9, 4, 0, 3.1, 0, 0.9, 0.9, 0]],
   T: [[0, 4, 3, 4], [1.5, 4, 1.5, 0]], U: [[0, 4, 0, 0.9, 0.9, 0, 2.1, 0, 3, 0.9, 3, 4]], Y: [[0, 4, 1.5, 2, 3, 4], [1.5, 2, 1.5, 0]], Z: [[0, 4, 3, 4, 0, 0, 3, 0]], E: [[3, 4, 0, 4, 0, 0, 3, 0], [0, 2, 2.4, 2]],
@@ -53,6 +54,49 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     put(top.mul(0.3), line(gust.sub(thick).sub(0.06).mul(0.24) as unknown as F, 0.004).mul(step(z, -0.57)));
     put(accent, line(abs(w).sub(0.021) as unknown as F, 0.0016).mul(step(0.3, z)));
     words('KAZE', 0.55, 0.0095, paper);
+    sheet();
+  }).ElseIf(part.equal(52), () => { // cherry blossom by night: a gold moon, blossoms at the shovel, petals blown down to the tail
+    c.assign(mix(top.mul(0.55), top.mul(2.2).add(vec3(0.05, 0.01, 0.05)), smoothstep(0.5, -0.9, z)));
+    const moon = length(vec2(w.sub(0.018), z.add(0.72))).toVar() as unknown as F, gold = vec3(0.95, 0.68, 0.24);
+    put(gold.mul(0.35), smoothstep(0.075, 0.03, moon)); put(gold, over(float(0.034).sub(moon) as unknown as F));
+    const bough = w.add(0.012).sub(sin(z.mul(13)).mul(0.012)).sub(sin(z.mul(41)).mul(0.003)) as unknown as F;
+    put(vec3(0.1, 0.045, 0.05), line(bough, 0.0032).mul(step(z, -0.36)));
+    // One blossom or petal to a square, turned and shifted by chance. Five notched petals round a dark red eye.
+    const scatter = (size: number, chance: Node<'float'>, whole: Node<'float'>, salt: number) => {
+      const at = vec2(w, z).div(size).add(salt).toVar(), cell = floor(at), luck = (n: number) => fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7)).add(n + salt)).mul(43758.5));
+      const o = fract(at).sub(0.5).sub(vec2(luck(1).sub(0.5), luck(2).sub(0.5)).mul(0.3)).toVar(), r = length(o).toVar(), a = o.y.atan(o.x).add(luck(3).mul(6.28)).toVar();
+      const lobe = abs(cos(a.mul(2.5))), edge = lobe.pow(0.45).mul(0.36).sub(smoothstep(0.93, 1, lobe).mul(0.07)), petal = float(0.2).sub(length(vec2(o.x.add(o.y.mul(0.5)), o.y.mul(1.9))));
+      const shape = mix(petal, edge.sub(r), whole).mul(size) as unknown as F, there = step(luck(4), chance);
+      put(mix(mix(accent, paper.mul(1.1), luck(5).mul(0.55)), accent.mul(vec3(0.9, 0.32, 0.5)), smoothstep(0.16, 0.02, r).mul(whole)), over(shape).mul(there));
+      put(gold, over(float(0.035).sub(abs(r.sub(0.13))).mul(size) as unknown as F).mul(step(0.55, abs(cos(a.mul(5))))).mul(whole).mul(there));
+    };
+    scatter(0.03, smoothstep(0.75, -0.2, z).mul(0.5), float(0), 3);
+    scatter(0.046, smoothstep(-0.3, -0.5, z).mul(0.85), float(1), 11);
+    put(gold, line(abs(w).sub(0.0245) as unknown as F, 0.0011).mul(step(0.12, z)));
+    words('SAKURA', 0.62, 0.0078, paper);
+    sheet();
+  }).ElseIf(part.equal(53), () => { // reindeer: antlers and a red nose at the shovel, knitted bands, spotted fur to the tail
+    const fur = mx_noise_float(p.mul(vec3(260, 60, 34))).toVar(), red = vec3(0.62, 0.02, 0.03);
+    c.assign(top.mul(fur.mul(0.22).add(1)).mul(mix(float(0.75), float(1.35), smoothstep(0.5, -0.9, z))));
+    const cell = floor(vec2(w, z).div(0.034)), o = fract(vec2(w, z).div(0.034)).sub(0.5), luck = fract(sin(cell.x.mul(127.1).add(cell.y.mul(311.7))).mul(43758.5));
+    put(accent.mul(0.9), over(luck.mul(0.16).add(0.05).sub(length(o)).mul(0.034) as unknown as F).mul(step(0.45, luck)).mul(step(0.42, z)).mul(0.85));
+    // The face: a nose that shines, two eyes, and antlers that branch towards the bindings.
+    const a = abs(w).toVar(), y = z.add(0.8).toVar(), stroke = (x0: number, y0: number, x1: number, y1: number) => {
+      const d = vec2(x1 - x0, y1 - y0), at = vec2(a.sub(x0), y.sub(y0)), t = at.dot(d).div(d.dot(d)).clamp(0, 1);
+      return float(0.0034).sub(length(at.sub(d.mul(t)))) as unknown as F;
+    };
+    const muzzle = length(vec2(a.div(0.03), y.div(0.036)));
+    put(accent, over(float(1).sub(muzzle).mul(0.03) as unknown as F));
+    const nose = length(vec2(w, y.add(0.006))).toVar() as unknown as F;
+    put(red.mul(1.2), over(float(0.0135).sub(nose) as unknown as F)); put(paper, over(float(0.0032).sub(length(vec2(w.add(0.004), y.add(0.011)))) as unknown as F));
+    glow.assign(red.mul(1.6).mul(over(float(0.0135).sub(nose) as unknown as F)));
+    put(ink, over(float(0.0052).sub(length(vec2(a.sub(0.019), y.sub(0.05)))) as unknown as F));
+    const horn = max(max(max(stroke(0.012, 0.075, 0.03, 0.125), stroke(0.03, 0.125, 0.026, 0.2)), max(stroke(0.024, 0.108, 0.042, 0.112), stroke(0.03, 0.14, 0.047, 0.158))), stroke(0.029, 0.165, 0.012, 0.187));
+    put(accent.mul(1.05), over(horn as unknown as F));
+    // Knitted band: red, with a row of white diamonds between two lines.
+    const band = z.add(0.28).toVar(), tooth = abs(fract(w.div(0.022)).sub(0.5)).mul(0.044);
+    put(red, over(float(0.045).sub(abs(band)) as unknown as F)); put(paper, line(abs(band).sub(0.036) as unknown as F, 0.0022)); put(paper, over(float(0.019).sub(tooth).sub(abs(band)) as unknown as F));
+    words('TONAKAI', 0.43, 0.0078, paper);
     sheet();
   }).ElseIf(part.equal(42), () => { // powder: height lines of a snowed-in ridge under a gold sun
     c.assign(mix(top, top.mul(2.1).add(vec3(0.01, 0.02, 0.05)), smoothstep(0.3, -1, z)));
@@ -127,6 +171,33 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   }).ElseIf(part.equal(49), () => { // mirror coating: deep above, pale ice below
     const y = p.y.sub(head.y), high = smoothstep(-0.035, 0.045, y.add(mx_noise_float(p.mul(14)).mul(0.012)));
     c.assign(mix(tint.mul(0.75).add(vec3(0.2)), tint.mul(tint).mul(0.4), high)); rough.assign(0.05); metal.assign(1); coat.assign(1);
+  }).ElseIf(part.equal(54), () => { // night vision housing: matte olive, rubber focus rings, a white mark on each
+    const f = q.sub(head), rubber = step(f.z, -0.128);
+    c.assign(mix(vec3(0.055, 0.062, 0.04), vec3(0.016), rubber).mul(mx_noise_float(p.mul(170)).mul(0.14).add(1))); rough.assign(0.62);
+    put(paper.mul(0.8), over(float(0.0011).sub(abs(f.x.sub(0.0345))) as unknown as F).mul(rubber).mul(step(0.024, f.y)));
+    h.addAssign(sin(f.x.sub(0.0345).atan(f.y.sub(0.006)).mul(40)).mul(0.0003).mul(rubber).mul(fine(0.004)));
+  }).ElseIf(part.equal(55), () => { // its lenses, lit from inside
+    const f = q.sub(head), r = length(f.xy.sub(vec2(0.0345, 0.006))).div(0.021);
+    c.assign(tint.mul(0.05)); rough.assign(0.06); coat.assign(1);
+    const scan = sin(p.y.mul(2600)).mul(0.25).mul(fine(0.0024)).add(0.85);
+    glow.assign(tint.mul(tint).mul(smoothstep(1, 0.15, r).mul(1.5).add(smoothstep(0.14, 0.05, abs(r.sub(0.72))).mul(0.8))).mul(scan));
+  }).ElseIf(part.equal(56), () => { // ballistic frame: sand coloured polymer, grippy at the sides
+    const f = q.sub(head);
+    c.assign(vec3(0.3, 0.235, 0.145).mul(mx_noise_float(p.mul(240)).mul(0.1).add(1))); rough.assign(0.72);
+    put(ink, step(0.0895, f.x));
+    h.addAssign(sin(f.z.mul(900)).mul(0.0004).mul(step(0.0895, f.x)).mul(fine(0.007)));
+  }).ElseIf(part.equal(57), () => { // hero's frame: red enamel, a white edge round the eyes, steel bolts
+    const f = q.sub(head), bolt = step(0.0925, f.x).mul(step(-0.06, f.z));
+    c.assign(vec3(0.55, 0.018, 0.02)); rough.assign(0.2); coat.assign(1);
+    put(vec3(0.6, 0.62, 0.66), bolt); metal.assign(bolt);
+    put(ink, bolt.mul(over(float(0.0018).sub(abs(f.y.sub(0.014))) as unknown as F)));
+  }).ElseIf(part.equal(58), () => { // hero's lenses: two drawn streaks of light across each, a deeper colour above
+    const f = q.sub(head), slant = p.x.sub(head.x).sub(f.y.mul(0.65)).toVar(), at = abs(slant.add(side.mul(-0.034))); // the same way on both eyes
+    c.assign(mix(tint, tint.mul(tint).mul(vec3(0.9, 0.45, 0.3)), smoothstep(-0.012, 0.032, f.y))); rough.assign(0.08); coat.assign(1);
+    const streak = max(over(float(0.0048).sub(at) as unknown as F), over(float(0.0016).sub(abs(at.sub(0.0098))) as unknown as F));
+    put(paper.mul(1.15), streak); glow.assign(c.mul(0.12).add(streak.mul(0.1)));
+  }).ElseIf(part.equal(59), () => { // gold wire
+    c.assign(vec3(0.8, 0.56, 0.22)); metal.assign(1); rough.assign(0.2);
   }).ElseIf(part.equal(51), () => { // pumpkin, with a candle inside.
     const f = p.sub(vec3(PUMPKIN.x, PUMPKIN.y, PUMPKIN.z)).toVar(), a = abs(f.x), y = f.y.add(0.006), crease = abs(cos(f.x.atan(f.z).mul(5))).pow(0.55);
     const skin = mx_noise_float(p.mul(vec3(46, 11, 46))).mul(0.16).add(mx_noise_float(p.mul(190)).mul(0.07)).add(1);

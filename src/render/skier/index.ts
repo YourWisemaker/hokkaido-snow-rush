@@ -12,6 +12,9 @@ import { FOLDS, LODS, SHADE } from './model';
 import { Poser } from './pose';
 import { createShape, GRIP_UP, Rig, TURNS, turnsFromJoints } from './rig';
 import { BearFigure } from './bear';
+import type { Giant } from './giant';
+import { OniFigure } from './oni';
+import { OnnaFigure } from './onna';
 import { Snowmen } from './snowmen';
 import { YetiFigure } from './yeti';
 import { ghostly } from './ghost';
@@ -149,12 +152,14 @@ export const createSkiers: VisualFactory = (ctx) => {
   const player = new Figure(scene, ctx.gear, ctx, 0), crash = new Crash(skiSize(ctx.gear.shapes), TIED.has(ctx.gear.costume));
   const others = sim.npcs.map((p) => new Figure(scene, CROWD[p.variant % CROWD.length], ctx, 1));
   const falls = sim.npcs.map((p) => new Crash(skiSize(CROWD[p.variant % CROWD.length].shapes), false));
-  const yeti = new YetiFigure(ctx);
-  const wild = ctx.loc.wild ? { bear: new BearFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
-  const men = ctx.loc.snowmen ? new Snowmen(ctx, MEN) : null, pack: Snowman[] = [];
+  const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx);
+  const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
+  const oni = sim.finish ? null : new OniFigure(ctx); // he only comes to endless runs
+  const men = new Snowmen(ctx, MEN), pack: Snowman[] = [];
   if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
   let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
   const state = createSkier(), npc = createSkier(), n = { x: 0, y: 1, z: 0 };
+  const charge = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0 };
   let lx = NaN, lz = NaN;
 
   const updatePlayer = (c: FrameCtx) => {
@@ -171,7 +176,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   };
 
   /** Somebody who follows a line, as a skier for the poser. */
-  const pose = (c: FrameCtx, p: NpcState): SkierState => {
+  const pose = (c: FrameCtx, p: Pick<NpcState, 'x' | 'y' | 'z' | 'yaw' | 'lean' | 'speed' | 'rival'>): SkierState => {
     c.terrain.normal(p.x, p.z, n);
     const vx = Math.sin(p.yaw) * p.speed, vz = -Math.cos(p.yaw) * p.speed;
     return Object.assign(npc, { x: p.x, y: p.y, z: p.z, vx, vz, vy: -(vx * n.x + vz * n.z) / n.y, yaw: wrapAngle(p.yaw), lean: p.lean, steer: clamp(p.lean * 1.5, -1, 1), nx: n.x, ny: n.y, nz: n.z, speed: p.speed, powder: c.terrain.powder(p.x, p.z), mode: p.rival?.fell ? 'crash' : 'ground' });
@@ -194,29 +199,38 @@ export const createSkiers: VisualFactory = (ctx) => {
     });
   };
 
+  const race = (c: FrameCtx, f: Giant, out: boolean) => {
+    f.visible = out || warm > 0;
+    if (out || warm > 0) f.ski(pose(c, c.sim.yeti), c.terrain, c.dt, c.time);
+  };
+
   return {
     update(c) {
       updatePlayer(c); updateNpcs(c);
       const y = c.sim.yeti;
-      yeti.visible = y.active || warm > 0;
-      if (y.active || warm > 0) yeti.ski(pose(c, y), c.terrain, c.dt, c.time);
+      race(c, yeti, y.active && !y.onna);
+      if (wild) race(c, wild.onna, y.active && y.onna);
+      const b = c.sim.bear;
+      if (oni) {
+        const out = (b.mode !== 'off' && b.oni) || warm > 0;
+        oni.visible = out;
+        if (out) { oni.aim(b); oni.ski(pose(c, Object.assign(charge, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, lean: clamp(b.yaw * 0.5, -0.4, 0.4), speed: b.speed })), c.terrain, c.dt, c.time); }
+      }
+      const prowls = (b.mode !== 'off' && !b.oni) || warm > 0;
+      bear.visible = prowls;
+      if (prowls) bear.update(b, c.terrain, c.dt, c.time);
       if (wild) {
-        const b = c.sim.bear, out = b.mode !== 'off' || warm > 0;
-        wild.bear.visible = out;
-        if (out) wild.bear.update(b, c.terrain, c.dt, c.time);
         const g = c.sim.phantom, near = g.active || warm > 0;
         if (near && !wild.ghost.mesh.visible) wild.ghost.poser.reset();
         wild.ghost.mesh.visible = near;
         wild.veil.fade.value = g.fade;
         if (near) wild.ghost.ski(pose(c, g), c.terrain, c.dt, c.time);
       }
-      if (men) {
-        pack.length = 0;
-        for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
-        men.update(pack, c.time);
-      }
+      pack.length = 0;
+      for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
+      men.update(pack, c.time);
       if (warm > 0) warm--;
     },
-    dispose() { player.dispose(); yeti.dispose(); wild?.bear.dispose(); men?.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    dispose() { player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

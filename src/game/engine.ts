@@ -17,12 +17,12 @@ import { createSkiers } from '../render/skier';
 import { createSky } from '../render/sky';
 import { createSnow } from '../render/snow';
 import { autopilot } from '../sim/autopilot';
-import { MAX_FALLS } from '../sim/race';
+import { MAX_FALLS, outran } from '../sim/race';
 import { DT, SHIELD_TIME, Sim } from '../sim/sim';
 import { createSkier } from '../sim/skier';
 import { YETI_TIME } from '../sim/yeti';
 import { game, toast } from '../state/game';
-import { gearLook, isOpen, LOCKED, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
+import { addPlayTime, gearLook, isOpen, LOCKED, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
 import { gpuName, strongGpu } from './gpu';
 import { Input } from './input';
 
@@ -68,6 +68,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let auto = false; // test hook: let the autopilot drive a real run
   let manual = false; // test hook: frames advance only through step()
   let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
+  const aimed = new THREE.Vector3();
   let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, slow = 0;
 
   const skier = createSkier();
@@ -100,7 +101,11 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   }
 
   const newSeed = () => (Date.now() ^ (performance.now() * 1000)) & 0xffffff;
-  const setScreen = (screen: FrameCtx['screen']) => { ctx.screen = screen; input.clear(); game.set({ screen }); };
+  let banked = 0; // seconds of this run already added to the play time
+  const setScreen = (screen: FrameCtx['screen']) => {
+    if (ctx.screen === 'playing') { addPlayTime(ctx.sim.stats.time - banked); banked = ctx.sim.stats.time; }
+    ctx.screen = screen; input.clear(); game.set({ screen });
+  };
 
   /** Redress the menu skier. Only that module is rebuilt, the mountain stays. */
   function dress(id?: string): void {
@@ -159,10 +164,16 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
-      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, bear: sim.bear.left, bears: st.bearsDodged, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      yeti: y.mode === 'chase' || y.mode === 'coming' ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, oni: sim.bear.oni, onis: st.onisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
+  }
+  /** shortcut: a tree in front of the sleigh is not noticed, a ray test would do if that ever feels unfair. */
+  function santaInFrame(): boolean {
+    const f = ctx.sim.santa;
+    aimed.set(f.x, f.y, f.z).project(ctx.camera);
+    return f.time > 0 && Math.max(Math.abs(aimed.x), Math.abs(aimed.y)) < 0.92 && aimed.z < 1;
   }
   function checkChallenges(): void {
     for (const id of updateChallenges(ctx.sim.stats, ctx.loc.id)) {
@@ -213,12 +224,15 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   events.on('shieldEnd', () => toast({ kind: 'info', en: 'Shield lost', jp: 'シールド消滅' }));
   events.on('avalancheStart', () => toast({ kind: 'avalanche', en: 'Avalanche! Go!', jp: '雪崩だ！逃げろ！' }));
   events.on('avalancheEnd', (e) => { if (e.survived) toast({ kind: 'avalanche', en: 'You outran it', jp: '生還！' }); });
-  events.on('yetiStart', () => toast({ kind: 'avalanche', en: 'Yeti challenge! Overtake him', jp: 'イエティ勝負！追い抜け！' }));
-  events.on('yetiEnd', (e) => toast(e.passed ? { kind: 'avalanche', en: 'You beat the Yeti!', jp: 'イエティに勝った！' } : { kind: 'info', en: 'The Yeti got away', jp: 'イエティの勝ち' }));
-  events.on('bearStart', () => toast({ kind: 'avalanche', en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }));
+  events.on('yetiStart', ({ onna }) => toast({ kind: 'avalanche', ...(onna ? { en: 'Yuki-onna! Overtake her', jp: '雪女だ！追い抜け！' } : { en: 'Yeti challenge! Overtake him', jp: 'イエティ勝負！追い抜け！' }) }));
+  const RACED = { yeti: { won: { en: 'You beat the Yeti!', jp: 'イエティに勝った！' }, lost: { en: 'The Yeti got away', jp: 'イエティの勝ち' } }, onna: { won: { en: 'You beat the Yuki-onna!', jp: '雪女に勝った！' }, lost: { en: 'She vanished into the snow', jp: '雪女は雪に消えた' } } };
+  events.on('yetiEnd', (e) => { const say = RACED[e.onna ? 'onna' : 'yeti']; toast(e.passed ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
+  events.on('bearStart', ({ oni }) => toast({ kind: 'avalanche', ...(oni ? { en: 'An oni! Dodge his charges', jp: '鬼だ！突進をかわせ！' } : { en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }) }));
+  events.on('santaStart', () => toast({ kind: 'info', en: 'Santa! Pause and take his photo', jp: 'サンタだ！一時停止して撮影しよう' }));
   events.on('snowmenStart', () => toast({ kind: 'avalanche', en: 'Snowmen! They jump at you', jp: '雪だるまだ！飛んでくるぞ！' }));
   events.on('snowmenEnd', (e) => { if (e.dodged) toast({ kind: 'avalanche', en: 'You dodged the snowmen!', jp: '雪だるまをかわした！' }); });
-  events.on('bearEnd', (e) => toast(e.escaped ? { kind: 'avalanche', en: 'You shook off the bear!', jp: '熊をまいた！' } : { kind: 'info', en: 'The bear lost interest', jp: '熊は去った' }));
+  const LEFT = { bear: { won: { en: 'You shook off the bear!', jp: '熊をまいた！' }, lost: { en: 'The bear lost interest', jp: '熊は去った' } }, oni: { won: { en: 'You escaped the oni!', jp: '鬼から逃げ切った！' }, lost: { en: 'The oni goes home, laughing', jp: '鬼は笑って去った' } } };
+  events.on('bearEnd', (e) => { const say = LEFT[e.oni ? 'oni' : 'bear']; toast(e.escaped ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
   events.on('land', (e) => rig.kick(Math.min(0.6, e.impact / 18)));
   events.on('crash', () => rig.kick(1));
   events.on('runEnd', ({ reason }) => {
@@ -226,19 +240,19 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     checkChallenges();
     const stats = { ...ctx.sim.stats };
     const { place: at, prize, finish } = ctx.sim;
-    const race = finish ? { place: at, prize, standings: ctx.sim.standings() } : null;
+    const standings = ctx.sim.standings(), race = finish ? { place: at, prize, standings } : null, won = !race && outran(standings, stats.distance);
     const shut = !isOpen(profile.get(), LOCKED);
-    if (race) recordRace(stats, ctx.loc.id, prize);
-    const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now());
-    game.set({ result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED) } });
+    if (race) recordRace(stats, ctx.loc.id, prize, at ? { time: standings.find((r) => r.you)!.time, place: at, of: standings.length, at: Date.now() } : null);
+    const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now(), won);
+    game.set({ result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED), won } });
     setScreen('over');
   });
 
   const begin = (id: LocationId, seed = newSeed(), how = setup) => {
     if (!game.get().ready) return;
-    setup = how;
+    setup = how; banked = 0;
     build(id, seed, setup);
-    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, bear: 0, bears: 0, toGo: ctx.sim.finish, place: 0, standings: [] });
+    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, oni: false, onis: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
     setScreen('playing');
   };
   const api: GameApi = {
@@ -257,7 +271,12 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     toMenu: () => api.preview(ctx.loc.id),
     enterPhoto: () => { if (ctx.screen === 'paused') { rig.photo = { yaw: skier.yaw + 2.4, pitch: 0.12, dist: 5.5, fov: 45 }; setScreen('photo'); } },
     exitPhoto: () => { if (ctx.screen === 'photo') setScreen('paused'); },
-    capture: async () => { post.render(ctx); return canvas.toDataURL('image/png'); },
+    capture: async () => {
+      post.render(ctx);
+      const url = canvas.toDataURL('image/png'), santa = santaInFrame();
+      if (santa) { ctx.sim.stats.santaPhotos++; checkChallenges(); }
+      return { url, santa };
+    },
     touch: input.touch,
   };
 
@@ -305,7 +324,10 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       crash: () => ctx.sim.crash('test'),
       avalanche: () => ctx.sim.startAvalanche(),
       yeti: () => ctx.sim.startYeti(),
+      onna: () => ctx.sim.startOnna(),
       bear: () => ctx.sim.startBear(),
+      oni: () => ctx.sim.startOni(),
+      santa: () => ctx.sim.startSanta(),
       snowmen: () => ctx.sim.startSnowmen(),
       /** Puts a find on the skier's line, some metres ahead. */
       drop: (kind: PickupKind, ahead = 40) => {

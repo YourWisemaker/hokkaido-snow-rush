@@ -2,7 +2,7 @@ import type { AudioEngine, FrameCtx, GameEvents } from '../contracts';
 import type { Emitter } from '../core/events';
 import { Rig } from './rig';
 
-const EVENTS = ['jump', 'takeoff', 'land', 'trick', 'coin', 'nearMiss', 'crash', 'respawn', 'shortcut', 'avalancheStart', 'avalancheEnd', 'boost', 'challenge', 'pickup', 'shieldEnd', 'blockLand', 'thunder', 'yetiStart', 'yetiEnd', 'bearRoar', 'bearEnd', 'snowmenEnd', 'finish'] as const satisfies (keyof GameEvents)[];
+const EVENTS = ['jump', 'takeoff', 'land', 'trick', 'coin', 'nearMiss', 'crash', 'respawn', 'shortcut', 'avalancheStart', 'avalancheEnd', 'boost', 'challenge', 'pickup', 'shieldEnd', 'blockLand', 'thunder', 'yetiStart', 'yetiEnd', 'bearRoar', 'bearEnd', 'snowmenEnd', 'santaStart', 'finish'] as const satisfies (keyof GameEvents)[];
 const GESTURES = ['pointerdown', 'keydown'] as const;
 
 export function createAudio(events: Emitter<GameEvents>): AudioEngine {

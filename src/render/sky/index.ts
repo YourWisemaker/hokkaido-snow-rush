@@ -8,6 +8,7 @@ import { createLight } from './light';
 import { createLandscape } from './landscape';
 import { noiseTexture } from './noise';
 import { paintMoon } from './moon';
+import { createSleigh } from './sleigh';
 import { createSnowfall } from './snowfall';
 import { createStars } from './stars';
 import { createTimeline, weatherAt } from './timeline';
@@ -32,7 +33,7 @@ export const createSky: VisualFactory = (ctx) => {
   const u = skyUniforms(atmos), noise = noiseTexture();
   const dark = day.night > 0.5, moon = dark && !loc.wild ? paintMoon(renderer) : null; // the aurora has the wild night to itself
   const clouds = createClouds(ctx, u), wild = loc.wild ? wildUniforms() : null, dome = createDome(u, clouds, noise, moon?.texture ?? null, wild), stars = dark && createStars(u, clouds, !!moon), land = createLandscape(ctx, u, noise, clouds);
-  const light = createLight(ctx), snowfall = createSnowfall(ctx);
+  const light = createLight(ctx), snowfall = createSnowfall(ctx), sleigh = ctx.sim.finish ? null : createSleigh(ctx); // he only comes to endless runs
   const anchor = new THREE.Group();
   anchor.add(dome, ...land.meshes); if (stars) anchor.add(stars);
   scene.add(anchor);
@@ -85,6 +86,7 @@ export const createSky: VisualFactory = (ctx) => {
     }
     light.update(c);
     snowfall.update(c);
+    sleigh?.update(c);
   };
   update(ctx);
   return {
@@ -92,7 +94,7 @@ export const createSky: VisualFactory = (ctx) => {
     dispose() {
       scene.remove(anchor);
       for (const m of stars ? [dome, stars] : [dome]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
-      moon?.dispose(); land.dispose(); clouds.dispose(); noise.dispose(); light.dispose(); snowfall.dispose();
+      moon?.dispose(); land.dispose(); clouds.dispose(); noise.dispose(); light.dispose(); snowfall.dispose(); sleigh?.dispose();
     },
   };
 };

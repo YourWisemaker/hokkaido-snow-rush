@@ -2,7 +2,7 @@ import type { Costume, GearShape, OutfitPattern } from '../contracts';
 import type { SkiStats } from '../sim/skier';
 
 export type GearSlot = 'skis' | 'outfit' | 'goggles' | 'hat';
-/** Outfits only. R is also sold in the shop, SR and SSR come from the gacha (or a challenge) alone. */
+/** Outfits, and skis and goggles nobody can buy. R is also sold in the shop, SR and SSR come from the gacha (or a challenge) alone. */
 export type Rarity = 'r' | 'sr' | 'ssr';
 export interface GearItem {
   id: string; slot: GearSlot; nameEn: string; nameJp: string; price: number;
@@ -10,7 +10,7 @@ export interface GearItem {
   colors: string[]; // skis: [base, accent] · outfit: [jacket, accent, pants] · goggles: [lens] · hat: [knit]
   stats?: SkiStats; // skis only
   shape?: GearShape; // skis, goggles and hats: the model that goes with it
-  rarity?: Rarity; pattern?: OutfitPattern; // outfits only
+  rarity?: Rarity; pattern?: OutfitPattern; // pattern: outfits only
   costume?: Costume; ownHat?: boolean; // full costume, and whether its headgear takes the place of the equipped hat
 }
 export const GEAR: GearItem[] = [
@@ -19,6 +19,8 @@ export const GEAR: GearItem[] = [
   { id: 'ski-powder', slot: 'skis', shape: 'powder', nameEn: 'Fukayuki Fat', nameJp: '深雪ファット', price: 9000, colors: ['#1d3f72', '#f3c14b'], stats: { speed: 1, grip: 0.95, float: 1.7, pop: 1.08 } },
   { id: 'ski-park', slot: 'skis', shape: 'park', nameEn: 'Tobi Twin', nameJp: '飛びツイン', price: 12000, colors: ['#f07fa8', '#26233a'], stats: { speed: 1.02, grip: 1, float: 1.1, pop: 1.25 } },
   { id: 'ski-race', slot: 'skis', shape: 'race', nameEn: 'Hayabusa GS', nameJp: '隼 GS', price: 0, challenge: 'speed-120', colors: ['#14161c', '#ff5a1f'], stats: { speed: 1.13, grip: 1.12, float: 0.85, pop: 1 } },
+  { id: 'ski-sakura', slot: 'skis', shape: 'sakura', nameEn: 'Yozakura', nameJp: '夜桜', price: 0, challenge: 'onna-1', rarity: 'ssr', colors: ['#2a1b45', '#ffb3cf'], stats: { speed: 1.11, grip: 1.14, float: 1.25, pop: 1.12 } },
+  { id: 'ski-reindeer', slot: 'skis', shape: 'reindeer', nameEn: 'Red Nose', nameJp: '赤鼻のトナカイ', price: 0, challenge: 'santa-1', rarity: 'ssr', colors: ['#5b3219', '#f3e6cc'], stats: { speed: 1.09, grip: 1.05, float: 1.6, pop: 1.2 } },
   { id: 'fit-classic', slot: 'outfit', nameEn: 'Blue Bird', nameJp: '青い鳥', price: 0, colors: ['#1fa3d6', '#b9e03a', '#f2621b'] },
   { id: 'fit-mustard', slot: 'outfit', nameEn: 'Karashi', nameJp: '辛子', price: 3000, rarity: 'r', colors: ['#c98a16', '#3b2a14', '#2e3136'] },
   { id: 'fit-sakura', slot: 'outfit', nameEn: 'Winter Sakura', nameJp: '冬桜', price: 5000, rarity: 'r', colors: ['#f4b6c8', '#ffffff', '#3d4663'] },
@@ -45,6 +47,10 @@ export const GEAR: GearItem[] = [
   { id: 'gog-amber', slot: 'goggles', shape: 'classic', nameEn: 'Amber', nameJp: '琥珀', price: 0, colors: ['#ff9a2e'] },
   { id: 'gog-ice', slot: 'goggles', shape: 'mirror', nameEn: 'Ice Mirror', nameJp: '氷鏡', price: 1500, colors: ['#5fd4ff'] },
   { id: 'gog-rose', slot: 'goggles', shape: 'retro', nameEn: 'Rose', nameJp: '薔薇', price: 1500, colors: ['#ff5f8f'] },
+  { id: 'gog-ballistic', slot: 'goggles', shape: 'ballistic', nameEn: 'Ballistic', nameJp: '防弾ゴーグル', price: 0, challenge: 'avalanche-2', rarity: 'sr', colors: ['#8d9a86'] },
+  { id: 'gog-shounen', slot: 'goggles', shape: 'hero', nameEn: 'Shounen', nameJp: '少年ゴーグル', price: 0, challenge: 'combo-8', rarity: 'sr', colors: ['#ffb01f'] },
+  { id: 'gog-boss', slot: 'goggles', shape: 'coin', nameEn: 'Boss', nameJp: 'ボスの丸眼鏡', price: 0, challenge: 'oni-1', rarity: 'sr', colors: ['#15151b'] },
+  { id: 'gog-night', slot: 'goggles', shape: 'night', nameEn: 'Night Vision', nameJp: '暗視ゴーグル', price: 0, challenge: 'teine-4000', rarity: 'ssr', colors: ['#4dff6a'] },
   { id: 'hat-pom', slot: 'hat', shape: 'pom', nameEn: 'Pom Beanie', nameJp: 'ポンポン帽', price: 0, colors: ['#e0405a'] },
   { id: 'hat-indigo', slot: 'hat', shape: 'cuff', nameEn: 'Indigo Beanie', nameJp: '藍染め', price: 1200, colors: ['#27407e'] },
   { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', colors: ['#f08a2c'] },

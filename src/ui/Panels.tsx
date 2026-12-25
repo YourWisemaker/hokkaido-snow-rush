@@ -6,10 +6,12 @@ import { LOCATIONS, LOCATION_IDS } from '../config/locations';
 import { QUESTIONS } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
+import { WIN_FROM } from '../sim/race';
 import { game } from '../state/game';
 import { profile, type Settings } from '../state/profile';
 import { Fitting, Gacha, PullShow } from './Gacha';
 import { Places } from './Places';
+import { clockTime, ordinal } from './Race';
 import { Reveal, Shop } from './Shop';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
@@ -92,11 +94,15 @@ function Challenges() {
   );
 }
 
+/** Play time in words short enough for one line. */
+export const hours = (s: number) => (s < 3600 ? `${Math.floor(s / 60)} min` : `${(s / 3600).toFixed(1)} hours`);
+
 function Records() {
   const p = useStore(profile, (x) => x), lv = levelOf(p);
   const [loc, setLoc] = useState(game.get().loc);
   const [name, setName] = useState(p.name);
-  const rows = p.leaderboard.filter((r) => r.loc === loc);
+  const [mode, setMode] = useState<'free' | 'line'>(p.setup.finish ? 'line' : 'free');
+  const rows = p.leaderboard.filter((r) => r.loc === loc), races = p.races.filter((r) => r.loc === loc), empty = (mode === 'line' ? races : rows).length === 0;
   return (
     <>
       <div className="pass">
@@ -110,11 +116,18 @@ function Records() {
         </label>
         <p><small>Next level</small><b>{fmt(lv.need - lv.into)}</b> EXP</p>
         <i className="exp"><i style={{ transform: `scaleX(${lv.into / lv.need})` }} /></i>
-        <small className="pass-note">{fmt(p.runs)} runs. Runs, challenges and new gear give EXP.</small>
+        <small className="pass-note">{fmt(p.runs)} runs, {hours(p.playTime)} on the snow. Runs, challenges and new gear give EXP.</small>
       </div>
+      <Tabs label="Mode" value={mode} onChange={setMode} items={[{ id: 'free', en: 'Unlimited', jp: '無限' }, { id: 'line', en: 'Finish line', jp: 'ゴール' }]} />
+      <p className="wins"><Icon name="records" /><b>{fmt(p.wins[mode])}</b> {p.wins[mode] === 1 ? 'win' : 'wins'} against rivals<small>{mode === 'line' ? 'First over the line' : `Farthest down when your run ends, after ${fmt(WIN_FROM)} m`}</small></p>
       <Tabs label="Location" items={LOCATION_IDS.map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} value={loc} onChange={setLoc} />
       <p className="board-loc">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>
-      {rows.length === 0 ? <p className="empty"><Crystal />No runs here yet. The first one goes straight to the top.</p> : (
+      {empty ? <p className="empty"><Crystal />No runs here yet. The first one goes straight to the top.</p> : mode === 'line' ? (
+        <table className="board">
+          <thead><tr><th>#</th><th>Name</th><th>Time</th><th>Place</th></tr></thead>
+          <tbody>{races.map((r, i) => <tr key={i}><td><span>{i + 1}</span></td><td>{r.name}</td><td>{clockTime(r.time)}</td><td>{r.of > 1 ? `${ordinal(r.place)} of ${r.of}` : 'Solo'}</td></tr>)}</tbody>
+        </table>
+      ) : (
         <table className="board">
           <thead><tr><th>#</th><th>Name</th><th>Score</th><th>Distance</th><th>Top</th></tr></thead>
           <tbody>
@@ -182,7 +195,10 @@ function Help({ inRun, onGo }: Props) {
         <li>A shield, rare too, stops every fall for 15 seconds, as long as you stay on the piste. A rare bolt fills your boost.</li>
         <li>If the mountain starts to rumble, tuck, boost and steer round the boulders.</li>
         <li>When the Yeti storms past, overtake him before the time is up, or he floors you.</li>
-        <li>Sapporo Teine opens once you have skied the other four mountains. Mind the bear. Snowmen jump at you there and on Rusutsu.</li>
+        <li>Snowmen hop into your way. A bear charges three times: turn when it rears up.</li>
+        <li>Sapporo Teine opens once you have skied the other four mountains. Overtake the Yuki-onna there and you win her sakura skis.</li>
+        <li>In an endless run a blue oni comes every 5,000 m and charges three times. Turn when he lifts his club.</li>
+        <li>Every 10,000 m of an endless run Santa's sleigh crosses the sky. Pause, open Photo and get him in the picture to win reindeer skis.</li>
         <li>On the main screen, choose an endless run or a finish line, alone or with up to five rivals. With a finish line your boost fills by itself, and dangers come more often.</li>
       </ul>
     </>

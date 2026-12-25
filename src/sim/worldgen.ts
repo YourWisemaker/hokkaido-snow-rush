@@ -175,7 +175,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
 
   // One to a chunk, out of sight until it is their turn among the dangers.
   const snowmen: Snowman[] = [];
-  if (loc.snowmen && index > 3) {
+  if (index > 3) {
     const s = s0 + 12 + 40 * hash(index, 99, seed), x = terrain.center(s) + (hash(index, 100, seed) * 2 - 1) * (terrain.halfWidth(s) - 2);
     if (free(x, -s, 2) && !terrain.kickersIn(s - 60, s + 15).length) snowmen.push({ active: false, x, y: y(x, -s), z: -s, yaw: 0, wake: 0, hop: 0, r: 0.7 + 0.15 * hash(index, 101, seed), beat: 0, home: x });
   }

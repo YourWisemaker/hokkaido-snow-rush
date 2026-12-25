@@ -72,5 +72,8 @@ export function stumble(p: NpcState, t: Terrain, dt: number): boolean {
   return false;
 }
 
+export const WIN_FROM = 1000; // m an endless run needs before leading the rivals counts as a win
+/** An endless run has no line, so it is won by being the farthest down when it ends. */
+export const outran = (list: Standing[], distance: number): boolean => { const me = list.find((r) => r.you); return !!me && list.length > 1 && distance >= WIN_FROM && list.every((r) => r.you || r.s < me.s); };
 /** Over the line first, then by distance. Whoever is out of hearts comes last. */
 export const ranked = (list: Standing[]): Standing[] => list.sort((a, b) => (a.time && b.time ? a.time - b.time : a.time ? -1 : b.time ? 1 : Number(!a.hearts) - Number(!b.hearts) || b.s - a.s));

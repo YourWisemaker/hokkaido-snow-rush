@@ -2,12 +2,12 @@ import { beforeEach, expect, it } from 'vitest';
 import { CHALLENGES } from '../src/config/challenges';
 import { GEAR } from '../src/config/gear';
 import { LOCATION_IDS } from '../src/config/locations';
-import { buy, equip, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
+import { addPlayTime, buy, equip, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
 import type { RunStats } from '../src/sim/sim';
 
 const stats = (p: Partial<RunStats> = {}): RunStats => ({
   time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-  avalanchesSurvived: 0, yetisBeaten: 0, bearsDodged: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
+  avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
 });
 beforeEach(() => profile.set(parseProfile(null)));
 
@@ -39,12 +39,12 @@ it('buys and equips only what the rules allow', () => {
 });
 
 it('pays every challenge exactly once', () => {
-  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, shortcuts: 4, avalanchesSurvived: 1, yetisBeaten: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
+  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, combo: 8, onisDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 1, santaPhotos: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
   expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
   expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc).map((c) => c.id).sort());
   expect(updateChallenges(full, 'midnight')).toEqual(['midnight-2000']);
   expect(updateChallenges(full, 'midnight')).toEqual([]);
-  expect(updateChallenges(stats({ bearsDodged: 1, distance: 500 }), 'teine').sort()).toEqual(['bear-1', 'teine-500']);
+  expect(updateChallenges(stats({ onnasBeaten: 1, distance: 4000 }), 'teine').sort()).toEqual(['onna-1', 'teine-4000', 'teine-500']);
   expect(profile.get().coins).toBe(CHALLENGES.reduce((n, c) => n + c.coins, 0));
   for (const g of GEAR.filter((x) => x.challenge)) expect(profile.get().owned).toContain(g.id);
 });
@@ -66,7 +66,7 @@ it("Yuki's comments stay on unless switched off", () => {
 
 it('opens Sapporo Teine after a run on each of the other mountains, also for an older save', () => {
   profile.set({ played: [] });
-  for (const id of LOCATION_IDS.filter((x) => x !== 'teine')) { expect(isOpen(profile.get(), 'teine')).toBe(false); recordRace(stats(), id, 0); }
+  for (const id of LOCATION_IDS.filter((x) => x !== 'teine')) { expect(isOpen(profile.get(), 'teine')).toBe(false); recordRace(stats(), id, 0, null); }
   expect(isOpen(profile.get(), 'teine')).toBe(true);
   const run = { name: 'A', score: 1, distance: 1, topSpeed: 1, at: 1 };
   expect(parseProfile(JSON.stringify({ leaderboard: [{ ...run, loc: 'hirafu' }] })).played).toEqual(['hirafu']);
@@ -74,6 +74,21 @@ it('opens Sapporo Teine after a run on each of the other mountains, also for an 
 });
 it('banks a race prize once and keeps the race off the board', () => {
   profile.set({ coins: 0, leaderboard: [] });
-  recordRace(stats({ score: 9999 }), 'hirafu', 9000);
+  recordRace(stats({ score: 9999 }), 'hirafu', 9000, { time: 100, place: 1, of: 6, at: 1 });
   expect(profile.get()).toMatchObject({ coins: 9000, leaderboard: [] });
+});
+it('keeps wins of the two modes apart, and the hours on the snow, through a reload', () => {
+  profile.set({ races: [], wins: { line: 0, free: 0 }, playTime: 0 });
+  recordRace(stats(), 'hirafu', 0, { time: 120, place: 1, of: 3, at: 1 });
+  recordRace(stats(), 'hirafu', 0, { time: 100, place: 2, of: 3, at: 2 });
+  recordRace(stats(), 'hirafu', 0, { time: 110, place: 1, of: 1, at: 3 }); // alone is no win
+  recordRace(stats(), 'hirafu', 0, null); // never got there
+  recordRun(stats(), 'hirafu', 4, true); recordRun(stats(), 'hirafu', 5);
+  addPlayTime(90); addPlayTime(-5);
+  const back = parseProfile(JSON.stringify(profile.get()));
+  expect(back.wins).toEqual({ line: 1, free: 1 });
+  expect(back.races.map((r) => r.time)).toEqual([100, 110, 120]);
+  expect(back.playTime).toBe(90);
+  const old = parseProfile(JSON.stringify({ coins: 5, races: 'x', wins: null, playTime: 'many' }));
+  expect(old).toMatchObject({ coins: 5, races: [], wins: { line: 0, free: 0 }, playTime: 0 });
 });

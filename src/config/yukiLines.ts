@@ -193,6 +193,9 @@ export const LINES = {
     l('excited', 'Off we go!', 'しゅっぱーつ！'),
     l('happy', 'Fresh snow, just for you!', '新雪、どうぞ！'),
     l('happy', 'I am right behind you!', 'すぐ後ろにいますよ！'),
+    l('excited', 'Goggles down. Ready, go!', 'ゴーグルよし。それっ！'),
+    l('hello', 'Bend your knees and breathe!', 'ひざを曲げて、深呼吸！'),
+    l('happy', 'I packed hot cocoa for later!', 'あとでココア、飲みましょうね！'),
   ],
   runResume: [
     l('happy', 'Welcome back! Let us ski.', 'おかえり！滑ろう。'),
@@ -204,30 +207,116 @@ export const LINES = {
     l('hello', 'Brush past a tree for points!', '木のそばを通ると得点！'),
     l('happy', 'This is my favourite part.', 'ここ、お気に入りです。'),
     l('hello', 'Long hold, high jump!', '長くためて、高くジャンプ！'),
+    l('happy', 'Swish, swish! I love that sound.', 'シュッ、シュッ。この音、大好き。'),
+    l('happy', 'You ski like the wind!', '風みたいな滑り！'),
+    l('hello', 'Tuck in to go faster!', '低くかがむと速いですよ！'),
+    l('hello', 'Hearts sit on the piste. Keep an eye out!', 'ハートはコースの上。見のがさないで！'),
+    l('hello', 'Chain tricks and near misses for a combo!', 'トリックとニアミスをつないでコンボ！'),
+    l('happy', 'My nose is cold, but I am happy.', '鼻は冷たいけど、しあわせ。'),
+    l('happy', 'I named that snowflake Mochi.', '今の雪、もちって名前にしました。'),
+    l('proud', 'Your edges are getting sharp!', 'エッジ、上手になりましたね！'),
+    l('happy', 'Ramen after this? Extra corn!', '終わったらラーメン？コーン多めで！'),
+    l('hello', 'Boost in the air makes a grab!', '空中でブーストするとグラブ！'),
+    l('happy', 'Look at our tracks behind us!', '後ろ、二人の跡がきれい！'),
+    l('hello', 'Braking is fine. I do it too!', 'ブレーキしていいんですよ。私もします！'),
+    l('happy', 'La la la, down the hill we go!', 'ららら、どんどん下ろう！'),
+    l('surprised', 'Did you see that? Oh, just a stump.', '今の見た？あ、切り株でした。'),
   ],
   runTrick: [
     l('excited', 'Wow! Do that again!', 'わあ！もう一回！'),
     l('proud', 'So stylish!', 'かっこいい！'),
     l('excited', 'You flew!', '飛んだー！'),
+    l('surprised', 'How did you do that?!', '今の、どうやったの？！'),
+    l('excited', 'Ten out of ten from me!', 'ユキの採点は、十点満点！'),
+    l('proud', 'I saw all of it. Perfect!', 'ぜんぶ見てました。完璧！'),
   ],
   runTrail: [
     l('excited', 'You found a hidden trail!', '隠しコース発見！'),
     l('proud', 'That trail was our secret!', '二人だけの秘密の道！'),
+    l('surprised', 'Where does this one go?', 'この道、どこに出るの？'),
   ],
   runFast: [
     l('excited', 'So fast! My scarf!', '速い！マフラーが！'),
     l('surprised', 'Over 100! Hold on!', '100キロ超え！つかまって！'),
+    l('excited', 'Wheee! Faster than a fox!', 'きゃー！キツネより速い！'),
+    l('surprised', 'My hair is flying straight back!', '髪がまっすぐ後ろに！'),
   ],
   runBoost: [
     l('happy', 'Boost is full!', 'ブースト満タン！'),
     l('excited', 'Full boost! Use it!', '満タン！使っちゃおう！'),
+    l('hello', 'Boost ready when you are!', 'ブースト、いつでもどうぞ！'),
+  ],
+  runCombo: [
+    l('excited', 'Combo! Keep it going!', 'コンボ！つないで！'),
+    l('happy', 'One more, one more!', 'もう一回、もう一回！'),
+    l('excited', 'You are on a roll!', 'のってきましたね！'),
+    l('happy', 'I am counting on my mittens!', 'ミトンの指で数えてます！'),
+    l('proud', 'Nice link!', 'いいつなぎ！'),
+  ],
+  runComboBig: [
+    l('excited', 'What a combo! Do not stop!', 'すごいコンボ！止まらないで！'),
+    l('surprised', 'I am out of fingers to count!', 'もう指が足りません！'),
+    l('excited', 'Sparks! I can see sparks!', 'キラキラしてる！'),
+    l('proud', 'The whole mountain is watching!', '山のみんなが見てますよ！'),
+  ],
+  runComboMax: [
+    l('excited', 'Times eight! The very top!', '8倍！最高です！'),
+    l('proud', 'Full combo! You are a legend!', '最大コンボ！伝説です！'),
+    l('excited', 'Eight! Hold it, hold it!', '8倍！そのまま、そのまま！'),
+  ],
+  runComboLost: [
+    l('worried', 'Aww, the combo melted.', 'あーん、コンボがとけちゃった。'),
+    l('happy', 'Good one! Let us build another.', 'よかったです！また作りましょう。'),
+    l('hello', 'Combo over. Deep breath, again!', 'コンボ終了。深呼吸して、もう一度！'),
+  ],
+  runFar: [
+    l('proud', 'Another thousand metres done!', 'また1,000メートル達成！'),
+    l('excited', 'Look how far we have come!', 'こんなに遠くまで来ましたよ！'),
+    l('happy', 'My legs are fine. How are yours?', '私の足は元気。そちらは？'),
+    l('proud', 'One more kilometre in the book!', '日記にもう1キロ、書いておきます！'),
+  ],
+  runGain: [
+    l('excited', 'You passed one! Next!', '一人抜いた！次！'),
+    l('proud', 'Up a place! Lovely line.', '順位アップ！いいライン。'),
+  ],
+  runPassed: [
+    l('surprised', 'Hey! They got past us!', 'あっ、抜かれちゃった！'),
+    l('hello', 'Stay calm. We can catch them!', '落ち着いて。追いつけます！'),
+  ],
+  runHirafu: [
+    l('happy', 'Mount Yotei looks like a cream puff!', '羊蹄山、シュークリームみたい！'),
+    l('hello', 'Groomed snow! Big, round turns.', '圧雪バーン！大きく丸くターン。'),
+    l('happy', 'Hello, chairlift people!', 'リフトのみなさん、こんにちは！'),
+  ],
+  runFurano: [
+    l('happy', 'So deep! Like skiing on a pillow.', 'ふかふか！まくらの上みたい。'),
+    l('hello', 'Birches ahead. Pick your gap early!', '白樺です。早めにすき間を選んで！'),
+    l('happy', 'In summer this smells of lavender.', '夏はラベンダーの香りがします。'),
+  ],
+  runRusutsu: [
+    l('surprised', 'It is steep here! I like it!', '急ですね！好きです！'),
+    l('happy', 'Everything is gold at this hour.', 'この時間は、ぜんぶ金色。'),
+    l('hello', 'Speed builds fast. Turn to slow down.', 'すぐ速くなります。ターンで調整を。'),
+  ],
+  runMidnight: [
+    l('happy', 'Shh. The mountain is asleep.', 'しーっ。山が寝ています。'),
+    l('happy', 'The lanterns look like little moons.', '灯籠、小さな月みたい。'),
+    l('sleepy', 'A bit past my bedtime. Worth it!', '寝る時間すぎちゃった。でも最高！'),
+  ],
+  runTeine: [
+    l('surprised', 'Was that a ghost? It waved!', '今の、幽霊？手をふってた！'),
+    l('happy', 'The aurora is dancing for you.', 'オーロラが踊ってますよ。'),
+    l('worried', 'Stay close to me, all right?', 'そばにいてくださいね？'),
   ],
   runChallenge: [
     l('proud', 'Challenge done! Hooray!', '挑戦達成！やったー！'),
+    l('excited', 'You did it! I knew you would!', 'できた！信じてました！'),
   ],
   runFell: [
     l('worried', 'Are you all right? Up we get!', '大丈夫？さあ立って！'),
     l('worried', 'Oof! The snow says sorry.', 'いてて…雪がごめんねって。'),
+    l('worried', 'Snow in your boots? Shake it off!', '靴に雪が？ぱっぱっと払って！'),
+    l('hello', 'I fall too. Let us go again!', '私も転びます。もう一回！'),
   ],
   runLastFall: [
     l('worried', 'Careful, one more fall ends the run!', '気をつけて、次で終わり！'),
@@ -256,6 +345,24 @@ export const LINES = {
   ],
   bearGone: [
     l('excited', 'It gave up! What a dodge!', 'あきらめた！見事なかわし！'),
+  ],
+  oniComing: [
+    l('surprised', 'A blue oni! When he lifts his club, turn!', '青鬼！金棒を振り上げたら曲がって！'),
+    l('worried', 'An oni came down the mountain! Do not go straight!', '山から鬼が！まっすぐはだめ！'),
+  ],
+  oniGone: [
+    l('excited', 'Oni out, luck in! You did it!', '鬼は外、福は内！やったね！'),
+  ],
+  santaComing: [
+    l('excited', "Sleigh bells! Santa! Pause and take his photo!", '鈴の音！サンタさん！一時停止して写真を！'),
+    l('surprised', "Look up! Santa's sleigh! Quick, a photo!", '空を見て！サンタのソリ！早く写真を！'),
+  ],
+  onnaComing: [
+    l('surprised', 'A Yuki-onna! No relation to me! Overtake her!', '雪女！私の親戚じゃないです！抜いて！'),
+    l('worried', 'It got so cold. She is here. Get past her!', '急に寒く……来ました。追い抜いて！'),
+  ],
+  onnaGone: [
+    l('excited', 'You beat the Yuki-onna! I have goosebumps!', '雪女に勝った！鳥肌です！'),
   ],
   yetiComing: [
     l('surprised', 'A Yeti on skis! Overtake him!', 'スキーをはいたイエティ！抜いて！'),
@@ -336,7 +443,7 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[] }[] = [
     l('surprised', `A Yeti on skis storms past, and you have ${YETI_TIME} seconds to overtake him. Tuck, boost, and go round him, not into him. If time runs out you take a fall. Beat him for the first time and you get ${yen(prize('yeti-1'))}.`, `スキーをはいたイエティが追い越していきます。${YETI_TIME}秒以内に抜き返して！ぶつからないように横から。間に合わないと転倒一回分。初めて勝つと${yen(prize('yeti-1'))}です。`),
   ] },
   { ask: 'How do I open Sapporo Teine?', askJp: '札幌テイネを開くには？', answers: [
-    l('worried', 'Finish a run on each of the other four mountains and it opens. It is the hardest one: steep, dark and full of moguls. Snowmen wake up and hop into your way. A bear runs beside you and charges three times. When it rears up, change your line.', 'ほかの四つのコースを一度ずつ滑り終えると開きます。急斜面にコブ、しかも夜。雪だるまは目を覚まして道をふさぎ、熊は横から三回突進。立ち上がったら向きを変えて！'),
+    l('worried', 'Finish a run on each of the other four mountains and it opens. It is the hardest one: steep, dark and full of moguls. A Yuki-onna, a snow ghost on skis, races you there and nowhere else. Overtake her and her sakura skis are yours.', 'ほかの四つのコースを一度ずつ滑り終えると開きます。急斜面にコブ、しかも夜。ここにだけ雪女が現れて勝負を挑んできます。追い抜けば桜のスキーがもらえますよ！'),
   ] },
   { ask: 'How do races work?', askJp: 'レースのしくみは？', answers: [
     l('excited', `Pick Finish line on the main screen, and up to ${MAX_RIVALS} computer skiers. There are no coins on the way. The prize at the end grows with every rival you beat, from ${yen(PRIZE[0])} to ${yen(PRIZE[MAX_RIVALS])}. Boost fills by itself there, but dangers come one after another. You have to reach the line to get it.`, `ホームで「ゴール」を選び、相手は最大${MAX_RIVALS}人。途中にコインはありません。抜いた人数が多いほど賞金が増え、${yen(PRIZE[0])}から${yen(PRIZE[MAX_RIVALS])}。ゴールしないともらえません。`),

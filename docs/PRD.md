@@ -53,7 +53,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R34 | Outfit gacha: R, SR, SSR, pulls of 1 and 10, paid with run coins (ADR 14) | ui, state, skier | `tests/gacha.test.ts`, pull and reload, screenshot per SR and SSR outfit |
 | R35 | Skis, hats, goggles and four costumes change the 3D model (ADR 16) | skier | contact sheet of every item, layer check |
 | R36 | Yuki the mascot: menu, gacha, shop, results, preset dialogue, icons (ADR 15) | ui | screenshots, lines checked against the config |
-| R37 | One metal song for every danger: avalanche, Yeti, bear, snowmen | audio | switching test, by ear |
+| R37 | One metal song for every danger: avalanche, Yeti, bear, snowmen, oni, Yuki-onna | audio | switching test, by ear |
 | R38 | README in English and Japanese with screenshots of menu, gameplay, shop and gacha | docs | read on GitHub |
 | R39 | Hearts (one more fall, five in hand at most), shields (no falls for 15 seconds, or until the skier leaves the piste) and bolts (a full boost bar), all rare: a find about every 300 m | sim, fx, ui | `tests/rescue.test.ts`, screenshots |
 | R40 | The avalanche throws snowy boulders that land ahead and knock the skier down | sim, fx | `tests/rescue.test.ts`, survival test in `tests/play.test.ts` |
@@ -64,6 +64,12 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R45 | Yuki greets by the player's clock, and the pause screen opens How to play | ui | `src/ui/yukiMotion.test.ts`, screenshots |
 | R46 | Rivals stay on the piste, fall like the player, and are out after three falls | sim, skier, ui | `tests/race.test.ts` |
 | R47 | Every danger that is dodged says so with a sign | sim, game | `tests/wild.test.ts` |
+| R48 | Every 5,000 m of an endless run a blue oni charges three times, like the bear | sim, skier, ui, audio | `tests/wild.test.ts`, screenshots |
+| R49 | Every danger on every map. The Yuki-onna races on Sapporo Teine only, first win gives sakura skis (SSR) | sim, skier, ui | `tests/yeti.test.ts`, `tests/wild.test.ts`, screenshots |
+| R50 | Santa's sleigh every 10,000 m of an endless run. Photographing it gives reindeer skis (SSR) | sim, sky, ui, audio | `tests/wild.test.ts`, photo run on both backends |
+| R51 | Records: hours played, race times, wins kept apart for Finish line and Unlimited. Leaderboard open from the start | state, ui | `tests/profile.test.ts`, `tests/race.test.ts` |
+| R52 | Yuki talks more while skiing: combos, distance, places won and lost, small talk for each map | ui | `src/ui/buddy.test.ts` |
+| R53 | Four goggles won by missions: Night Vision (SSR), Ballistic, Shounen and Boss (SR) | skier, config, ui | `tests/gear.test.ts`, `tests/profile.test.ts`, screenshots |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

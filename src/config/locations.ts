@@ -26,7 +26,7 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     weather: { snow: 0.04, fog: 0.22, wind: 0.5 },
     terrain: { grade: 0.36, rollerAmp: 8, rollerLen: 210, halfWidth: 16, widthVar: 4, meander: 60, meanderLen: 420, bump: 1.1, groom: 0.8 },
     density: { pine: 0.8, birch: 0.3, rock: 0.9, bank: 0.8, npc: 0.8, coin: 1.1, kicker: 1, courseTree: 0.2 },
-    lanterns: false, snowmen: true, scoreMul: 1.4,
+    lanterns: false, scoreMul: 1.4,
   },
   midnight: {
     id: 'midnight', nameEn: 'Hokkaido Midnight', nameJp: '北海道ミッドナイト',
@@ -45,7 +45,7 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     weather: { snow: 0.35, fog: 0.22, wind: 0.45 },
     terrain: { grade: 0.4, rollerAmp: 8, rollerLen: 170, halfWidth: 19, widthVar: 3, meander: 24, meanderLen: 420, bump: 1.1, moguls: 0.4, groom: 0 },
     density: { pine: 1, birch: 0.2, rock: 0.25, bank: 0.3, npc: 0.2, coin: 1.2, kicker: 0.3, courseTree: 0.1 },
-    lanterns: false, wild: true, snowmen: true, scoreMul: 1.6,
+    lanterns: false, wild: true, scoreMul: 1.6,
   },
 };
 export const LOCATION_IDS = Object.keys(LOCATIONS) as LocationId[];

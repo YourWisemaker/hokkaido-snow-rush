@@ -1,21 +1,18 @@
 import * as THREE from 'three';
-import { Fn, attribute, cross, dFdx, dFdy, dot, float, floor, fwidth, mix, mx_noise_float, normalViewGeometry, normalWorldGeometry, normalize, positionView, property, sin, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
+import { Fn, attribute, float, floor, fwidth, mix, mx_noise_float, normalWorldGeometry, property, sin, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import data from '../../assets/yeti.bin?url&inline';
-import type { FrameCtx, SkierState } from '../../contracts';
-import type { Terrain } from '../../sim/terrain';
-import { bounce, createCoat, furred, grow, loadHides, type F, type V3, type V4 } from './fur';
-import { Poser } from './pose';
-import { createShape, LEN, reach, Rig, SIDES } from './rig';
+import type { FrameCtx } from '../../contracts';
+import { bounce, createCoat, grow, loadHides, type F, type V3, type V4 } from './fur';
+import { Giant, relief, type GiantModel } from './giant';
+import { LEN, reach, SIDES } from './rig';
 
-const SCALE = 1.6; // the bake is built round a 1.75 m skier
-const NEAR = 32; // metres from the camera to the lighter model
 const SQUAT = 0.13; // short legs: the body rides this much lower than a skier's
 const REACH = 1.14; // long arms
 
-let shared: { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] } | undefined;
+let shared: GiantModel | undefined;
 /** Near and far geometry, made when the first Yeti is and kept for the life of the page. */
-function model() {
+function model(): GiantModel {
   if (shared) return shared;
   const [near, far] = loadHides(data);
   return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 13500, 0.027, 2), grow(far, 2500, 0.062, 2)] });
@@ -56,10 +53,7 @@ function createMaterials({ atmos: a }: FrameCtx, sway: V3) {
   })() as unknown as V4;
   hide.roughnessNode = rough; hide.metalness = 0;
   hide.aoNode = meta.y.pow(1.2).mul(0.9).add(0.1) as unknown as F;
-  hide.normalNode = Fn(() => {
-    const base = normalViewGeometry, sx = dFdx(positionView), sy = dFdy(positionView), r1 = cross(sy, base), r2 = cross(base, sx), det = dot(sx, r1);
-    return normalize(base.mul(det.abs()).sub(r1.mul(dFdx(bump)).add(r2.mul(dFdy(bump))).mul(det.sign()).mul(SCALE)));
-  })() as unknown as V3;
+  hide.normalNode = Fn(() => relief(bump as unknown as F))() as unknown as V3;
   const eyes = step(meta.x.mul(255).sub(2).abs(), 0.5).mul(a.uNight).mul(tone.b.greaterThan(tone.r.mul(1.5)).select(float(1.1), float(0.1))); // they catch the light in the dark
   hide.emissiveNode = bounce(a, tone as unknown as V3, meta.y as unknown as F, float(0)).add(tone.mul(eyes)) as unknown as V3;
 
@@ -70,55 +64,13 @@ function createMaterials({ atmos: a }: FrameCtx, sway: V3) {
   return { hide, coat };
 }
 
-/** Snow heights as a small skier would feel them: the pose is worked out at skier size and scaled up afterwards. */
-class Shrunk {
-  k!: SkierState; terrain!: Terrain;
-  height(x: number, z: number): number { const { k } = this; return k.y + (this.terrain.height(k.x + (x - k.x) * SCALE, k.z + (z - k.z) * SCALE) - k.y) / SCALE; }
-  normal(x: number, z: number, out: { x: number; y: number; z: number }): void { this.terrain.normal(x, z, out); }
-}
-
-const CHIN_UP = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 0.28); // his head hangs low, so he has to look up
 const out = new THREE.Vector3(), knee = new THREE.Vector3(), away = new THREE.Vector3();
 
-/** The Yeti on skis: the skier's rig and balance under a big hide and a coat of fur. Two draw calls. */
-export class YetiFigure {
-  readonly meshes: THREE.Object3D[];
-  private skins: [THREE.SkinnedMesh, THREE.SkinnedMesh];
-  private rig = new Rig();
-  private poser = new Poser();
-  private shape = createShape();
-  private ground = new Shrunk();
-  private sway = uniform(new THREE.Vector3());
-
-  constructor(private ctx: FrameCtx) {
-    const { hide, coat } = createMaterials(ctx, this.sway as unknown as V3), set = model();
-    this.skins = [furred(set.hide[0], hide, this.rig.skeleton), furred(set.coat[0], coat, this.rig.skeleton)];
-    for (const s of this.skins) s.scale.setScalar(SCALE);
-    this.skins[0].castShadow = true; // the hide alone: fur would double the shadow pass and change nothing
-    this.meshes = this.skins;
-    this.poser.half = 0.08;
-    ctx.scene.add(...this.meshes);
-  }
-  set visible(on: boolean) {
-    if (on && !this.skins[0].visible) this.poser.reset();
-    for (const m of this.skins) m.visible = on;
-  }
-
-  ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
-    const { shape, poser, rig, ground, skins } = this;
-    ground.k = k; ground.terrain = terrain;
-    poser.update(k, ground as unknown as Terrain, dt, shape);
-    this.build();
-    shape.head.multiply(CHIN_UP);
-    rig.apply(shape, poser.hem, poser.pom, poser.dangle);
-    const { camera } = this.ctx, lod = Math.hypot(camera.position.x - k.x, camera.position.z - k.z) < NEAR ? 0 : 1, set = model();
-    skins[0].geometry = set.hide[lod]; skins[1].geometry = set.coat[lod];
-    for (const m of skins) m.position.set(k.x, k.y, k.z);
-    const fast = Math.min(1, k.speed / 28);
-    this.sway.value.set(0.006 * Math.sin(time * 2.3), 0.012 * fast + 0.004 * Math.sin(time * 5.1), 0.004 + 0.05 * fast);
-  }
+/** The Yeti: a big hide, short legs and long arms. */
+export class YetiFigure extends Giant {
+  constructor(ctx: FrameCtx) { super(ctx, model(), createMaterials); }
   /** Shorter legs and longer arms than the skier the rig was made for. */
-  private build(): void {
+  protected build(): void {
     const { shape: { j, chest }, poser } = this;
     out.set(0, -SQUAT, 0).applyQuaternion(poser.root);
     for (const n of ['pelvis', 'chest', 'head', 'hipL', 'hipR', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'handL', 'handR'] as const) j[n].add(out);
@@ -132,9 +84,5 @@ export class YetiFigure {
       elb.add(sho); hand.add(sho);
       elb.add(knee.set(sign * 0.03, 0, 0).applyQuaternion(chest));
     }
-  }
-  dispose(): void {
-    for (const m of this.skins) { m.removeFromParent(); (m.material as THREE.Material).dispose(); }
-    this.rig.skeleton.dispose();
   }
 }

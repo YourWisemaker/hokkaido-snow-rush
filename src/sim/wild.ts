@@ -5,16 +5,17 @@ import { clear, glide } from './npc';
 import type { Sim } from './sim';
 
 export const LUNGES = 3;
-const WARN = 1, DASH = 0.75, BETWEEN = 3.2; // seconds: rearing up, crossing over, running beside the skier
+export const DASH = 0.75;
+const WARN = 1, BETWEEN = 3.2; // seconds: rearing up, crossing over, running beside the skier
 const BESIDE = 4.5, AHEAD = 9; // m from the skier, where the camera sees him
 export const SNOWMAN_H = 1.9;
 
-export const createBear = (): BearState => ({ mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0 });
+export const createBear = (): BearState => ({ oni: false, mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0 });
 
-/** He breaks out of the forest beside the skier. */
-export function callBear(sim: Sim): void {
+/** He breaks out of the forest beside the skier. The oni plays by the same rules. */
+export function callBear(sim: Sim, oni: boolean): void {
   const k = sim.skier, t = sim.terrain, side = k.x > t.center(sim.s) ? -1 : 1;
-  Object.assign(sim.bear, createBear(), { mode: 'beside', left: LUNGES, side, x: k.x + side * 24, z: k.z - 16, speed: k.speed });
+  Object.assign(sim.bear, createBear(), { oni, mode: 'beside', left: LUNGES, side, x: k.x + side * 24, z: k.z - 16, speed: k.speed });
 }
 
 /** Runs beside the skier, rears up, then charges at where they are heading. Whoever turns or changes speed is missed. True once he gives up. */
@@ -37,7 +38,7 @@ export function stepBear(sim: Sim, dt: number): boolean {
   b.speed = Math.hypot(vx, vz);
   if (b.speed > 1) b.yaw = lerp(b.yaw, clamp(Math.atan2(vx, -vz), -1.5, 1.5), dt * 7);
   b.lunge = lerp(b.lunge, b.mode === 'rear' || b.mode === 'dash' ? 1 : 0, dt * 5);
-  if (b.mode === 'beside' && b.time > BETWEEN) { b.mode = 'rear'; b.time = 0; sim.events.emit('bearRoar', {}); }
+  if (b.mode === 'beside' && b.time > BETWEEN) { b.mode = 'rear'; b.time = 0; sim.events.emit('bearRoar', { oni: b.oni }); }
   else if (b.mode === 'rear' && b.time > WARN) { b.mode = 'dash'; b.time = 0; b.toX = k.x + k.vx * DASH; b.toZ = k.z + k.vz * DASH; }
   else if (b.mode === 'dash' && b.time > DASH) {
     b.side = b.x > k.x ? 1 : -1; b.time = 0;

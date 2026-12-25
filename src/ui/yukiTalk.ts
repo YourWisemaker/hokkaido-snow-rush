@@ -10,7 +10,7 @@ import { rankOf } from './meta';
 /** What Yuki should talk about. A new object means a new line, even on the same topic. */
 export type Cue = { topic: Topic } | { line: Line };
 
-const MEMORY = 6;
+const MEMORY = 12;
 const recent: Line[] = [];
 /** A fitting line that was not said lately. With one line left to choose from it may come again, but never straight after itself if there is another. */
 export function pick(topic: Topic, touch: boolean, rand = Math.random, said = recent): Line {
@@ -56,7 +56,11 @@ export function resultTopic(stats: Pick<RunStats, 'score' | 'avalanchesSurvived'
   return record ? 'record' : 'goodRun';
 }
 
-const BIG_TRICK = 400;
+const PLACE_TALK: Record<LocationId, Topic> = { hirafu: 'runHirafu', furano: 'runFurano', rusutsu: 'runRusutsu', midnight: 'runMidnight', teine: 'runTeine' };
+/** Small talk while nothing happens: now and then about this very mountain. */
+export const quietTopic = (loc: LocationId, rand = Math.random): Topic => (rand() < 0.3 ? PLACE_TALK[loc] : 'runQuiet');
+
+const BIG_TRICK = 300, COMBO = 3, BIG_COMBO = 5, TOP_COMBO = 8;
 /** What just happened in a run that is worth a word. The most serious first. */
 export function runTopic(was: GameState, now: GameState): Topic | null {
   if (now.shield > 0 !== was.shield > 0) return now.shield ? 'runShield' : 'runShieldGone';
@@ -64,14 +68,21 @@ export function runTopic(was: GameState, now: GameState): Topic | null {
   if (now.fallsLeft < was.fallsLeft) return now.fallsLeft === 1 ? 'runLastFall' : 'runFell';
   if (now.avalanche > 0 !== was.avalanche > 0) return now.avalanche > 0 ? 'slideComing' : 'slideGone';
   if (now.bears > was.bears) return 'bearGone';
-  if (now.bear > 0 && was.bear === 0) return 'bearComing';
+  if (now.onis > was.onis) return 'oniGone';
+  if (now.bear > 0 && was.bear === 0) return now.oni ? 'oniComing' : 'bearComing';
   if (now.yetis > was.yetis) return 'yetiGone';
-  if (now.yeti > 0 && was.yeti === 0) return 'yetiComing';
+  if (now.onnas > was.onnas) return 'onnaGone';
+  if (now.yeti > 0 && was.yeti === 0) return now.onna ? 'onnaComing' : 'yetiComing';
+  if (now.santa && !was.santa) return 'santaComing';
   if (now.place === 1 && was.place > 1) return 'runLead';
+  if (now.combo > was.combo && now.combo >= COMBO) return now.combo === TOP_COMBO ? 'runComboMax' : now.combo >= BIG_COMBO ? 'runComboBig' : 'runCombo';
   const last = was.toasts.at(-1)?.id ?? 0, fresh = now.toasts.filter((t) => t.id > last);
   if (fresh.some((t) => t.kind === 'challenge')) return 'runChallenge';
   if (fresh.some((t) => t.kind === 'shortcut')) return 'runTrail';
   if (fresh.some((t) => t.kind === 'trick' && (t.points ?? 0) >= BIG_TRICK)) return 'runTrick';
+  if (now.combo === 1 && was.combo >= BIG_COMBO) return 'runComboLost';
+  if (was.place && now.place && now.place !== was.place) return now.place < was.place ? 'runGain' : 'runPassed';
+  if (Math.floor(now.distance / 1000) > Math.floor(was.distance / 1000)) return 'runFar';
   if (was.kmh < 100 && now.kmh >= 100) return 'runFast';
   if (was.boost <= 0.99 && now.boost > 0.99) return 'runBoost';
   return null;

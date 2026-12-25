@@ -99,18 +99,30 @@ export class Sfx {
       this.kit.burst(this.out, 'brown', 'lowpass', 240, 0.6, t + 0.03, 1, 0.03, 1.6, -0.2, 0.3);
       this.kit.burst(this.out, 'brown', 'lowpass', 110, 0.7, t + 0.7, 0.9, 0.5, 3.4, 0.4, -0.5);
     },
-    yetiStart: () => {
+    yetiStart: ({ onna }) => {
       const t = this.now;
+      if (onna) { // a cold breath that climbs, and a second one answering it
+        this.kit.burst(this.out, 'pink', 'bandpass', 900, 9, t, 0.9, 0.5, 1.5, -0.4, 0.4);
+        this.kit.burst(this.out, 'pink', 'bandpass', 1350, 12, t + 0.5, 0.7, 0.5, 1.6, 0.4, -0.4);
+        return;
+      }
       // A roar: two layers of noise that sink and swell, then heavy skis coming.
       this.kit.burst(this.out, 'brown', 'bandpass', 170, 2.5, t, 1, 0.25, 1.3, -0.3, 0.3);
       this.kit.burst(this.out, 'pink', 'bandpass', 420, 3, t + 0.08, 0.7, 0.2, 0.9, -0.3, 0.3);
       for (let i = 0; i < 3; i++) this.kit.thud(this.out, t + 0.9 + i * 0.28, 0.35 + i * 0.12, 0, 0.5);
     },
-    yetiEnd: ({ passed }) => { if (passed) this.on.shortcut!({ points: 0 }); else this.kit.burst(this.out, 'brown', 'bandpass', 150, 2.5, this.now, 0.9, 0.1, 0.8); },
-    bearRoar: () => {
+    yetiEnd: ({ passed, onna }) => { if (passed || onna) this.on.shortcut!({ points: 0 }); else this.kit.burst(this.out, 'brown', 'bandpass', 150, 2.5, this.now, 0.9, 0.1, 0.8); },
+    bearRoar: ({ oni }) => {
+      if (oni) { // deeper, over two beats of a big drum
+        this.kit.burst(this.out, 'brown', 'bandpass', 150, 3, this.now, 1, 0.12, 0.9);
+        this.kit.burst(this.out, 'pink', 'bandpass', 380, 4, this.now + 0.05, 0.6, 0.1, 0.6);
+        for (const at of [0, 0.32]) this.kit.thud(this.out, this.now + at, 0.8, 0, 0.5);
+        return;
+      }
       this.kit.burst(this.out, 'brown', 'bandpass', 230, 3, this.now, 1, 0.12, 0.75);
       this.kit.burst(this.out, 'pink', 'bandpass', 620, 4, this.now + 0.04, 0.5, 0.1, 0.5);
     },
+    santaStart: () => { for (let i = 0; i < 24; i++) this.kit.note(this.out, 'bell', this.key(i % 2, 84), this.now + i * 0.13, 0.4 * Math.sin((Math.PI * (i + 1)) / 25) + 0.05, -0.8 + i * 0.066); }, // sleigh bells going by
     snowmenEnd: ({ dodged }) => { if (dodged) this.on.shortcut!({ points: 0 }); },
     bearEnd: ({ escaped }) => { if (escaped) this.on.shortcut!({ points: 0 }); },
     finish: ({ place }) => { if (place <= 3) this.on.challenge!({ id: '' }); else this.on.respawn!({}); },

@@ -4,7 +4,7 @@
 
 **English** | [日本語](README.ja.md)
 
-A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and outrun avalanches, a Yeti and a bear. No install, no account, no backend.
+A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, no account, no backend.
 
 <p align="center">
   <img src="docs/images/menu.jpg" alt="Main menu with Yuki" width="49%">
@@ -21,7 +21,7 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 | S or ↓ | Brake |
 | Space | Hold and release to jump |
 | Shift | Boost, or grab in the air |
-| Tab | Leaderboard, in a race |
+| Tab | Hide or show the leaderboard, against rivals |
 | Esc | Pause, with the controls under How to play |
 
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
@@ -33,17 +33,49 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 | Furano Powder Forest | Deep snow between birch trees |
 | Rusutsu Adventure | Steep and fast at golden hour |
 | Hokkaido Midnight | Moonlight, lanterns and falling snow |
-| Sapporo Teine | Opens once you have skied the other four. Aurora, thundersnow, a bear, ghosts and a shrine in the forest |
+| Sapporo Teine | Opens once you have skied the other four. Aurora, thundersnow, ghosts, the Yuki-onna and a shrine in the forest |
 
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥500 to ¥9,000. Boost fills by itself, and dangers come more often.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
 
-Avalanches, the Yeti, the bear and jumping snowmen take turns. Hearts, shields and boosts lie on the piste to help.
+Finish first over the line to win a race. In an Unlimited run you win by being the farthest down when it ends, after 1,000 m or more. Records keeps the two apart, with the best scores, the fastest times and the hours you have skied.
+
+Hearts, shields and boosts lie on the piste to help. Yuki rides along in the corner and talks you through it.
+
+## Enemies
+All of them turn up on every map, one at a time, except the Yuki-onna. She haunts Sapporo Teine alone. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
+
+| | Enemy | When | How to win | First win |
+|---|---|---|---|---|
+| <img src="docs/images/enemy-avalanche.jpg" alt="Boulders thrown by an avalanche" width="180"> | **Avalanche** 雪崩 | In turn, every 1,500 to 2,500 m | Stay ahead of the snow and steer round the boulders | ¥2,000. Two in one run: Ballistic goggles (SR) |
+| <img src="docs/images/enemy-yeti.jpg" alt="The Yeti on skis" width="180"> | **Yeti** イエティ | In turn | Overtake him within 20 seconds | ¥2,000 and the Snow Friends outfit |
+| <img src="docs/images/enemy-bear.jpg" alt="The bear rearing up to charge" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 |
+| <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | |
+| <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
+| <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
+
+In a race they come every 450 to 600 m.
+
+## Santa's sleigh
+<img src="docs/images/santa.jpg" alt="Santa's sleigh and reindeer over the forest" width="180">
+
+Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause, open the photo mode and catch his sleigh in the picture: the first photo pays ¥5,000 and the Red Nose reindeer skis (SSR).
 
 ## Outfits
 Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head.
+
+Four pairs of goggles are won that way too:
+
+<p align="center"><img src="docs/images/goggles.jpg" alt="Night Vision, Ballistic, Shounen and Boss goggles" width="100%"></p>
+
+| Goggles | Mission |
+|---|---|
+| **Night Vision** (SSR) | Ski 4,000 m in one run at Sapporo Teine |
+| **Ballistic** (SR) | Outrun two avalanches in one run |
+| **Shounen** (SR) | Reach a ×8 combo |
+| **Boss** (SR) | Shake off the blue oni |
 
 <p align="center"><img src="docs/images/costumes.jpg" alt="Santa, Snow Samurai, Reindeer Mascot, and Snow Haori with the pumpkin head" width="70%"></p>
 

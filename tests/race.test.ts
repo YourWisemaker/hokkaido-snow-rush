@@ -3,7 +3,7 @@ import { LOCATIONS, LOCATION_IDS } from '../src/config/locations';
 import type { GameEvents, InputState, LocationId } from '../src/contracts';
 import { Emitter } from '../src/core/events';
 import { autopilot } from '../src/sim/autopilot';
-import { MAX_FALLS, PRIZE, trip } from '../src/sim/race';
+import { MAX_FALLS, outran, PRIZE, trip } from '../src/sim/race';
 import { DT, Sim } from '../src/sim/sim';
 
 const make = (id: LocationId, seed: number, rivals: number) => new Sim(LOCATIONS[id], seed, new Emitter<GameEvents>(), undefined, { finish: true, rivals });
@@ -71,4 +71,12 @@ test('a rival gets up twice, and the third fall puts them out, last on the list'
   wait(8);
   const { z } = p; wait(1);
   expect(p.z).toBe(z); expect(sim.standings().at(-1)!.name).toBe(p.rival!.name);
+});
+
+test('an endless run is won by being the farthest down, from 1,000 m on, against somebody', () => {
+  const who = (you: boolean, s: number) => ({ name: 'x', you, s, time: 0, hearts: 3 });
+  expect(outran([who(true, 1500), who(false, 1400)], 1500)).toBe(true);
+  expect(outran([who(true, 1500), who(false, 1600)], 1500)).toBe(false);
+  expect(outran([who(true, 900), who(false, 100)], 900)).toBe(false);
+  expect(outran([who(true, 1500)], 1500)).toBe(false);
 });

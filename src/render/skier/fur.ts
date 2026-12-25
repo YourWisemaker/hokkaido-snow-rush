@@ -40,8 +40,8 @@ function solid(pos: Float32Array, nor: Float32Array, meta: Uint8Array, bone: Uin
   return g;
 }
 
-/** Grows the coat: each lock is a curved, tapering ribbon rooted on the hide and skinned like the spot it grows from. */
-export function grow(h: Hide, locks: number, width: number, rows: number): THREE.BufferGeometry {
+/** Grows the coat: each lock is a curved, tapering ribbon rooted on the hide and skinned like the spot it grows from. `wild` is how far locks stray: 1 for fur, near 0 for combed hair. */
+export function grow(h: Hide, locks: number, width: number, rows: number, wild = 1): THREE.BufferGeometry {
   let seed = 7;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const { pos, nor, comb, meta, index } = h, tris = index.length / 3, until = new Float32Array(tris);
@@ -71,13 +71,13 @@ export function grow(h: Hide, locks: number, width: number, rows: number): THREE
     const own = id[k.indexOf(Math.max(...k))];
     n.normalize();
     long *= 0.7 + 0.6 * rnd();
-    way.set(way.x + (rnd() - 0.5) * 0.55, way.y + (rnd() - 0.5) * 0.35, way.z + (rnd() - 0.5) * 0.55).normalize();
+    way.set(way.x + (rnd() - 0.5) * 0.55 * wild, way.y + (rnd() - 0.5) * 0.35 * wild, way.z + (rnd() - 0.5) * 0.55 * wild).normalize();
     // On top of the shoulders down means into the body: there it lies flat instead.
     const out = way.dot(n);
-    if (out < 0.22) way.addScaledVector(n, 0.22 - out).normalize();
+    if (out < 0.22 * wild) way.addScaledVector(n, 0.22 * wild - out).normalize();
     // Mostly flat on the hide, some turned on edge so the outline is ragged from every side.
-    side.crossVectors(way, n).normalize().addScaledVector(n, (rnd() - 0.5) * 1.5).normalize();
-    const wide = width * (0.7 + 0.6 * rnd()) * (0.45 + 0.55 * Math.min(1, long / 0.09)), lift = 0.35 + 0.35 * rnd(), curl = (rnd() - 0.5) * 0.35, tag = Math.floor(rnd() * 255);
+    side.crossVectors(way, n).normalize().addScaledVector(n, (rnd() - 0.5) * 1.5 * wild).normalize();
+    const wide = width * (0.7 + 0.6 * rnd()) * (0.45 + 0.55 * Math.min(1, long / 0.09)), lift = (0.35 + 0.35 * rnd()) * wild, curl = (rnd() - 0.5) * 0.35 * wild, tag = Math.floor(rnd() * 255);
     for (let r = 0; r <= rows; r++) {
       const f = r / rows, tip = r === rows;
       // Leaves along the normal, then lies over.

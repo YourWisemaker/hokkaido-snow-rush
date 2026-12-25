@@ -39,6 +39,16 @@ test('running out of time costs one fall, and none under a shield', () => {
   }
 });
 
+test('the Yuki-onna races like the Yeti, and beating her counts on its own', () => {
+  const sim = new Sim(LOCATIONS.teine, 5, new Emitter<GameEvents>()), ends: unknown[] = [];
+  sim.events.on('yetiEnd', (e) => ends.push(e));
+  sim.startOnna();
+  Object.assign(sim.yeti, { mode: 'chase', z: sim.skier.z + 5 });
+  sim.step(idle());
+  expect(ends).toEqual([{ passed: true, onna: true }]);
+  expect([sim.stats.onnasBeaten, sim.stats.yetisBeaten]).toEqual([1, 0]);
+});
+
 test('the avalanche and the Yeti never come together', () => {
   const sim = new Sim(LOCATIONS.hirafu, 5, new Emitter<GameEvents>());
   sim.startYeti(); sim.startAvalanche();
@@ -46,7 +56,7 @@ test('the avalanche and the Yeti never come together', () => {
 });
 
 test('every danger counts as a chase, for the music', () => {
-  for (const start of ['startYeti', 'startAvalanche', 'startBear', 'startSnowmen'] as const) {
+  for (const start of ['startYeti', 'startOnna', 'startAvalanche', 'startBear', 'startSnowmen'] as const) {
     const sim = new Sim(LOCATIONS.teine, 5, new Emitter<GameEvents>());
     expect(sim.chased).toBe(false);
     sim[start]();

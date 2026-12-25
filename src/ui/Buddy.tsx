@@ -4,12 +4,12 @@ import { game } from '../state/game';
 import cheer from './art/chibi-cheer.webp';
 import smile from './art/chibi-smile.webp';
 import worry from './art/chibi-worry.webp';
-import { pick, runTopic } from './yukiTalk';
+import { pick, quietTopic, runTopic } from './yukiTalk';
 
 const FACES = { smile, cheer, worry };
 const FACE: Record<Mood, keyof typeof FACES> = { hello: 'smile', happy: 'smile', sleepy: 'smile', excited: 'cheer', proud: 'cheer', surprised: 'worry', worried: 'worry' };
-const URGENT = new Set<Topic>(['runFell', 'runLastFall', 'runHeart', 'runShield', 'runShieldGone', 'slideComing', 'slideGone', 'yetiComing', 'yetiGone', 'bearComing', 'bearGone']); // these cut in on whatever she is saying
-const REST = 6000, QUIET = 20_000; // ms of silence after a line, and before she fills a long one
+const URGENT = new Set<Topic>(['runFell', 'runLastFall', 'runHeart', 'runShield', 'runShieldGone', 'slideComing', 'slideGone', 'yetiComing', 'yetiGone', 'bearComing', 'bearGone', 'oniComing', 'oniGone', 'onnaComing', 'onnaGone', 'santaComing', 'runComboMax']); // these cut in on whatever she is saying
+const REST = 2500, QUIET = 8000; // ms of silence after a line, and before she fills a long one
 
 /** Chibi Yuki stands by during a run, a still drawing whose face fits her words, and says a few words when something happens. */
 export function Buddy({ coarse }: { coarse: boolean }) {
@@ -28,7 +28,7 @@ export function Buddy({ coarse }: { coarse: boolean }) {
       const now = game.get(), topic = runTopic(was, now), silent = performance.now() - until;
       was = now;
       if (topic && (URGENT.has(topic) || silent > REST)) say(topic);
-      else if (silent > QUIET && now.avalanche + now.yeti + now.bear === 0 && !now.airborne) say('runQuiet');
+      else if (silent > QUIET && now.avalanche + now.yeti + now.bear === 0 && !now.airborne) say(quietTopic(now.loc));
     });
     return () => { off(); clearTimeout(timer); };
   }, [coarse]);
