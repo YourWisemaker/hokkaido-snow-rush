@@ -80,7 +80,7 @@ Four pairs of goggles are won that way too:
 |---|---|
 | **Night Vision** (SSR) | Get through a pack of jumping snowmen without touching one |
 | **Ballistic** (SR) | Outrun two avalanches in one run |
-| **Shounen** (SR) | Reach a ×8 combo |
+| **Shounen** (SR) | Reach a ×3 combo |
 | **Boss** (SR) | Shake off the blue oni |
 
 <p align="center"><img src="docs/images/costumes.jpg" alt="Santa, Snow Samurai, Reindeer Mascot, and Snow Haori with the pumpkin head" width="70%"></p>

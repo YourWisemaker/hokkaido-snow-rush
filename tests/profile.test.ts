@@ -49,6 +49,13 @@ it('pays every challenge exactly once', () => {
   for (const g of GEAR.filter((x) => x.challenge)) expect(profile.get().owned).toContain(g.id);
 });
 
+it('gives Shounen for a x3 combo, also to a player whose old best was already higher', () => {
+  profile.set(parseProfile(JSON.stringify({ challenges: { 'combo-8': { best: 5, done: false } } })));
+  expect(updateChallenges(stats({ combo: 2 }), 'hirafu')).toEqual([]);
+  expect(updateChallenges(stats({ combo: 3 }), 'hirafu')).toEqual(['combo-8']);
+  expect(profile.get().owned).toContain('gog-shounen');
+});
+
 it('banks coins and keeps ten runs per location', () => {
   for (let i = 0; i < 14; i++) recordRun(stats({ score: i, coins: 10 }), 'hirafu', i);
   recordRun(stats({ score: 1 }), 'furano', 99);

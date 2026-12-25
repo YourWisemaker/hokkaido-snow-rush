@@ -7,7 +7,8 @@ export const CHALLENGES: Challenge[] = [
   { id: 'first-1000', nameEn: 'Ski 1,000 m in one run', nameJp: '1,000m滑走', goal: 1000, coins: 1000, value: (s) => s.distance },
   { id: 'speed-120', nameEn: 'Reach 120 km/h', nameJp: '時速120km到達', goal: 120, coins: 1500, value: (s) => s.topSpeed * 3.6 },
   { id: 'trick-5', nameEn: 'Land 5 tricks in one run', nameJp: 'トリック5回成功', goal: 5, coins: 1500, value: (s) => s.tricks },
-  { id: 'combo-8', nameEn: 'Reach a ×8 combo', nameJp: '8倍コンボ達成', goal: 8, coins: 3000, value: (s) => s.combo },
+  // The id is in players' saves: it keeps its first name though the goal is now 3.
+  { id: 'combo-8', nameEn: 'Reach a ×3 combo', nameJp: '3倍コンボ達成', goal: 3, coins: 3000, value: (s) => s.combo },
   { id: 'shortcut-3', nameEn: 'Find 3 hidden trails in one run', nameJp: '隠しコース3回発見', goal: 3, coins: 2000, value: (s) => s.shortcuts },
   { id: 'avalanche-1', nameEn: 'Outrun an avalanche', nameJp: '雪崩から生還', goal: 1, coins: 2000, value: (s) => s.avalanchesSurvived },
   { id: 'avalanche-2', nameEn: 'Outrun 2 avalanches in one run', nameJp: '一滑走で雪崩から2回生還', goal: 2, coins: 3000, value: (s) => s.avalanchesSurvived },

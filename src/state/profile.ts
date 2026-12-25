@@ -49,7 +49,8 @@ export function parseProfile(raw: string | null): Profile {
       const got = p.challenges?.[c.id];
       if (!got) continue;
       const done = got.done === true;
-      challenges[c.id] = { best: Math.min(c.goal, num(got.best)), done };
+      // Unfinished stays below the goal, so a goal that got easier can still be reached.
+      challenges[c.id] = { best: Math.min(done ? c.goal : c.goal - 1, num(got.best)), done };
       if (done) for (const g of GEAR) if (g.challenge === c.id && !owned.includes(g.id)) owned.push(g.id);
     }
     const leaderboard = (Array.isArray(p.leaderboard) ? p.leaderboard : [])
