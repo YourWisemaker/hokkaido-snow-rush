@@ -52,7 +52,7 @@ All of them turn up on every map, one at a time, except the Yuki-onna. She haunt
 | <img src="docs/images/enemy-avalanche.jpg" alt="Boulders thrown by an avalanche" width="180"> | **Avalanche** 雪崩 | In turn, every 1,500 to 2,500 m | Stay ahead of the snow and steer round the boulders | ¥2,000. Two in one run: Ballistic goggles (SR) |
 | <img src="docs/images/enemy-yeti.jpg" alt="The Yeti on skis" width="180"> | **Yeti** イエティ | In turn | Overtake him within 20 seconds | ¥2,000 and the Snow Friends outfit |
 | <img src="docs/images/enemy-bear.jpg" alt="The bear rearing up to charge" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 |
-| <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | |
+| <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | ¥5,000 and the Night Vision goggles (SSR) |
 | <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
 | <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
 
@@ -72,7 +72,7 @@ Four pairs of goggles are won that way too:
 
 | Goggles | Mission |
 |---|---|
-| **Night Vision** (SSR) | Ski 4,000 m in one run at Sapporo Teine |
+| **Night Vision** (SSR) | Get through a pack of jumping snowmen without touching one |
 | **Ballistic** (SR) | Outrun two avalanches in one run |
 | **Shounen** (SR) | Reach a ×8 combo |
 | **Boss** (SR) | Shake off the blue oni |

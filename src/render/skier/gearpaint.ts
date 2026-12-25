@@ -198,6 +198,11 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     put(paper.mul(1.15), streak); glow.assign(c.mul(0.12).add(streak.mul(0.1)));
   }).ElseIf(part.equal(59), () => { // gold wire
     c.assign(vec3(0.8, 0.56, 0.22)); metal.assign(1); rough.assign(0.2);
+  }).ElseIf(part.equal(60), () => { // its black glass, with a drawn arc of light at the upper left
+    const f = vec2(p.x.sub(head.x).sub(side.mul(0.0365)), p.y.sub(head.y).sub(0.003)).toVar(), far = f.dot(vec2(0.77, 0.64)); // the figure faces -z, so its +x is the viewer's left
+    c.assign(tint.mul(0.6)); rough.assign(0.12); coat.assign(1);
+    const arc = over(float(0.0021).sub(abs(length(f).sub(0.0195))) as unknown as F).mul(smoothstep(0.0135, 0.0155, far));
+    put(paper, arc); glow.assign(vec3(0.12).mul(arc));
   }).ElseIf(part.equal(51), () => { // pumpkin, with a candle inside.
     const f = p.sub(vec3(PUMPKIN.x, PUMPKIN.y, PUMPKIN.z)).toVar(), a = abs(f.x), y = f.y.add(0.006), crease = abs(cos(f.x.atan(f.z).mul(5))).pow(0.55);
     const skin = mx_noise_float(p.mul(vec3(46, 11, 46))).mul(0.16).add(mx_noise_float(p.mul(190)).mul(0.07)).add(1);

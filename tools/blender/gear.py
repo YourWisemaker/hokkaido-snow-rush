@@ -10,7 +10,7 @@ from skier import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/assets/gear.bin')
 # Paint ids of src/render/skier/gearpaint.ts. The body's own ids stay below 40.
 BASE_, CARVER, POWDER, PARK, RACE, PLATE, RIB, FOX, RETRO, MIRROR = range(40, 50)
-NIGHT, NIGHT_LENS, BALLISTIC, HERO, HERO_LENS, WIRE = range(54, 60)  # 50 to 53 belong to the pumpkin and the repainted skis
+NIGHT, NIGHT_LENS, BALLISTIC, HERO, HERO_LENS, WIRE, COIN = range(54, 61)  # 50 to 53 belong to the pumpkin and the repainted skis
 
 # Metres. Widths are half widths from tail (0) to tip (1). ends: share of the length that rounds off, and how square. rise: where it starts, how high, how sharply.
 SKIS = {
@@ -199,12 +199,12 @@ def keen_frame(p):
 def coins(p):
     """Outline of two small round glasses."""
     q = mir(p) - HD
-    return np.hypot(q[..., 0] - .0335, q[..., 1] - .003) - .0255
+    return np.hypot(q[..., 0] - .0365, q[..., 1] - .003) - .0300
 
 
 def disc(p, inner, outer):
     q = p - HD
-    shell = lambda k: ell(p, HD + V(0, .004, -.014), (.0890 + k, .120 + k, .1050 + k))
+    shell = lambda k: ell(p, HD + V(0, .004, -.014), (.140 + k, .170 + k, .1080 + k))  # flatter than the face, so they stay round from the side
     return smax(smax(shell(outer), -shell(inner), .0008), q[..., 2] + .040, .002)
 
 
@@ -214,10 +214,10 @@ coin_lens = lambda p: smax(disc(p, -.0014, .0014), coins(p), .0008)
 def wire(p):
     """Thin round rims, a bridge, and arms over the ears."""
     q = mir(p) - HD
-    rims = smax(disc(p, -.0024, .0024), np.abs(coins(p)) - .0021, .0010)
-    bridge = np.hypot(np.hypot(q[..., 0], q[..., 1] - .002) - .0095, q[..., 2] + .1185) - .0021
+    rims = smax(disc(p, -.0024, .0024), np.abs(coins(p)) - .0029, .0010)
+    bridge = np.hypot(np.hypot(q[..., 0], q[..., 1] - .004) - .0080, q[..., 2] + .1215) - .0025
     bridge = np.maximum(bridge, .004 - q[..., 1])
-    arm = np.minimum(cone(q, V(.0585, .007, -.0990), V(.0900, .012, -.0480), .0023, .0023), cone(q, V(.0900, .012, -.0480), V(.0935, .012, .0100), .0023, .0023))
+    arm = np.minimum(cone(q, V(.0660, .007, -.1070), V(.0915, .012, -.0480), .0026, .0024), cone(q, V(.0915, .012, -.0480), V(.0940, .012, .0100), .0023, .0023))
     return np.minimum.reduce([rims, bridge, arm])
 
 
@@ -249,8 +249,8 @@ def shapes(lod):
                                    (*soft(armour, *face_box, .0030, [.11, .013][lod]), BALLISTIC, 'head'), band(.023)], {}
     out['hero'] = 'goggles', [(*soft(keen_lens, *face_box, .0042, [.18, .04][lod]), HERO_LENS, 'head'),
                               (*soft(keen_frame, *face_box, .0032, [.13, .015][lod]), HERO, 'head'), band(.016)], {}
-    out['coin'] = 'goggles', [(*soft(coin_lens, (-.07, -.03, -.13), (.07, .04, -.05), .0014, [.10, .02][lod]), LENS, 'head'),
-                              (*soft(wire, (-.10, -.03, -.13), (.10, .04, .02), .0014, [.09, .02][lod]), WIRE, 'head')], {}  # arms over the ears, so no strap
+    out['coin'] = 'goggles', [(*soft(coin_lens, (-.08, -.04, -.13), (.08, .05, -.05), .0014, [.10, .02][lod]), COIN, 'head'),
+                              (*soft(wire, (-.10, -.04, -.13), (.10, .05, .02), .0014, [.09, .02][lod]), WIRE, 'head')], {}  # arms over the ears, so no strap
     return out
 
 

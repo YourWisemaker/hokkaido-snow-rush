@@ -128,7 +128,7 @@ test('getting through the snowmen pays and says so, being hit does not', () => {
     const { score } = sim.stats;
     k.z -= 500; k.y = sim.terrain.height(k.x, k.z);
     sim.step(idle);
-    expect(ends).toEqual([!hit]);
+    expect(ends).toEqual([!hit]); expect(sim.stats.snowmenDodged).toBe(hit ? 0 : 1);
     if (!hit) expect(sim.stats.score - score).toBeGreaterThan(1000);
   }
 });

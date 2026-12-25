@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { GEAR } from '../config/gear';
 import { LOCATION_IDS } from '../config/locations';
+import { LINES } from '../config/yukiLines';
 import { parseProfile } from '../state/profile';
 import { difficulty, levelOf, news, parseUi, rankOf, rarity } from './meta';
 
@@ -23,4 +24,7 @@ it('flags only what is new, and survives a bad save', () => {
   expect(news.shop({ ...p, coins: 1300 })).toEqual(['hat-indigo']);
   expect(parseUi('{"seen":[1,"a"],"calm":"x"}')).toEqual({ seen: ['a'], calm: false });
   for (const raw of ['nope', 'null', null]) expect(parseUi(raw)).toEqual({ seen: [], calm: false });
+});
+it('Yuki has something to say about every pair of skis, or the shop breaks', () => {
+  for (const g of GEAR.filter((x) => x.slot === 'skis')) expect(LINES).toHaveProperty(g.id);
 });

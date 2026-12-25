@@ -122,6 +122,14 @@ export const LINES = {
     l('excited', 'Good choice! It suits you already.', 'いい選択です！もう似合ってます。'),
     l('happy', 'Yours now! I would wrap it, but I only have snow.', 'あなたのものです！包装は…雪しかなくて。'),
   ],
+  'ski-sakura': [
+    l('proud', 'Yozakura! Night blossoms, won from the Yuki-onna herself.', '夜桜！雪女から勝ち取る、夜に咲く桜です。'),
+    l('happy', 'Pink petals on dark snow. I could look all night.', '暗い雪に桜色。一晩中ながめていられます。'),
+  ],
+  'ski-reindeer': [
+    l('excited', 'Red Nose! Take a photo of the sleigh and these are yours.', '赤鼻のトナカイ！ソリの写真が撮れたら、もらえますよ。'),
+    l('happy', 'The nose glows, look! Nobody gets lost behind you.', '見て、鼻が光ってます！これなら誰も迷いません。'),
+  ],
   equipped: [
     l('proud', 'Look at you! Ready for the front of a magazine.', 'すてき！雑誌の表紙みたい。'),
     l('happy', 'That looks great on the snow. I checked from three angles.', '雪に映えますね。三方向から確認しました。'),

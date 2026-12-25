@@ -50,7 +50,7 @@ export const GEAR: GearItem[] = [
   { id: 'gog-ballistic', slot: 'goggles', shape: 'ballistic', nameEn: 'Ballistic', nameJp: '防弾ゴーグル', price: 0, challenge: 'avalanche-2', rarity: 'sr', colors: ['#8d9a86'] },
   { id: 'gog-shounen', slot: 'goggles', shape: 'hero', nameEn: 'Shounen', nameJp: '少年ゴーグル', price: 0, challenge: 'combo-8', rarity: 'sr', colors: ['#ffb01f'] },
   { id: 'gog-boss', slot: 'goggles', shape: 'coin', nameEn: 'Boss', nameJp: 'ボスの丸眼鏡', price: 0, challenge: 'oni-1', rarity: 'sr', colors: ['#15151b'] },
-  { id: 'gog-night', slot: 'goggles', shape: 'night', nameEn: 'Night Vision', nameJp: '暗視ゴーグル', price: 0, challenge: 'teine-4000', rarity: 'ssr', colors: ['#4dff6a'] },
+  { id: 'gog-night', slot: 'goggles', shape: 'night', nameEn: 'Night Vision', nameJp: '暗視ゴーグル', price: 0, challenge: 'snowmen-1', rarity: 'ssr', colors: ['#4dff6a'] },
   { id: 'hat-pom', slot: 'hat', shape: 'pom', nameEn: 'Pom Beanie', nameJp: 'ポンポン帽', price: 0, colors: ['#e0405a'] },
   { id: 'hat-indigo', slot: 'hat', shape: 'cuff', nameEn: 'Indigo Beanie', nameJp: '藍染め', price: 1200, colors: ['#27407e'] },
   { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', colors: ['#f08a2c'] },

@@ -16,10 +16,10 @@ export const CHALLENGES: Challenge[] = [
   { id: 'near-10', nameEn: 'Brush past 10 hazards', nameJp: 'ニアミス10回', goal: 10, coins: 1500, value: (s) => s.nearMisses },
   { id: 'clean-1500', nameEn: 'Ski 1,500 m without a fall', nameJp: '転倒なしで1,500m', goal: 1500, coins: 2000, value: (s) => s.cleanDistance },
   { id: 'teine-500', nameEn: 'Ski 500 m at Sapporo Teine', nameJp: 'テイネで500m滑走', goal: 500, coins: 2000, loc: 'teine', value: (s) => s.distance },
-  { id: 'teine-4000', nameEn: 'Ski 4,000 m at Sapporo Teine', nameJp: 'テイネで4,000m滑走', goal: 4000, coins: 6000, loc: 'teine', value: (s) => s.distance },
   { id: 'onna-1', nameEn: 'Overtake the Yuki-onna at Sapporo Teine', nameJp: 'テイネの雪女を追い抜く', goal: 1, coins: 5000, loc: 'teine', value: (s) => s.onnasBeaten },
   { id: 'santa-1', nameEn: "Photograph Santa's sleigh", nameJp: 'サンタのソリを撮影', goal: 1, coins: 5000, value: (s) => s.santaPhotos },
   { id: 'bear-1', nameEn: 'Shake off the bear', nameJp: '熊をかわす', goal: 1, coins: 4000, value: (s) => s.bearsDodged },
+  { id: 'snowmen-1', nameEn: 'Dodge the jumping snowmen', nameJp: '飛びかかる雪だるまをかわす', goal: 1, coins: 5000, value: (s) => s.snowmenDodged },
   { id: 'oni-1', nameEn: 'Shake off the blue oni', nameJp: '青鬼をかわす', goal: 1, coins: 5000, value: (s) => s.onisDodged },
   { id: 'midnight-2000', nameEn: 'Ski 2,000 m at Hokkaido Midnight', nameJp: '真夜中に2,000m', goal: 2000, coins: 2500, loc: 'midnight', value: (s) => s.distance },
 ];
