@@ -107,7 +107,7 @@ export function gearLook(p: Profile): GearLook {
   const outfit = gearById(p.equipped.outfit)!;
   const [jacket, jacketAccent, pants] = c('outfit'), [skis, skisAccent] = c('skis');
   return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume,
-    shapes: (['skis', 'hat', 'goggles'] as const).map((s) => gearById(p.equipped[s])!.shape!) };
+    shapes: (['skis', 'hat', 'goggles'] as const).map((s) => (s === 'hat' && outfit.shape) || gearById(p.equipped[s])!.shape!) };
 }
 export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
 

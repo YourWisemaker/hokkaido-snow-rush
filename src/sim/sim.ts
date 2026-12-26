@@ -31,7 +31,7 @@ const COAST = 2.4; // seconds the skier glides on after the line
 const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, boost: false };
 
 export interface RunStats {
-  time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; bestTrick: number;
+  time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; flips: number; bestTrick: number;
   nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
@@ -45,7 +45,7 @@ export class Sim {
   readonly npcs: NpcState[] = [];
   readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
-    time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
+    time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
     avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
@@ -182,7 +182,7 @@ export class Sim {
       const trick = scoreTrick(s);
       if (!trick) return;
       const points = Math.round(trick.points * st.combo * this.terrain.loc.scoreMul);
-      st.score += points; st.tricks++; st.bestTrick = Math.max(st.bestTrick, points);
+      st.score += points; st.tricks++; st.flips += trick.flips; st.bestTrick = Math.max(st.bestTrick, points);
       k.boost = Math.min(1, k.boost + trick.points / 1500);
       this.bumpCombo();
       this.events.emit('trick', { nameEn: trick.nameEn, nameJp: trick.nameJp, points });

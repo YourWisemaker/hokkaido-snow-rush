@@ -139,6 +139,14 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={knit} /><path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={INK} opacity=".28" />
     <path d="M22 62v38M34 60v42M47 59v44M60 59v44M73 59v44M86 60v42M98 62v38" stroke="#8fb2d8" opacity=".55" strokeWidth="2.5" />
   </>),
+  // A shaved crown, the topknot folded over it, and a crested black haori
+  chonmage: ([coat, crest, silk]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M10 118q2-34 34-40h32q32 6 34 40z" fill={coat} /><path d="M46 76l14 24 14-24v42H46z" fill={silk} /><path d="M44 78l16 26 16-26-6-4-10 16-10-16z" fill={crest} />
+    <circle cx="27" cy="101" r="5" fill={crest} /><circle cx="93" cy="101" r="5" fill={crest} />
+    <path d="M36 44q0-24 24-24t24 24v14q0 24-24 26-24-2-24-26z" fill="#e8b795" /><path d="M36 58q-7-38 14-40-8 10-7 26zM84 58q7-38-14-40 8 10 7 26z" fill="#1b1a1f" />
+    <path d="M50 21q-4-14 6-17h9q9 4 5 17-10 5-20 0z" fill="#1b1a1f" /><path d="M49 14h22v5H49z" fill="#fff" />
+    <path d="M44 48l12 3M76 48l-12 3" strokeWidth="4" strokeLinecap="round" /><path d="M47 57h7M66 57h7M54 72h12" fill="none" strokeLinecap="round" /><path d="M60 18q24 2 24 26v14q0 24-24 26z" fill={INK} opacity=".12" stroke="none" />
+  </g>,
   // A carved grin with a candle behind it
   pumpkin: ([rind]) => hat(<>
     <path d="M56 24q-2-14 8-20l9 5q-8 5-5 16z" fill="#6f7a34" />

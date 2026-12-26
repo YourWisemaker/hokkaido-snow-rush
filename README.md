@@ -50,6 +50,8 @@ Finish first over the line to win a race. In an Unlimited run you win by being t
 
 Hearts, shields and boosts lie on the piste to help. Yuki rides along in the corner and talks you through it.
 
+<p align="center"><img src="docs/images/yuki-tea.jpg" alt="Yuki in a warm cabin, holding a cup of hot green tea while it snows outside" width="320"><br><sub>Yuki (ユキ), your guide, on her tea break</sub></p>
+
 ## Enemies
 All of them turn up on every map, one at a time, except the Yuki-onna. She haunts Sapporo Teine alone. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
 
@@ -71,6 +73,10 @@ Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause,
 
 ## Outfits
 Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head.
+
+**Topknot Ronin** 丁髷浪人 (SSR): land 5 flips in one run to win this outfit and ¥3,000. A double flip counts as two.
+
+<p align="center"><img src="docs/images/ronin.jpg" alt="The Topknot Ronin outfit: shaved crown, topknot, black haori and striped hakama on skis" width="320"></p>
 
 Four pairs of goggles are won that way too:
 

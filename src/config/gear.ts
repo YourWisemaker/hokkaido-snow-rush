@@ -9,7 +9,7 @@ export interface GearItem {
   challenge?: string; // unlocked by finishing this challenge instead of buying
   colors: string[]; // skis: [base, accent] · outfit: [jacket, accent, pants] · goggles: [lens] · hat: [knit]
   stats?: SkiStats; // skis only
-  shape?: GearShape; // skis, goggles and hats: the model that goes with it
+  shape?: GearShape; // skis, goggles and hats: the model that goes with it. An outfit's shape takes the place of the hat
   rarity?: Rarity; pattern?: OutfitPattern; // pattern: outfits only
   costume?: Costume; ownHat?: boolean; // full costume, and whether its headgear takes the place of the equipped hat
 }
@@ -44,6 +44,7 @@ export const GEAR: GearItem[] = [
   { id: 'fit-samurai', slot: 'outfit', nameEn: 'Snow Samurai', nameJp: '雪武者', price: 0, rarity: 'ssr', costume: 'samurai', ownHat: true, colors: ['#1a2233', '#e6edf4', '#8a1722'] },
   { id: 'fit-reindeer', slot: 'outfit', nameEn: 'Reindeer Mascot', nameJp: 'トナカイ', price: 0, rarity: 'ssr', costume: 'reindeer', ownHat: true, colors: ['#6b4423', '#efe2c8', '#c2202b'] },
   { id: 'fit-haori', slot: 'outfit', nameEn: 'Snow Haori', nameJp: '雪羽織', price: 0, rarity: 'ssr', costume: 'haori', colors: ['#1c2a52', '#e4ecf4', '#4a505c'] },
+  { id: 'fit-ronin', slot: 'outfit', shape: 'chonmage', nameEn: 'Topknot Ronin', nameJp: '丁髷浪人', price: 0, challenge: 'salto-5', rarity: 'ssr', costume: 'haori', ownHat: true, colors: ['#15161b', '#e9e4d8', '#474b55'] },
   { id: 'gog-amber', slot: 'goggles', shape: 'classic', nameEn: 'Amber', nameJp: '琥珀', price: 0, colors: ['#ff9a2e'] },
   { id: 'gog-ice', slot: 'goggles', shape: 'mirror', nameEn: 'Ice Mirror', nameJp: '氷鏡', price: 1500, colors: ['#5fd4ff'] },
   { id: 'gog-rose', slot: 'goggles', shape: 'retro', nameEn: 'Rose', nameJp: '薔薇', price: 1500, colors: ['#ff5f8f'] },

@@ -54,4 +54,5 @@ describe('world', () => {
 it('names tricks', () => {
   expect(scoreTrick({ airTime: 1.4, flip: 6.2, spin: 6.3, grab: 1 })?.nameEn).toBe('Backflip 360 Grab');
   expect(scoreTrick({ airTime: 0.4, flip: 0, spin: 0.2, grab: 0 })).toBeNull();
+  expect(scoreTrick({ airTime: 2, flip: -12.4, spin: 0, grab: 0 })?.flips).toBe(2);
 });

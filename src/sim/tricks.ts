@@ -1,4 +1,4 @@
-export interface Trick { nameEn: string; nameJp: string; points: number }
+export interface Trick { nameEn: string; nameJp: string; points: number; flips: number }
 
 /** Names and scores a landing. Rotation counts to the nearest half spin or full flip. */
 export function scoreTrick(l: { airTime: number; flip: number; spin: number; grab: number; natural?: boolean }): Trick | null {
@@ -22,7 +22,7 @@ export function scoreTrick(l: { airTime: number; flip: number; spin: number; gra
   if (grab && (l.airTime > 0.5)) { en.push('Grab'); jp.push('グラブ'); points += 120; }
   if (!en.length) {
     if (l.airTime < 1.1) return null;
-    return { nameEn: 'Big Air', nameJp: 'ビッグエア', points: Math.round(100 * l.airTime) };
+    return { nameEn: 'Big Air', nameJp: 'ビッグエア', points: Math.round(100 * l.airTime), flips };
   }
-  return { nameEn: en.join(' '), nameJp: jp.join(' '), points: Math.round(points + 60 * l.airTime) };
+  return { nameEn: en.join(' '), nameJp: jp.join(' '), points: Math.round(points + 60 * l.airTime), flips };
 }

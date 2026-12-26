@@ -2,6 +2,7 @@ import {
   abs, cos, float, floor, fract, length, max, min, mix, mx_noise_float, sin, smoothstep, step, vec2, vec3, If,
 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
+import { CORD, KNOT, SHAVED } from './chonmage';
 import { PUMPKIN } from './pumpkin';
 
 type F = Node<'float'>;
@@ -46,6 +47,17 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   If(part.equal(40), () => { // running base, stone ground
     c.assign(mix(ink, accent.mul(0.55), step(0.2, abs(z.add(0.05))).mul(0.8)));
     c.mulAssign(sin(q.x.mul(2600)).mul(0.1).mul(fine(0.0024)).add(1)); rough.assign(0.42);
+  }).ElseIf(part.equal(SHAVED), () => { // oiled hair combed back to the knot, round a crown shaved this morning
+    const f = p.sub(head).toVar(), side_ = abs(f.x).sub(mix(float(0.06), float(0.036), smoothstep(-0.07, 0.07, f.z))), back_ = f.z.sub(0.068), bare = over(max(side_, back_).negate() as unknown as F).mul(step(0.035, f.y)).toVar();
+    const strand = mx_noise_float(vec3(f.x.mul(560), f.y.mul(60), f.z.mul(60))).toVar(), stubble = mx_noise_float(p.mul(1500)).mul(fine(0.0014));
+    c.assign(mix(vec3(0.014, 0.012, 0.013).mul(strand.mul(0.7).add(1)), vec3(0.52, 0.33, 0.25).mul(stubble.mul(0.12).add(1)), bare));
+    h.assign(mix(strand.mul(0.0005), stubble.mul(0.00004), bare)); rough.assign(mix(float(0.46), float(0.5), bare)); sheen.assign(vec3(0.05, 0.03, 0.025));
+  }).ElseIf(part.equal(KNOT), () => {
+    const strand = mx_noise_float(vec3(p.x.mul(620), p.y.mul(50), p.z.mul(50))).toVar();
+    c.assign(vec3(0.014, 0.012, 0.013).mul(strand.mul(0.8).add(1))); h.assign(strand.mul(0.0006)); rough.assign(0.46);
+  }).ElseIf(part.equal(CORD), () => { // white paper cord, wound tight
+    const wound = abs(fract(p.y.sub(p.z).mul(420)).sub(0.5)).mul(2).mul(fine(0.003));
+    c.assign(vec3(0.8, 0.78, 0.72).mul(wound.mul(0.3).add(0.75))); h.assign(wound.mul(0.0005)); rough.assign(0.7);
   }).ElseIf(part.equal(41), () => { // carver: gusts sweeping back from the shovel
     c.assign(top);
     const lean = z.add(abs(w).mul(1.5));

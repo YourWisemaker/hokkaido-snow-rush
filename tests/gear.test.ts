@@ -24,3 +24,11 @@ it('the pumpkin covers the head and whatever goggles are on it', () => {
     }
   }
 });
+
+it('the topknot sits on a shaved head at both levels of detail, with the hat off', () => {
+  for (const lod of [0, 1]) {
+    const g = dress(LODS[lod], lod, ['allround', 'chonmage', 'classic']), part = g.getAttribute('aMeta').array, seen = new Set(Array.from(g.index!.array, (i) => part[i * 4]));
+    expect([54, 55, 56].every((n) => seen.has(n))).toBe(true);
+    expect([6, 7, 8].some((n) => seen.has(n))).toBe(false); // hair as it was, hat, pom
+  }
+});

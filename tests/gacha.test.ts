@@ -41,7 +41,7 @@ it('sells R outfits but never SR or SSR', () => {
   for (const g of GEAR.filter((x) => x.rarity)) expect(buy(g.id)).toBe(g.rarity === 'r');
 });
 it('has the costumes as SSR, never for sale', () => {
-  const costumes = GEAR.filter((g) => g.costume);
+  const costumes = GEAR.filter((g) => g.costume && !g.challenge);
   expect(costumes.map((g) => g.costume).sort()).toEqual(['haori', 'reindeer', 'samurai', 'santa']);
   for (const g of costumes) expect([g.rarity, g.price, g.challenge]).toEqual(['ssr', 0, undefined]);
 });

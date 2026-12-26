@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import data from '../../assets/gear.bin?url&inline';
 import type { GearShape } from '../../contracts';
+import { shave, tighten, topknot } from './chonmage';
 import { BONES, PIVOT } from './model';
 import { pumpkin } from './pumpkin';
 
@@ -22,7 +23,7 @@ for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[m
 const OWN: GearShape[] = ['allround', 'pom', 'classic'];
 const OWN_SKI: SkiSize = { tip: [0.1, -0.96], tail: [0.022, 0.81], half: 0.041 };
 
-export const hasShape = (s: GearShape) => OWN.includes(s) || s === 'pumpkin' || s in baked;
+export const hasShape = (s: GearShape) => OWN.includes(s) || s === 'pumpkin' || s === 'chonmage' || s in baked;
 export const skiSize = (shapes: GearShape[]): SkiSize => shapes.map((s) => baked[s]).find((e): e is Entry & SkiSize => e?.slot === 'skis') ?? OWN_SKI;
 
 function unpack({ at, v, i, lo, hi }: Lod, repaint?: { from: number; to: number }): THREE.BufferGeometry {
@@ -50,15 +51,15 @@ const METAL = 3;
 /** Which of the body's own parts each slot takes off. The bindings stay: every ski carries them. */
 const OFF: Record<Slot, number[]> = { skis: [12, 13], hat: [7, 8], goggles: [9, 10] };
 
-/** These leave skin and hat bare that the first goggles covered when the shade in their folds was baked. */
-const OPEN: GearShape[] = ['night', 'coin'];
+/** These leave skin and hat bare that the first goggles, or the hat, covered when the shade in their folds was baked. */
+const OPEN: GearShape[] = ['night', 'coin', 'chonmage'];
 const SKIN = 5, HAT = 7, LIT = 215;
 
 /** The body wearing these shapes, as one geometry of its own. The caller disposes it. */
 export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape[]): THREE.BufferGeometry {
-  const head = shapes.includes('pumpkin');
+  const head = shapes.includes('pumpkin'), bald = shapes.includes('chonmage');
   const worn = shapes.flatMap((s) => (baked[s] && !(head && baked[s].slot === 'goggles') ? { ...baked[s], repaint: REPAINT[s] } : [])), // the pumpkin hides the body's own goggles, longer ones would stick out
-    off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(head ? OFF.hat : [])]);
+    off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(head || bald ? OFF.hat : [])]);
   const base = body.clone(), meta = base.getAttribute('aMeta').array, skin = base.getAttribute('skinIndex').array, pos = base.getAttribute('position');
   base.setIndex(new THREE.BufferAttribute(body.index!.array.filter((_, k, all) => !off.has(meta[all[k - (k % 3)] * 4])), 1));
   if (shapes.some((s) => OPEN.includes(s))) for (let k = 0; k < pos.count; k++) {
@@ -72,7 +73,9 @@ export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape
     const x = pos.getX(k), side = Math.sign(x), out = Math.abs(x) - 0.13;
     pos.setX(k, x + side * Math.sign(out) * wider * THREE.MathUtils.smoothstep(Math.abs(out), 0.034, 0.048));
   }
-  const g = mergeGeometries([base, ...worn.map((e) => unpack(e.lods[lod], e.repaint)), ...(head ? [pumpkin(lod)] : [])])!;
+  const extra = worn.map((e) => { const g = unpack(e.lods[lod], e.repaint); if (bald && e.slot === 'goggles') tighten(g, () => true); return g; });
+  if (bald) { shave(base); tighten(base, (n) => OFF.goggles.includes(n)); extra.push(topknot(lod)); }
+  const g = mergeGeometries([base, ...extra, ...(head ? [pumpkin(lod)] : [])])!;
   g.boundingSphere = body.boundingSphere;
   return g;
 }

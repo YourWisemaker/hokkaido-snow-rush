@@ -168,7 +168,7 @@ export function Fitting({ g, onTry, onClose }: { g: GearItem; onTry(id?: string)
         <p className="fit-state">{on ? 'Wearing' : 'Trying on'}<span lang="ja">{on ? '着用中' : '試着中'}</span></p>
         <h3>{g.nameEn}<span lang="ja">{g.nameJp}</span></h3>
         <Grade g={g} />
-        <p>{on ? 'Saved. This is your outfit now.' : owned ? 'You own this one.' : 'Not in your collection yet.'}{hidesHat(g) && ' Comes with its own hat.'}</p>
+        <p>{on ? 'Saved. This is your outfit now.' : owned ? 'You own this one.' : 'Not in your collection yet.'}{hidesHat(g) && ' Takes the place of your hat.'}</p>
         <div className="fit-acts">
           {owned && !on && <Cta en="Wear it now" jp="着る" onClick={() => equip(g.id)} />}
           <Cta en={on ? 'Done' : 'Back'} jp={on ? '閉じる' : '戻る'} data-autofocus className="alt" onClick={onClose} />

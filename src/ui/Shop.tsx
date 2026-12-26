@@ -89,7 +89,7 @@ function Detail({ g, onBought, onGo }: Omit<Props, 'onTry' | 'covered'> & { g: G
             );
           })}
         </dl>
-      ) : <p className="note">Changes your look only.{hidesHat(g) && ' Comes with its own hat.'}</p>}
+      ) : <p className="note">Changes your look only.{hidesHat(g) && ' Takes the place of your hat.'}</p>}
       <p className="deal" aria-live="polite">
         {lock ? <><Icon name="lock" />Finish the challenge: {lock.nameEn}</> : owned ? null : gacha ? <><Icon name="gacha" />Gacha only, not for sale</> : <><Icon name="coin" /><b>{fmt(g.price)}</b>{short > 0 && <span>¥{fmt(short)} short</span>}</>}
       </p>

@@ -163,7 +163,7 @@ export interface FrameCtx {
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
 /** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin is built in pumpkin.ts. */
-export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'chonmage' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
 export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
