@@ -21,6 +21,9 @@ jobs:
         with:
           node-version-file: package.json
           cache: npm
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version-file: .bun-version
       - run: npm ci
       - run: npm test
 
@@ -34,4 +37,5 @@ jobs:
           node-version-file: package.json
           cache: npm
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build

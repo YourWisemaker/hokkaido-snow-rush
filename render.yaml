@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+services:
+  - type: web
+    name: hokkaido-snow-rush-server
+    runtime: node
+    region: singapore
+    plan: free
+    buildCommand: npm ci --omit=dev -w server
+    startCommand: bun apps/server/src/index.ts
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass
+    # Not the root package.json: its version changes with every release of the game, and a deploy ends all races.
+    buildFilter:
+      paths:
+        - apps/server/**
+        - packages/sim/**
+        - .bun-version
+    envVars:
+      - key: ORIGINS
+        value: https://hokkaido-snow-rush.vercel.app

@@ -98,16 +98,17 @@ The best gear is won. The enemies above give some of it, and these missions give
 Attus, Ruunpe, Kaparamip and Chikarkarpe are robes of the Ainu, the indigenous people of Hokkaido. Their patterns are our own drawings in the traditional manner.
 
 ## Develop
-You need Node.js 24.
+You need Node.js 24, and [Bun](https://bun.sh) 1.4 for the race server and its tests.
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
 npm test
-npm run build    # output in dist/
+npm run build    # output in apps/web/dist/
+npm run dev -w server   # race server on http://localhost:3000
 ```
 
-Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The game rules live in `src/sim/` and know nothing about rendering, so they can be tested without a browser. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
+Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The repository is a Turborepo: the game is `apps/web`, the race server `apps/server` (Elysia on Bun), and the rules both share `packages/sim`. The rules know nothing about rendering, so they can be tested without a browser. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
 
 - Scope: `docs/PRD.md`
 - Decisions and why: `docs/adr/`
@@ -118,6 +119,8 @@ Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING
 
 ## Deploy
 Import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
+
+The race server runs on Render from `render.yaml`, and is replaced when its code changes on `main` and CI has passed. It is the first step towards multiplayer: the game does not connect to it yet.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.

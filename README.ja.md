@@ -98,27 +98,29 @@
 アットゥㇱ、ルウンペ、カパラミㇷ゚、チカㇻカㇻペは、北海道の先住民族アイヌの衣服です。文様は、伝統的な作風にならって新しく描いたものです。
 
 ## 開発
-Node.js 24 が必要です。
+Node.js 24 が必要です。レースサーバーとそのテストには [Bun](https://bun.sh) 1.4 も必要です。
 
 ```bash
 npm install      # 依存パッケージのインストール
 npm run dev      # 開発サーバー http://localhost:5173
 npm test         # テスト
-npm run build    # 本番ビルド（dist/ に出力）
+npm run build    # 本番ビルド（apps/web/dist/ に出力）
+npm run dev -w server   # レースサーバー http://localhost:3000
 ```
 
-React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（非対応の環境では WebGL2）。ゲームのルールは `src/sim/` にまとまっていて、描画処理に依存しないため、ブラウザなしでテストできます。曲はすべてオリジナルで、録音された楽器の音を使っています。効果音の多くはコードで生成しています。クレジットは `docs/CREDITS.md` にあります。
+React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（非対応の環境では WebGL2）。リポジトリは Turborepo で構成されています。ゲームのルールは `packages/sim/` にまとまっていて、描画処理に依存しないため、ブラウザなしでテストできます。曲はすべてオリジナルで、録音された楽器の音を使っています。効果音の多くはコードで生成しています。クレジットは `docs/CREDITS.md` にあります。
 
 ### フォルダ構成
 | パス | 内容 |
 |---|---|
-| `src/sim/` | 地形、コース生成、スキーの物理、スコア |
-| `src/render/` | 雪、空、森、建物、スキーヤー、エフェクトの描画 |
-| `src/audio/` | 音楽と効果音 |
-| `src/ui/` | メニュー、ゲーム中の表示、ショップなどの画面 |
-| `src/game/` | ゲームループと入力 |
-| `src/config/` | コース、装備、チャレンジの設定 |
-| `tests/` | テスト |
+| `packages/sim/` | 地形、コース生成、スキーの物理、スコア、コースの設定 |
+| `apps/server/` | 友だちと滑るためのレースサーバー（Elysia、Bun）。ゲームからはまだ接続しません |
+| `apps/web/src/render/` | 雪、空、森、建物、スキーヤー、エフェクトの描画 |
+| `apps/web/src/audio/` | 音楽と効果音 |
+| `apps/web/src/ui/` | メニュー、ゲーム中の表示、ショップなどの画面 |
+| `apps/web/src/game/` | ゲームループと入力 |
+| `apps/web/src/config/` | 装備、チャレンジの設定 |
+| 各フォルダの `tests/` | テスト |
 
 ### ドキュメント（英語）
 - 仕様: `docs/PRD.md`

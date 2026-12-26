@@ -11,7 +11,7 @@ Thanks for wanting to help. English and Japanese are both fine.
 - **New feature, enemy, track or outfit:** open a discussion first, so nobody builds something that will not fit.
 
 ## Set up
-You need Node.js 24.
+You need Node.js 24, and [Bun](https://bun.sh) 1.4 for the tests of the race server.
 
 ```bash
 npm install
@@ -27,7 +27,7 @@ Read `AGENTS.md` before you write code: it has the map of the project and the ru
 2. Do one thing per pull request, and keep it small.
 3. Run `npm test` and `npm run build`. CI runs both and they must pass.
 4. If you change anything visible, add before and after pictures, and check it on WebGPU and on WebGL2 (open the game with `?webgl` at the end of the address).
-5. Add a test for new game rules. They live in `src/sim/`, which must not import Three.js, React or the DOM.
+5. Add a test for new game rules. They live in `packages/sim/`, which must not import Three.js, React or the DOM.
 6. Say in the description what changed and why.
 
 The maintainer reviews, may ask for changes, and squashes the pull request when it is merged. A pull request can be declined if it does not fit the game. That is no judgement of your work.

@@ -1,11 +1,13 @@
 # Hokkaido Snow Rush: agent guide
 
-3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. No backend. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
+3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. The game does not use the server yet. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
 
 ## Commands
+From the root: `npm test`, `npm run typecheck`, `npm run build` run every workspace through Turborepo and skip what has not changed. The other commands, and every `src/`, `tests/`, `scripts/` and `tools/` path in this file and in `docs/`, are relative to `apps/web`.
 - `npx vite --port <port> --strictPort` dev server. Run it in the background and stop it by its own pid when done. Port 5173 belongs to the integrator.
 - `npx tsc --noEmit` typecheck (about 1 s). `npx vitest run` tests (about 5 s, files run in parallel).
 - `npm run build` typecheck plus production bundle.
+- `npm run dev -w server` the race server on port 3000, `npm test -w server` its tests. Both need Bun, version in `.bun-version`.
 - `node scripts/shot.mjs --port <port> --out shots/x.png --loc hirafu --sec 8` deterministic screenshot on the real GPU (about 5 s). Flags are listed at the top of the file: `--cam yaw,pitch,dist,fov`, `--eval`, `--after`, `--menu`, `--ui`, `--mobile`, `--seed`.
 - Need several shots? Run two or three at once with `&` and `wait`, no more: the machine is an 8-core M3 with 16 GB, shared with other agents.
 - Headless Blender for baked assets: `/Applications/Blender.app/Contents/MacOS/Blender -b --python tools/blender/<x>.py`. Never use the live Blender MCP connection: that scene belongs to the user.
@@ -13,17 +15,19 @@
 ## Map
 | Path | What | 
 |---|---|
-| `src/contracts.ts` | All shared types. Integrator only. |
-| `src/sim/` | The game with no Three and no DOM: terrain, worldgen, skier physics, ragdoll, scoring. 120 Hz fixed step. |
+| `packages/sim/src/` | The game with no Three and no DOM: terrain, worldgen, skier physics, ragdoll, scoring, the locations and their types. 120 Hz fixed step. Import it as `@snow/sim/<file>`. |
+| `apps/server/src/` | `room.ts` is a race without any network, `app.ts` the Elysia 2 routes. |
+| `src/contracts.ts` | All shared types, those of the simulation included. Integrator only. |
 | `src/render/<area>/index.ts` | One `VisualFactory` each: snow, sky, forest, props, skier, fx. Plus `camera.ts`, `post.ts`, `atmosphere.ts`. |
 | `src/game/engine.ts` | Loop, screens, module wiring, `window.__game` test hooks. Integrator only. |
-| `src/state/` | `profile.ts` (localStorage), `game.ts` (HUD store). `src/config/` holds locations, gear, challenges. |
+| `src/state/` | `profile.ts` (localStorage), `game.ts` (HUD store). `src/config/` holds gear, gacha, challenges. |
 | `src/audio/`, `src/ui/` | Recorded songs and sound effects, React UI. |
 
 ## Rules that bite
 - Axes: +y up, downhill is **-z**, +x is the skier's right, `s = -z` metres down the hill. `yaw` + is right, `lean` + is right.
 - `terrain.height(x, z)` is the only ground truth. Never invent a second height function.
-- `sim/` must not import Three, React or the DOM.
+- `packages/sim` must not import Three, React or the DOM. Its `tsconfig.json` knows no DOM, so most slips fail the typecheck.
+- Elysia is pinned to a release candidate of version 2, and its website partly describes version 1 or older betas. Read the types in `node_modules/elysia/dist`.
 - Nothing per-frame goes through React state. The HUD reads `src/state/game.ts`, written about 12 times a second.
 - No allocation in `update()`: reuse vectors, pool objects, use `InstancedMesh`. Free everything in `dispose()`: modules are rebuilt on every run.
 - `ctx.dt` is 0 while paused or in photo mode. `ctx.skier` is interpolated; `ctx.sim.skier` is raw.
@@ -40,4 +44,4 @@
 Plain, short code. No unused options. Comments say why, one line. No em dashes anywhere. A new branchy piece of logic gets one small test in `tests/`.
 
 ## Working in parallel
-Edit only the paths you own. Work in your own worktree (`ln -s <main checkout>/node_modules node_modules`), commit there, and report what you need from someone else's area instead of editing it.
+Edit only the paths you own. Work in your own worktree (run `npm ci` in it: a linked `node_modules` would bring the other checkout's `@snow/sim`), commit there, and report what you need from someone else's area instead of editing it.

@@ -1,35 +1,24 @@
 {
   "name": "hokkaido-snow-rush",
   "private": true,
-  "version": "0.1.26",
+  "version": "0.1.27",
   "license": "MIT",
   "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
-  },
-  "dependencies": {
-    "@fontsource/shippori-mincho": "^5.3.1",
-    "@fontsource/zen-kaku-gothic-new": "^5.3.2",
-    "@ikijs/engine": "0.17.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "three": "0.188.0"
+    "dev": "npm run dev -w web --",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "@types/three": "^0.188.0",
-    "@vitejs/plugin-react": "^6.4.0",
-    "playwright": "^1.66.1",
-    "typescript": "^7.1.2",
-    "vite": "^8.4.6",
-    "vitest": "^5.1.2"
+    "turbo": "^2.11.17"
   },
   "engines": {
     "node": "24.x"
-  }
+  },
+  "packageManager": "npm@11.6.2"
 }

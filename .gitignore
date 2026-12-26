@@ -7,3 +7,4 @@ shots
 .vite
 __pycache__/
 .vitest
+.turbo
