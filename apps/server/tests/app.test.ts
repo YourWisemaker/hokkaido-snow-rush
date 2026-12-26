@@ -19,7 +19,7 @@ function connect(query: string, origin = SITE) {
       await new Promise<void>((r) => { const f = () => { wake.delete(f); r(); }; wake.add(f); });
     }
   };
-  return { ws, hear, code: () => closed, say: (m: unknown) => ws.send(JSON.stringify(m)) };
+  return { ws, hear, refused: () => heard.filter((m) => m.status), code: () => closed, say: (m: unknown) => ws.send(JSON.stringify(m)) };
 }
 const any = () => true;
 
@@ -35,6 +35,11 @@ test('two friends meet by code, race and see each other', async () => {
   await Bun.sleep(x.in + 50);
   a.say({ t: 'at', at: [1, 2, -30, 0.1, 0] });
   expect((await b.hear((m) => m.t === 'at')).at[1]).toEqual([1, 2, -30, 0.1, 0]);
+  b.say({ t: 'at', at: [0, 0, -99999, 0, 0] }); // the one who came by code is heard as well
+  expect(await a.hear((m) => m.t === 'finish')).toMatchObject({ id: 2, place: 1 });
+  a.say({ t: 'at', at: [0, 0, -99999, 0, 0] });
+  expect((await b.hear((m) => m.t === 'over')).results).toMatchObject([{ name: 'Beni' }, { name: 'Aki' }]);
+  expect(b.refused()).toEqual([]);
   a.ws.close();
   await b.hear((m) => m.t === 'room' && m.host === 2);
   b.ws.close();
@@ -50,6 +55,13 @@ test('refuses other sites, unknown rooms and bad names', async () => {
   expect(await connect('name=').hear(any)).toBeNull();
   expect(await connect('name=A&loc=moon').hear(any)).toBeNull();
   expect(await health()).toMatchObject({ rooms: 0 });
+});
+
+test('says why with an HTTP status', async () => {
+  const why = async (query: string, origin = SITE) => (await fetch(`http://${base}/play?${query}`, {
+    headers: { origin, connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==', 'sec-websocket-version': '13' },
+  })).status;
+  expect(await Promise.all([why('name=A', 'https://example.com'), why('name=A&room=NOPE22'), why('name=')])).toEqual([403, 404, 422]);
 });
 
 test('drops who floods the room, also with rubbish', async () => {

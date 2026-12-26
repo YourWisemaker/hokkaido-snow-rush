@@ -35,10 +35,11 @@ export function createApp(origins: string[]) {
         t.Object({ t: t.Literal('start') }),
         t.Object({ t: t.Literal('at'), at: t.Tuple([t.Number(), t.Number(), t.Number(), t.Number(), t.Number()]) }),
       ]),
-      beforeHandle({ request, query }) {
-        if (!origins.includes(request.headers.get('origin') ?? '')) return status(403, 'origin');
-        if (query.room ? !rooms.has(query.room) : rooms.size >= MAX_ROOMS) return status(query.room ? 404 : 503, 'room');
-        if (query.room && !rooms.get(query.room)!.open) return status(409, 'full or racing');
+      // Not in beforeHandle: that one runs again for every message.
+      upgrade({ request, query }) {
+        if (!origins.includes(request.headers.get('origin') ?? '')) throw status(403, 'origin');
+        if (query.room ? !rooms.has(query.room) : rooms.size >= MAX_ROOMS) throw status(query.room ? 404 : 503, 'room');
+        if (query.room && !rooms.get(query.room)!.open) throw status(409, 'full or racing');
       },
       open(ws) {
         const { name, loc } = ws.query, code = ws.query.room ?? freeCode();

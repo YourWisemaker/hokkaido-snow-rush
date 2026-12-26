@@ -4,7 +4,7 @@
 
 [English](README.md) | **日本語**
 
-ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールもアカウント登録も不要で、サーバーも使いません。
+ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールもアカウント登録も不要です。
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
@@ -108,13 +108,15 @@ npm run build    # 本番ビルド（apps/web/dist/ に出力）
 npm run dev -w server   # レースサーバー http://localhost:3000
 ```
 
-React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（非対応の環境では WebGL2）。リポジトリは Turborepo で構成されています。ゲームのルールは `packages/sim/` にまとまっていて、描画処理に依存しないため、ブラウザなしでテストできます。曲はすべてオリジナルで、録音された楽器の音を使っています。効果音の多くはコードで生成しています。クレジットは `docs/CREDITS.md` にあります。
+React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（非対応の環境では WebGL2）。レースサーバーは Bun で動く Elysia 2 です。ゲームのルールは `packages/sim/` にまとまっていて、描画処理に依存しないため、ブラウザなしでテストできます。曲はすべてオリジナルで、録音された楽器の音を使っています。効果音の多くはコードで生成しています。クレジットは `docs/CREDITS.md` にあります。
 
 ### フォルダ構成
+リポジトリは npm workspaces を使った Turborepo です。`npm test` と `npm run build` は全体を対象とし、変更のない部分は省略します。
+
 | パス | 内容 |
 |---|---|
 | `packages/sim/` | 地形、コース生成、スキーの物理、スコア、コースの設定 |
-| `apps/server/` | 友だちと滑るためのレースサーバー（Elysia、Bun）。ゲームからはまだ接続しません |
+| `apps/server/` | レースサーバー。2〜4人の部屋、位置の中継、タイムと結果。ゲームからはまだ接続しません |
 | `apps/web/src/render/` | 雪、空、森、建物、スキーヤー、エフェクトの描画 |
 | `apps/web/src/audio/` | 音楽と効果音 |
 | `apps/web/src/ui/` | メニュー、ゲーム中の表示、ショップなどの画面 |
@@ -131,7 +133,10 @@ React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（
 どなたでも歓迎します。日本語でも英語でもかまいません。まず [コントリビューションガイド](CONTRIBUTING.ja.md)をお読みください。質問やアイデアは [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)、不具合は [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues) へどうぞ。
 
 ## デプロイ
-vercel.com/new でこのリポジトリをインポートしてください。設定は `vercel.json` に含まれており、環境変数は不要です。`main` にプッシュすると本番環境に反映され、プルリクエストごとにプレビューが作成されます。
+プッシュとプルリクエストのたびに、GitHub Actions が全体のテスト、型チェック、ビルドを行います。
+
+- **ゲーム（Vercel）：** vercel.com/new でこのリポジトリをインポートしてください。設定は `vercel.json` に含まれており、環境変数は不要です。`main` にプッシュすると本番環境に反映され、プルリクエストごとにプレビューが作成されます。
+- **レースサーバー（Render）：** 設定は `render.yaml` に含まれています。`ORIGINS` にはゲームのアドレスを指定してください。そのアドレスのページだけが接続できます。サーバーのコードか共通のルールが `main` で変更され、CI が成功すると更新されます。
 
 ## ご注意
 個人によるファンプロジェクトであり、実在のスキー場とは提携しておらず、公認も受けていません。ゲーム内のコースは架空のもので、実際のコースを再現したものではありません。

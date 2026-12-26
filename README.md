@@ -4,7 +4,7 @@
 
 **English** | [日本語](README.ja.md)
 
-A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, no account, no backend.
+A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, no account.
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="Play the trailer" width="98%"></a><br>
@@ -108,8 +108,19 @@ npm run build    # output in apps/web/dist/
 npm run dev -w server   # race server on http://localhost:3000
 ```
 
-Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The repository is a Turborepo: the game is `apps/web`, the race server `apps/server` (Elysia on Bun), and the rules both share `packages/sim`. The rules know nothing about rendering, so they can be tested without a browser. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
+Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The race server is Elysia 2 on Bun. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
 
+### Folders
+The repository is a Turborepo with npm workspaces. `npm test` and `npm run build` cover all of it and skip what has not changed.
+
+| Path | What |
+|---|---|
+| `apps/web/` | The game: graphics, sound, menus and its tools |
+| `apps/server/` | The race server: rooms of two to four friends, live positions, time and results. The game does not connect to it yet |
+| `packages/sim/` | The rules both share: terrain, tracks, ski physics, scoring. It knows nothing about rendering, so it is tested without a browser |
+| `docs/` | Scope, decisions, art direction and credits |
+
+### Documents
 - Scope: `docs/PRD.md`
 - Decisions and why: `docs/adr/`
 - Working rules for people and coding agents: `AGENTS.md`
@@ -118,9 +129,10 @@ Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallbac
 Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
 
 ## Deploy
-Import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
+GitHub Actions tests, type-checks and builds everything on every push and pull request.
 
-The race server runs on Render from `render.yaml`, and is replaced when its code changes on `main` and CI has passed. It is the first step towards multiplayer: the game does not connect to it yet.
+- **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
+- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect. It is replaced when its own code or the shared rules change on `main` and CI has passed.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.
