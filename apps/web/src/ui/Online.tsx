@@ -93,7 +93,7 @@ export function Account() {
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
-      <p className="note">{token ? 'Linked. Your items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board.'}</p>
+      <p className="note">{token ? 'Linked. Your items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       <RegionPick />
       {moved && <p className="trouble">Your progress has moved to another device. What is on this one stays, but no longer counts online.</p>}
       {found ? (
