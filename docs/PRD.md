@@ -101,8 +101,12 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R82 | Friends move evenly and are no obstacle. Falls, hearts, leaving and a lost connection show on the leaderboard | sim, net | `friends.test.ts`, `trail.test.ts` |
 | R83 | Single player stays as it is: same home screen, pause, retry and prizes, and it needs no server. A race against friends asks before leaving instead of pausing, and pays the prize of a race alone | ui, engine | screenshots at 1280x720, 844x390 and 390x844 |
 | R84 | Finished races are saved in Supabase by the server, never by the browser. Without the database everything still plays | server | `save.test.ts` |
+| R85 | Leaderboards of the world and of the player's region, by score and by time, for every mountain. The best 50, and the player wherever they stand | server, ui | `players.test.ts`, two browsers on a real Postgres |
+| R86 | The region is guessed from the address when the game first opens. It can be changed or hidden, and the address is not kept | net, `api/region.js` | `online.test.ts` |
+| R87 | Link account, with a transfer code, and with Google once a client ID is set: items, costumes, yen, challenges and records are saved while playing, never during a run, and move to another device. Both saves are shown before one is replaced | net, ui, server | `players.test.ts`, `google.test.ts`, two browsers |
+| R88 | A player who never links plays as before, and nothing about them is stored | net | `online.ts` sends only with a token |
 
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.
 
 ## Not in scope
-Accounts, online leaderboard, races against strangers, voice or text chat, level editor, gamepad.
+Races against strangers, checked results on the boards, voice or text chat, level editor, gamepad.

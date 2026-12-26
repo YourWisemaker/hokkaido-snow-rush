@@ -2,10 +2,9 @@ import type { LocationId } from '../contracts';
 import { BUSY, GONE, SHUT, type FromPlayer, type Guest, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
+import { awake, SERVER } from './server';
 import { Trail } from './trail';
 
-const SERVER = import.meta.env.DEV ? 'http://localhost:3000' : 'https://hokkaido-snow-rush-server.onrender.com';
-const PATIENCE = 90_000; // ms. A sleeping server needs about a minute
 const SLOW = 2500; // ms after which the wait gets an explanation
 
 export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost';
@@ -41,20 +40,12 @@ const visible = () => new Promise<void>((done) => {
   document.addEventListener('visibilitychange', look);
 });
 
-async function awake(mine: number): Promise<boolean> {
-  for (const from = performance.now(); mine === attempt && performance.now() - from < PATIENCE;) {
-    try { if ((await fetch(`${SERVER}/health`, { signal: AbortSignal.timeout(15_000) })).ok) return true; } catch { /* still asleep */ }
-    await new Promise((done) => setTimeout(done, 2000));
-  }
-  return false;
-}
-
 /** Joins friends by code, or opens a room on a mountain. */
 export async function connect(to: { code: string } | { loc: LocationId }): Promise<void> {
   drop();
   const mine = attempt, slow = setTimeout(() => { if (mine === attempt) room.set({ slow: true }); }, SLOW);
   room.set({ ...OUT, stage: 'waking', code: 'code' in to ? to.code : '' });
-  const up = await awake(mine);
+  const up = await awake(() => mine === attempt);
   clearTimeout(slow);
   if (mine !== attempt) return;
   if (!up) { room.set({ stage: 'out', trouble: 'asleep' }); return; }

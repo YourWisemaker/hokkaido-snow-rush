@@ -126,7 +126,7 @@
   .rank .crystal{width:26vh;height:26vh;top:-2vh}
   .rank>b{font-size:15vh;line-height:.9}
   .rank small{display:none}
-  .rank p{font-size:18px}.rank p span{display:inline;margin-left:8px}
+  .rank p{font-size:17px;line-height:1.2;white-space:nowrap}
   .slip{left:0;width:100%;top:calc(24vh + var(--safe-t));padding:18px 18px 0;background:linear-gradient(var(--gold),var(--gold)) 0 0/100% 4px no-repeat,linear-gradient(#fff,var(--frost))}
   .record{margin-right:-18px}
   .final b{font-size:48px}

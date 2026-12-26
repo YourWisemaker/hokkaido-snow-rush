@@ -7,6 +7,7 @@ import { QUESTIONS } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { WIN_FROM } from '@snow/sim/race';
+import { online, regionName } from '../net/online';
 import { game } from '../state/game';
 import { profile, type Settings } from '../state/profile';
 import { Fitting, Gacha, PullShow } from './Gacha';
@@ -14,6 +15,7 @@ import { Places } from './Places';
 import { clockTime, ordinal } from './Race';
 import { Reveal, Shop } from './Shop';
 import { Friends } from './Friends';
+import { Account, OnlineBoard } from './Online';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
@@ -104,6 +106,7 @@ function Records() {
   const [loc, setLoc] = useState(game.get().loc);
   const [name, setName] = useState(p.name);
   const [mode, setMode] = useState<'free' | 'line'>(p.setup.finish ? 'line' : 'free');
+  const country = useStore(online, (o) => o.country), [where, setWhere] = useState<'here' | 'world' | 'region'>('here');
   const rows = p.leaderboard.filter((r) => r.loc === loc), races = p.races.filter((r) => r.loc === loc), empty = (mode === 'line' ? races : rows).length === 0;
   return (
     <>
@@ -120,11 +123,12 @@ function Records() {
         <i className="exp"><i style={{ transform: `scaleX(${lv.into / lv.need})` }} /></i>
         <small className="pass-note">{fmt(p.runs)} runs, {hours(p.playTime)} on the snow. Runs, challenges and new gear give EXP.</small>
       </div>
+      <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'here', en: 'My runs', jp: '自分' }, { id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />
       <Tabs label="Mode" value={mode} onChange={setMode} items={[{ id: 'free', en: 'Unlimited', jp: '無限' }, { id: 'line', en: 'Finish line', jp: 'ゴール' }]} />
-      <p className="wins"><Icon name="records" /><b>{fmt(p.wins[mode])}</b> {p.wins[mode] === 1 ? 'win' : 'wins'} against rivals<small>{mode === 'line' ? 'First over the line' : `Farthest down when your run ends, after ${fmt(WIN_FROM)} m`}</small></p>
+      {where === 'here' && <p className="wins"><Icon name="records" /><b>{fmt(p.wins[mode])}</b> {p.wins[mode] === 1 ? 'win' : 'wins'} against rivals<small>{mode === 'line' ? 'First over the line' : `Farthest down when your run ends, after ${fmt(WIN_FROM)} m`}</small></p>}
       <Tabs label="Location" items={LOCATION_IDS.map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} value={loc} onChange={setLoc} />
       <p className="board-loc">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>
-      {empty ? <p className="empty"><Crystal />No runs here yet. The first one goes straight to the top.</p> : mode === 'line' ? (
+      {where !== 'here' ? <OnlineBoard loc={loc} kind={mode === 'line' ? 'time' : 'score'} country={where === 'region' ? country : null} /> : empty ? <p className="empty"><Crystal />No runs here yet. The first one goes straight to the top.</p> : mode === 'line' ? (
         <table className="board">
           <thead><tr><th>#</th><th>Name</th><th>Time</th><th>Place</th></tr></thead>
           <tbody>{races.map((r, i) => <tr key={i}><td><span>{i + 1}</span></td><td>{r.name}</td><td>{clockTime(r.time)}</td><td>{r.of > 1 ? `${ordinal(r.place)} of ${r.of}` : 'Solo'}</td></tr>)}</tbody>
@@ -171,6 +175,7 @@ function SettingsBody({ inRun }: { inRun: boolean }) {
       <p className="group">Quality<span lang="ja">画質</span></p>
       <Tabs label="Quality" items={QUALITY} value={s.quality} onChange={(quality) => set({ quality })} />
       <p className="note">{inRun ? 'A new quality setting applies from your next run.' : 'Auto picks High from an RTX 4060 or similar, and Low below that.'}</p>
+      {!inRun && <Account />}
     </>
   );
 }

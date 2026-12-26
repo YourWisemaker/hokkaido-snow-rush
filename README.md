@@ -34,7 +34,12 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Race your friends
 Choose **Friends** on the home screen, open a room and send the link. Two to four people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch.
 
-The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server. Everything else you earn stays in your browser, and playing alone needs no server.
+The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server.
+
+## Boards and your account
+**Records** shows the best runs of the world and of your region. Your region is guessed from your address the first time you open the game, only the country is kept, and you can change or hide it under **Settings**.
+
+What you earn stays in your browser until you link an account under **Settings**, with a transfer code. Google login is built in and appears once a client ID is set. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. Unlinking deletes the online copy. Playing alone needs no server.
 
 ## Places
 | Place | What to expect |
@@ -123,6 +128,7 @@ The repository is a Turborepo with npm workspaces. `npm test` and `npm run build
 | `apps/web/` | The game: graphics, sound, menus and its tools |
 | `apps/server/` | The race server: rooms of two to four friends, live positions, time and results |
 | `packages/sim/` | The rules both share: terrain, tracks, ski physics, scoring. It knows nothing about rendering, so it is tested without a browser |
+| `api/` | One Vercel function that tells the game the visitor's country |
 | `supabase/` | The database, as SQL |
 | `docs/` | Scope, decisions, art direction and credits |
 
@@ -168,8 +174,8 @@ Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING
 GitHub Actions tests, type-checks and builds everything on every push and pull request.
 
 - **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
-- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `SERVER` in `apps/web/src/net/room.ts` to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
-- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved.
+- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `SERVER` in `apps/web/src/net/server.ts` to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
+- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your OAuth client ID in `packages/sim/src/wire.ts`.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.

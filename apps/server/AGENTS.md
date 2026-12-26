@@ -1,6 +1,6 @@
 # Race server: agent guide
 
-The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results in Supabase. The root `AGENTS.md` applies too. The flow is drawn in `docs/adr/0019-racing-friends.md`.
+The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results and players in Supabase. The root `AGENTS.md` applies too. The flow is drawn in `docs/adr/0019-racing-friends.md` and `0020-accounts-and-online-boards.md`.
 
 ## Commands
 From the root. Bun's version is in `.bun-version`.
@@ -12,6 +12,9 @@ From the root. Bun's version is in `.bun-version`.
 |---|---|
 | `src/room.ts` | One race: lobby, loading, racing. No network and no real clock, so tests drive it. |
 | `src/app.ts` | Routes, codes, limits, who may connect. No race rules. |
+| `src/players.ts` | Online boards, saved progress, transfer codes, Google linking. |
+| `src/google.ts` | Checks that Google signed a login for this game. |
+| `src/db.ts` | Calls a database function. |
 | `src/save.ts` | Finished races to Supabase, with `fetch`. |
 | `src/index.ts` | Reads the environment and starts. Nothing else reads it. |
 | `packages/sim/src/wire.ts` | Every message between game and server. Change both sides together. |
@@ -28,6 +31,9 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - The secret key lives in Render's environment only. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
 - Every new table: row level security on, no grants for `anon` and `authenticated`, explicit grants for `service_role`.
 - Never store or log an IP address.
+- Tokens, transfer codes and Google account numbers reach the database as hashes only.
+- New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.
+- In Elysia 2 the schema comes before the handler: `.get(path, schema, handler)`.
 - Validate everything a client sends in the route's schema, and give it a maximum length.
 - One instance only, because rooms are in memory. A deploy ends the races that are on.
 - `render.yaml` describes the service, but the running one was made by hand: repeat changes in the dashboard.

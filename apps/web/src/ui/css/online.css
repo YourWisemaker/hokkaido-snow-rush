@@ -1,0 +1,17 @@
+/* Online board, region and transfer code. Codes and inputs look like those in friends.css */
+.region{display:block;font-size:13px;font-weight:700}
+.region span,.join-board>p span{margin-left:8px;font-size:12px}
+.region select{display:block;width:100%;min-height:44px;margin-top:4px;padding:4px 2px;font:900 18px var(--type);color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0}
+.join-board{display:grid;gap:12px;margin:0 0 16px;padding:14px 18px;background:#fff;border-left:4px solid var(--gold)}
+.join-board>p>b{font-size:17px}
+.join-board dt{font-size:12px;color:var(--ink-soft)}.join-board dd{margin:0 0 8px;font-weight:900}
+.board tbody tr.you td{background:var(--gold);border-color:#dfae45}
+.account{display:grid;gap:12px;justify-items:start}
+.account>:is(.region,.join,.ticket,.trouble,.join-board){width:100%}
+.account .group{padding-bottom:0}
+.account .join label{font-size:13px;font-weight:700}.account .join label>span{margin-left:8px;font-size:12px}
+.account .join input{display:block;width:100%;margin-top:4px;padding:4px 2px;font:900 20px var(--type);letter-spacing:.1em;color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
+.account .ticket b{font-size:clamp(20px,5.4vw,26px);letter-spacing:.06em;white-space:nowrap}
+.account .quiet:disabled{opacity:.45;cursor:default}
+.linked b{font-weight:900}.linked span{margin-left:8px;font-size:12px}
+.pair{display:flex;gap:24px}

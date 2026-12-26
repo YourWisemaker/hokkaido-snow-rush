@@ -2,6 +2,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import type { GameHandle } from '../game/engine';
+import { guessRegion, sync } from '../net/online';
+import { cameBack } from '../net/google';
 import { invited, leave, room } from '../net/room';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
@@ -67,6 +69,7 @@ export function App() {
   }, [screen, api]);
   // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.
   useLayoutEffect(() => { dispatchEvent(new Event('resize')); }, [screen === 'menu']);
+  useEffect(() => { void guessRegion(); void sync(); }, []);
   useEffect(() => { document.documentElement.classList.toggle('calm', calm); }, [calm]);
   // Screens move the focus themselves, and the browser would ring that button even for a mouse. Only a key brings the ring back.
   useEffect(() => {
@@ -110,7 +113,7 @@ export function App() {
     <>
       <canvas ref={canvas} className={`scene${pose}`} aria-label="Ski slope" />
       {!api && <Boot failed={failed} />}
-      {api && screen === 'menu' && !titled && <Title onDone={() => under(() => { setTitled(true); if (invited) setPanel('friends'); })} />}
+      {api && screen === 'menu' && !titled && <Title onDone={() => under(() => { setTitled(true); if (cameBack) setPanel('settings'); else if (invited) setPanel('friends'); })} />}
       {api && home && <Menu picked={picked} onStart={() => begin(() => api.start(picked), picked)} onPhoto={photo} panel={panel} onPanel={setPanel} />}
       {api && screen === 'playing' && <Hud coarse={coarse} onPause={api.pause} />}
       {api && screen === 'playing' && coarse && <Touch input={api.touch} />}

@@ -1,6 +1,6 @@
 # Hokkaido Snow Rush: agent guide
 
-3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. Single player never touches the server, races against friends do. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
+3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. Single player never waits for the server. Races against friends, the online boards and linked accounts use it. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
 
 | Working on | Read also |
 |---|---|
@@ -25,7 +25,8 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 | `packages/sim/src/wire.ts` | The messages between game and server. |
 | `apps/server/src/` | The Elysia 2 race server, see its own guide. |
 | `supabase/migrations/` | The database, as SQL. |
-| `src/net/` | The game's side of a race against friends. |
+| `src/net/` | The game's side of friend races, online boards and accounts. |
+| `api/` | One Vercel function: the visitor's country. |
 | `src/contracts.ts` | All shared types, those of the simulation included. Integrator only. |
 | `src/render/<area>/index.ts` | One `VisualFactory` each: snow, sky, forest, props, skier, fx. Plus `camera.ts`, `post.ts`, `atmosphere.ts`. |
 | `src/game/engine.ts` | Loop, screens, module wiring, `window.__game` test hooks. Integrator only. |
@@ -45,7 +46,7 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 - The hill is endless and never rebased (ADR 3). Keep vertex data local to a chunk group, and wrap any world coordinate you feed to shader noise.
 - Obstacle and landmark positions come from `sim.chunks`. Draw exactly what is there: a drawn tree with no collider, or a collider with nothing drawn, is a bug.
 - Baked models a run always needs are listed in `src/render/baked.ts` and fetched before the game starts. Never inline them in the code: every update would make players download them again.
-- Never load anything from another host, except the race server through `src/net/room.ts`. Bundle it or generate it. No new dependencies.
+- Never load anything from another host, except the race server through `src/net/`. Bundle it or generate it. No new dependencies.
 - Performance budget at 1280x720 high quality on an M3: 60 FPS, under 250 draw calls, under 1.5 M triangles including shadows.
 
 ## Style

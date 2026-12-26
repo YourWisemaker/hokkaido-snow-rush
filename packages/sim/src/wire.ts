@@ -19,3 +19,10 @@ export type FromPlayer = { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: Loca
 
 /** Why the door stays shut. Sent as the close code, because a browser hides the HTTP status of a refused WebSocket. */
 export const BUSY = 4003, GONE = 4004, SHUT = 4009;
+
+/** A line of the online board. value: points, or ms to the finish line. */
+export type BoardRow = { place: number; name: string; country: string | null; value: number; you: boolean };
+/** Progress behind a transfer code or a Google account. google: one is linked. token: null as long as it was only looked at. */
+export type Claimed = { name: string; country: string | null; save: string | null; google: boolean; token: string | null };
+/** Which app asks Google who the player is. Public by design. Empty: the game offers no Google login. */
+export const GOOGLE_CLIENT = '';
