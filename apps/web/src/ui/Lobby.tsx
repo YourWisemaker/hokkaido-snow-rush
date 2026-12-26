@@ -20,7 +20,7 @@ const BUBBLE = 6000; // ms a line stays over the head of whoever said it
 const PAUSE = 1600; // ms between two invitations, a little more than the server asks for
 
 /** Inside a room: who is here, what they say, where the race goes, and nothing else. */
-export function Lobby({ r: { code, you, host, loc, players, listed, title, ranked } }: { r: RoomState }) {
+export function Lobby({ r: { code, you, host, loc, players, listed, title, ranked, match, startAt, over } }: { r: RoomState }) {
   const p = useStore(profile, (x) => x), stands = useStore(game, (s) => s.stands), said = useBubbles(), latest = useStore(room, (s) => s.lines.at(-1)?.id), [inviting, setInviting] = useState(false), [who, setWho] = useState<{ id: number; name: string; line?: Said } | null>(null);
   const mine = you === host, few = players.length < 2, all = [...players.filter((q) => q.id === you), ...players.filter((q) => q.id !== you)];
   return (
@@ -31,21 +31,34 @@ export function Lobby({ r: { code, you, host, loc, players, listed, title, ranke
           ? <li key={q.id} className={q.id === you ? 'you' : undefined} style={{ left: `${x}%`, top: `${top}%` }}>
               {said[q.id] && <p key={said[q.id]} className={q.id === latest ? 'speech' : 'speech old'} aria-hidden="true">{said[q.id]}</p>}
               {q.id === you ? <span className="tag-name"><Plate q={q} you={you} host={host} /></span> : <button className="tag-name" aria-haspopup="dialog" onClick={() => setWho(q)}><Plate q={q} you={you} host={host} /></button>}</li>
-          : <li key={`free${i}`} className="free" style={{ left: `${x}%`, top: `${mid}%` }}><i className="spot" style={{ top: `${foot - mid}dvh` }} /><button onClick={() => setInviting(true)} aria-label="Invite a friend"><i aria-hidden="true">+</i></button></li>; })}
+          : <li key={`free${i}`} className="free" style={{ left: `${x}%`, top: `${mid}%` }}><i className="spot" style={{ top: `${foot - mid}dvh` }} />{!match && <button onClick={() => setInviting(true)} aria-label="Invite a friend"><i aria-hidden="true">+</i></button>}</li>; })}
       </ol>
-      <div className="code"><p><small>{ranked ? 'Ranked' : 'Casual'}, {listed ? 'public' : 'private'}</small><b>{code}</b></p><button onClick={() => setInviting(true)}>Invite friends<span lang="ja">招待</span><em>{players.length}/{PLACES}</em></button></div>
+      {match ? <div className="code"><p><small>{ranked ? 'Ranked' : 'Casual'}, players</small><b>{players.length}/{PLACES}</b></p></div> : <div className="code"><p><small>{ranked ? 'Ranked' : 'Casual'}, {listed ? 'public' : 'private'}</small><b>{code}</b></p><button onClick={() => setInviting(true)}>Invite friends<span lang="ja">招待</span><em>{players.length}/{PLACES}</em></button></div>}
       <RoomTalk full onPick={(l) => setWho({ id: l.id, name: l.name, line: l })} />
       <section className="go" aria-label="Race">
         {mine
           ? <Tabs label="Mountain" value={loc} onChange={(id) => say({ t: 'loc', loc: id })} items={LOCATION_IDS.filter((id) => isOpen(p, id)).map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} />
           : <p className="hill">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>}
-        {mine && !few
-          ? <Cta en="Start race" jp="レース開始" onClick={() => say({ t: 'start' })} />
-          : <p className="wait" role="status"><b>{few ? 'Waiting for friends' : 'Waiting for the host'}</b><span lang="ja">{few ? '友達を待っています' : 'ホストがスタートします'}</span></p>}
+        {match ? <Search startAt={startAt} racing={!over} />
+          : mine ? <div className={few ? 'pair one' : 'pair'}>{!few && <Cta en="Start race" jp="レース開始" onClick={() => say({ t: 'start' })} />}<Cta en="Find a match" jp="対戦相手を探す" className={few ? '' : 'alt'} onClick={() => say({ t: 'find' })} /></div>
+          : <p className="wait" role="status"><b>Waiting for the host</b><span lang="ja">ホストがスタートします</span></p>}
       </section>
       {inviting && <Invite code={code} onClose={() => setInviting(false)} />}
       {who && <PlayerCard who={who} onClose={() => setWho(null)} />}
     </div>
+  );
+}
+
+/** In a match: how long until it starts, and the way back. */
+function Search({ startAt, racing }: { startAt: number; racing: boolean }) {
+  const [now, setNow] = useState(() => performance.now());
+  useEffect(() => { const tick = setInterval(() => setNow(performance.now()), 250); return () => clearInterval(tick); }, []);
+  if (racing) return <p className="wait" role="status"><b>Others are still on the hill</b><span lang="ja">まだ滑っている人がいます</span></p>;
+  return (
+    <>
+      <p className="wait"><b role="status">{startAt ? 'Players found' : 'Looking for players'}</b><span lang="ja">{startAt ? '対戦相手が見つかりました' : '対戦相手を探しています'}</span>{startAt > 0 && <strong aria-label="Seconds to the start">{Math.max(0, Math.ceil((startAt - now) / 1000))}</strong>}</p>
+      <button className="quiet" onClick={() => say({ t: 'home' })}>Back to my room<span lang="ja">自分のルームへ</span></button>
+    </>
   );
 }
 

@@ -123,7 +123,10 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R107 | Seven ranks with a badge each: Snowflake, Hare, Fox, Crane, Eagle, Bear, Aurora. The first six have three steps | sim, ui | `rank.test.ts`, screenshots |
 | R108 | The player profile has a tab Multiplayer Status with badge, EXP, wins, losses and win rate. A tap on somebody in a room shows the same. The lobby shows badges, the results what the race changed | ui | two browsers, screenshots at three sizes |
 | R109 | A room is casual or ranked for as long as it is open. A casual race pays the same Bitcoin and leaves rank, wins and losses alone. Saved results say which it was | server, SQL | `app.test.ts`, two browsers |
-| R110 | The first visit to Multiplayer asks for casual or ranked, tabs above the rooms switch later. Each list shows only its own kind. An invitation or a code opens either kind, and the lobby says which it is | server, ui | `app.test.ts`, two browsers, screenshots at three sizes |
+| R110 | Opening Multiplayer asks for casual or ranked every time, tabs above the rooms switch later. Rooms and matches are of that kind only, and each list shows only its own kind. An invitation or a code opens either kind, and the lobby says which it is | server, ui | `app.test.ts`, two browsers, screenshots at three sizes |
+| R111 | Find a match puts a player, or everybody in the room of a host, into a race with others who are looking: never split up, casual and ranked apart, in ranked the closest level first | server | `app.test.ts`, three browsers |
+| R112 | A match has no host. It starts 20 seconds after the second player came, or 4 seconds after the sixth. Until then anybody can take their party back | server, ui | `room.test.ts`, `app.test.ts` |
+| R113 | After the race of a match every party is back in its own room, with the same host and code. While it is away nobody can join it | server | `app.test.ts`, three browsers |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -131,4 +134,4 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.
 
 ## Not in scope
-Races against strangers, checked results on the boards, voice chat, private messages from strangers, things to buy for Bitcoin, level editor, gamepad.
+Checked results on the boards, voice chat, private messages from strangers, things to buy for Bitcoin, level editor, gamepad.

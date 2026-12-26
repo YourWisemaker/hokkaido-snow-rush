@@ -153,3 +153,26 @@ test('a race nobody finishes changes no rank', () => {
   for (const id of race()) room.leave(id);
   expect(saved.at(-1)?.scores ?? []).toEqual([]);
 });
+
+test('a match has no host, waits for more, and starts by itself', () => {
+  let clock = 1000;
+  const heard: ToPlayer[] = [], room = new Room('ABCDEF', 'hirafu', () => {}, () => clock, false, 'Quick match', true, true), join = () => room.join('p', '', (m) => heard.push(m)), last = () => heard.at(-1)!;
+  const a = join();
+  expect(last()).toMatchObject({ t: 'room', match: true, host: 0 });
+  expect(last()).not.toHaveProperty('in');
+  clock += 60_000; room.tick(); room.start(a, 5); room.goto(a, 'teine');
+  expect(last()).toMatchObject({ t: 'room', loc: 'hirafu' }); // alone, it waits
+  const b = join();
+  expect(last()).toMatchObject({ in: 20_000 });
+  expect(room.kick(a, b)).toBe(false);
+  room.leave(b);
+  expect(last()).not.toHaveProperty('in'); // alone again
+  join(); clock += 5000; join();
+  expect(last()).toMatchObject({ in: 15_000 }); // whoever comes late does not hold it up
+  join(); join(); join();
+  expect(last()).toMatchObject({ in: 4000 }); // full
+  clock += 3999; room.tick();
+  expect(room.waiting).toBe(true);
+  clock += 1; room.tick();
+  expect(last().t).toBe('start');
+});

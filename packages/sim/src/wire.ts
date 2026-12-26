@@ -16,7 +16,7 @@ export const TITLE = 24; // letters
 export type Result = { id: number; name: string; time: number }; // ms, 0 = did not finish
 
 export type ToPlayer =
-  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed?: boolean; title?: string; ranked?: boolean } // listed: a public room, anybody can find it. ranked: its races count for the rank
+  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed?: boolean; title?: string; ranked?: boolean; match?: boolean; in?: number } // listed: a public room, anybody can find it. ranked: its races count for the rank. match: put together by the server, host is 0. in: ms until it starts, as soon as there are two
   | { t: 'start'; seed: number; finish: number }
   | { t: 'go'; in: number }
   | { t: 'at'; at: Record<number, Pose> }
@@ -32,6 +32,8 @@ export type ToPlayer =
 export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose } | { t: 'say'; text: string }
   | { t: 'kick'; id: number } // only from the host, and not during a race
   | { t: 'report'; line: number }
+  | { t: 'find' } // only from the host: a match for everybody in the room
+  | { t: 'home' } // no match after all, the whole party goes back to its room
   | { t: 'bye' }; // leaving. Render's proxy passes a closed line on ten seconds late
 
 /** Why the door stays shut. Sent as a message and as the close code: Render's proxy swallows the code, and a browser hides the HTTP status of a refused WebSocket. */

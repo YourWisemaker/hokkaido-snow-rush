@@ -34,7 +34,9 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Race your friends
 Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone. Rooms need a linked account, with Google or a transfer code, so that whoever is reported or removed stays out.
 
-- **Casual or ranked:** you choose the first time you open Multiplayer, and can switch at any time. Casual is for fun and leaves your rank, wins and losses alone. Ranked races count. A room is one or the other for as long as it is open, and each kind has its own list. Both pay Bitcoin.
+- **Casual or ranked:** you choose every time you open Multiplayer, and then see only rooms and matches of that kind. Tabs above the rooms switch. Casual is for fun and leaves your rank, wins and losses alone. Ranked races count. A room is one or the other for as long as it is open, and each kind has its own list. Both pay Bitcoin.
+- **Find a match** puts you into a race with other players who are looking. It starts by itself, 20 seconds after two are there, or after four seconds once all six are.
+- **Parties:** the people in your room are your party. The host taps **Find a match** and everybody goes into the same race, never split up. After the race the party is back in its own room.
 - **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.
 - **Private rooms** are not in the list. They open with their code, their link or an invitation.
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
@@ -47,8 +49,8 @@ Yuki explains all of it under **Ask Yuki**.
 If the race server was asleep, the first room can take up to a minute to open. Names and times of finished races are saved on the server.
 
 ### How a race goes
-1. Open **Multiplayer**, pick **Casual** or **Ranked**, then create a room or join one.
-2. The host picks the mountain and taps **Start race**. Two players are enough, six is full.
+1. Open **Multiplayer**, pick **Casual** or **Ranked**, then tap **Find a match**, create a room or join one.
+2. In a match the race starts by itself. In a room the host picks the mountain and taps **Start race**. Two players are enough, six is full.
 3. Everybody skis the same hill to a finish line about two kilometres down. You have three hearts, and a fall costs one.
 4. The first over the line wins. The others have one more minute to finish.
 5. The results show places, Bitcoin and, after a ranked race, EXP, and everybody goes back to the room for a rematch.
@@ -192,7 +194,7 @@ The repository is a Turborepo with npm workspaces. `npm test` and `npm run build
 ```mermaid
 flowchart LR
   G[Game in the browser] -->|"page, music, models"| V[Vercel]
-  G -->|"/play: rooms, room chat, race"| S[Race server on Render]
+  G -->|"/play: rooms, matchmaking, room chat, race"| S[Race server on Render]
   G -->|"/chat: world, region, friends, invitations"| S
   G -->|"/rooms: list of public rooms"| S
   G -->|"/online: boards, progress, friends"| S
@@ -204,17 +206,23 @@ flowchart LR
 ### How players get into a room
 ```mermaid
 flowchart TD
-  M[Multiplayer] --> L[Public list]
-  M --> C[Create room]
-  M --> K[Enter a code]
+  M[Multiplayer] --> Q{Casual or ranked}
+  Q --> F[Find a match]
+  Q --> L[Public list]
+  Q --> C[Create room]
+  Q --> K[Enter a code]
   C -->|"public"| L
   C -->|"private"| P[Code, link or invitation]
-  L --> R[Lobby]
+  F -->|"alone, with a private room of your own behind it"| W
+  L --> R[Lobby: your room, your party]
   K --> R
   P --> R
   R -->|"host starts, two or more"| X[Race]
+  R -->|"host taps Find a match, the whole party goes"| W[Match of the same kind]
+  W -->|"back to my room"| R
+  W -->|"20 s after two are there, 4 s after six"| X
   X -->|"results"| R
-  R -->|"leave"| M
+  R -->|"leave"| Q
 ```
 
 ### How a race against friends runs
@@ -229,7 +237,13 @@ sequenceDiagram
   F->>S: join from the list, by code or by invitation
   S-->>H: who is here, with outfit and flag
   S-->>F: who is here, with outfit and flag
-  H->>S: start
+  alt race in this room
+    H->>S: start
+  else find a match
+    H->>S: find a match
+    S-->>H: everybody in the match, and when it starts
+    S-->>F: everybody in the match, and when it starts
+  end
   S-->>H: seed of the hill
   S-->>F: seed of the hill
   H->>S: hill is ready
@@ -244,9 +258,9 @@ sequenceDiagram
   end
   S-->>H: places and times
   S-->>F: places and times
-  S->>D: one row a player, and the win
-  S-->>H: back in the lobby
-  S-->>F: back in the lobby
+  S->>D: one row a player, Bitcoin, and in ranked the EXP
+  S-->>H: back in the room of the party
+  S-->>F: back in the room of the party
 ```
 
 Everybody skis on their own machine, so steering never waits for the network. The server picks the hill, gives the start signal, keeps the time and decides the places. Only the server can write to the database.

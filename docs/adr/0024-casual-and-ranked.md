@@ -7,7 +7,7 @@ Decided 2026-12-27.
 **Decision.**
 - **The room has the kind, not the race.** It is chosen when the room is made and stays, so nobody joins for fun and finds EXP gone. The host cannot switch it. The lobby says "Casual" or "Ranked" beside the code.
 - **Casual changes nothing that lasts except Bitcoin.** No EXP, no win, no loss, also for whoever leaves. Bitcoin is paid as in a ranked race, so that casual is not the poor choice.
-- **Asked once.** The first visit to Multiplayer shows both with one line each. The answer stays on the device, beside the other things only the screens need, and tabs above the rooms switch it.
+- **Asked every time.** Opening Multiplayer shows both with one line each. After that there are only rooms and matches of that kind. Tabs above the rooms switch, and whoever leaves a room sees rooms like it. In v0.1.46 it asked once and remembered: Arief wants the choice to stay visible.
 - **Two lists.** Ranked shows only ranked rooms, casual only casual ones. The server filters (`/rooms?ranked=1`), because an answer holds 30 rooms and one kind could push the other out.
 - **Codes and invitations open both kinds.** A friend with a code gets in whatever their tab says. An invitation also goes before the first question.
 - **Without the word `ranked` a room is casual**, so a game from before can never cost anybody EXP by accident.

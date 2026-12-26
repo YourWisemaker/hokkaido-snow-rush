@@ -7,10 +7,10 @@ const PAUSE = 800; // ms between two lines, a little more than the server asks f
 
 /** Chat of the room. full: everything that was said, for the lobby. Otherwise the last two lines, for the results of a race. onPick: a name was tapped. */
 export function RoomTalk({ full, onPick }: { full?: boolean; onPick?(l: Said): void }) {
-  const { stage, lines, refused, you, hidden } = useStore(room, (r) => r), [text, setText] = useState(''), [rest, setRest] = useState(false), log = useRef<HTMLDivElement>(null);
+  const { stage, lines, refused, you, hidden, players } = useStore(room, (r) => r), [text, setText] = useState(''), [rest, setRest] = useState(false), log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo(0, log.current.scrollHeight); }, [lines, refused]);
   useEffect(() => { if (!rest) return; const t = setTimeout(() => setRest(false), PAUSE); return () => clearTimeout(t); }, [rest]);
-  if (stage !== 'in') return null;
+  if (stage !== 'in' || (!full && players.length < 2)) return null; // back from a match, alone
   const shown = lines.filter((l) => !hidden.includes(l.id));
   const send = (e: React.FormEvent) => {
     e.preventDefault();

@@ -34,7 +34,8 @@ A cloud core is slower and we have a tenth of one, so we count on about 30 racin
 
 The queue starts as a table in the Postgres we have (`for update skip locked`, a number of tries, a unique key so that nobody is paid twice). Redis or a hosted queue comes only if that table cannot keep up, which is far beyond this plan. Positions of skiers never go through a queue: late ones are worthless.
 
-**Several servers.** A room lives in one process, and that stays so: everybody in it must reach the same one. So the first letter of the code says which server has the room, and the game connects there. Three things are shared by all rooms today and have to move:
+**Several servers.** A room lives in one process, and that stays so: everybody in it must reach the same one. So the first letter of the code says which server has the room, and the game connects there. Four things are shared by all rooms today and have to move:
+- Matchmaking ([ADR 25](0025-matchmaking-and-parties.md)): one server puts the parties together and says where the match is.
 - The list of public rooms: every server writes its own into one table every few seconds.
 - One seat for each account: a row with an expiry time instead of the map in memory.
 - World chat, invitations, silencing: one server stays the chat server, the race servers only race.

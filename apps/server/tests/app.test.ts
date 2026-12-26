@@ -190,3 +190,53 @@ test('a banned address gets no room', async () => {
   expect(await (await fetch(`http://localhost:${one.server!.port}/rooms`)).json()).toEqual([]);
   await one.stop(true);
 });
+
+test('a party goes into a match together, one that suits it, and comes back together', async () => {
+  const exp: Record<string, number> = { high: 1500, low: 100, near: 1400 }, one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, ...NEW, exp: exp[id] ?? 0 }) }).listen(0), at = `localhost:${one.server!.port}`;
+  const join = async (token: string, more = '') => { const p = connect(`name=${token}&linked=1${more}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
+  const names = (m: any) => m.players?.map((q: any) => q.name).join(), match = (list: string) => (m: any) => m.match && names(m) === list;
+  const lead = await join('lead', '&loc=rusutsu'), { code } = lead.first, mate = await join('mate', `&room=${code}`);
+  mate.say({ t: 'find' }); lead.say({ t: 'find' }); // only the host looks
+  const m = await mate.hear(match('lead,mate'));
+  expect(m).toMatchObject({ host: 0, title: 'Quick match', loc: 'rusutsu', ranked: false });
+  expect(m.in).toBeGreaterThan(15_000);
+  expect((await join('late', `&room=${code}`)).first).toEqual({ t: 'no', code: SHUT }); // the party is out
+  expect((await join('thief', `&room=${m.code}`)).first).toEqual({ t: 'no', code: SHUT }); // no code opens a match
+  expect([one.roomOf('mate'), await (await fetch(`http://${at}/rooms`)).json()]).toEqual([code, []]);
+  const solo = await join('solo', '&loc=teine&find=1');
+  expect(solo.first).toMatchObject({ players: [{ name: 'solo' }], listed: false });
+  expect(await solo.hear(match('lead,mate,solo'))).toMatchObject({ code: m.code, loc: 'rusutsu' });
+  // Four do not fit any more, so they get a match of their own.
+  const four = await join('f1'); for (const f of ['f2', 'f3', 'f4']) await join(f, `&room=${four.first.code}`);
+  four.say({ t: 'find' });
+  expect((await four.hear(match('f1,f2,f3,f4'))).code).not.toBe(m.code);
+  mate.say({ t: 'home' }); // the whole party, and only the party
+  expect(await lead.hear((x) => !x.match && x.code === code && names(x) === 'lead,mate')).toMatchObject({ host: expect.any(Number) });
+  expect(await solo.hear(match('solo'))).not.toHaveProperty('in');
+  // Ranked: the closest level, never a casual match.
+  const high = await join('high', '&find=1&ranked=1'), low = await join('low', '&find=1');
+  await high.hear(match('high')); await low.hear((x) => x.match);
+  const near = await join('near', '&find=1&ranked=1');
+  expect(await near.hear(match('high,near'))).toMatchObject({ ranked: true });
+  await one.stop(true);
+});
+
+test('after the race of a match every party is back in its own room, with the rank it won', async () => {
+  const real = Date.now, one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, ...NEW }), rank: async ({ exp }) => ({ btc: 60, gain: exp, exp: 20, wins: 1, losses: 0 }) }).listen(0), at = `localhost:${one.server!.port}`;
+  let skip = 0; Date.now = () => real() + skip;
+  try {
+    const join = async (token: string) => { const p = connect(`name=${token}&linked=1&find=1&ranked=1`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
+    const a = await join('aki'), b = await join('beni'), pose = (z: number, hearts = 3) => ({ t: 'at', at: [0, 0, 0, z, 0, 0, hearts, 0] });
+    await a.hear((m) => m.players?.length === 2);
+    skip += 20_000;
+    await a.hear((m) => m.t === 'start');
+    a.say({ t: 'ready' }); b.say({ t: 'ready' });
+    await a.hear((m) => m.t === 'go');
+    skip += 90_000;
+    a.say(pose(-99_999)); await b.hear((m) => m.t === 'finish'); b.say(pose(-10, 0));
+    await a.hear((m) => m.t === 'over');
+    expect(await a.hear((m) => m.t === 'room' && !m.match)).toMatchObject({ code: a.first.code, players: [{ name: 'aki' }] });
+    expect(await b.hear((m) => m.t === 'room' && !m.match)).toMatchObject({ code: b.first.code, players: [{ name: 'beni' }] });
+    expect(await a.hear((m) => m.t === 'room' && m.players[0].tally?.exp === 20)).toMatchObject({ code: a.first.code });
+  } finally { Date.now = real; await one.stop(true); }
+});

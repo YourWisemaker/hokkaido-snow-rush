@@ -8,8 +8,7 @@ import { addFriend, dropFriend, friends, me, online, Refused, regionName } from 
 import { askNotify, mayAsk } from '../net/notify';
 import { room, waiting } from '../net/room';
 import { Crystal } from './icons';
-import { ui } from './meta';
-import { Modes } from './Modes';
+import { Modes, type Mode } from './Modes';
 import { LinkFirst } from './LinkFirst';
 import { OnlineBoard } from './Online';
 import { Tabs } from './parts';
@@ -25,18 +24,20 @@ const TALK: Record<Page, Topic> = { race: 'multiRace', chat: 'multiChat', friend
 export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'settings'): void }) {
   const settings = () => onGo('settings');
   const [page, setPage] = useState<Page>('race'), token = useStore(online, (o) => o.token), unread = useStore(chat, (c) => c.unread.length), [mate, setMate] = useState<Mate | null>(null);
-  const inside = useStore(room, (r) => r.stage !== 'out');
+  const inside = useStore(room, (r) => r.stage !== 'out'), trouble = useStore(room, (r) => r.trouble), kind = useStore(room, (r) => (r.stage !== 'in' ? null : r.ranked ? 'ranked' : 'casual')), [mode, setMode] = useState<Mode | null>(null);
+  useEffect(() => { if (kind) setMode(kind); }, [kind]); // out of a room, back to rooms like it
   useEffect(() => { if (token) void me(); }, [token]);
   useEffect(() => { if (inside) setPage('race'); }, [inside]);
-  const choosing = useStore(ui, (u) => !u.mode) && !waiting(); // an invitation goes first
+  const choosing = !mode && !trouble && !waiting(); // an invitation goes first, and so does what went wrong with it
   const cue = useMemo<Cue>(() => ({ topic: choosing ? 'multiMode' : TALK[page] }), [page, choosing]);
-  if (inside) return <Rooms picked={picked} onSettings={settings} />; // in a room there is only the room
-  if (choosing) return <><Yuki cue={cue} place="friends" /><Modes /></>;
+  const rooms = <Rooms picked={picked} mode={mode ?? 'casual'} onMode={setMode} onSettings={settings} />;
+  if (inside) return rooms; // in a room there is only the room
+  if (choosing) return <><Yuki cue={cue} place="friends" /><Modes onPick={setMode} /></>;
   return (
     <>
       <Yuki cue={cue} place="friends" />
       <Tabs label="Multiplayer" value={page} onChange={setPage} items={[{ id: 'race', en: 'Race', jp: 'レース' }, { id: 'chat', en: 'Chat', jp: 'チャット' }, { id: 'friends', en: 'Friends', jp: 'フレンド', news: unread > 0 && page !== 'friends' }, { id: 'ranking', en: 'Ranking', jp: 'ランキング' }]} />
-      {page === 'race' ? <Rooms picked={picked} onSettings={settings} /> : page === 'chat' ? <Chat mate={mate} onSettings={settings} /> : page === 'friends' ? <Friends onSettings={settings} onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
+      {page === 'race' ? rooms : page === 'chat' ? <Chat mate={mate} onSettings={settings} /> : page === 'friends' ? <Friends onSettings={settings} onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
     </>
   );
 }

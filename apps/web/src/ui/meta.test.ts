@@ -22,8 +22,8 @@ it('flags only what is new, and survives a bad save', () => {
   const p = parseProfile(null);
   expect(news.shop(p)).toEqual([]);
   expect(news.shop({ ...p, coins: 1300 })).toEqual(['hat-indigo', 'hat-matcha', 'hat-yuzu', 'hat-sumi', 'hat-gyunyu', 'hat-melon']);
-  expect(parseUi('{"seen":[1,"a"],"calm":"x","mode":"hard"}')).toEqual({ seen: ['a'], calm: false, mode: null });
-  for (const raw of ['nope', 'null', null]) expect(parseUi(raw)).toEqual({ seen: [], calm: false, mode: null });
+  expect(parseUi('{"seen":[1,"a"],"calm":"x"}')).toEqual({ seen: ['a'], calm: false });
+  for (const raw of ['nope', 'null', null]) expect(parseUi(raw)).toEqual({ seen: [], calm: false });
 });
 it('Yuki has something to say about every pair of skis, or the shop breaks', () => {
   for (const g of GEAR.filter((x) => x.slot === 'skis')) expect(LINES).toHaveProperty(g.id);

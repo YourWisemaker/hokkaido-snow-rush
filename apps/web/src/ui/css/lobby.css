@@ -47,8 +47,11 @@
 .go .tabs{margin:0 4px;color:var(--ink)}
 .go .tabs label:has(:checked)::before{background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% 3px no-repeat var(--deep)}
 .go .tabs b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.hill{margin:0;font-size:20px;font-weight:900;text-align:right;text-shadow:0 1px 8px rgb(var(--navy))}.hill span{margin-left:10px;font-size:12px}
+.hill{margin:0;font-size:20px;font-weight:900;text-align:right;text-shadow:0 1px 8px rgb(var(--navy))}.hill span{margin-left:10px;font-size:12px;white-space:nowrap}
+.pair{display:grid;gap:10px}
 .wait{display:flex;flex-direction:column;justify-content:center;min-height:64px;margin:0;padding:0 32px;background:rgba(var(--navy),.78);clip-path:var(--slant)}
+.wait{position:relative}.wait strong{position:absolute;right:30px;top:50%;font-size:34px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;transform:translateY(-50%)}
+.go>.quiet{justify-self:end;color:#fff;border-color:var(--ice)}.go>.quiet span{margin-left:8px;font-size:11px}
 .wait b{font-size:19px}.wait span{font-size:12px;color:var(--ice)}
 
 .veil{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:14px;background:rgba(var(--navy),.6);animation:fade .2s both}
@@ -67,7 +70,12 @@ button.tag-name:is(:hover,:focus-visible){background:var(--ice-deep)}
 .invited p{margin:0 8px 0 0;font-size:15px;overflow-wrap:anywhere}.invited span{display:block;font-size:11px;color:var(--ice)}
 .invited .yes{color:var(--gold)}
 
+/* Phones: both buttons in one row, or they would cover the skiers */
+@media (max-height:500px),(max-aspect-ratio:4/5){
+  .pair:not(.one){grid-template-columns:1fr 1fr;gap:4px}.pair:not(.one) .cta{padding:0 12px 0 22px}.pair:not(.one) .cta-text b{font-size:18px}.pair:not(.one) .cta>.icon{display:none}
+}
 @media (max-height:500px){
+  .hill{font-size:16px}
   .sheet:has(.lobby) .sheet-body{padding-bottom:calc(12px + var(--safe-b))}
   .lobby{grid-template-columns:minmax(0,280px) minmax(0,300px)}
   .room-name{top:calc(52px + var(--safe-t));left:calc(24px + var(--safe-l));padding:0;font-size:15px;line-height:28px;transform:none}

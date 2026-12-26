@@ -436,7 +436,7 @@ export const LINES = {
     l('happy', 'Short run, but the coins you picked up are all yours.', '短くても、拾ったコインはちゃんとあなたのものです。'),
   ],
   multiRace: [
-    l('excited', 'Race day! Join a public room, or create your own.', 'レースですね！公開ルームに入るか、自分で作りましょう。'),
+    l('excited', 'Race day! Find a match, and I look for skiers for you.', 'レースですね！「対戦相手を探す」で、相手を見つけてきますよ。'),
     l('happy', 'Up to six people fit on my hill at once.', 'この斜面、六人までいっしょに滑れますよ。'),
     l('hello', 'Only friends? Choose Private and send them the code.', '友達だけなら「非公開」にして、コードを送ってね。'),
     l('proud', 'Give your room a name, so others know what to expect.', 'ルームに名前をつけると、みんなに伝わりますよ。'),
@@ -502,10 +502,13 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: 
     l('excited', `Pick Finish line on the main screen, and up to ${MAX_RIVALS} computer skiers. There are no coins on the way. The prize at the end grows with every rival you beat, from ${yen(PRIZE[0])} to ${yen(PRIZE[MAX_RIVALS])}. Boost fills by itself there, but dangers come one after another. You have to reach the line to get it.`, `ホームで「ゴール」を選び、相手は最大${MAX_RIVALS}人。途中にコインはありません。抜いた人数が多いほど賞金が増え、${yen(PRIZE[0])}から${yen(PRIZE[MAX_RIVALS])}。ゴールしないともらえません。`),
   ] },
   { ask: 'How do I play with others?', askJp: 'みんなで遊ぶには？', answers: [
-    l('excited', 'Link your account first, then open Multiplayer on the main screen. Pick Casual for fun or Ranked for your badge. Join a room from the public list, or create your own for up to six. A private room is not in the list: friends join with its code, the link or an invitation. The host picks the mountain and starts, and the first over the finish line wins.', 'まずアカウントを連携して、ホームの「マルチプレイ」へ。気軽なカジュアルか、バッジを目指すランク戦を選びます。公開ルームに入るか、六人までのルームを作れます。非公開ルームは一覧に出ず、コードかリンク、招待で入ります。ホストがコースを選んでスタート、最初にゴールした人の勝ちです。'),
+    l('excited', 'Link your account first, then open Multiplayer on the main screen. Pick Casual for fun or Ranked for your badge. Find a match puts you together with others. Or join a room from the public list, or create your own for up to six. A private room is not in the list: friends join with its code, the link or an invitation. The host picks the mountain and starts, and the first over the finish line wins.', 'まずアカウントを連携して、ホームの「マルチプレイ」へ。気軽なカジュアルか、バッジを目指すランク戦を選びます。公開ルームに入るか、六人までのルームを作れます。非公開ルームは一覧に出ず、コードかリンク、招待で入ります。ホストがコースを選んでスタート、最初にゴールした人の勝ちです。'),
   ] },
   { ask: 'How do I add friends?', askJp: 'フレンドを追加するには？', answers: [
     l('happy', 'Link your account first, then open Multiplayer, Friends and type in their UID, a number of nine digits. Once they accept you can write to each other. In a room, tap Invite friends to call them. It reaches them anywhere in the game, but they have to be online.', 'まずアカウントを連携。「マルチプレイ」の「フレンド」で相手のUID（9桁の数字）を入れます。承認されるとチャットができます。ルームの「招待」で呼ぶと、ゲーム中ならどこにいても届きます。'),
+  ] },
+  { ask: 'How does matchmaking work?', askJp: 'マッチングのしくみは？', answers: [
+    l('excited', 'Your room is your party! The host taps Find a match, and all of you go into the same race. Alone works too. It starts 20 seconds after two of you are there, or sooner when all six are. In Ranked I look for your level. Afterwards you are back in your own room.', 'ルームのみんながパーティーです！ホストが「対戦相手を探す」を押すと、全員が同じレースへ。ひとりでも大丈夫。2人そろって20秒後、6人ならすぐに始まります。ランク戦では近いレベルを探します。終わったら自分のルームに戻りますよ。'),
   ] },
   { ask: 'Casual or ranked?', askJp: 'カジュアルとランク戦の違いは？', answers: [
     l('happy', 'Casual is for fun: nothing happens to your rank, win or lose. In Ranked every race brings or takes EXP and counts as a win or a loss. Both pay Bitcoin. Each has its own rooms, and you switch at the top of Multiplayer.', 'カジュアルは気軽に遊ぶ部屋。勝っても負けてもランクは変わりません。ランク戦ではEXPが増減し、勝敗も記録されます。ビットコインはどちらでももらえます。部屋は別々で、「マルチプレイ」の上で切り替えられますよ。'),

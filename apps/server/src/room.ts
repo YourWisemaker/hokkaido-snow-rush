@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { LOCATIONS } from '@snow/sim/locations';
 import { bitcoins, finishLine } from '@snow/sim/race';
 import { expFor } from '@snow/sim/rank';
@@ -9,6 +10,8 @@ const FASTEST = 0.05; // m per ms on average. The best skis with endless boost m
 export const MAX_PLAYERS = 6;
 const COUNTDOWN = 3000; // ms from "go" to the moment everybody may ski
 const PATIENCE = 20_000; // ms the others wait for somebody whose hill is still loading
+const WAIT = 20_000; // ms a match of two waits for more
+const FULL = 4000; // ms once nobody else fits
 const GRACE = 60_000; // ms the rest have once the first one is over the line
 const KEEP = 50; // lines somebody can still report
 const LIMIT = 10 * 60_000; // ms after which any race ends
@@ -19,6 +22,9 @@ export type Score = { account: string; btc: number; exp: number; win: boolean };
 export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; ranked: boolean; scores: Score[] };
 
 interface Player extends Guest { account?: string; send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
+
+/** What a hill is built from. */
+export const newSeed = (): number => randomInt(1, 2 ** 31);
 
 /** Two to six friends on one hill. Everybody skis on their own machine, the room passes positions on and keeps the time. */
 export class Room {
@@ -32,34 +38,55 @@ export class Room {
   private phase: 'lobby' | 'loading' | 'racing' = 'lobby';
   private since = 0; // when the phase began, for a race the start signal
   private firstIn = 0; // when the winner crossed the line
+  private startAt = 0; // when a match starts, 0: not enough players
   private seed = 0;
   private finish = 0;
   private linked: string[] = []; // accounts at the start. Leaving does not save anybody from a defeat
   private home: string[] = []; // those of them over the line, in order
 
-  /** listed: strangers find it in the list. Otherwise only the code opens it. ranked: a race brings and takes EXP, for as long as the room is there. */
-  constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '', readonly ranked = false) { this.emptySince = now(); }
+  /** listed: strangers find it in the list. Otherwise only the code opens it. ranked: a race brings and takes EXP, for as long as the room is there. match: put together by the server. Nobody is the host, and it starts by itself. */
+  constructor(readonly code: string, private loc: LocationId, private done: (race: Race, room: Room) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '', readonly ranked = false, readonly match = false) { this.emptySince = now(); }
 
-  get open(): boolean { return this.phase === 'lobby' && this.players.length < MAX_PLAYERS; }
+  get waiting(): boolean { return this.phase === 'lobby'; }
+  get place(): LocationId { return this.loc; }
+  get open(): boolean { return this.waiting && this.players.length < MAX_PLAYERS; }
 
   /** What the list says about it. Null: private, racing, full or empty. */
   get offer(): OpenRoom | null { return this.listed && this.open && this.players[0] ? { code: this.code, title: this.title, host: this.players[0].name, loc: this.loc, players: this.players.length, ranked: this.ranked } : null; }
 
+  /** The average rank in here, in EXP. */
+  get level(): number { return this.players.reduce((sum, p) => sum + (p.tally?.exp ?? 0), 0) / (this.players.length || 1); }
+  /** Whoever has been here longest picks the mountain, starts, sends away and looks for a match, but not while a race is on. */
+  leads(id: number): boolean { return this.phase === 'lobby' && !this.match && this.players[0]?.id === id; }
+
   join(name: string, gear: string, send: Player['send'], account?: string, country?: string, tally?: Tally): number {
-    const id = this.nextId++;
     this.title ||= roomTitle(name);
-    this.players.push({ id, name, gear, country, tally, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
+    return this.admit({ id: 0, name, gear, country, tally, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
+  }
+  /** Somebody new, or somebody who has just left another room. */
+  admit(p: Player): number {
+    const id = this.nextId++;
+    this.players.push({ ...p, id });
+    this.plan();
     this.roll();
     return id;
   }
+  /** A match starts a while after the second player came, or at once when it is full. */
+  private plan(): void {
+    if (!this.match || this.phase !== 'lobby') return;
+    const n = this.players.length, soon = this.now() + (n < MAX_PLAYERS ? WAIT : FULL);
+    this.startAt = n < 2 ? 0 : Math.min(this.startAt || soon, soon);
+  }
 
-  leave(id: number): void {
+  leave(id: number): Player | undefined {
     const i = this.players.findIndex((p) => p.id === id);
-    if (i < 0) return;
-    this.players.splice(i, 1);
-    if (!this.players.length) { if (this.phase === 'racing') this.end(); this.phase = 'lobby'; this.emptySince = this.now(); return; }
+    if (i < 0) return undefined;
+    const [gone] = this.players.splice(i, 1);
+    if (!this.players.length) { if (this.phase === 'racing') this.end(); this.phase = 'lobby'; this.emptySince = this.now(); return gone; }
+    this.plan();
     this.roll();
     this.settle();
+    return gone;
   }
 
   say(id: number, text: string): void {
@@ -76,23 +103,24 @@ export class Room {
   /** True when the host may send this player away, who then cannot come back. */
   kick(host: number, id: number): boolean {
     const p = this.players.find((q) => q.id === id);
-    if (!p || host === id || this.phase !== 'lobby' || this.players[0]!.id !== host) return false;
+    if (!p || host === id || !this.leads(host)) return false;
     if (p.account) this.barred.add(p.account);
     this.leave(id);
     return true;
   }
 
-  /** Only the host, who has been here longest, picks the mountain and starts a race, and not while one is on. */
   goto(id: number, loc: LocationId): void {
-    if (this.phase !== 'lobby' || this.players[0]!.id !== id) return;
+    if (!this.leads(id)) return;
     this.loc = loc;
     this.roll();
   }
   start(id: number, seed: number): void {
-    if (this.phase !== 'lobby' || this.players.length < 2 || this.players[0]!.id !== id) return;
+    if (this.leads(id) && this.players.length > 1) this.begin(seed);
+  }
+  private begin(seed: number): void {
     this.seed = seed;
     this.finish = finishLine(new Terrain(LOCATIONS[this.loc], seed));
-    this.phase = 'loading'; this.since = this.now(); this.firstIn = 0;
+    this.phase = 'loading'; this.since = this.now(); this.firstIn = this.startAt = 0;
     this.linked = this.players.flatMap((p) => p.account || []); this.home = [];
     for (const p of this.players) { p.pose = null; p.time = p.place = 0; p.ready = p.out = false; }
     this.tell({ t: 'start', seed, finish: this.finish });
@@ -122,8 +150,8 @@ export class Room {
 
   /** Passes the latest positions on, and waits for nobody forever. */
   tick(): void {
-    if (this.phase === 'lobby') return;
     const now = this.now();
+    if (this.phase === 'lobby') { if (this.startAt && now >= this.startAt) this.begin(newSeed()); return; }
     if (this.phase === 'loading') { if (now - this.since > PATIENCE) this.go(); return; }
     const at: Record<number, Pose> = {};
     for (const p of this.players) if (p.pose) at[p.id] = p.pose;
@@ -145,7 +173,7 @@ export class Room {
     const far = (p: Player) => (p.pose ? -p.pose[3] : 0);
     const results = [...this.players].sort((a, b) => (a.place || 9) - (b.place || 9) || far(b) - far(a)).map(({ id, name, time }) => ({ id, name, time }));
     this.tell({ t: 'over', results });
-    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, ranked: this.ranked, scores: this.scores() });
+    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, ranked: this.ranked, scores: this.scores() }, this);
   }
   private scores(): Score[] {
     const { linked, home } = this, others = linked.length - 1;
@@ -163,7 +191,7 @@ export class Room {
 
   private roll(): void {
     const players = this.players.map(({ id, name, gear, country, tally }) => ({ id, name, gear, country, tally }));
-    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title, ranked: this.ranked });
+    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: this.match ? 0 : players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title, ranked: this.ranked, ...(this.match && { match: true, ...(this.startAt && { in: Math.max(0, this.startAt - this.now()) }) }) });
   }
 
   private tell(m: ToPlayer): void { for (const p of this.players) p.send(m); }
