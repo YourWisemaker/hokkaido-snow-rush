@@ -7,9 +7,9 @@ export const KASA = 75, TIE = 76, BAND = 77;
 /** Middle of the brim, its radius, the height of the peak over it, and how far it dips in front. */
 export const BRIM = { y: 1.705, z: 0.0, r: 0.232, high: 0.155, dip: 0.16 };
 
-type Mesh = { place: number[]; index: number[] };
+export type Mesh = { place: number[]; index: number[] };
 /** Rows of `n` points joined into a skin. */
-function skin(m: Mesh, rows: number[][][]): void {
+export function skin(m: Mesh, rows: number[][][]): void {
   for (const [r, row] of rows.entries()) for (const [k, p] of row.entries()) {
     const o = m.place.length / 3, w = row.length;
     m.place.push(...p);

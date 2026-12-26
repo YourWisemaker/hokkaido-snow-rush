@@ -1,12 +1,13 @@
 import { Color, Vector3 } from 'three';
 import {
-  abs, cos, float, floor, fract, int, length, max, min, mix, mx_noise_float, sin, smoothstep, step, uniformArray, vec2, vec3, If,
+  abs, cos, exp, float, floor, fract, int, length, max, min, mix, mx_noise_float, sin, smoothstep, step, uniformArray, vec2, vec3, If,
 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { KNIT_NAMES, KNITS, ROWS, STITCHES } from '../../config/knits';
 import { CORD, KNOT, SHAVED } from './chonmage';
 import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
+import { GLASS, SHELL, TUBE } from './visor';
 
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;
@@ -37,6 +38,7 @@ export interface GearCanvas {
   part: I; p: V3; q: V3; px: F; wear: F; head: V3; // place on the figure, the same mirrored, size of a pixel, noise, middle of the head
   top: V3; accent: V3; knit: V3; tint: V3;
   c: V3 & Var<V3>; rough: F & Var<F>; metal: F & Var<F>; sheen: V3 & Var<V3>; coat: F & Var<F>; h: F & Var<F>; glow: V3 & Var<V3>;
+  clock: F; // seconds, starts over every 60
 }
 
 /** Part number of the first of the beanies knitted from a chart (config/knits.ts). */
@@ -46,7 +48,7 @@ const rounds = uniformArray(KNIT_NAMES.map((k) => (KNITS[k].around * STITCHES) /
 const wools = uniformArray(KNIT_NAMES.map((k) => { const w = new Color(KNITS[k].wool); return new Vector3(w.r, w.g, w.b).multiplyScalar(0.85); }), 'vec3');
 
 /** Colours of the parts in gear.bin. The ids are the ones tools/blender/gear.py writes. */
-export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint, c, rough, metal, sheen, coat, h, glow }: GearCanvas): void {
+export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint, c, rough, metal, sheen, coat, h, glow, clock }: GearCanvas): void {
   const over = (d: F) => smoothstep(px.negate(), px, d), line = (d: F, w: number) => over(float(w).sub(abs(d)) as unknown as F), fine = (size: number) => smoothstep(size * 0.55, size * 0.2, px);
   const put = (colour: Node<'vec3'>, k: Node<'float'>) => c.assign(mix(c, colour, k));
   const ink = vec3(0.022, 0.024, 0.03), paper = vec3(0.82), side = p.x.sign(), w = q.x.sub(0.13).mul(side).toVar() as unknown as F, z = p.z;
@@ -203,6 +205,39 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   }).ElseIf(part.equal(49), () => { // mirror coating: deep above, pale ice below
     const y = p.y.sub(head.y), high = smoothstep(-0.035, 0.045, y.add(mx_noise_float(p.mul(14)).mul(0.012)));
     c.assign(mix(tint.mul(0.75).add(vec3(0.2)), tint.mul(tint).mul(0.4), high)); rough.assign(0.05); metal.assign(1); coat.assign(1);
+  }).ElseIf(part.equal(61), () => { // black lily: glass as dark as its petals, a breath of violet where it turns away
+    const f = q.sub(head);
+    c.assign(mix(vec3(0.004, 0.004, 0.006), vec3(0.05, 0.03, 0.08), smoothstep(0.03, 0.09, f.x))); rough.assign(0.04); coat.assign(1);
+  }).ElseIf(part.equal(62), () => { // its frame: matte black, a polished step along the top
+    const f = q.sub(head);
+    c.assign(vec3(0.012, 0.012, 0.014).mul(mx_noise_float(p.mul(260)).mul(0.12).add(1))); rough.assign(mix(float(0.6), float(0.16), step(0.041, f.y))); coat.assign(step(0.041, f.y));
+  }).ElseIf(part.equal(63), () => { // dusk: the sun going down behind a ridge, across the whole lens
+    const x = p.x.sub(head.x), y = p.y.sub(head.y), ridge = float(-0.012).add(abs(fract(x.mul(15).add(0.35)).sub(0.5)).mul(0.028)).add(abs(fract(x.mul(41).add(0.1)).sub(0.5)).mul(0.008)).sub(abs(x).mul(0.06));
+    c.assign(mix(mix(tint.mul(vec3(1.1, 0.75, 0.5)), tint.mul(vec3(0.85, 0.3, 0.55)), smoothstep(-0.004, 0.018, y)), vec3(0.09, 0.035, 0.26), smoothstep(0.012, 0.044, y)));
+    const sun = over(float(0.0135).sub(length(vec2(x.sub(0.034), y.sub(0.004)))) as unknown as F);
+    put(vec3(1, 0.82, 0.42), sun); put(vec3(0.045, 0.02, 0.09), over(ridge.sub(y) as unknown as F));
+    glow.assign(c.mul(0.16).add(vec3(0.5, 0.3, 0.08).mul(sun).mul(over(y.sub(ridge) as unknown as F)))); rough.assign(0.08); coat.assign(1);
+  }).ElseIf(part.equal(64), () => { // diamond dust: pale glass cut in facets, ice crystals that catch the light one after the other
+    const f = p.sub(head), cell = f.xy.mul(150).toVar(), id = floor(cell), seed = fract(sin(id.dot(vec2(127.1, 311.7))).mul(43758.5)).toVar(), facet = fract(sin(floor(vec2(f.x.mul(70).add(f.y.mul(38)), f.x.mul(-34).add(f.y.mul(74)))).dot(vec2(27.1, 61.7))).mul(4375.5));
+    c.assign(mix(tint.mul(0.55), tint.mul(0.95).add(0.05), facet)); rough.assign(facet.mul(0.1).add(0.05)); metal.assign(0.75); coat.assign(1);
+    const off = abs(fract(cell).sub(0.5)), star = max(float(0.05).sub(min(off.x, off.y)).min(float(0.42).sub(off.x.add(off.y))), float(0.12).sub(length(off))), lit = smoothstep(0, 0.04, star).mul(step(0.72, seed)).mul(fine(0.006));
+    glow.assign(vec3(0.75, 0.9, 1).mul(lit).mul(smoothstep(0.55, 1, sin(clock.mul(Math.PI * 0.4).add(seed.mul(60)))).mul(0.9).add(0.12)));
+  }).ElseIf(part.equal(65), () => { // its frame: frosted white
+    c.assign(vec3(0.7, 0.78, 0.84).mul(mx_noise_float(p.mul(420)).mul(0.1).add(0.95))); rough.assign(0.5); sheen.assign(vec3(0.1, 0.14, 0.18));
+  }).ElseIf(part.equal(SHELL), () => { // Neo Susukino: gunmetal polymer with panel lines
+    const f = q.sub(head), seam = over(float(0.0005).sub(abs(f.x.sub(0.062))) as unknown as F);
+    c.assign(vec3(0.018, 0.019, 0.026)); rough.assign(0.34); coat.assign(0.5); put(vec3(0.002), seam);
+    glow.assign(vec3(1, 0.05, 0.42).mul(over(float(0.0016).sub(abs(f.y.sub(0.018))) as unknown as F).mul(step(0.02, f.z)).mul(1.2)));
+  }).ElseIf(part.equal(GLASS), () => { // black glass with a live display: a beam that sweeps, level bars, a ring round the right eye
+    const x = p.x.sub(head.x), y = p.y.sub(head.y), pink = vec3(1, 0.05, 0.42), beat = floor(clock.mul(5));
+    const beam = exp(abs(x.sub(sin(clock.mul(Math.PI * 0.5)).mul(0.07))).mul(-150)), rows = sin(y.mul(2400)).mul(0.3).mul(fine(0.0026)).add(0.8);
+    const bar = floor(x.mul(260)), loud = fract(sin(bar.mul(12.99).add(beat.mul(4.1))).mul(4375.5)), level = step(abs(fract(x.mul(260)).sub(0.5)), 0.32).mul(step(y, loud.mul(0.02).add(-0.014))).mul(step(-0.017, y)).mul(step(x, -0.018)).mul(step(-0.058, x)).mul(step(0.3, fract(y.mul(420))));
+    const eye = vec2(x.sub(0.036), y.sub(0.006)), r = length(eye), turn = eye.y.atan(eye.x).add(clock.mul(Math.PI * 0.4)), ring = over(float(0.0009).sub(abs(r.sub(0.0145))) as unknown as F).mul(step(0, sin(turn.mul(3)))).add(over(float(0.0007).sub(abs(r.sub(0.0095))) as unknown as F)).add(over(float(0.0014).sub(r) as unknown as F));
+    c.assign(mix(vec3(0.006, 0.006, 0.014), vec3(0.03, 0.01, 0.05), smoothstep(-0.02, 0.035, y))); rough.assign(0.05); coat.assign(1);
+    glow.assign(tint.mul(beam.mul(0.55).add(ring.min(1).mul(1.1)).add(0.035)).add(pink.mul(level).mul(1.1)).mul(rows));
+  }).ElseIf(part.equal(TUBE), () => { // cyan along the brow, pink below, with a pulse that runs outwards
+    const f = q.sub(head), run = smoothstep(0.75, 1, sin(abs(f.x).mul(60).sub(clock.mul(Math.PI)))).mul(0.8).add(1.1);
+    c.assign(vec3(0.02)); glow.assign(mix(vec3(1, 0.05, 0.42), tint, step(0.012, f.y)).mul(run).mul(1.3)); rough.assign(0.3);
   }).ElseIf(part.equal(54), () => { // night vision housing: matte black, rubber focus rings, a white mark on each
     const f = q.sub(head), rubber = step(f.z, -0.128);
     c.assign(mix(vec3(0.02, 0.02, 0.022), vec3(0.012), rubber).mul(mx_noise_float(p.mul(170)).mul(0.14).add(1))); rough.assign(0.62);

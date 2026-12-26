@@ -107,3 +107,14 @@ test('rivals draw their names from all 44, each once in a race', () => {
   }
   expect(seen.size).toBe(44);
 });
+
+test('beating five rivals to the line counts, beating four does not', () => {
+  for (const [ahead, sweeps] of [[0, 1], [1, 0]]) {
+    const sim = make('hirafu', 3, 5), input = idle();
+    sim.npcs.forEach((p, i) => { if (p.rival && i < ahead) p.rival.time = 0.001; });
+    sim.skier.z = -sim.finish + 1;
+    for (let i = 0; i < 2 / DT && !sim.place; i++) sim.step(input);
+    expect(sim.place).toBe(ahead + 1);
+    expect(sim.stats.sweeps).toBe(sweeps);
+  }
+});

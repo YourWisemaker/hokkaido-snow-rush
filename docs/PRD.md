@@ -74,6 +74,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R55 | Huri, the red giant bird, dives three times in races only. Escaping her pays ¥8,000 and an SSR jacket | sim, skier, ui | `tests/wild.test.ts` |
 | R56 | Ordinary skiers stay on the hill when there are rivals: men, women, boys and girls | sim, skier | `tests/race.test.ts` |
 | R57 | The resolution never changes during a run. On Auto it may drop one step before the next one, after a run that was slow for a third of the time | engine | manual |
+| R58 | Three Rare goggles for sale: Black Lily, Sunset Ridge, Diamond Dust. Beating five rivals wins the Neo Susukino glasses (SSR), doing it three times the Night Circuit jacket (SSR), which glows in the dark | skier, config, sim | `tests/gear.test.ts`, `tests/race.test.ts`, screenshots |
+| R59 | Every item in the shop shows its Japanese name on its card | ui | shop at three screen sizes |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

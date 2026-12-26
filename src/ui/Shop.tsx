@@ -47,7 +47,7 @@ export function Shop({ covered, onBought, onGo, onTry }: Props) {
                 <input type="radio" name="item" checked={id === g.id} onChange={() => choose(g)} aria-label={`${g.nameEn}, ${TIERS[g.rarity ?? 'common']}, ${on ? 'equipped' : owned ? 'owned' : g.challenge ? 'locked' : gacha ? 'gacha only' : `${fmt(g.price)} yen`}`} />
                 <span className="card-art"><GearArt g={g} /></span>
                 <Tier r={g.rarity} />
-                <b>{g.nameEn}</b>
+                <b>{g.nameEn}<span lang="ja">{g.nameJp}</span></b>
                 <span className="card-foot">{on ? <em className="on"><Icon name="check" />Equipped</em> : owned ? <em>Owned</em> : g.challenge ? <><Icon name="lock" />Reward</> : gacha ? <><Icon name="gacha" />Gacha only</> : <><Icon name="coin" />{fmt(g.price)}</>}</span>
               </label>
             );
@@ -90,9 +90,9 @@ function Detail({ g, onBought, onGo }: Omit<Props, 'onTry' | 'covered'> & { g: G
           })}
         </dl>
       ) : <p className="note">Changes your look only.{hidesHat(g) && ' Takes the place of your hat.'}</p>}
-      <p className="deal" aria-live="polite">
-        {lock ? <><Icon name="lock" />Finish the challenge: {lock.nameEn}</> : owned ? null : gacha ? <><Icon name="gacha" />Gacha only, not for sale</> : <><Icon name="coin" /><b>{fmt(g.price)}</b>{short > 0 && <span>¥{fmt(short)} short</span>}</>}
-      </p>
+      <div className="deal" aria-live="polite">
+        {lock ? <><Icon name="lock" /><div>Finish the challenge: {lock.nameEn}<span lang="ja">{lock.nameJp}</span></div></> : owned ? null : gacha ? <><Icon name="gacha" />Gacha only, not for sale</> : <><Icon name="coin" /><b>{fmt(g.price)}</b>{short > 0 && <span>¥{fmt(short)} short</span>}</>}
+      </div>
       <Cta en={en} jp={jp} className={off ? 'off' : owned || gacha ? 'alt' : ''} aria-disabled={off} onClick={act} />
     </section>
   );

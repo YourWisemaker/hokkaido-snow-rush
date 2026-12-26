@@ -76,58 +76,24 @@ In a race they come every 450 to 600 m.
 Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause, open the photo mode and catch his sleigh in the picture: the first photo pays ¥5,000 and the Red Nose reindeer skis (SSR).
 
 ## Outfits
-Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head (SSR).
+Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back.
 
-Three more are earned on the piste:
+<p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit and Susukino Neon glowing at night, Red Giant Bird, Snow Samurai, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Santa" width="100%"></p>
+<p align="center"><img src="docs/images/gear.jpg" alt="Eight pairs of hats and goggles, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>
 
-- **Chonmage** 丁髷 (hat): land 5 flips in one run. ¥3,000. A double flip counts as two.
-- **Topknot Ronin** 丁髷浪人 (SSR outfit): land 5 flips in one run, in 5 different runs. ¥10,000.
-- **Gakuran** 学ラン (SSR outfit): shake off 5 bears, over as many runs as you like. ¥5,000.
+The best gear is won. The enemies above give some of it, and these missions give the rest:
 
-<p align="center">
-  <img src="docs/images/ronin.jpg" alt="The Topknot Ronin outfit: shaved crown, topknot, black haori and striped hakama on skis" width="320">
-  <img src="docs/images/gakuran.jpg" alt="The Gakuran: a black school uniform with a stand collar and gold buttons" width="320">
-</p>
-
-Four outfits are robes of the Ainu, the indigenous people of Hokkaido, each worn by men and tied with an embroidered headband (matanpushi). The patterns are our own drawings in the traditional manner.
-
-- **Attus** アットゥㇱ (SSR, gacha): woven from the bark of the elm.
-- **Ruunpe** ルウンペ (SSR, gacha): bands pieced from many scraps of cloth.
-- **Kaparamip** カパラミㇷ゚ (SSR, gacha): broad white cloth on indigo.
-- **Chikarkarpe** チカㇻカㇻペ (SSR): reach the finish line on every track, and ski 1,000 m of an unlimited run on every track. ¥10,000.
-
-<p align="center"><img src="docs/images/ainu.jpg" alt="Four skiers in the Attus, Ruunpe, Kaparamip and Chikarkarpe robes" width="100%"></p>
-
-**Susukino Neon** すすきのネオン (SSR, gacha) has a neon sign on its back, with a mosaic king lifting a cup of hot cocoa. It lights up at night. The bear hat is the Higuma 羆, won from the bear.
-
-<p align="center"><img src="docs/images/neon.jpg" alt="The Susukino Neon jacket from behind and in front at night, with the bear hat" width="70%"></p>
-
-**Red Giant Bird** 赤い巨鳥フリ (SSR) has Huri on its back, wings spread over a winter mountain. She gives it to whoever escapes her on the way to the finish line.
-
-<p align="center"><img src="docs/images/huri.jpg" alt="The Red Giant Bird jacket from behind and in front, with the Ezo Deer Knit" width="70%"></p>
-
-Six jackets and three pairs of skis are common, so a first purchase is never far away: Ringo 林檎 (apple), Lavender, Sweet Corn とうきび, Drift Ice 流氷, Golden Larch 落葉松 and Kelp 昆布, and the North Wind 北風, Shirakaba 白樺 (birch) and Himawari 向日葵 (sunflower) skis, from ¥1,500 to ¥2,500.
-
-Common beanies, from ¥1,000: Matcha, Yuzu, Sumi, Milk and Melon poms, and the Haskap ハスカップ. The Ezo Deer 蝦夷鹿, Salmon Run 鮭 and Fish Owl シマフクロウ knits are rare, each with its animal worked round the crown.
-
-<p align="center"><img src="docs/images/rare-hats.jpg" alt="Ezo Deer, Salmon Run and Fish Owl knits" width="80%"></p>
-
-Two more are rare: the Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. The bamboo hat is the Roningasa 浪人笠, won from the Spirit Wolf.
-
-<p align="center"><img src="docs/images/hats.jpg" alt="Matcha, Yuzu and Sumi pom beanies, Snowflake Knit, Shima Enaga and the Roningasa" width="100%"></p>
-
-Four pairs of goggles are won that way too:
-
-<p align="center"><img src="docs/images/goggles.jpg" alt="Night Vision, Ballistic, Shounen and Boss goggles" width="100%"></p>
-
-| Goggles | Mission |
+| Reward | Mission |
 |---|---|
-| **Night Vision** (SSR) | Get through a pack of jumping snowmen without touching one |
-| **Ballistic** (SR) | Outrun two avalanches in one run |
-| **Shounen** (SR) | Reach a ×3 combo |
-| **Boss** (SR) | Shake off the blue oni |
+| **Night Circuit** 電脳夜行 (SSR jacket, glows in the dark) | Beat five rivals to the finish line, 3 times |
+| **Neo Susukino** ネオ・ススキノ (SSR glasses) | Beat five rivals to the finish line |
+| **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | On every track, reach the finish line and ski 1,000 m unlimited |
+| **Topknot Ronin** 丁髷浪人 (SSR outfit) | Land 5 flips in one run, in 5 different runs |
+| **Gakuran** 学ラン (SSR outfit) | Shake off 5 bears in total |
+| **Chonmage** 丁髷 (hat) | Land 5 flips in one run |
+| **Shounen** 少年ゴーグル (SR goggles) | Reach a ×3 combo |
 
-<p align="center"><img src="docs/images/costumes.jpg" alt="Santa, Snow Samurai, Reindeer Mascot, and Snow Haori with the pumpkin head" width="70%"></p>
+Attus, Ruunpe, Kaparamip and Chikarkarpe are robes of the Ainu, the indigenous people of Hokkaido. Their patterns are our own drawings in the traditional manner.
 
 ## Develop
 You need Node.js 24.

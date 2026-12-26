@@ -263,7 +263,7 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere): { mat: THREE.M
       }).ElseIf(part.equal(17), () => { // lift pass
         const y = p.y.sub(at('pass').y).add(0.05), mark = step(abs(y.sub(0.018)), 0.012).add(step(abs(y.add(0.022)), 0.004)).add(step(abs(y.add(0.032)), 0.002)).min(1).mul(step(abs(p.z.sub(at('pass').z)), 0.021));
         c.assign(mix(vec3(0.75), vec3(0.6, 0.06, 0.04), mark)); rough.assign(0.25); coat.assign(1);
-      }).ElseIf(part.greaterThanEqual(40), () => paintGear({ part, p, q, px, wear, head: at('head'), top, accent: topAccent, knit, tint, c, rough, metal, sheen, coat, h, glow } as unknown as GearCanvas))
+      }).ElseIf(part.greaterThanEqual(40), () => paintGear({ part, p, q, px, wear, head: at('head'), top, accent: topAccent, knit, tint, c, rough, metal, sheen, coat, h, glow, clock } as unknown as GearCanvas))
       .ElseIf(part.greaterThan(17), () => costume?.own(brush()))
       .Else(() => { c.assign(vec3(0.03)); rough.assign(0.7); }); // rubber
 

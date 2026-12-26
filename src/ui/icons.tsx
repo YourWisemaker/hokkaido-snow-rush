@@ -45,6 +45,7 @@ const PATTERNS: Partial<Record<OutfitPattern, [number, number, (accent: string) 
   arrow: [14, 20, (c) => <path fill={c} d="M0 5l3.5-5v10L0 15zM7 5L3.5 0v10L7 15zM7 15l3.5-5v10L7 25zM14 15l-3.5-5v10l3.5 5z" />],
   koi: [120, 120, (c) => <><path fill={c} d="M30 26q16-9 24 4t-8 20-22-6zM70 52q15-4 19 9t-9 19-19-10zM12 52q10-5 13 5t-8 12zM92 30q10 0 12 12t-11 8zM42 70q9 0 8 9t-13 4z" /><path fill="#22252c" d="M62 34q7-3 8 4t-8 5zM52 62q5-1 5 5t-7 2z" /></>],
   aurora: [120, 120, (c) => <g fill="none" strokeLinecap="round"><path stroke={c} strokeWidth="9" opacity=".85" d="M6 70q26-34 50-14t58-26" /><path stroke="#a77bff" strokeWidth="7" opacity=".8" d="M8 84q30-28 54-12t52-20" /><path stroke="#e9fff6" strokeWidth="2.5" d="M6 66q26-34 50-14t58-26" /></g>],
+  circuit: [120, 120, (c) => <><g fill="none" stroke={c} strokeWidth="2.4" strokeLinejoin="round"><path d="M14 40h12l8 8v22M106 40H94l-8 8v22M44 26v14l6 6M76 26v14l-6 6M24 64l8 10" /><circle cx="60" cy="66" r="16" strokeDasharray="22 6" /></g><path d="M60 55v22M50.5 60.5l19 11M69.5 60.5l-19 11" stroke="#ff2a7a" strokeWidth="3" strokeLinecap="round" /></>],
   kintsugi: [120, 120, (c) => <path fill="none" stroke={c} strokeWidth="2.8" strokeLinejoin="round" d="M24 30l16 12 6 18 14 6 10-14 22-6 12 14M46 60l-6 24M60 66l4 20M70 52l-6-16 8-14M40 42l-22 22" />],
   meteor: [120, 120, (c) => <><g stroke={c} strokeLinecap="round"><path strokeWidth="3" d="M52 60l24-26" /><path strokeWidth="2" d="M20 58l12-14M84 66l14-16M66 82l12-13" /></g><path fill="#fff" d="M52 54l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM36 28h2v2h-2zM46 40h2v2h-2zM78 56h2v2h-2zM90 34h2v2h-2zM42 76h2v2h-2zM30 62h2v2h-2z" /></>],
   diamond: [30, 30, (c) => <path fill="#fff" stroke={c} strokeWidth=".8" d="M8 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM23 15l1.5 4.5L29 21l-4.5 1.5L23 27l-1.5-4.5L17 21l4.5-1.5z" />],
@@ -144,6 +145,28 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M88 46l7-3-12 30-6-2zM100 47l2 0-9 23-3 2zM30 46l7 3-9 24-7-5zM42 51l3 1-9 22-3 0z" fill="#fff" opacity=".85" />
   </>),
   // Small round black glasses on gold wire
+  // All black, a little violet in the glass
+  lily: () => goggle('M0 42l18-4v42L0 76zM120 42l-18-4v42l18-4z', <>
+    <path d="M12 32h96l6 14-6 32-14 8H74l-8-9H54l-8 9H26l-14-8-6-32z" fill="#24242b" stroke={INK} strokeWidth="2.5" /><path d="M23 45h74l4 9-5 20-9 4H77l-9-9H52l-9 9H33l-9-4-5-20z" fill="#0b0b10" stroke={INK} strokeWidth="2.5" />
+    <path d="M36 47h12L36 74h-6zM54 47h5L50 66l-5 5z" fill="#a78fd6" opacity=".55" /><path d="M20 36h80" stroke="#5a5a68" strokeWidth="2.5" strokeLinecap="round" />
+  </>),
+  // The sun behind a ridge
+  dusk: ([low], id) => goggle('M0 44l18-6v42L0 74zM120 44l-18-6v42l18-6z', <>
+    <clipPath id={id}><path d="M18 30q42-14 84 0 12 24 2 50-16 14-32 6-7-12-12-12t-12 12q-16 8-32-6Q6 54 18 30z" /></clipPath>
+    <g clipPath={`url(#${id})`}><path d="M0 0h120v120H0z" fill={low} /><path d="M0 0h120v50H0z" fill="#d2386e" /><path d="M0 0h120v36H0z" fill="#4a2a80" /><circle cx="84" cy="54" r="13" fill="#ffd77a" /><path d="M0 74l20-16 14 10 18-22 16 18 14-8 38 20v44H0z" fill="#22102f" /><path d="M34 14h12L30 60H18z" fill="#fff" opacity=".35" /></g>
+    <path d="M18 30q42-14 84 0 12 24 2 50-16 14-32 6-7-12-12-12t-12 12q-16 8-32-6Q6 54 18 30z" fill="none" stroke={INK} strokeWidth="4" />
+  </>),
+  // Frosted rims, ice in the glass
+  frost: ([ice]) => goggle('M0 54l16-3v16L0 64zM120 54l-16-3v16l16-3z', <>
+    <path d="M46 48h28v14H46z" fill="#eef6fb" stroke={INK} strokeWidth="2.5" />
+    {[33, 87].map((x) => <g key={x}><circle cx={x} cy="59" r="26" fill="#eef6fb" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="59" r="19" fill={ice} stroke={INK} strokeWidth="2" /><path d={`M${x - 6} 47v10M${x - 11} 52h10M${x + 7} 60v12M${x + 1} 66h12M${x + 8} 48v6M${x + 5} 51h6`} stroke="#fff" strokeWidth="2.5" strokeLinecap="round" /></g>)}
+  </>),
+  // One dark band with light along both edges
+  cyber: ([neon]) => <g strokeLinejoin="round">
+    <path d="M2 44l16-10h84l16 10-2 24-14 6-10 12H74l-9-13H55l-9 13H28L18 74 4 68z" fill="#1b1c26" stroke={INK} strokeWidth="2.5" /><path d="M14 46h92l-3 20-14 12H78l-9-12H51l-9 12H31L17 66z" fill="#0a0814" />
+    <path d="M8 42l12-5h80l12 5" fill="none" stroke={neon} strokeWidth="4" strokeLinecap="round" /><path d="M20 72l10 10h14l9-13h14l9 13h14l10-10" fill="none" stroke="#ff2a7a" strokeWidth="3.5" strokeLinecap="round" />
+    <circle cx="82" cy="58" r="9" fill="none" stroke={neon} strokeWidth="2.5" strokeDasharray="12 5" /><circle cx="82" cy="58" r="2.5" fill={neon} /><path d="M26 66V56M32 66V50M38 66v-7M44 66V53" stroke="#ff2a7a" strokeWidth="3.5" />
+  </g>,
   coin: ([lens]) => <g strokeLinejoin="round" strokeLinecap="round">
     <path d="M50 56q10-9 20 0M10 54L2 46M110 54l8-8" fill="none" stroke={INK} strokeWidth="7" /><path d="M50 56q10-9 20 0M10 54L2 46M110 54l8-8" fill="none" stroke="#f3c14b" strokeWidth="3" />
     {[30, 90].map((x) => <g key={x}><circle cx={x} cy="62" r="24" fill="#f3c14b" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="62" r="19.5" fill={lens} stroke={INK} strokeWidth="2" /><path d={`M${x - 12} 62a12 12 0 0 1 10-12`} fill="none" stroke="#fff" strokeWidth="4" opacity=".75" /></g>)}

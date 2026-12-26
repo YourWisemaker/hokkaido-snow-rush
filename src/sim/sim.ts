@@ -2,7 +2,7 @@ import type { AvalancheState, Charger, ChunkContent, GameEvents, InputState, Loc
 import { Emitter } from '../core/events';
 import { clamp, hash, lerp } from '../core/math';
 import { clear, glide, LAG } from './npc';
-import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing } from './race';
+import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing, MAX_RIVALS } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
 import { callHuri, stepHuri } from './huri';
@@ -35,7 +35,7 @@ const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, bo
 
 export interface RunStats {
   time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; flips: number; bestTrick: number;
-  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; hurisDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
+  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; hurisDodged: number; sweeps: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
 /** The whole game without a renderer: fixed step, no Three, no DOM. Tests and autopilot run this directly. */
@@ -49,7 +49,7 @@ export class Sim {
   readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
     time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
+    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, sweeps: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
   readonly bear = createBear();
@@ -428,7 +428,9 @@ export class Sim {
     if (!this.place && this.s >= this.finish) {
       this.finishTime = time;
       this.place = this.standings().findIndex((r) => r.you) + 1;
-      this.prize = PRIZE[this.npcs.filter((p) => p.rival && !p.rival.time).length];
+      const beaten = this.npcs.filter((p) => p.rival && !p.rival.time).length;
+      this.prize = PRIZE[beaten];
+      if (beaten === MAX_RIVALS) this.stats.sweeps++;
       this.events.emit('finish', { place: this.place, prize: this.prize });
     } else if (this.place && time > this.finishTime + COAST) this.end('quit');
   }

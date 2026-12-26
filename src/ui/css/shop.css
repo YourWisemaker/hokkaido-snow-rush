@@ -9,7 +9,7 @@
 .cards{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));grid-auto-rows:max-content;gap:12px;padding:6px 6px 20px}
 .card{position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:center;padding:10px 8px 10px;cursor:pointer;text-align:center;animation:rise .4s calc(var(--i)*45ms) var(--ease) backwards;transition:transform .18s var(--snap)}
 .card::before,.card::after{content:'';position:absolute;inset:0;z-index:-2;background:var(--r);clip-path:var(--cut)}
-.card::after{inset:2px;z-index:-1;background:linear-gradient(0deg,#fff 34%,transparent 34%),linear-gradient(140deg,var(--r-hi),var(--r-lo))}
+.card::after{inset:2px;z-index:-1;background:linear-gradient(0deg,#fff var(--low,34%),transparent var(--low,34%)),linear-gradient(140deg,var(--r-hi),var(--r-lo))}
 .card input{position:absolute;opacity:0;pointer-events:none}
 .card-art{width:102px;height:102px;transition:transform .25s var(--snap)}
 .gear-art{display:block;width:100%;height:100%;overflow:visible}
@@ -17,6 +17,7 @@
 .detail>.grade{align-self:flex-start;justify-self:start;margin:7px 0 9px;height:26px;min-width:64px;font-size:16px}
 .card.locked .gear-art{filter:grayscale(1) contrast(.6) brightness(1.15)}
 .card>b{font-size:14px;line-height:1.15;min-height:33px;display:grid;place-items:center}
+.card>b span{font-size:12px;font-weight:600;color:var(--ink-soft)}
 .card-foot{display:flex;align-items:center;gap:5px;margin-top:4px;font-size:13px;font-weight:700;min-height:22px}
 .card-foot em{color:var(--ink-soft)}
 .card-foot .on{display:flex;align-items:center;gap:5px;background:var(--ink);color:#fff;padding:1px 11px;font-size:12px;clip-path:var(--slant-s)}
@@ -49,7 +50,7 @@
 .deal{margin-top:auto;display:flex;align-items:center;gap:7px;min-height:42px;font-size:14px;font-weight:700}
 .deal b{font-size:24px}
 .deal .icon{color:var(--gold-deep);font-size:19px}
-.deal span{margin-left:auto;color:var(--hot-deep)}
+.deal span:not([lang]){margin-left:auto;color:var(--hot-deep)}.deal [lang]{display:block;font-size:12px;color:var(--ink-soft)}
 .detail .cta{min-height:72px;flex:none}
 
 /* Purchase reveal, shared with the gacha */
@@ -86,7 +87,7 @@
   .shop{gap:8px;grid-template-columns:1fr 246px}
   .tabs{margin-bottom:6px}.tabs label{min-height:44px}.tabs b{font-size:12px}.tabs span{font-size:11px}
   .cards{grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
-  .card{padding:6px 4px}.card-art{width:52px;height:52px}.card>b{font-size:12px;min-height:28px}.card-foot{font-size:12px;margin-top:1px}
+  .card{--low:45%;padding:6px 4px}.card-art{width:52px;height:52px}.card>b{font-size:12px;min-height:28px}.card-foot{font-size:12px;margin-top:1px}
   .detail{padding:0 14px 8px 16px}
   .detail-art{flex-basis:50px;min-height:46px}
   .detail h3{font-size:16px}.detail h3 span{font-size:11px;margin:0}
@@ -107,7 +108,7 @@
   .shop-list{padding:0 12px}
   .tabs{margin-bottom:6px}
   .cards{grid-template-columns:repeat(3,1fr);gap:8px}
-  .card{padding:6px 4px}.card-art{width:58px;height:58px}.card>b{font-size:12px;min-height:28px}
+  .card{--low:43%;padding:6px 4px}.card-art{width:58px;height:58px}.card>b{font-size:12px;min-height:28px}
   .detail{display:grid;grid-template-columns:84px 1fr;column-gap:14px;padding:10px 16px calc(12px + var(--safe-b));overflow:visible}
   .detail::before{inset:0;border-top:2px solid var(--r)}
   .detail-art{grid-row:1/4;min-height:84px;height:84px}

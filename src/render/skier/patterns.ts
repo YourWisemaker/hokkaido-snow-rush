@@ -112,6 +112,28 @@ export const PATTERNS: Record<OutfitPattern, (k: Cloth) => Finish> = {
     return { c: mix(ice, k.jacket.mul(1.15), edge.mul(0.8)) as unknown as V3, rough: float(0.34) as unknown as F, h: edge.mul(-0.0004) as unknown as F,
       glow: (k.atmos.uSunColor as unknown as V3).mul(flash.mul(0.7)).add(k.light.mul(sheen).mul(mix(float(0.12), float(0.16), k.night))) as unknown as V3 };
   },
+  // Circuit: traces with light running along them, and a snow crystal in turning rings on the back.
+  circuit: (k) => {
+    const s = 0.044, pink = vec3(1, 0.05, 0.42), id = floor(k.flat.div(s)).toVar(), f = fract(k.flat.div(s)).sub(0.5).toVar(), pick = hash(id as unknown as V2).toVar();
+    // Each square holds a trace up, across, or two cut corners. They meet at the middle of its sides.
+    const way = step(0.5, hash(id.add(31.7) as unknown as V2)).mul(2).sub(1), corner = abs(abs(f.x.add(f.y.mul(way))).sub(0.5)).mul(0.707);
+    const d = pick.lessThan(0.3).select(abs(f.x), pick.lessThan(0.42).select(abs(f.y), corner)).mul(s).toVar() as unknown as F, pad = length(f).mul(s), node = step(0.86, pick).toVar();
+    const near = fine(k, 0.022), trace = max(cover(k, float(0.0013).sub(d) as unknown as F), node.mul(cover(k, float(0.0016).sub(abs(pad.sub(0.0075))) as unknown as F))).mul(near).toVar();
+    const run = smoothstep(0.82, 1, sin(k.flat.y.mul(16).add(k.flat.x.mul(5)).sub(k.clock.mul(Math.PI * 0.8)))).toVar();
+    // The back: rings that turn against each other round a six-armed crystal.
+    const at = vec2(k.p.x, k.p.y.sub(1.19)).toVar(), r = length(at).toVar(), turn = at.y.atan(at.x).toVar(), behind = step(0.03, k.p.z);
+    const ring = (size: number, wide: number, cuts: number, speed: number) => cover(k, float(wide).sub(abs(r.sub(size))) as unknown as F).mul(step(-0.55, sin(turn.mul(cuts).add(k.clock.mul(Math.PI * speed)))));
+    const six = abs(fract(turn.div(Math.PI / 3).add(0.5)).sub(0.5)).mul(Math.PI / 3), along = r.mul(cos(six)).toVar(), off = r.mul(sin(six)).toVar();
+    const twig = (y: number) => abs(off.sub(along.sub(y).mul(1.2))).mul(0.64).add(step(off, 0.018).oneMinus()).add(step(y, along).oneMinus()) as unknown as F;
+    const crystal = cover(k, float(0.0026).sub(min(off, min(twig(0.022), twig(0.04)))) as unknown as F).mul(step(r, 0.066));
+    const disc = cover(k, float(0.118).sub(r) as unknown as F).mul(behind).toVar(), cyan = max(ring(0.108, 0.0032, 3, 0.2), ring(0.082, 0.0016, 12, -0.4)).mul(behind).toVar(), heart = crystal.mul(behind).toVar();
+    // Two bars of light straight down the front, clear of the zip.
+    const bar = cover(k, float(0.0022).sub(abs(abs(k.p.x).sub(0.075))) as unknown as F).mul(behind.oneMinus()).mul(step(abs(k.p.x), 0.1)).mul(near).toVar();
+    const lines = trace.mul(disc.oneMinus()).mul(bar.oneMinus()).toVar(), dark = k.jacket.mul(mix(float(0.75), float(1.5), hash(id.add(7.7) as unknown as V2).mul(near)));
+    const light = k.light.mul(lines.mul(run.mul(1.4).add(mix(float(0.16), float(0.6), k.night))).add(cyan.mul(1.3))).add(pink.mul(heart.mul(1.4).add(bar.mul(1.2)))).toVar() as unknown as V3;
+    return { c: mix(dark, k.light.mul(0.3), lines.mul(0.7)).mul(disc.mul(0.55).oneMinus()) as unknown as V3, glow: light.mul(mix(float(0.75), float(1.25), k.night)) as unknown as V3,
+      rough: mix(float(0.36), float(0.2), lines) as unknown as F, metal: lines.mul(0.6) as unknown as F, h: lines.mul(0.0005) as unknown as F };
+  },
   // Pictures, see print.ts.
   manga: (k) => ({ c: k.art }),
   chibi: (k) => ({ c: k.art }),
