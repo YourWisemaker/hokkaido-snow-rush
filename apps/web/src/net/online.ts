@@ -80,7 +80,8 @@ profile.subscribe(later);
 // Leaving with something unsent: it goes out now, or the next device would get old progress.
 globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden && timer !== undefined) void sync(true); });
 
-export async function join(): Promise<void> {
+/** A new player. Never for a device that was logged out: it would put a second copy of the same person on the board. */
+async function join(): Promise<void> {
   const { token } = await call<{ token: string }>('POST', 'me', who(), null);
   online.set({ token, moved: false, google: false });
   await send();
@@ -91,6 +92,7 @@ export const board = async (loc: LocationId, kind: 'score' | 'time', country: st
 
 /** A code that brings this progress to another device, once. */
 export async function transferCode(): Promise<string> {
+  if (online.get().moved) throw new Refused(401);
   if (!online.get().token) await join(); else await send();
   return (await call<{ code: string }>('POST', 'code')).code;
 }
@@ -105,6 +107,8 @@ export async function linkGoogle(google: string): Promise<void> {
   await call('POST', 'google', { google });
   online.set({ google: true });
 }
+/** The progress stays online, reached by this device or a transfer code: get one first. */
+export async function unlinkGoogle(): Promise<void> { await call('DELETE', 'google'); online.set({ google: false }); }
 /** Replaces the progress on this device. Sound and quality belong to the device and stay. */
 export async function take(way: Way): Promise<void> {
   const { token: old, google } = online.get(), got = await call<Claimed>('POST', 'claim', { ...way, take: true }, null);

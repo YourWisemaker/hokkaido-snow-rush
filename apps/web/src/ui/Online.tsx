@@ -3,7 +3,7 @@ import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { askGoogle, hasGoogle, takeLogin } from '../net/google';
-import { board, join, linkGoogle, look, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, type Way } from '../net/online';
+import { board, linkGoogle, look, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, unlinkGoogle, type Way } from '../net/online';
 import { parseProfile, profile } from '../state/profile';
 import { Crystal } from './icons';
 import { levelOf } from './meta';
@@ -43,22 +43,24 @@ export function RegionPick() {
 
 /** The best runs of everybody, or of one region. */
 export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'score' | 'time'; country: string | null }) {
-  const [rows, setRows] = useState<BoardRow[] | null>(null), [trouble, setTrouble] = useState(''), [round, setRound] = useState(0);
-  const token = useStore(online, (o) => o.token), { busy, ask, say } = useAsk();
+  const [rows, setRows] = useState<BoardRow[] | null>(null), [trouble, setTrouble] = useState('');
+  const { token, moved } = useStore(online, (o) => o);
   useEffect(() => {
     let here = true;
     setRows(null); setTrouble('');
     board(loc, kind, country).then((r) => { if (here) setRows(r); }, (e) => { if (here) setTrouble(why(e)); });
     return () => { here = false; };
-  }, [loc, kind, country, round]);
+  }, [loc, kind, country]);
   return (
     <>
       {!token && (
         <div className="join-board">
-          <p><b>Put your best runs up here</b><span lang="ja">ランキングに参加</span></p>
-          <p className="note">Everybody sees your name, region and best results. Our server also keeps a copy of your progress.</p>
-          <RegionPick />{say}
-          <Cta en="Join the board" jp="参加する" disabled={busy} className={busy ? 'off' : ''} onClick={() => ask(async () => { await join(); setRound((n) => n + 1); })} />
+          {moved
+            ? <><p><b>This device is logged out</b><span lang="ja">ログアウト中</span></p><p className="note">Your account is on another device and stays on the board. Log in to play on with it here.</p></>
+            : <><p><b>Link your account to be up here</b><span lang="ja">連携するとランキングに載ります</span></p><p className="note">Your best runs then appear by themselves. Everybody sees your name, region and best results, and our server keeps a copy of your progress.</p></>}
+          <RegionPick />
+          <Cta en={moved ? 'Log in with Google' : 'Link with Google'} jp={moved ? 'Google でログイン' : 'Google で連携'} onClick={askGoogle} />
+          <p className="note">Without Google: use a transfer code, under Settings.</p>
         </div>
       )}
       {trouble ? <p className="trouble" role="alert">{trouble}</p> : !rows ? <p className="empty" role="status"><Crystal />Loading the board. The server may have to wake up first.</p>
@@ -105,11 +107,13 @@ export function Account() {
           <p className="pair"><button className="quiet" disabled={busy} onClick={() => setFound(null)}>Keep this one</button><button className="quiet" disabled={busy} onClick={() => ask(async () => { await take(found.way); location.reload(); })}>Replace</button></p>
         </div>
       ) : <>
-        {hasGoogle && (google ? <p className="linked"><b>Google account linked</b><span lang="ja">連携済み</span></p> : <Cta en="Link with Google" jp="Google で連携" disabled={busy} className={busy ? 'off' : ''} onClick={askGoogle} />)}
+        {hasGoogle && (google ? <div className="linked"><p><b>Google account linked</b><span lang="ja">連携済み</span></p>{code
+          ? <><p className="note">Write down the transfer code below first. Without Google it is the only way back to your progress if you lose this device.</p><button className="quiet" disabled={busy} onClick={() => ask(unlinkGoogle)}>I saved the code, unlink Google</button></>
+          : <><button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Unlink Google</button><p className="note">You get a transfer code first, so your progress cannot get lost. After that you can link another Google account.</p></>}</div> : <Cta en={moved ? 'Log in with Google' : 'Link with Google'} jp={moved ? 'Google でログイン' : 'Google で連携'} disabled={busy} className={busy ? 'off' : ''} onClick={askGoogle} />)}
         {lost && <p className="trouble" role="alert">The Google login did not arrive. Open the game in Chrome or Safari, not inside another app, and try again. A transfer code works too.</p>}
         {code ? <div className="ticket"><p><small>Transfer code, works once</small><b>{pretty(code)}</b></p><button className="quiet" onClick={() => void navigator.clipboard?.writeText(code)}>Copy</button></div>
-          : <button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Get a transfer code</button>}
-        <p className="note">{code ? 'Type it in on the other device. Whoever has it can take your progress, so keep it to yourself. A new code replaces this one.' : 'A transfer code moves everything to another device, without an account.'}</p>
+          : !moved && <button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Get a transfer code</button>}
+        <p className="note">{moved ? 'Without Google: get a transfer code on the other device and type it in here.' : code ? 'Type it in on the other device. Whoever has it can take your progress, so keep it to yourself. A new code replaces this one.' : 'A transfer code moves everything to another device, without an account.'}</p>
         <form className="join" onSubmit={(e) => { e.preventDefault(); void find({ code: typed }); }}>
           <label>Code from another device<span lang="ja">引き継ぎコード</span>
             <input value={pretty(typed)} maxLength={14} autoComplete="off" autoCapitalize="characters" spellCheck={false} placeholder="ABCD EFGH 2345" onChange={(e) => setTyped(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12))} />
@@ -118,8 +122,8 @@ export function Account() {
         </form>
         {none && <p className="trouble" role="alert">{NOTHING}</p>}{say}
         {token && (sure
-          ? <p className="pair"><button className="quiet" onClick={() => setSure(false)}>Stay linked</button><button className="quiet" disabled={busy} onClick={() => ask(async () => { await quit(); setSure(false); setCode(''); })}>Yes, delete my online copy</button></p>
-          : <button className="quiet" onClick={() => setSure(true)}>Unlink this account</button>)}
+          ? <p className="pair"><button className="quiet" onClick={() => setSure(false)}>Keep it</button><button className="quiet" disabled={busy} onClick={() => ask(async () => { await quit(); setSure(false); setCode(''); })}>Yes, delete it</button></p>
+          : <button className="quiet" onClick={() => setSure(true)}>Delete my online copy</button>)}
       </>}
     </section>
   );

@@ -30,6 +30,7 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - Nothing may wait for the database. Without `SUPABASE_URL` and `SUPABASE_SECRET_KEY` the server plays and saves nothing.
 - The secret key lives in Render's environment only. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
 - Every new table: row level security on, no grants for `anon` and `authenticated`, explicit grants for `service_role`.
+- Render's proxy does not pass on a close code, the browser only sees the line break 20 s later. Whatever a player must know goes out as a message first.
 - Never store or log an IP address.
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.

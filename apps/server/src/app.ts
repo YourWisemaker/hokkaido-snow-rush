@@ -24,6 +24,7 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
   };
   const clear = (age: number) => { for (const [code, r] of rooms) if (!r.players.length && Date.now() - r.emptySince >= age) rooms.delete(code); };
   const timer = setInterval(() => { for (const r of rooms.values()) r.tick(); clear(KEEP); }, TICK);
+  const refuse = (ws: { send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, code: number, why: string) => { ws.send({ t: 'no', code }); ws.close(code, why); };
   const out = (ws: string) => {
     const seat = seats.get(ws);
     if (!seat) return;
@@ -31,7 +32,7 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
     seat.room.leave(seat.id);
   };
   const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, account?: string, token?: string): void => {
-    const close = (code: number, why: string) => { ws.close(code, why); };
+    const close = (code: number, why: string) => refuse(ws, code, why);
     // One seat an account. The same device may have lost its line, so there the new one counts.
     if (account) for (const [id, seat] of seats) if (seat.account === account) {
       if (seat.token !== token) return close(TWICE, 'already racing');
@@ -90,7 +91,7 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
           asked.add(ws.id);
           const account = await owner(m.token);
           if (!asked.delete(ws.id)) return; // gone meanwhile
-          if (account === null) ws.close(MOVED, 'account moved'); else enter(ws, account, m.token);
+          if (account === null) refuse(ws, MOVED, 'account moved'); else enter(ws, account, m.token);
           return;
         }
         const seat = seats.get(ws.id);

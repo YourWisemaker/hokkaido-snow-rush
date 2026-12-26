@@ -31,6 +31,7 @@
 .seats small{font-size:12px}
 .seats .you::before{background:var(--gold)}.seats .you i{color:inherit}
 .seats .free{color:var(--ink-soft)}.seats .free::before{opacity:.45}.seats .free b{font-weight:700}
+.out{justify-self:center}.out span{margin-left:8px;font-size:12px}
 .friends .tabs{margin:0}
 .hill{font-size:17px;font-weight:900}.hill span{margin-left:10px;font-size:12px}
 

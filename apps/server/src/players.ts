@@ -70,6 +70,8 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       if (!(await db<boolean>('player_link', { p_token: token(headers), p_google: await google(body.google) }))) throw status(409, 'taken');
       return { ok: true };
     })
+    // The player and their progress stay. Another Google account can be linked after.
+    .delete('/online/google', ({ headers }) => mine(db('player_link', { p_token: token(headers), p_google: null })))
     // take: false only looks, so that the player sees what replaces what before the old device is cut off.
     .post('/online/claim', { body: t.Object({ code: t.Optional(t.String({ minLength: CODE, maxLength: CODE })), google: t.Optional(login), take: t.Boolean() }) }, async ({ body }): Promise<Claimed> => {
       const token = secret(), [found] = await db<Omit<Claimed, 'token'>[]>('player_claim', { p_code: body.code ? hash(body.code) : null, p_google: body.google ? await google(body.google) : null, p_token: hash(token), p_take: body.take });

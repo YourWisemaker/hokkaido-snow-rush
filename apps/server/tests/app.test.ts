@@ -34,8 +34,7 @@ test('two friends meet by code, race and see each other', async () => {
   const [x, y] = await Promise.all([a, b].map((p) => p.hear((m) => m.t === 'start')));
   expect(x).toEqual(y);
   const late = connect(`name=Late&room=${code}`);
-  await late.hear(any);
-  expect(late.code()).toBe(SHUT); // the race is on
+  expect(await late.hear(any)).toEqual({ t: 'no', code: SHUT }); // the race is on
   a.say({ t: 'ready' }); b.say({ t: 'ready' });
   await Bun.sleep((await a.hear((m) => m.t === 'go')).in + 50);
   a.say({ t: 'at', at: at(30) });
@@ -58,7 +57,8 @@ const health = async () => (await fetch(`http://${base}/health`)).json() as Prom
 
 test('refuses other sites, unknown rooms and bad names, and says why', async () => {
   const lost = connect('name=A&room=NOPE22');
-  expect(await lost.hear(any)).toBeNull();
+  expect(await lost.hear(any)).toEqual({ t: 'no', code: GONE });
+  await lost.hear(() => false);
   expect(lost.code()).toBe(GONE);
   const why = async (query: string, origin = SITE) => (await fetch(`http://${base}/play?${query}`, {
     headers: { origin, connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==', 'sec-websocket-version': '13' },
@@ -80,14 +80,13 @@ test('an account races on one device at a time', async () => {
   const desktop = await join('desktop');
   expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });
   const { code } = desktop.first;
-  expect((await join('phone', code)).code()).toBe(TWICE); // the same race
-  expect((await join('phone')).code()).toBe(TWICE); // or another one
-  expect((await join('old', code)).code()).toBe(MOVED);
+  expect((await join('phone', code)).first).toEqual({ t: 'no', code: TWICE }); // the same race
+  expect((await join('phone')).first).toEqual({ t: 'no', code: TWICE }); // or another one
+  expect((await join('old', code)).first).toEqual({ t: 'no', code: MOVED });
   expect((await join('down', code)).first.players).toHaveLength(2); // the database is no reason not to play
   const again = await join('desktop', code); // the line broke, the old seat is still there
   expect(again.first.players).toHaveLength(2);
-  await desktop.hear(() => false);
-  expect(desktop.code()).toBe(TWICE);
+  expect(await desktop.hear((m) => m.t === 'no')).toEqual({ t: 'no', code: TWICE });
   again.ws.close();
   while ((await (await fetch(`http://${at}/health`)).json() as { players: number }).players > 1) await Bun.sleep(10);
   expect((await join('phone', code)).first).toMatchObject({ t: 'room', code });

@@ -90,6 +90,7 @@ function Lobby({ r: { code, you, host, loc, players } }: { r: RoomState }) {
       {mine
         ? <Cta en="Start race" jp="レース開始" className={players.length < 2 ? 'off' : ''} disabled={players.length < 2} onClick={() => say({ t: 'start' })} />
         : <p className="lead" role="status">The host starts the race.<span lang="ja">ホストがスタートします。</span></p>}
+      <button className="quiet out" onClick={leave}>Leave room<span lang="ja">ルームを出る</span></button>
     </div>
   );
 }

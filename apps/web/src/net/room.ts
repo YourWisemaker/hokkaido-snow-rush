@@ -54,7 +54,11 @@ export async function connect(to: { code: string } | { loc: LocationId }): Promi
   const ws = socket = new WebSocket(`${SERVER.replace('http', 'ws')}/play?${ask}`);
   // Not in the address, which ends up in logs.
   if (token) ws.onopen = () => ws.send(JSON.stringify({ t: 'me', token } satisfies FromPlayer));
-  ws.onmessage = (e) => { if (ws === socket) hear(JSON.parse(e.data as string) as ToPlayer); };
+  ws.onmessage = (e) => {
+    if (ws !== socket) return;
+    const m = JSON.parse(e.data as string) as ToPlayer;
+    if (m.t === 'no') { socket = null; ws.close(); closed(m.code); } else hear(m);
+  };
   ws.onclose = (e) => { if (ws === socket) { socket = null; closed(e.code); } };
 }
 
@@ -69,7 +73,7 @@ function closed(code: number): void {
   if (over) { const mine = attempt; void visible().then(() => { if (mine === attempt) void connect({ code: here }); }); }
 }
 
-function hear(m: ToPlayer): void {
+function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   const s = room.get(), now = performance.now();
   if (m.t === 'room') room.set({ stage: 'in', slow: false, trouble: null, code: m.code, you: m.you, host: m.host, loc: m.loc, players: m.players });
   else if (m.t === 'start') {

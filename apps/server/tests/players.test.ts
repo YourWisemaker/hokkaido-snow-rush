@@ -60,6 +60,8 @@ test('a Google account is linked and found by its hash, a false login by nobody'
   expect((await call('POST', 'google', { google: 'good' }, 'x')).status).toBe(200);
   const { p_google } = last()[1];
   expect(p_google).toMatch(/^[0-9a-f]{64}$/);
+  expect((await call('DELETE', 'google', undefined, 'x')).status).toBe(200);
+  expect(last()).toEqual(['player_link', { p_token: expect.any(String), p_google: null }]);
   answer = false;
   expect((await call('POST', 'google', { google: 'good' }, 'x')).status).toBe(409); // it has other progress already
   answer = [];

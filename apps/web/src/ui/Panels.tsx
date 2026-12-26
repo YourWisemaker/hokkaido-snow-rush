@@ -27,7 +27,7 @@ export const PANELS: { id: PanelId; en: string; jp: string }[] = [
   { id: 'places', en: 'Destination', jp: '行き先' },
   { id: 'gacha', en: 'Gacha', jp: 'ガチャ' },
   { id: 'shop', en: 'Shop', jp: 'ショップ' },
-  { id: 'friends', en: 'Friends', jp: 'フレンド対戦' },
+  { id: 'friends', en: 'Multiplayer', jp: 'マルチプレイ' },
   { id: 'challenges', en: 'Challenges', jp: '挑戦' },
   { id: 'records', en: 'Records', jp: '記録' },
   { id: 'settings', en: 'Settings', jp: '設定' },
