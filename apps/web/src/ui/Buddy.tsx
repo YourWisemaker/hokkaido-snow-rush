@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { call } from '../audio/voice';
 import type { Line, Mood, Topic } from '../config/yukiLines';
 import { game } from '../state/game';
 import cheer from './art/chibi-cheer.webp';
@@ -19,7 +20,7 @@ export function Buddy({ coarse }: { coarse: boolean }) {
     const say = (topic: Topic) => {
       const next = pick(topic, coarse), hold = 1600 + next.en.length * 50;
       until = performance.now() + hold;
-      setLine(next); setMood(next.mood);
+      setLine(next); setMood(next.mood); call(topic);
       clearTimeout(timer);
       timer = window.setTimeout(() => { setLine(null); setMood(game.get().avalanche + game.get().yeti + game.get().bear > 0 ? 'worried' : 'hello'); }, hold);
     };

@@ -104,7 +104,7 @@ What you earn stays in your browser until you link an account under **Settings**
 
 Finish first over the line to win a race. In an Unlimited run you win by being the farthest down when it ends, after 1,000 m or more. Records keeps the two apart, with the best scores, the fastest times and the hours you have skied.
 
-Hearts, shields and boosts lie on the piste to help. Yuki rides along in the corner and talks you through it.
+Hearts, shields and boosts lie on the piste to help. Yuki rides along in the corner and talks you through it. She has a voice too: short Japanese words when you tap her, when she greets you and at the big moments of a run. The effects volume sets how loud she is.
 
 <p align="center"><img src="docs/images/yuki-tea.jpg" alt="Yuki in a warm cabin, holding a cup of hot green tea while it snows outside" width="320"><br><sub>Yuki (ユキ), your guide, on her tea break</sub></p>
 

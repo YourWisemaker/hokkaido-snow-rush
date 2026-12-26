@@ -7,6 +7,7 @@ import { Music } from './music';
 import { Sfx } from './sfx';
 import { Ski } from './ski';
 import { loadFile, loadSong } from './songs';
+import { VOICE_SLOT, WORDS, type Word } from './voice';
 
 const CEILING = 0.85; // -1.4 dBFS
 
@@ -29,6 +30,8 @@ export class Rig {
   private last = 0;
   private carveSide = 0;
   private poleAt = 0; private poleSide = 1;
+  private words: AudioBuffer | null = null; private voiceVol: GainNode;
+  private speaking: AudioBufferSourceNode | null = null; private waiting: Word | null = null;
 
   constructor(readonly ac: BaseAudioContext, music = 0.6, sfx = 0.8) {
     const kit = new Kit(ac);
@@ -55,6 +58,8 @@ export class Rig {
     // The songs come mastered close to full scale. This sets them against the effects.
     this.music = new Music(kit, kit.gain(0.7, this.musicVol), (id) => loadSong(ac, id));
     loadFile(ac, 'oneshots').then((b) => { kit.shots = b; }, () => {}); // without them the effects are only noise and thumps
+    this.voiceVol = kit.gain(sfx, comp); // past the pause filter: she also speaks on the pause screen
+    loadFile(ac, 'yuki').then((b) => { this.words = b; if (this.waiting) this.say(this.waiting); }, () => {});
     this.ski = new Ski(kit, this.sfxVol);
     this.sfx = new Sfx(kit, this.sfxVol, (d) => this.music.inKey(d));
     this.ambience = new Ambience(kit, this.sfxVol);
@@ -64,9 +69,19 @@ export class Rig {
     const t = this.ac.currentTime;
     tune(this.musicVol.gain, clamp(music, 0, 1), t, 0.1);
     tune(this.sfxVol.gain, clamp(sfx, 0, 1), t, 0.1);
+    tune(this.voiceVol.gain, clamp(sfx, 0, 1), t, 0.1);
   }
 
   event<K extends keyof GameEvents>(name: K, p: GameEvents[K]): void { this.sfx.play(name, p); }
+
+  /** One word at a time: a new one cuts the old one off. */
+  say(word: Word): void {
+    if (!this.words) { this.waiting = word; return; }
+    this.speaking?.stop();
+    const s = this.speaking = this.ac.createBufferSource();
+    s.buffer = this.words; s.connect(this.voiceVol);
+    s.start(0, WORDS.indexOf(word) * VOICE_SLOT, VOICE_SLOT);
+  }
 
   update(f: FrameCtx): void {
     const t = this.ac.currentTime, dt = clamp(t - this.last, 0, 0.1), k = f.skier;

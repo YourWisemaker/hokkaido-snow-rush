@@ -20,6 +20,6 @@ The recordings are not in this repository. To render the songs again, clone the 
 
 Her painting was made with an OpenAI image model and split into layers with [See-through](https://github.com/shitagaki-lab/see-through) (Apache 2.0). She is rigged with [Iki](https://github.com/zeikar/iki) by Zeikar and played by its `@ikijs/engine` (MIT). The files in `src/yuki/` are packed by `tools/yuki/pack.py`.
 
-## Yuki's voice in the trailer
+## Yuki's voice
 
-Her lines in the trailer were made with [Voicebox](https://github.com/jamiepine/voicebox) (MIT) and Qwen3-TTS VoiceDesign (Apache 2.0). The voice is an original design, not a copy of a real person. The game itself has no spoken voice, and no voice files are in this repository.
+Her short words in the game (`apps/web/src/audio/music/yuki.m4a`) and her lines in the trailer were made with [Voicebox](https://github.com/jamiepine/voicebox) (MIT) and Qwen3-TTS VoiceDesign (Apache 2.0). The voice is an original design, not a copy of a real person. `apps/web/tools/voice/build.py` packs the words into one file.

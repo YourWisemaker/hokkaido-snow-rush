@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { call } from '../audio/voice';
 import type { Line } from '../config/yukiLines';
 import { useStore } from '../core/store';
 import { createYuki, type Puppet } from '../yuki';
@@ -32,6 +33,7 @@ function Figure({ cue, place, chatty, children }: { cue: Cue; place: string; cha
     react('topic' in next ? reactionFor(next.topic) : 'nod');
     live.asleep = 'topic' in next && next.topic === 'doze';
     live.spoke = performance.now();
+    if ('topic' in next) call(next.topic);
     setLine('topic' in next ? pick(next.topic, coarse) : next.line);
   };
   const finish = () => { live.done = true; typed.current!.textContent = live.text; rest.current!.textContent = ''; };
@@ -102,9 +104,9 @@ function Figure({ cue, place, chatty, children }: { cue: Cue; place: string; cha
   }, [chatty]);
 
   const tap = (e: React.MouseEvent) => {
-    if (!live.done) { finish(); return; }
     const r = stage.current!.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / (r.width * 1.25); // her head is as far down in every frame, tall or not
     const onHer = e.detail > 0 && x >= 0 && x <= 1 && y >= 0 && e.clientY <= r.bottom; // from the keyboard, or on the bubble: just the next line
+    if (!live.done) { finish(); if (onHer) call(tapTopic(x, y)); return; }
     say({ topic: onHer ? tapTopic(x, y) : place === 'gacha' ? 'beforePull' : place === 'shop' ? 'shop' : Math.random() < 0.6 ? 'tips' : 'tap' });
   };
   const still = 'line' in cue;
