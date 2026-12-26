@@ -87,7 +87,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R68 | No late frame after the start of a run on any map, with five rivals and every danger: a skier who comes close no longer has their shader written again | skier | frame times of 42 s runs, WebGPU |
 | R69 | Every Rare outfit has a print of its own, so it never looks like a Common one in other colours | config, skier, ui | `tests/gear.test.ts`, screenshots |
 | R70 | A run waits behind the curtain, at most 2.5 s, until the rivals are dressed, so its first seconds have no late frames | game, ui, skier | frame timing from a click on Start |
-| R71 | Oni Kanabo: SSR skis tuned for long runs, won by collecting ¥60,000 in one run. They glow at night, carry tail lamps and blow blue flames on boost | config, skier, ui | `tests/profile.test.ts`, `tests/gear.test.ts`, screenshots |
+| R71 | Oni Kanabo: SSR skis tuned for long runs, won by collecting ¥60,000 in one run. They glow at night | config, skier, ui | `tests/profile.test.ts`, `tests/gear.test.ts`, screenshots |
 | R72 | Lake Toya's mirror is only worked out where there is water | sky | GPU time, screenshots on both backends |
 | R73 | A race pays ¥3,000 to ¥50,000 by place | sim | `tests/race.test.ts` |
 

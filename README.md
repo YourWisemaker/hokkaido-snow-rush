@@ -88,7 +88,7 @@ The best gear is won. The enemies above give some of it, and these missions give
 | **Snow Guide Yuki** 雪の案内人ユキ (SSR outfit, with her hair and scarf) | Beat all eight enemies: Avalanche, Yeti, Bear, Jumping snowmen, Blue oni, Yuki-onna, Spirit Wolf and Huri |
 | **Night Circuit** 電脳夜行 (SSR armour from helmet to boots, glows in the dark) | Beat five rivals to the finish line, 3 times |
 | **Neo Susukino** ネオ・ススキノ (SSR glasses) | Beat five rivals to the finish line |
-| **Oni Kanabo** 鬼に金棒 (SSR skis for long runs, glow in the dark, blue flames on boost) | Collect ¥60,000 in one run |
+| **Oni Kanabo** 鬼に金棒 (SSR skis for long runs, glow in the dark) | Collect ¥60,000 in one run |
 | **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | On every track, reach the finish line and ski 1,000 m unlimited |
 | **Topknot Ronin** 丁髷浪人 (SSR outfit) | Land 5 flips in one run, in 5 different runs |
 | **Gakuran** 学ラン (SSR outfit) | Shake off 5 bears in total |
