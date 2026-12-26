@@ -4,13 +4,13 @@ import type { Topic } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { block, chat, tell, unblockAll } from '../net/chat';
-import { askGoogle } from '../net/google';
 import { addFriend, dropFriend, friends, me, online, Refused, regionName } from '../net/online';
 import { askNotify, mayAsk } from '../net/notify';
 import { room } from '../net/room';
 import { Crystal } from './icons';
+import { LinkFirst } from './LinkFirst';
 import { OnlineBoard } from './Online';
-import { Cta, Tabs } from './parts';
+import { Tabs } from './parts';
 import { Rooms } from './Rooms';
 import { Yuki } from './Yuki';
 import type { Cue } from './yukiTalk';
@@ -19,18 +19,19 @@ type Mate = Pick<Friend, 'uid' | 'name'>;
 type Page = 'race' | 'chat' | 'friends' | 'ranking';
 const TALK: Record<Page, Topic> = { race: 'multiRace', chat: 'multiChat', friends: 'multiFriends', ranking: 'multiRanking' };
 
-export function Multiplayer({ picked }: { picked: LocationId }) {
+export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'settings'): void }) {
+  const settings = () => onGo('settings');
   const [page, setPage] = useState<Page>('race'), token = useStore(online, (o) => o.token), unread = useStore(chat, (c) => c.unread.length), [mate, setMate] = useState<Mate | null>(null);
   const inside = useStore(room, (r) => r.stage !== 'out');
   useEffect(() => { if (token) void me(); }, [token]);
   useEffect(() => { if (inside) setPage('race'); }, [inside]);
   const cue = useMemo<Cue>(() => ({ topic: TALK[page] }), [page]);
-  if (inside) return <Rooms picked={picked} />; // in a room there is only the room
+  if (inside) return <Rooms picked={picked} onSettings={settings} />; // in a room there is only the room
   return (
     <>
       <Yuki cue={cue} place="friends" />
       <Tabs label="Multiplayer" value={page} onChange={setPage} items={[{ id: 'race', en: 'Race', jp: 'レース' }, { id: 'chat', en: 'Chat', jp: 'チャット' }, { id: 'friends', en: 'Friends', jp: 'フレンド', news: unread > 0 && page !== 'friends' }, { id: 'ranking', en: 'Ranking', jp: 'ランキング' }]} />
-      {page === 'race' ? <Rooms picked={picked} /> : page === 'chat' ? <Chat mate={mate} /> : page === 'friends' ? <Friends onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
+      {page === 'race' ? <Rooms picked={picked} onSettings={settings} /> : page === 'chat' ? <Chat mate={mate} onSettings={settings} /> : page === 'friends' ? <Friends onSettings={settings} onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
     </>
   );
 }
@@ -41,12 +42,9 @@ const NOTES: Record<Note, string> = {
   muted: 'You cannot write for now, because several players reported you.', fast: 'One moment, then send again.', link: 'Links, addresses and phone numbers are not allowed here.',
   reported: 'Thank you. We look at every report.', away: 'This friend is not in the game right now, so nothing was sent.', invited: 'Invited.', moved: '', busy: 'The chat is full right now. Try again later.', broken: 'That did not work. Try again in a minute.',
 };
-const NoAccount = ({ what }: { what: string }) => (
-  <div className="join-board"><p><b>Link your account to {what}</b><span lang="ja">アカウント連携が必要です</span></p><Cta en="Link with Google" jp="Google で連携" onClick={askGoogle} /><p className="note">Without Google: use a transfer code, under Settings.</p></div>
-);
 
 /** World and region, and a friend. For linked players. The room has its own chat, see RoomTalk. */
-function Chat({ mate }: { mate: Mate | null }) {
+function Chat({ mate, onSettings }: { mate: Mate | null; onSettings(): void }) {
   const { token, country, uid } = useStore(online, (o) => o), { stage, note, blocked, world, region, mates, unread } = useStore(chat, (c) => c);
   const [here, setHall] = useState<Hall | 'mate'>(mate ? 'mate' : 'world'), [text, setText] = useState(''), [rest, setRest] = useState(() => performance.now() - spoke < REST), [on, setOn] = useState<ChatLine | null>(null), end = useRef<HTMLOListElement>(null);
   const lines: (ChatLine & { own: boolean })[] = (here === 'mate' ? mates[mate!.uid] ?? [] : here === 'world' ? world : region).filter((l) => !blocked.includes(l.uid)).map((l) => ({ ...l, own: l.uid === uid }));
@@ -65,7 +63,7 @@ function Chat({ mate }: { mate: Mate | null }) {
   return (
     <div className="chat">
       <Tabs label="Who reads it" value={here} onChange={(h) => { setHall(h); setOn(null); }} items={[...(mate ? [{ id: 'mate' as const, en: mate.name, jp: 'フレンド' }] : []), ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : []), { id: 'world', en: 'World', jp: '世界' }]} />
-      {!token ? <NoAccount what="chat with everybody" /> : <>
+      {!token ? <LinkFirst what="chat with everybody" onSettings={onSettings} /> : <>
         {stage !== 'in' ? <p className="empty" role="status"><Crystal />Connecting. The server may have to wake up first.</p> : (
           <ol className="lines" ref={end} role="log" aria-label="Chat">
             {!lines.length && <li className="hush">Nobody has written here yet.<span lang="ja">まだメッセージはありません</span></li>}
@@ -85,12 +83,12 @@ function Chat({ mate }: { mate: Mate | null }) {
 }
 
 const ADD: Record<number, string> = { 404: 'No player has this UID.', 409: 'One of you has too many open requests.', 0: 'The server does not answer. Try again in a minute.' };
-function Friends({ onChat }: { onChat(f: Mate): void }) {
+function Friends({ onSettings, onChat }: { onSettings(): void; onChat(f: Mate): void }) {
   const { token, uid } = useStore(online, (o) => o), { note, blocked, unread } = useStore(chat, (c) => c);
   const [list, setList] = useState<Friend[] | null>(null), [typed, setTyped] = useState(''), [said, setSaid] = useState(''), [sure, setSure] = useState(0), [ask, setAsk] = useState(mayAsk);
   const load = () => friends().then(setList, () => setSaid(ADD[0]));
   useEffect(() => { if (token) void load(); }, [token]);
-  if (!token) return <NoAccount what="add friends" />;
+  if (!token) return <LinkFirst what="add friends" onSettings={onSettings} />;
   const run = (job: Promise<unknown>, ok = '') => { setSaid(''); job.then(() => { setSaid(ok); void load(); }, (e: unknown) => setSaid((e instanceof Refused && ADD[e.status]) || 'That did not work. Try again in a minute.')); };
   return (
     <div className="friends">
@@ -122,7 +120,7 @@ function Ranking() {
   return (
     <>
       <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />
-      <p className="note">Win a race against another linked player: that is one win here and one Bitcoin.<span lang="ja">連携プレイヤーに勝つと1勝と1ビットコイン</span></p>
+      <p className="note">First over the line is one win here. Everybody who finishes gets Bitcoin: 30 for the last, up to 500 for beating five.<span lang="ja">1位で1勝。完走で30〜500ビットコイン</span></p>
       <OnlineBoard loc="hirafu" kind="wins" country={where === 'region' ? country : null} />
     </>
   );

@@ -1,5 +1,5 @@
 import { LOCATIONS } from '@snow/sim/locations';
-import { finishLine } from '@snow/sim/race';
+import { bitcoins, finishLine } from '@snow/sim/race';
 import { Terrain } from '@snow/sim/terrain';
 import type { LocationId } from '@snow/sim/types';
 import { roomTitle, type Guest, type OpenRoom, type Pose, type Result, type ToPlayer } from '@snow/sim/wire';
@@ -12,8 +12,8 @@ const GRACE = 60_000; // ms the rest have once the first one is over the line
 const KEEP = 50; // lines somebody can still report
 const LIMIT = 10 * 60_000; // ms after which any race ends
 
-/** winner: the account of the first one over the line, if another linked player was at the start. */
-export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; winner?: string };
+/** paid: the accounts over the line, first one first, with their Bitcoin. Empty unless two linked players were at the start. */
+export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; paid: { account: string; btc: number }[] };
 
 interface Player extends Guest { account?: string; send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
 
@@ -32,7 +32,7 @@ export class Room {
   private seed = 0;
   private finish = 0;
   private linked = 0; // players with an account at the start
-  private winner?: string; // kept, because they may leave before the race is over
+  private paid: Race['paid'] = []; // kept, because they may leave before the race is over
 
   /** listed: strangers find it in the list. Otherwise only the code opens it. */
   constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '') { this.emptySince = now(); }
@@ -90,7 +90,7 @@ export class Room {
     this.seed = seed;
     this.finish = finishLine(new Terrain(LOCATIONS[this.loc], seed));
     this.phase = 'loading'; this.since = this.now(); this.firstIn = 0;
-    this.linked = this.players.filter((p) => p.account).length; this.winner = undefined;
+    this.linked = this.players.filter((p) => p.account).length; this.paid = [];
     for (const p of this.players) { p.pose = null; p.time = p.place = 0; p.ready = p.out = false; }
     this.tell({ t: 'start', seed, finish: this.finish });
   }
@@ -111,7 +111,8 @@ export class Room {
     if (-pose[3] < this.finish) return;
     if (time * FASTEST < this.finish) { p.out = true; this.settle(); return; } // nobody skis like that
     p.time = time; p.place = this.players.filter((q) => q.time).length;
-    if (!this.firstIn) { this.firstIn = this.now(); if (this.linked > 1) this.winner = p.account; }
+    this.firstIn ||= this.now();
+    if (p.account && this.linked > 1) this.paid.push({ account: p.account, btc: bitcoins(this.linked - 1 - this.paid.length) });
     this.tell({ t: 'finish', id, place: p.place, time });
     this.settle();
   }
@@ -141,7 +142,7 @@ export class Room {
     const far = (p: Player) => (p.pose ? -p.pose[3] : 0);
     const results = [...this.players].sort((a, b) => (a.place || 9) - (b.place || 9) || far(b) - far(a)).map(({ id, name, time }) => ({ id, name, time }));
     this.tell({ t: 'over', results });
-    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, winner: this.winner });
+    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, paid: this.paid });
   }
 
   private roll(): void {

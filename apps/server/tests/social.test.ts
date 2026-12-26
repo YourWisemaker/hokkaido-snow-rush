@@ -2,7 +2,7 @@ import { afterAll, expect, test } from 'bun:test';
 import { createApp } from '../src/app';
 import { chat, type Me } from '../src/chat';
 import type { Rpc } from '../src/db';
-import { hash } from '../src/db';
+import { hash, owner } from '../src/db';
 import { clean } from '../src/words';
 
 const SITE = 'http://localhost:5173';
@@ -14,9 +14,8 @@ const db: Rpc = async (name, a) => {
   if (name === 'chat_report') { reports.push(a); return true as never; }
   throw new Error(name);
 };
-const wins: string[] = [];
-const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false } : null), won: async (id) => { wins.push(id); return 7; } });
-app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100)).listen(0); // a hundred times faster, so nobody waits between two lines
+const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false } : null) });
+app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100, app.silence)).listen(0); // a hundred times faster, so nobody waits between two lines
 afterAll(async () => { await app.stop(true); });
 
 function line(path: string, token?: string, origin = SITE) {
@@ -44,11 +43,15 @@ test('the world hears everything, a region only itself, and links and bad words 
   expect(past.world.map((l: any) => l.text)).toEqual(['hello all']);
   expect(past.region).toEqual([]);
   expect(JSON.stringify([past, ...c.heard])).not.toContain('"by"'); // whose account it is stays here
+  const seat = line('play?name=Aki&linked=1', 'aki'); await seat.hear((m) => m.t === 'room');
   c.say({ t: 'report', id: past.world[0].id });
   expect(await c.hear((m) => m.why === 'reported')).not.toBeNull();
   expect(reports).toEqual([{ p_by: 'chika', p_about: 'aki', p_text: 'hello all' }]);
   a.say({ t: 'say', to: 'world', text: 'still here' });
   expect(await a.hear((m) => m.why === 'muted')).not.toBeNull();
+  seat.say({ t: 'say', text: 'and here' });
+  expect(await seat.hear((m) => m.t === 'muted')).not.toBeNull(); // in rooms as well
+  seat.ws.close();
 });
 test('nobody talks without an account, silenced, or from another site', async () => {
   const none = line('chat'); await Bun.sleep(30); none.say({ t: 'say', to: 'world', text: 'x' });
@@ -79,7 +82,7 @@ test('a friend is invited to the room, somebody who has not said yes is not', as
   expect((await again.hear((m) => m.t === 'in')).mates[100_000_001]).toMatchObject([{ text: 'psst' }]);
   expect((await other.hear((m) => m.t === 'in')).mates).toEqual({});
   // The room talks as well, and leaving is heard at once.
-  const guest = line(`play?name=Gast&room=${code}`); await guest.hear((m) => m.t === 'room');
+  const guest = line(`play?name=Gast&linked=1&room=${code}`, 'dan'); await guest.hear((m) => m.t === 'room');
   guest.say({ t: 'say', text: 'hi' });
   expect(await seat.hear((m) => m.t === 'say')).toEqual({ t: 'say', id: 2, name: 'Gast', text: 'hi', line: 1 });
   guest.say({ t: 'bye' });
@@ -92,4 +95,10 @@ test('words', () => {
   expect(clean('死ね')).toBe('**');
   expect(clean('my uid is 600545336')).toBe('my uid is 600545336');
   for (const bad of ['http://x', 'a@b', '0812 3456 7890', '  ']) expect(clean(bad)).toBeNull();
+});
+test('reports silence for a time, not for ever', async () => {
+  const ask = (row: unknown[], ok = true) => owner('http://db', 'key', (async () => new Response(JSON.stringify(row), { status: ok ? 200 : 500 })) as unknown as typeof fetch)('token');
+  const day = 86_400_000, until = (ms: number) => [{ id: 'aki', muted_until: new Date(Date.now() + ms).toISOString() }];
+  expect(await Promise.all([ask(until(day)), ask(until(-day)), ask([{ id: 'aki', muted_until: null }])])).toEqual([{ id: 'aki', muted: true }, { id: 'aki', muted: false }, { id: 'aki', muted: false }]);
+  expect([await ask([]), await ask([], false)]).toEqual([null, undefined]); // moved, and nobody knows
 });

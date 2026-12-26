@@ -12,6 +12,8 @@ const STRETCH = 150, SLIP = 0.06; // metres between chances to fall, and how lik
 const REST_AFTER = 6; // seconds until a body lies still
 /** Yen for finishing, by how many rivals were beaten: last of six earns the first, a win over five the last, which is one gacha pull. Two kilometres of coins are worth about 6,700. */
 export const PRIZE = [3000, 6000, 12000, 20000, 32000, 50000];
+/** The same against linked players, in Bitcoin. */
+export const bitcoins = (beaten: number): number => PRIZE[beaten]! / 100;
 const LENGTH = 2000;
 const NAMES = [
   'Haru', 'Sota', 'Kaito', 'Ren', 'Yuto', 'Riku', 'Takumi', 'Minato', 'Daiki', 'Shota', 'Hayato', 'Tsubasa', 'Kenta', 'Naoki', 'Ryota', 'Itsuki', 'Kazuki', 'Taiga', 'Makoto', 'Haruto', 'Hiroto', 'Yuma', 'Sosuke',

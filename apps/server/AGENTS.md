@@ -35,7 +35,7 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - Render's proxy does not pass on a close code, the browser only sees the line break 20 s later. Whatever a player must know goes out as a message first.
 - The proxy also passes a player's leaving on ten seconds late, so the game says `bye` first.
 - Every text a player writes goes through `clean()` before anybody else sees it.
-- Bitcoin and wins are written by `race_won` only. The save in `players.save` comes from the browser and is worth nothing.
+- Bitcoin and wins are written by `race_paid` only. The save in `players.save` comes from the browser and is worth nothing.
 - Never store or log an IP address.
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.

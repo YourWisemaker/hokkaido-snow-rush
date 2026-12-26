@@ -4,7 +4,7 @@
 
 **English** | [日本語](README.ja.md)
 
-A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, no account.
+A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, and no account unless you race friends.
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="Play the trailer" width="98%"></a><br>
@@ -32,13 +32,13 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
 
 ## Race your friends
-Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone.
+Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone. Rooms need a linked account, with Google or a transfer code, so that whoever is reported or removed stays out.
 
 - **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.
 - **Private rooms** are not in the list. They open with their code, their link or an invitation.
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
 - **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game.
-- **Bitcoin** is play money of this game. Winning against another linked player earns one, and a place in the ranking.
+- **Bitcoin** is play money of this game. Finishing a room race pays 30, 60, 120, 200, 320 or 500, by how many players you beat: a hundredth of the yen prize against rivals. First place also counts as a win in the ranking.
 - **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
 
 Yuki explains all of it under **Ask Yuki**.

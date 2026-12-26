@@ -1,5 +1,5 @@
 import { afterAll, expect, test, setSystemTime } from 'bun:test';
-import { GONE, KICKED, MOVED, SHUT, TWICE } from '@snow/sim/wire';
+import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TWICE } from '@snow/sim/wire';
 import { createApp } from '../src/app';
 import type { Race } from '../src/room';
 
@@ -115,10 +115,11 @@ test('the list shows open rooms with a free place, never a private one', async (
 });
 
 test('the host sends somebody away for good, and reports silence an account in the room', async () => {
-  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: id === 'quiet' }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
+  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => (id === 'down' ? undefined : { id, muted: id === 'quiet' }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
-  const host = await join('host'), { code } = host.first, bad = await join('bad', code), guest = connect(`name=guest&room=${code}`, SITE, at);
-  await guest.hear(any);
+  const host = await join('host'), { code } = host.first, bad = await join('bad', code), guest = await join('down', code); // the database does not answer: they race without an account
+  expect(await connect(`name=guest&room=${code}`, SITE, at).hear(any)).toEqual({ t: 'no', code: ACCOUNT });
+  expect(await (await fetch(`http://${at}/health`)).json()).toMatchObject({ guests: false });
   bad.say({ t: 'kick', id: 1 }); // not the host
   bad.say({ t: 'say', text: 'mean words' });
   const { line } = await host.hear((m) => m.t === 'say');
@@ -137,5 +138,39 @@ test('the host sends somebody away for good, and reports silence an account in t
   const quiet = await join('quiet', code);
   quiet.say({ t: 'say', text: 'psst' });
   expect(await quiet.hear((m) => m.t === 'muted')).toBeTruthy(); // silenced before they came
+  await one.stop(true);
+});
+
+test('every place pays once, and never for a time nobody can ski', async () => {
+  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false }), pay: async (...p) => { paid.push(p); return 1000 + p[1]; } }).listen(0), host = `localhost:${one.server!.port}`;
+  const race = async (wait: number) => {
+    const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room}`, SITE, host); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
+    const a = await join('aki'), b = await join('beni', `&room=${a.first.code}`);
+    a.say({ t: 'start' }); await b.hear((m) => m.t === 'start');
+    a.say({ t: 'ready' }); b.say({ t: 'ready' });
+    setSystemTime(Date.now() + (await a.hear((m) => m.t === 'go')).in + wait);
+    b.say({ t: 'at', at: at(99999) }); await Bun.sleep(50);
+    a.say({ t: 'at', at: at(99999) }); await b.hear((m) => m.t === 'over');
+    await Bun.sleep(50);
+    setSystemTime();
+    a.say({ t: 'bye' }); b.say({ t: 'bye' }); await Bun.sleep(50);
+    return b;
+  };
+  await race(1000);
+  expect(paid).toEqual([]);
+  expect(await (await race(90_000)).hear((m) => m.t === 'won')).toEqual({ t: 'won', btc: 1060, got: 60 });
+  expect(paid).toEqual([['beni', 60, true], ['aki', 30, false]]);
+  await one.stop(true);
+});
+
+test('one line at a time, and only so many rooms', async () => {
+  const one = createApp([SITE]).listen(0), host = `localhost:${one.server!.port}`, a = connect('name=A', SITE, host);
+  await a.hear(any);
+  a.say({ t: 'say', text: 'one' }); a.say({ t: 'say', text: 'two' });
+  await a.hear((m) => m.text === 'one'); await Bun.sleep(750);
+  a.say({ t: 'say', text: 'three' });
+  expect((await a.hear((m) => m.text === 'three')).line).toBe(2); // the second was too soon
+  for (let left = 199; left > 0; left -= 40) expect((await Promise.all(Array.from({ length: Math.min(left, 40) }, () => connect('name=A', SITE, host).hear(any)))).every((m) => m?.t === 'room')).toBe(true); // not at once, or the system turns some away
+  expect(await connect('name=A', SITE, host).hear(any)).toEqual({ t: 'no', code: BUSY });
   await one.stop(true);
 });

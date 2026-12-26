@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '@snow/sim/types';
-import { BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { Room, type Race } from './room';
@@ -21,11 +21,11 @@ interface Seat { room: Room; id: number; second: number; count: number; said: nu
 
 const REPORTS = 20; // by one player in one room
 
-/** What the races need from the database. save: gets every finished race. owner: the account behind a token and whether it is silenced, null when it moved, undefined when nobody knows. won: counts a win, answers with the winner's Bitcoin. report: about a line in a room, true once that silences whoever wrote it. */
-export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<{ id: string; muted: boolean } | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; won?(account: string): Promise<number> }
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token and whether it is silenced, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: adds Bitcoin and maybe a win, answers with how many they have now. report: about a line in a room, true once that silences whoever wrote it. */
+export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<{ id: string; muted: boolean } | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(account: string, btc: number, win: boolean): Promise<number> }
 
 /** origins: the sites whose pages may connect. */
-export function createApp(origins: string[], { save, owner = async () => undefined, won, report }: Keeper = {}) {
+export function createApp(origins: string[], { save, owner, pay, report }: Keeper = {}) {
   const rooms = new Map<string, Room>(), seats = new Map<string, Seat>(), asked = new Set<string>(); // asked: who waits for the answer about their account
   const freeCode = (): string => {
     const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -36,9 +36,8 @@ export function createApp(origins: string[], { save, owner = async () => undefin
   const refuse = (ws: { send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, code: number, why: string) => { ws.send({ t: 'no', code }); ws.close(code, why); };
   const done = (race: Race) => {
     save?.(race);
-    const { winner } = race;
-    if (!winner || !won || !rows(race, '')) return; // rows: null for a race that cannot have happened
-    won(winner).then((btc) => { for (const s of seats.values()) if (s.account === winner) s.send({ t: 'won', btc }); }, () => {}); // db.ts has logged it
+    if (!pay || !rows(race, '')) return; // rows: null for a race that cannot have happened
+    race.paid.forEach(({ account, btc: got }, i) => pay(account, got, i === 0).then((btc) => { for (const s of seats.values()) if (s.account === account) s.send({ t: 'won', btc, got }); }, () => {})); // db.ts has logged it
   };
   const out = (ws: string) => {
     const seat = seats.get(ws);
@@ -83,7 +82,7 @@ export function createApp(origins: string[], { save, owner = async () => undefin
     .use(websocket({ maxPayloadLength: 512, idleTimeout: 60, backpressureLimit: 65_536, closeOnBackpressureLimit: true }))
     .onStop(() => clearInterval(timer))
     // Any page may read this one: the game asks it whether the server is awake.
-    .get('/health', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return { ok: true, rooms: rooms.size, players: seats.size }; })
+    .get('/health', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return { ok: true, guests: !owner, rooms: rooms.size, players: seats.size }; })
     // The rooms anybody may join. A private one is never in here.
     .get('/rooms', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return [...rooms.values()].flatMap((r) => r.offer ?? []).slice(0, LISTED); })
     // With ?room= joins friends, without it opens a new room, with ?open=1 one that is in the list.
@@ -114,7 +113,8 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         if (!origins.includes(request.headers.get('origin') ?? '')) throw status(403, 'origin');
       },
       open(ws) {
-        if (!ws.query.linked) enter(ws); // a linked player says first who they are
+        if (ws.query.linked) return; // says first who they are
+        if (owner) refuse(ws, ACCOUNT, 'no account'); else enter(ws);
       },
       // Counted before validation, so that rubbish counts too.
       parse(ws) {
@@ -127,7 +127,7 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         if (m.t === 'me') {
           if (!ws.query.linked || seats.has(ws.id) || asked.has(ws.id)) return;
           asked.add(ws.id);
-          const account = await owner(m.token);
+          const account = await owner?.(m.token);
           if (!asked.delete(ws.id)) return; // gone meanwhile
           if (account === null) refuse(ws, MOVED, 'account moved'); else enter(ws, account, m.token);
           return;

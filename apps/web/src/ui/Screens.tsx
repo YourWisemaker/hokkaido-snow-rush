@@ -100,7 +100,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
         {race ? <StandingList list={race.standings} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
         <ul className="haul">
           <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>
-          {race?.friends && paid && <li className="won"><Icon name="bitcoin" /><span>Bitcoin for the win</span><b>+1</b></li>}
+          {race?.friends && paid > 0 && <li className="won"><Icon name="bitcoin" /><span>Bitcoin</span><b>+{fmt(paid)}</b></li>}
           {!poolComplete(p) && (
             <li className="next-pull">
               <Icon name="gacha" />

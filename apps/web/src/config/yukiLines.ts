@@ -450,7 +450,7 @@ export const LINES = {
     l('happy', 'Skiing together is warmer. I would know.', 'いっしょに滑るとあたたかいです。雪の精が言うんですから。'),
   ],
   multiRanking: [
-    l('proud', 'One win against a linked player is one Bitcoin.', '連携プレイヤーに一勝すると、1ビットコインです。'),
+    l('proud', 'Finish a multiplayer race for Bitcoin. Beat all five and it is 500!', 'マルチプレイで完走するとビットコイン。5人に勝てば500枚です！'),
     l('excited', 'Look at those names! Yours would fit in nicely.', 'すごい名前がずらり！あなたの名前も似合いそう。'),
   ],
   tips: [
@@ -497,13 +497,13 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[] }[] = [
     l('excited', `Pick Finish line on the main screen, and up to ${MAX_RIVALS} computer skiers. There are no coins on the way. The prize at the end grows with every rival you beat, from ${yen(PRIZE[0])} to ${yen(PRIZE[MAX_RIVALS])}. Boost fills by itself there, but dangers come one after another. You have to reach the line to get it.`, `ホームで「ゴール」を選び、相手は最大${MAX_RIVALS}人。途中にコインはありません。抜いた人数が多いほど賞金が増え、${yen(PRIZE[0])}から${yen(PRIZE[MAX_RIVALS])}。ゴールしないともらえません。`),
   ] },
   { ask: 'How do I play with others?', askJp: 'みんなで遊ぶには？', answers: [
-    l('excited', 'Open Multiplayer on the main screen. Join a room from the public list, or create your own for up to six. A private room is not in the list: friends join with its code, the link or an invitation. The host picks the mountain and starts, and the first over the finish line wins.', 'ホームの「マルチプレイ」へ。公開ルームに入るか、六人までのルームを作れます。非公開ルームは一覧に出ず、コードかリンク、招待で入ります。ホストがコースを選んでスタート、最初にゴールした人の勝ちです。'),
+    l('excited', 'Link your account first, then open Multiplayer on the main screen. Join a room from the public list, or create your own for up to six. A private room is not in the list: friends join with its code, the link or an invitation. The host picks the mountain and starts, and the first over the finish line wins.', 'まずアカウントを連携して、ホームの「マルチプレイ」へ。公開ルームに入るか、六人までのルームを作れます。非公開ルームは一覧に出ず、コードかリンク、招待で入ります。ホストがコースを選んでスタート、最初にゴールした人の勝ちです。'),
   ] },
   { ask: 'How do I add friends?', askJp: 'フレンドを追加するには？', answers: [
     l('happy', 'Link your account first, then open Multiplayer, Friends and type in their UID, a number of nine digits. Once they accept you can write to each other. In a room, tap Invite friends to call them. It reaches them anywhere in the game, but they have to be online.', 'まずアカウントを連携。「マルチプレイ」の「フレンド」で相手のUID（9桁の数字）を入れます。承認されるとチャットができます。ルームの「招待」で呼ぶと、ゲーム中ならどこにいても届きます。'),
   ] },
   { ask: 'What is Bitcoin for?', askJp: 'ビットコインって？', answers: [
-    l('proud', 'It is play money of this game and has no value outside. You get one for every multiplayer race you win when both you and another player have a linked account. The shop does not sell anything for it yet, so keep them safe!', 'このゲームだけのお金で、外では価値がありません。連携した人どうしのレースで勝つたびに一枚もらえます。まだショップでは使えないので、大事にためておいてくださいね！'),
+    l('proud', 'It is play money of this game and has no value outside. Finish a multiplayer race and you get 30. It grows with every player you beat, up to 500 for beating five. The shop does not sell anything for it yet, so keep them safe!', 'このゲームだけのお金で、外では価値がありません。マルチプレイで完走すると30枚、勝った人数が多いほど増えて、5人に勝つと500枚です。まだショップでは使えないので、大事にためておいてくださいね！'),
   ] },
   { ask: 'When does a run end?', askJp: 'いつ終わるの？', answers: [
     l('hello', 'The hill has no bottom, so you can go on as long as you like. The third fall ends the run, or pause and choose Finish run. A rare heart gives you one more fall, and a rare shield keeps you up for 15 seconds while you stay on the piste, and a rare bolt fills your boost. Your score and coins are saved either way.', 'コースに終わりはありません。三回転ぶか、一時停止から「滑走終了」で終わります。珍しいハートは転倒をもう一回分、シールドは15秒間コース内なら転ばず、稲妻はブースト満タン。得点とコインは必ず残ります。'),

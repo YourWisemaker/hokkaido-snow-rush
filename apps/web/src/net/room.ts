@@ -1,5 +1,6 @@
+import './google'; // first: back from Google it puts the invitation into the address again
 import type { LocationId } from '../contracts';
-import { BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
 import { online } from './online';
@@ -8,7 +9,7 @@ import { Trail } from './trail';
 
 const SLOW = 2500; // ms after which the wait gets an explanation
 
-export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | 'moved' | 'kicked';
+export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | 'moved' | 'kicked' | 'account';
 export interface Said { id: number; name: string; text: string; line?: number } // id: the player, line: its number on the server
 export interface Race { seed: number; loc: LocationId; you: number; players: Guest[] }
 export interface RoomState {
@@ -22,16 +23,18 @@ export interface RoomState {
   hidden: number[]; // players whose lines are not shown
   refused: 'link' | 'muted' | null; // why the last line was not passed on
   reported: 'sent' | 'guest' | null; // what became of a report. guest: they have no account to silence
-  won: boolean; // the last race paid a Bitcoin
+  won: number; // Bitcoin the last race paid
 }
 const KEEP = 50; // lines
-const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: false };
+const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: 0 };
 export const room = createStore<RoomState>(OUT);
 /** Where the friends of the running race are, by player. */
 export const trails = new Map<number, Trail>();
 
 /** The code in the link somebody was sent. */
 export const invited = new URLSearchParams(location.search).get('room')?.toUpperCase().match(/^[A-Z0-9]{6}$/)?.[0] ?? '';
+/** True until that code was used. */
+export const waiting = (): boolean => !!invited && location.search.includes('room=');
 export const inviteLink = (code: string): string => `${location.origin}${location.pathname}?room=${code}`;
 
 /** Rooms whose host sent this player away. The server knows accounts only, a guest is kept out here. */
@@ -58,6 +61,9 @@ export async function openRooms(): Promise<OpenRoom[]> {
   return r.json() as Promise<OpenRoom[]>;
 }
 
+/** A server without a database knows no accounts and lets everybody in. */
+export const guestsWelcome = async (): Promise<boolean> => (await (await fetch(`${SERVER}/health`, { signal: AbortSignal.timeout(15_000) })).json() as { guests?: boolean }).guests === true;
+
 /** Joins a room by code, or opens one on a mountain. open: it goes on the list. */
 export async function connect(to: { code: string } | { loc: LocationId; open: boolean; title: string }): Promise<void> {
   drop();
@@ -80,7 +86,7 @@ export async function connect(to: { code: string } | { loc: LocationId; open: bo
   ws.onclose = (e) => { if (ws === socket) { socket = null; closed(e.code); } };
 }
 
-const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut', [TWICE]: 'twice', [MOVED]: 'moved', [KICKED]: 'kicked' };
+const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut', [TWICE]: 'twice', [MOVED]: 'moved', [KICKED]: 'kicked', [ACCOUNT]: 'account' };
 function closed(code: number): void {
   const { stage, over, code: here } = room.get(), why = REFUSED[code];
   if (why === 'kicked') barred.add(here);
@@ -98,7 +104,7 @@ function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   else if (m.t === 'start') {
     trails.clear();
     for (const p of s.players) if (p.id !== s.you) trails.set(p.id, new Trail());
-    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false, won: false });
+    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false, won: 0 });
   } else if (m.t === 'go') room.set({ goAt: now + m.in });
   else if (m.t === 'at') { for (const [id, trail] of trails) if (m.at[id]) trail.push(m.at[id], now); }
   else if (m.t === 'finish') room.set({ times: { ...s.times, [m.id]: m.time } });
@@ -106,6 +112,6 @@ function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   else if (m.t === 'link') room.set({ refused: 'link' });
   else if (m.t === 'muted') room.set({ refused: 'muted' });
   else if (m.t === 'report') room.set({ reported: m.ok ? 'sent' : 'guest' });
-  else if (m.t === 'won') { online.set({ btc: m.btc }); room.set({ won: true }); }
+  else if (m.t === 'won') { online.set({ btc: m.btc }); room.set({ won: m.got ?? 1 }); }
   else room.set({ over: true });
 }

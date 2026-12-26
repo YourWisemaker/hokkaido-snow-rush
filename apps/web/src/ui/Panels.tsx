@@ -8,7 +8,7 @@ import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { WIN_FROM } from '@snow/sim/race';
 import { me, online, regionName } from '../net/online';
-import { room } from '../net/room';
+import { room, waiting } from '../net/room';
 import { game } from '../state/game';
 import { profile, type Settings } from '../state/profile';
 import { Fitting, Gacha, PullShow } from './Gacha';
@@ -20,7 +20,7 @@ import { Account, OnlineBoard } from './Online';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
-import { Dialog, fmt, Tabs, useCoarse, useKey } from './parts';
+import { Cta, Dialog, fmt, Tabs, useCoarse, useKey } from './parts';
 import type { Cue } from './yukiTalk';
 
 export type PanelId = 'places' | 'friends' | 'gacha' | 'shop' | 'challenges' | 'records' | 'settings' | 'help' | 'ask';
@@ -155,7 +155,8 @@ const QUALITY: { id: Settings['quality']; en: string; jp: string }[] = [
   { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },
 ];
 
-function SettingsBody({ inRun }: { inRun: boolean }) {
+function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): void }) {
+  const back = useStore(online, (o) => !!o.token) && waiting(); // linked for a friend's room
   const s = useStore(profile, (p) => p.settings), calm = useStore(ui, (x) => x.calm);
   const set = (patch: Partial<Settings>) => profile.set({ settings: { ...profile.get().settings, ...patch } });
   return (
@@ -180,6 +181,7 @@ function SettingsBody({ inRun }: { inRun: boolean }) {
       <p className="group">Quality<span lang="ja">画質</span></p>
       <Tabs label="Quality" items={QUALITY} value={s.quality} onChange={(quality) => set({ quality })} />
       <p className="note">{inRun ? 'A new quality setting applies from your next run.' : 'Auto picks High from an RTX 4060 or similar, and Low below that.'}</p>
+      {!inRun && back && <Cta en="Join your friends" jp="参加する" onClick={() => onGo('friends')} />}
       {!inRun && <Account />}
     </>
   );

@@ -25,7 +25,7 @@ export type ToPlayer =
   | { t: 'link' } // the line had a link or a number in it and was not passed on
   | { t: 'muted' } // silenced by reports, the line was not passed on
   | { t: 'report'; ok: boolean } // ok: noted. Otherwise whoever wrote it has no account that could be silenced
-  | { t: 'won'; btc: number }; // to the winner: how many Bitcoin they have now
+  | { t: 'won'; btc: number; got?: number }; // paid for a race: how many Bitcoin they have now, and got
 /** me: only from a linked player, who says so with ?linked=1 and gets in once the server knows the account. */
 export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose } | { t: 'say'; text: string }
   | { t: 'kick'; id: number } // only from the host, and not during a race
@@ -38,6 +38,8 @@ export const BUSY = 4003, GONE = 4004, SHUT = 4009;
 export const MOVED = 4001, TWICE = 4010;
 /** The host sent this player away, for as long as the room is there. */
 export const KICKED = 4011;
+/** Rooms are for linked players. */
+export const ACCOUNT = 4012;
 
 /** World and region chat, on a line of its own (/chat). */
 export type Hall = 'world' | 'region';

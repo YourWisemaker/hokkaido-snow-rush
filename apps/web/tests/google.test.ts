@@ -22,3 +22,16 @@ it('stays quiet on a normal visit', async () => {
   const g = await open('', null);
   expect([g.cameBack, g.takeLogin()]).toEqual([false, undefined]);
 });
+
+it('puts the invitation to a room back into the address, only with our own state', async () => {
+  for (const [kept, times] of [['a.ABC234', 2], ['b', 1]] as const) {
+    vi.resetModules();
+    const put = vi.fn();
+    vi.stubGlobal('location', { hash: '#state=a.ABC234&id_token=t', pathname: '/', search: '' });
+    vi.stubGlobal('history', { replaceState: put });
+    vi.stubGlobal('localStorage', { getItem: () => kept, removeItem: () => {} });
+    await import('../src/net/google');
+    expect(put).toHaveBeenCalledTimes(times);
+    if (times === 2) expect(put).toHaveBeenLastCalledWith(null, '', '/?room=ABC234');
+  }
+});
