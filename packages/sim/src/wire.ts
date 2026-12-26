@@ -21,17 +21,23 @@ export type ToPlayer =
   | { t: 'finish'; id: number; place: number; time: number }
   | { t: 'over'; results: Result[] }
   | { t: 'no'; code: number } // refused, see the codes below
-  | { t: 'say'; id: number; name: string; text: string }
+  | { t: 'say'; id: number; name: string; text: string; line?: number } // line: its number, to report it by
   | { t: 'link' } // the line had a link or a number in it and was not passed on
+  | { t: 'muted' } // silenced by reports, the line was not passed on
+  | { t: 'report'; ok: boolean } // ok: noted. Otherwise whoever wrote it has no account that could be silenced
   | { t: 'won'; btc: number }; // to the winner: how many Bitcoin they have now
 /** me: only from a linked player, who says so with ?linked=1 and gets in once the server knows the account. */
 export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose } | { t: 'say'; text: string }
+  | { t: 'kick'; id: number } // only from the host, and not during a race
+  | { t: 'report'; line: number }
   | { t: 'bye' }; // leaving. Render's proxy passes a closed line on ten seconds late
 
 /** Why the door stays shut. Sent as a message and as the close code: Render's proxy swallows the code, and a browser hides the HTTP status of a refused WebSocket. */
 export const BUSY = 4003, GONE = 4004, SHUT = 4009;
 /** MOVED: the account went to another device. TWICE: it is already in a room. */
 export const MOVED = 4001, TWICE = 4010;
+/** The host sent this player away, for as long as the room is there. */
+export const KICKED = 4011;
 
 /** World and region chat, on a line of its own (/chat). */
 export type Hall = 'world' | 'region';

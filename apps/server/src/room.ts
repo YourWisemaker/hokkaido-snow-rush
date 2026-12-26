@@ -9,6 +9,7 @@ export const MAX_PLAYERS = 6;
 const COUNTDOWN = 3000; // ms from "go" to the moment everybody may ski
 const PATIENCE = 20_000; // ms the others wait for somebody whose hill is still loading
 const GRACE = 60_000; // ms the rest have once the first one is over the line
+const KEEP = 50; // lines somebody can still report
 const LIMIT = 10 * 60_000; // ms after which any race ends
 
 /** winner: the account of the first one over the line, if another linked player was at the start. */
@@ -21,6 +22,10 @@ export class Room {
   readonly players: Player[] = [];
   emptySince: number;
   private nextId = 1;
+  private readonly lines: { line: number; account?: string; text: string }[] = [];
+  private nextLine = 1;
+  /** Accounts the host sent away. A guest has none, their own game keeps them out. */
+  readonly barred = new Set<string>();
   private phase: 'lobby' | 'loading' | 'racing' = 'lobby';
   private since = 0; // when the phase began, for a race the start signal
   private firstIn = 0; // when the winner crossed the line
@@ -56,7 +61,22 @@ export class Room {
 
   say(id: number, text: string): void {
     const p = this.players.find((q) => q.id === id);
-    if (p) this.tell({ t: 'say', id, name: p.name, text });
+    if (!p) return;
+    const line = this.nextLine++;
+    this.lines.push({ line, account: p.account, text });
+    if (this.lines.length > KEEP) this.lines.shift();
+    this.tell({ t: 'say', id, name: p.name, text, line });
+  }
+  /** A line as the server remembers it, whoever says something else about it. */
+  written(line: number) { return this.lines.find((l) => l.line === line); }
+
+  /** True when the host may send this player away, who then cannot come back. */
+  kick(host: number, id: number): boolean {
+    const p = this.players.find((q) => q.id === id);
+    if (!p || host === id || this.phase !== 'lobby' || this.players[0]!.id !== host) return false;
+    if (p.account) this.barred.add(p.account);
+    this.leave(id);
+    return true;
   }
 
   /** Only the host, who has been here longest, picks the mountain and starts a race, and not while one is on. */

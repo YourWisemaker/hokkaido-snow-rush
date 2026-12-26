@@ -127,3 +127,9 @@ test('somebody over the line faster than anybody can ski gets no place and no wi
   wait(60_000); room.move(a, HOME);
   expect(saved[0]).toMatchObject({ winner: 'x', results: [{ id: a }, { id: b, time: 0 }] });
 });
+
+test('nobody is sent away during a race', () => {
+  const { room, race } = hill(), [a, b] = race();
+  expect(room.kick(a, b)).toBe(false);
+  expect(room.players).toHaveLength(2);
+});

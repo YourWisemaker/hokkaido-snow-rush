@@ -3,7 +3,7 @@ import { LOCATIONS } from '@snow/sim/locations';
 import { roomTitle, TITLE, type OpenRoom } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { connect, invited, leave, openRooms, room, type Trouble } from '../net/room';
+import { barred, connect, invited, leave, openRooms, room, type Trouble } from '../net/room';
 import { profile } from '../state/profile';
 import { Crystal } from './icons';
 import { Lobby } from './Lobby';
@@ -16,6 +16,7 @@ const SAY: Record<Trouble, string> = {
   busy: 'Every room is taken right now. Try again later.',
   lost: 'The connection broke.',
   twice: 'Your account is already in a race on another device or tab. Leave that room first.',
+  kicked: 'The host removed you from this room. Join another one, or create your own.',
   moved: 'Your account is now on another device, so this one is logged out. Race here as a guest, or link again under Settings.',
 };
 const AGAIN = 5000; // ms
@@ -68,7 +69,7 @@ function OpenRooms({ onJoin }: { onJoin(code: string): void }) {
   useEffect(() => {
     let on = true, timer = 0;
     const ask = async () => {
-      if (!document.hidden) try { const l = await openRooms(); if (on) { setList(l); setFailed(false); } } catch { if (on) setFailed(true); }
+      if (!document.hidden) try { const l = await openRooms(); if (on) { setList(l.filter((r) => !barred.has(r.code))); setFailed(false); } } catch { if (on) setFailed(true); }
       if (on) timer = window.setTimeout(ask, AGAIN);
     };
     void ask();

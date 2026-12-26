@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '@snow/sim/types';
-import { BUSY, GONE, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
+import { BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { Room, type Race } from './room';
@@ -17,13 +17,15 @@ const LISTED = 30; // open rooms in one answer
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 
 /** account: whose seat it is, for a linked player. token: tells their devices apart. */
-interface Seat { room: Room; id: number; second: number; count: number; said: number; account?: string; token?: string; send(m: ToPlayer): void; close(code: number, why: string): void }
+interface Seat { room: Room; id: number; second: number; count: number; said: number; muted: boolean; reported: Set<string>; account?: string; token?: string; send(m: ToPlayer): void; close(code: number, why: string): void }
 
-/** What the races need from the database. save: gets every finished race. owner: the account behind a token, null when it moved, undefined when nobody knows. won: counts a win, answers with the winner's Bitcoin. */
-export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<string | null | undefined>; won?(account: string): Promise<number> }
+const REPORTS = 20; // by one player in one room
+
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token and whether it is silenced, null when it moved, undefined when nobody knows. won: counts a win, answers with the winner's Bitcoin. report: about a line in a room, true once that silences whoever wrote it. */
+export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<{ id: string; muted: boolean } | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; won?(account: string): Promise<number> }
 
 /** origins: the sites whose pages may connect. */
-export function createApp(origins: string[], { save, owner = async () => undefined, won }: Keeper = {}) {
+export function createApp(origins: string[], { save, owner = async () => undefined, won, report }: Keeper = {}) {
   const rooms = new Map<string, Room>(), seats = new Map<string, Seat>(), asked = new Set<string>(); // asked: who waits for the answer about their account
   const freeCode = (): string => {
     const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -44,7 +46,8 @@ export function createApp(origins: string[], { save, owner = async () => undefin
     seats.delete(ws);
     seat.room.leave(seat.id);
   };
-  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, account?: string, token?: string): void => {
+  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, who?: { id: string; muted: boolean }, token?: string): void => {
+    const account = who?.id;
     const close = (code: number, why: string) => refuse(ws, code, why);
     // One seat an account. The same device may have lost its line, so there the new one counts.
     if (account) for (const [id, seat] of seats) if (seat.account === account) {
@@ -57,10 +60,22 @@ export function createApp(origins: string[], { save, owner = async () => undefin
     if (!wanted && rooms.size >= MAX_ROOMS) return close(BUSY, 'busy');
     const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done, undefined, open === '1', clean(title ?? '') ?? '');
     if (!room) return close(GONE, 'no such room');
+    if (account && room.barred.has(account)) return close(KICKED, 'sent away');
     if (!room.open) return close(SHUT, 'full or racing');
     rooms.set(code, room);
     const send = (m: ToPlayer) => void ws.send(m);
-    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country), second: 0, count: 0, said: 0, account, token, send, close });
+    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country), second: 0, count: 0, said: 0, muted: !!who?.muted, reported: new Set(), account, token, send, close });
+  };
+  const silence = (account: string) => { for (const s of seats.values()) if (s.account === account) s.muted = true; };
+  const complain = async (seat: Seat, line: number) => {
+    const about = seat.room.written(line);
+    if (!report || !seat.account || !about || about.account === seat.account) return;
+    if (!about.account) return seat.send({ t: 'report', ok: false });
+    if (!seat.reported.has(about.account) && seat.reported.size < REPORTS) {
+      seat.reported.add(about.account);
+      try { if (await report(seat.account, about.account, about.text)) silence(about.account); } catch { seat.reported.delete(about.account); return; } // db.ts has logged it
+    }
+    seat.send({ t: 'report', ok: true });
   };
   const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number();
 
@@ -89,6 +104,8 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         t.Object({ t: t.Literal('ready') }),
         t.Object({ t: t.Literal('loc'), loc: where }),
         t.Object({ t: t.Literal('say'), text: t.String({ minLength: 1, maxLength: 120 }) }),
+        t.Object({ t: t.Literal('kick'), id: t.Integer({ minimum: 1 }) }),
+        t.Object({ t: t.Literal('report'), line: t.Integer({ minimum: 1 }) }),
         t.Object({ t: t.Literal('bye') }),
         t.Object({ t: t.Literal('at'), at: t.Tuple([n, n, n, n, n, n, n, n]) }),
       ]),
@@ -121,10 +138,15 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         if (m.t === 'bye') { out(ws.id); ws.close(); }
         else if (m.t === 'say') {
           const line = clean(m.text);
-          if (!line) seat.send({ t: 'link' });
+          if (seat.muted) seat.send({ t: 'muted' });
+          else if (!line) seat.send({ t: 'link' });
           else if (Date.now() - seat.said >= TALK) { seat.said = Date.now(); room.say(id, line); }
         } else if (m.t === 'start') room.start(id, randomInt(1, 2 ** 31));
         else if (m.t === 'ready') room.ready(id);
+        else if (m.t === 'kick') {
+          const gone = [...seats].find(([, s]) => s.room === room && s.id === m.id);
+          if (gone && room.kick(id, m.id)) { seats.delete(gone[0]); gone[1].close(KICKED, 'sent away'); }
+        } else if (m.t === 'report') await complain(seat, m.line);
         else if (m.t === 'loc') room.goto(id, m.loc);
         else room.move(id, m.at);
       },
@@ -133,6 +155,6 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         out(ws.id);
       },
     });
-  /** The code of the room an account is in. */
-  return Object.assign(app, { roomOf: (account: string) => [...seats.values()].find((s) => s.account === account)?.room.code });
+  /** roomOf: the code of the room an account is in. silence: takes away their voice in every room. */
+  return Object.assign(app, { silence, roomOf: (account: string) => [...seats.values()].find((s) => s.account === account)?.room.code });
 }

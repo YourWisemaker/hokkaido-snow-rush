@@ -15,7 +15,7 @@ const db: Rpc = async (name, a) => {
   throw new Error(name);
 };
 const wins: string[] = [];
-const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? t : null), won: async (id) => { wins.push(id); return 7; } });
+const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false } : null), won: async (id) => { wins.push(id); return 7; } });
 app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100)).listen(0); // a hundred times faster, so nobody waits between two lines
 afterAll(async () => { await app.stop(true); });
 
@@ -81,7 +81,7 @@ test('a friend is invited to the room, somebody who has not said yes is not', as
   // The room talks as well, and leaving is heard at once.
   const guest = line(`play?name=Gast&room=${code}`); await guest.hear((m) => m.t === 'room');
   guest.say({ t: 'say', text: 'hi' });
-  expect(await seat.hear((m) => m.t === 'say')).toEqual({ t: 'say', id: 2, name: 'Gast', text: 'hi' });
+  expect(await seat.hear((m) => m.t === 'say')).toEqual({ t: 'say', id: 2, name: 'Gast', text: 'hi', line: 1 });
   guest.say({ t: 'bye' });
   await Bun.sleep(50);
   expect(seat.heard.at(-1).players.length).toBe(1);

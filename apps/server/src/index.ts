@@ -9,8 +9,11 @@ import { saver } from './save';
 const origins = (process.env.ORIGINS ?? 'https://hokkaido-snow-rush.vercel.app,http://localhost:5173').split(','); // our own game and its dev server, unless told otherwise
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 const db = SUPABASE_URL && SUPABASE_SECRET_KEY ? rpc(SUPABASE_URL, SUPABASE_SECRET_KEY) : undefined; // without them races are played and forgotten
-const app = createApp(origins, db && { save: saver(SUPABASE_URL!, SUPABASE_SECRET_KEY!), owner: owner(SUPABASE_URL!, SUPABASE_SECRET_KEY!), won: (id) => db('race_won', { p_id: id }) });
-if (db) app.use(players(origins, db, googleLogin(GOOGLE_CLIENT))).use(chat(origins, db, app.roomOf));
+let talk: ReturnType<typeof chat> | undefined;
+// Three reports, in a room or in the chat, silence somebody in both.
+const report = async (by: string, about: string, text: string) => { const yes = await db!<boolean>('chat_report', { p_by: by, p_about: about, p_text: text }); if (yes) talk?.silence(about); return yes; };
+const app = createApp(origins, db && { report, save: saver(SUPABASE_URL!, SUPABASE_SECRET_KEY!), owner: owner(SUPABASE_URL!, SUPABASE_SECRET_KEY!), won: (id) => db('race_won', { p_id: id }) });
+if (db) { talk = chat(origins, db, app.roomOf, undefined, app.silence); app.use(players(origins, db, googleLogin(GOOGLE_CLIENT))).use(talk); }
 app.listen(Number(process.env.PORT ?? 3000));
 console.log(`listening on ${app.server?.url}, ${db ? 'with' : 'without'} a database`);
 

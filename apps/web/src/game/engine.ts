@@ -27,7 +27,7 @@ import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, rec
 import { gpuName, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
-import { frameLobby, idle, isTall, place, PLACES } from './lobby';
+import { frameLobby, idle, isClose, place, placesFor } from './lobby';
 
 // Sky first: it sets the shared atmosphere the other modules read while building.
 const MODULES: Record<string, VisualFactory> = { sky: createSky, snow: createSnow, forest: createForest, props: createProps, skiers: createSkiers, fx: createFx };
@@ -71,7 +71,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let modules: [string, VisualModule][] = [];
   let post: PostStack;
   let posing = false; // trying on gear: the camera circles the skier like photo mode
-  let lobby = false, framed = 0; // friends stand side by side at the top. framed: for this shape of window, 0 = not yet
+  let lobby = false, places = 0, close = false, framed = 0; // friends stand side by side at the top. framed: for this shape of window, 0 = not yet
   let builtFor = ''; // the quality setting the scene was built with
   let auto = false; // test hook: let the autopilot drive a real run
   let manual = false; // test hook: frames advance only through step()
@@ -212,14 +212,15 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   function lineUp(): void {
     const { players, you } = room.get(), { x, z } = ctx.sim.skier;
     framed = ctx.camera.aspect;
-    const tall = isTall(framed), { photo, face } = frameLobby(framed);
+    places = placesFor(players.length, framed); close = isClose(places, framed);
+    const { photo, face } = frameLobby(framed, places);
     rig.photo = photo; turnTo(face);
-    const people = players.filter((p) => p.id !== you).map((p, i) => { const at = place(i + 1, tall); return { id: p.id, look: lookOf(p.gear), x: x + at.x, z: z + at.z, yaw: face }; });
+    const people = players.filter((p) => p.id !== you).map((p, i) => { const at = place(i + 1, close); return { id: p.id, look: lookOf(p.gear), x: x + at.x, z: z + at.z, yaw: face }; });
     for (const [, m] of modules) m.lineup?.(ctx, people);
   }
   /** A point of the lobby in percent of the window. */
   function spot(i: number, up: number): { x: number; y: number } {
-    const at = place(i, isTall(framed)), x = ctx.sim.skier.x + at.x, z = ctx.sim.skier.z + at.z;
+    const at = place(i, close), x = ctx.sim.skier.x + at.x, z = ctx.sim.skier.z + at.z;
     aimed.set(x, ctx.terrain.height(x, z) + up, z).project(ctx.camera);
     return { x: (aimed.x + 1) * 50, y: (1 - aimed.y) * 50 };
   }
@@ -238,7 +239,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     rig.update(ctx);
     ctx.screen = shown;
     ctx.camera.updateMatrixWorld();
-    if (line) game.set({ stands: Array.from({ length: PLACES }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, isTall(framed) && i > 2 ? 1.6 : 1).y, foot: spot(i, 0).y }; }) });
+    if (line) game.set({ stands: Array.from({ length: places }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, 1).y, foot: spot(i, 0).y }; }) });
     for (const [, m] of modules) m.update(ctx);
     audio.update(ctx);
     renderer.info.reset(); // several passes a frame, but info should describe the whole frame

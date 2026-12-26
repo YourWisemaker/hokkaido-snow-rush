@@ -14,8 +14,8 @@ export interface Me { id: string; uid: number; name: string; country: string | n
 interface Pair { ids: string[]; uids: number[]; lines: (ChatLine & { by: string })[] }
 interface Guest { friends: number[]; asked: number; me: Me; token: string; last: number; invited: number; reported: Set<number>; send(m: ToChat): void }
 
-/** World and region chat, private lines and invitations between friends. Linked players only. roomOf: the code of the room an account is in. */
-export function chat(origins: string[], db: Rpc, roomOf: (account: string) => string | undefined, now: () => number = Date.now) {
+/** World and region chat, private lines and invitations between friends. Linked players only. roomOf: the code of the room an account is in. silenced: hears who loses their voice here. */
+export function chat(origins: string[], db: Rpc, roomOf: (account: string) => string | undefined, now: () => number = Date.now, silenced: (account: string) => void = () => {}) {
   const guests = new Map<string, Guest>(), asked = new Set<string>(), halls = new Map<string, (ChatLine & { by: string })[]>();
   const pairs = new Map<string, Pair>(); // private lines, by both accounts
   let next = 1;
@@ -62,11 +62,12 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     if (halls.size > HALLS) halls.delete([...halls.keys()].find((h) => h !== 'world')!);
     for (const o of guests.values()) if (key(to, o.me) === hall) o.send({ t: 'line', to, line: said });
   };
+  const silence = (account: string) => { for (const o of guests.values()) if (o.me.id === account) o.me.muted = true; };
   const report = async (g: Guest, id: number) => {
     const line = [key('world', g.me), key('region', g.me)].flatMap((h) => halls.get(h ?? '') ?? []).concat([...pairs.values()].filter((p) => p.ids.includes(g.me.id)).flatMap((p) => p.lines)).find((l) => l.id === id);
     if (!line || line.by === g.me.id || g.reported.has(id) || g.reported.size >= 20) return;
     g.reported.add(id);
-    if (await db<boolean>('chat_report', { p_by: g.me.id, p_about: line.by, p_text: line.text })) for (const o of guests.values()) if (o.me.id === line.by) o.me.muted = true;
+    if (await db<boolean>('chat_report', { p_by: g.me.id, p_about: line.by, p_text: line.text })) { silence(line.by); silenced(line.by); }
     g.send({ t: 'no', why: 'reported' });
   };
   const invite = async (g: Guest, uid: number) => {
@@ -79,7 +80,7 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     if (there.length) g.send({ t: 'no', why: 'invited' });
   };
 
-  return new Elysia().ws('/chat', {
+  return Object.assign(new Elysia().ws('/chat', {
     body: t.Union([
       t.Object({ t: t.Literal('me'), token: t.String({ minLength: 1, maxLength: 100 }) }),
       t.Object({ t: t.Literal('say'), to: t.Union([t.Literal('world'), t.Literal('region')]), text: t.String({ minLength: 1, maxLength: 120 }) }),
@@ -110,5 +111,5 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
       } catch { ws.send({ t: 'no', why: 'broken' } satisfies ToChat); } // the database did not answer, db.ts has logged it
     },
     close(ws) { asked.delete(ws.id); guests.delete(ws.id); },
-  });
+  }), { silence });
 }

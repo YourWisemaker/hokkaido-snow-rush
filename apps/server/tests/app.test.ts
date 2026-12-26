@@ -1,5 +1,5 @@
 import { afterAll, expect, test, setSystemTime } from 'bun:test';
-import { GONE, MOVED, SHUT, TWICE } from '@snow/sim/wire';
+import { GONE, KICKED, MOVED, SHUT, TWICE } from '@snow/sim/wire';
 import { createApp } from '../src/app';
 import type { Race } from '../src/room';
 
@@ -77,7 +77,7 @@ test('drops who floods the room, also with rubbish', async () => {
 });
 
 test('an account races on one device at a time', async () => {
-  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : 'player') }).listen(0), at = `localhost:${one.server!.port}`;
+  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : { id: 'player', muted: false }) }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=A&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const desktop = await join('desktop');
   expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });
@@ -112,4 +112,30 @@ test('the list shows open rooms with a free place, never a private one', async (
   a.say({ t: 'start' });
   await b.hear((m) => m.t === 'start');
   expect(await list()).toEqual([]); // racing
+});
+
+test('the host sends somebody away for good, and reports silence an account in the room', async () => {
+  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: id === 'quiet' }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
+  const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
+  const host = await join('host'), { code } = host.first, bad = await join('bad', code), guest = connect(`name=guest&room=${code}`, SITE, at);
+  await guest.hear(any);
+  bad.say({ t: 'kick', id: 1 }); // not the host
+  bad.say({ t: 'say', text: 'mean words' });
+  const { line } = await host.hear((m) => m.t === 'say');
+  host.say({ t: 'report', line }); host.say({ t: 'report', line });
+  expect(await host.hear((m) => m.t === 'report')).toEqual({ t: 'report', ok: true });
+  expect(told).toEqual([['host', 'bad', 'mean words']]); // once
+  bad.say({ t: 'say', text: 'more' });
+  expect(await bad.hear((m) => m.t === 'muted')).toBeTruthy();
+  guest.say({ t: 'say', text: 'hi' });
+  host.say({ t: 'report', line: (await host.hear((m) => m.text === 'hi')).line });
+  expect(await host.hear((m) => m.t === 'report' && !m.ok)).toBeTruthy(); // no account, nothing to silence
+  host.say({ t: 'kick', id: 2 });
+  expect(await bad.hear((m) => m.t === 'no')).toEqual({ t: 'no', code: KICKED });
+  expect((await host.hear((m) => m.t === 'room' && m.players.length === 2 && !m.players.some((p: any) => p.name === 'bad')))).toBeTruthy();
+  expect((await join('bad', code)).first).toEqual({ t: 'no', code: KICKED });
+  const quiet = await join('quiet', code);
+  quiet.say({ t: 'say', text: 'psst' });
+  expect(await quiet.hear((m) => m.t === 'muted')).toBeTruthy(); // silenced before they came
+  await one.stop(true);
 });

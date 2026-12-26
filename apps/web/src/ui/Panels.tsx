@@ -48,7 +48,7 @@ export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPull
   useEffect(() => { if (id === 'shop' && token) void me(); }, [id, token]);
   const inRoom = useStore(room, (r) => r.stage === 'in') && id === 'friends';
   useKey((e) => {
-    if (e.key !== 'Escape' || document.querySelector('.invite-card') || (pulled && !fit)) return; // the pull has its own Escape
+    if (e.key !== 'Escape' || document.querySelector('.room-card') || (pulled && !fit)) return; // the pull has its own Escape
     if (inRoom && e.target instanceof HTMLInputElement && e.target.type === 'text') { e.stopImmediatePropagation(); e.target.blur(); return; } // out of the chat first, then out of the room
     e.stopImmediatePropagation(); // otherwise the engine resumes the run, or a pull underneath closes too
     if (fit) setFit(null); else if (bought) setBought(null); else onClose();

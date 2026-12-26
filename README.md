@@ -39,7 +39,7 @@ Choose **Multiplayer** on the home screen. Two to six people race to the finish 
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
 - **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game.
 - **Bitcoin** is play money of this game. Winning against another linked player earns one, and a place in the ranking.
-- **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. In a room you can hide a player, in the other chats block or report them.
+- **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
 
 Yuki explains all of it under **Ask Yuki**.
 
