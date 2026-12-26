@@ -3,15 +3,17 @@ import { useStore } from '../core/store';
 import { online } from '../net/online';
 import { room, say, type Said } from '../net/room';
 import { Card } from './Card';
+import { MultiStatus } from './Rank';
 
 /** What you can do about somebody in the room. line: what they wrote, if that was tapped, else their last one. */
 export function PlayerCard({ who, onClose }: { who: { id: number; name: string; line?: Said }; onClose(): void }) {
   const { hidden, lines, players, you, host, reported } = useStore(room, (r) => r), linked = useStore(online, (o) => !!o.token), [sure, setSure] = useState(false);
-  const line = who.line ?? lines.filter((l) => l.id === who.id).at(-1), off = hidden.includes(who.id), here = players.some((p) => p.id === who.id);
+  const line = who.line ?? lines.filter((l) => l.id === who.id).at(-1), off = hidden.includes(who.id), here = players.find((p) => p.id === who.id);
   useEffect(() => { room.set({ reported: null }); }, []);
   const hide = (yes: boolean) => room.set({ hidden: yes ? [...hidden, who.id] : hidden.filter((id) => id !== who.id) });
   return (
     <Card en={who.name} jp="プレイヤー" onClose={onClose}>
+      {here?.tally && <MultiStatus tally={here.tally} />}
       {line && <blockquote>{line.text}</blockquote>}
       <div className="deeds">
         <button className="quiet" onClick={() => hide(!off)}>{off ? 'Show their messages' : 'Hide their messages'}</button>

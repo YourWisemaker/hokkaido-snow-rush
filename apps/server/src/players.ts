@@ -47,13 +47,13 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       rows: await db<BoardRow[]>('board', { p_loc: q.loc, p_kind: q.kind, p_country: q.country ?? null, p_token: token(headers) }),
     }))
     .get('/online/ranks', { query: t.Object({ country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })) }) }, async ({ query: q, headers }) => ({
-      rows: await db<BoardRow[]>('ranks', { p_country: q.country ?? null, p_token: token(headers) }),
+      rows: await db<BoardRow[]>('ladder', { p_country: q.country ?? null, p_token: token(headers) }),
     }))
     .get('/online/me', async ({ headers }): Promise<Card> => {
       const [me] = await db<Me[]>('player_me', { p_token: token(headers) });
       if (!me) throw status(401, 'moved');
-      const { uid, btc, wins, google, code } = me;
-      return { uid, btc, wins, google, code };
+      const { uid, btc, exp, wins, losses, google, code } = me;
+      return { uid, btc, exp, wins, losses, google, code };
     })
     .get('/online/friends', async ({ headers }) => ({ friends: await db<Friend[]>('friend_list', { p_token: token(headers) }) }))
     .post('/online/friends', { body: t.Object({ uid }) }, async ({ body, headers }) => {

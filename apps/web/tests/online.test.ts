@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { bestsOf, parseOnline, REGIONS } from '../src/net/online';
+import { bestsOf, NO_RACES, parseOnline, REGIONS } from '../src/net/online';
 
 it('knows the regions of the world, each once', () => {
   const ids = REGIONS.map((r) => r.id);
@@ -14,5 +14,5 @@ it('sends the highest score and the shortest time of each mountain', () => {
     .toEqual([{ loc: 'hirafu', kind: 'score', value: 9 }, { loc: 'hirafu', kind: 'time', value: 80500 }]);
 });
 it('survives garbage', () => {
-  for (const raw of [null, 'x{', '{"token":5,"country":"mars"}']) expect(parseOnline(raw)).toEqual({ token: null, country: null, guessed: false, moved: false, google: false, uid: null, btc: 0, code: false });
+  for (const raw of [null, 'x{', '{"token":5,"country":"mars"}']) expect(parseOnline(raw)).toEqual({ token: null, country: null, guessed: false, moved: false, google: false, uid: null, btc: 0, code: false, tally: NO_RACES });
 });

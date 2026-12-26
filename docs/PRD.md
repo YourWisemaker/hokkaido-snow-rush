@@ -118,7 +118,10 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R103 | A tap on a name in a room hides, reports or, for the host, removes that player. Whoever was removed cannot come back to that room. Not during a race | server, ui | `app.test.ts`, `room.test.ts`, two browsers |
 | R101 | Yuki stands beside the Multiplayer pages with a word for each, and answers questions about playing with others, friends and Bitcoin | ui | screenshots at three sizes |
 | R96 | Bitcoin, play money of this game: a hundredth of the prize against rivals for the same number beaten, 30 to 500 for everybody who finishes a race with another linked player, given by the server. The shop shows it beside the yen. What it buys comes later | server, ui | `room.test.ts`, `social.test.ts` |
-| R97 | Multiplayer ranking by wins, for the world and the region | server, ui | the SQL on a real Postgres |
+| R97 | Multiplayer ranking by EXP with rank, wins and losses, for the world and the region | server, ui | the SQL on a real Postgres, two browsers |
+| R106 | Every race with at least two linked players at the start and somebody over the line is a win for the first and a loss for the others, also for whoever left. It brings or takes EXP, see ADR 23 | server, SQL | `room.test.ts`, `rank.test.ts`, the SQL on a real Postgres |
+| R107 | Seven ranks with a badge each: Snowflake, Hare, Fox, Crane, Eagle, Bear, Aurora. The first six have three steps | sim, ui | `rank.test.ts`, screenshots |
+| R108 | The player profile has a tab Multiplayer Status with badge, EXP, wins, losses and win rate. A tap on somebody in a room shows the same. The lobby shows badges, the results what the race changed | ui | two browsers, screenshots at three sizes |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |

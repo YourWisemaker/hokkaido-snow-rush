@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
+import { standOf } from '@snow/sim/rank';
 import type { Friend, Guest } from '@snow/sim/wire';
 import { useStore } from '../core/store';
 import { chat, tell } from '../net/chat';
@@ -12,6 +13,7 @@ import { Card } from './Card';
 import { SHORT_JP } from './Panels';
 import { Cta, Flag, Tabs, useCoarse } from './parts';
 import { PlayerCard } from './PlayerCard';
+import { Badge } from './Rank';
 import { RoomTalk } from './RoomTalk';
 
 const BUBBLE = 6000; // ms a line stays over the head of whoever said it
@@ -47,7 +49,7 @@ export function Lobby({ r: { code, you, host, loc, players, listed, title } }: {
   );
 }
 
-const Plate = ({ q, you, host }: { q: Guest; you: number; host: number }) => <><b><Flag of={q.country} />{q.name}</b>{(q.id === you || q.id === host) && <small>{[q.id === you && 'You', q.id === host && 'Host'].filter(Boolean).join(', ')}</small>}</>;
+const Plate = ({ q, you, host }: { q: Guest; you: number; host: number }) => <><b>{q.tally && <Badge at={standOf(q.tally.exp).at} />}<Flag of={q.country} />{q.name}</b>{(q.id === you || q.id === host || q.tally) && <small>{[q.id === you && 'You', q.id === host && 'Host', q.tally && standOf(q.tally.exp).en].filter(Boolean).join(', ')}</small>}</>;
 
 /** The last thing everybody said, by player, for a few seconds. */
 function useBubbles(): Record<number, string> {

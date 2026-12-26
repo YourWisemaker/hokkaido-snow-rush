@@ -24,9 +24,10 @@ export interface RoomState {
   refused: 'link' | 'muted' | null; // why the last line was not passed on
   reported: 'sent' | 'guest' | null; // what became of a report. guest: they have no account to silence
   won: number; // Bitcoin the last race paid
+  gain: number | null; // EXP it brought or took. Null: not known yet, or it did not count
 }
 const KEEP = 50; // lines
-const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: 0 };
+const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: 0, gain: null };
 export const room = createStore<RoomState>(OUT);
 /** Where the friends of the running race are, by player. */
 export const trails = new Map<number, Trail>();
@@ -104,7 +105,7 @@ function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   else if (m.t === 'start') {
     trails.clear();
     for (const p of s.players) if (p.id !== s.you) trails.set(p.id, new Trail());
-    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false, won: 0 });
+    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false, won: 0, gain: null });
   } else if (m.t === 'go') room.set({ goAt: now + m.in });
   else if (m.t === 'at') { for (const [id, trail] of trails) if (m.at[id]) trail.push(m.at[id], now); }
   else if (m.t === 'finish') room.set({ times: { ...s.times, [m.id]: m.time } });
@@ -112,6 +113,6 @@ function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   else if (m.t === 'link') room.set({ refused: 'link' });
   else if (m.t === 'muted') room.set({ refused: 'muted' });
   else if (m.t === 'report') room.set({ reported: m.ok ? 'sent' : 'guest' });
-  else if (m.t === 'won') { online.set({ btc: m.btc }); room.set({ won: m.got ?? 1 }); }
+  else if (m.t === 'won') { online.set({ btc: m.btc, ...(m.tally && { tally: m.tally }) }); room.set({ won: m.got ?? 1, gain: m.gain ?? null }); }
   else room.set({ over: true });
 }

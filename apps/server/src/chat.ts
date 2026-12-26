@@ -1,4 +1,4 @@
-import type { ChatLine, Hall, Invite, ToChat } from '@snow/sim/wire';
+import type { ChatLine, Hall, Invite, ToChat, Tally } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { address, hash, seen, type Rpc } from './db';
 import { clean } from './words';
@@ -10,7 +10,7 @@ const FRESH = 20_000; // ms a list of friends is believed
 const PAIRS = 1000;
 const HALLS = 100; // lines are kept for this many regions, the quietest one goes first
 
-export interface Me { id: string; uid: number; name: string; country: string | null; btc: number; wins: number; muted: boolean; google: boolean; code: boolean }
+export interface Me extends Tally { id: string; uid: number; name: string; country: string | null; btc: number; muted: boolean; google: boolean; code: boolean }
 interface Pair { ids: string[]; uids: number[]; lines: (ChatLine & { by: string })[] }
 interface Guest { friends: number[]; asked: number; me: Me; token: string; last: number; invited: number; reported: Set<number>; send(m: ToChat): void }
 

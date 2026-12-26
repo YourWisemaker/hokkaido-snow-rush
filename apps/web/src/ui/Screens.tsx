@@ -4,10 +4,12 @@ import { PULL_COST } from '../config/gacha';
 import { LOCATIONS } from '@snow/sim/locations';
 import type { GameApi } from '../contracts';
 import { useStore } from '../core/store';
+import { online } from '../net/online';
 import { room } from '../net/room';
 import { game } from '../state/game';
 import { poolComplete, profile } from '../state/profile';
 import { PANELS, type PanelId } from './Panels';
+import { RankGain } from './Rank';
 import { RoomTalk } from './RoomTalk';
 import { Yuki } from './Yuki';
 import { Crystal, Icon } from './icons';
@@ -62,7 +64,7 @@ export function Leave({ api }: { api: GameApi }) {
 /** next: what the big button does, another run or back to the friends. */
 export function Results({ before, onNext, onHome, onGacha }: { before: Set<string>; onNext(): void; onHome(): void; onGacha(): void }) {
   const result = useStore(game, (s) => s.result), loc = useStore(game, (s) => s.loc);
-  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over), paid = useStore(room, (r) => r.won);
+  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over), paid = useStore(room, (r) => r.won), gain = useStore(room, (r) => r.gain), exp = useStore(online, (o) => o.tally.exp);
   // Only a fresh press: a key still held from the run must not skip the results.
   useKey((e) => { if (e.key === 'Enter' && !e.repeat && !(e.target as Element).closest('button, a, input')) { e.preventDefault(); onNext(); } });
   const done = CHALLENGES.filter((c) => challenges[c.id]?.done && !before.has(c.id));
@@ -101,6 +103,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
         <ul className="haul">
           <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>
           {race?.friends && paid > 0 && <li className="won"><Icon name="bitcoin" /><span>Bitcoin</span><b>+{fmt(paid)}</b></li>}
+          {race?.friends && gain !== null && <RankGain gain={gain} exp={exp} />}
           {!poolComplete(p) && (
             <li className="next-pull">
               <Icon name="gacha" />

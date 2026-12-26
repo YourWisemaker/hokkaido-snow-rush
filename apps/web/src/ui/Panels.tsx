@@ -16,7 +16,9 @@ import { Places } from './Places';
 import { clockTime, ordinal } from './Race';
 import { Reveal, Shop } from './Shop';
 import { Multiplayer } from './Multiplayer';
+import { LinkFirst } from './LinkFirst';
 import { Account, OnlineBoard } from './Online';
+import { Badges, Ladder, MultiStatus } from './Rank';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
@@ -106,12 +108,13 @@ function Challenges() {
 /** Play time in words short enough for one line. */
 export const hours = (s: number) => (s < 3600 ? `${Math.floor(s / 60)} min` : `${(s / 3600).toFixed(1)} hours`);
 
-function Records() {
+function Records({ onGo }: Props) {
   const p = useStore(profile, (x) => x), lv = levelOf(p);
   const [loc, setLoc] = useState(game.get().loc);
   const [name, setName] = useState(p.name);
   const [mode, setMode] = useState<'free' | 'line'>(p.setup.finish ? 'line' : 'free');
-  const country = useStore(online, (o) => o.country), [where, setWhere] = useState<'here' | 'world' | 'region'>('here');
+  const country = useStore(online, (o) => o.country), [where, setWhere] = useState<'here' | 'world' | 'region'>('here'), { token, tally } = useStore(online, (o) => o), [side, setSide] = useState<'solo' | 'multi'>('solo');
+  useEffect(() => { if (side === 'multi' && token) void me(); }, [side, token]);
   const rows = p.leaderboard.filter((r) => r.loc === loc), races = p.races.filter((r) => r.loc === loc), empty = (mode === 'line' ? races : rows).length === 0;
   return (
     <>
@@ -128,6 +131,8 @@ function Records() {
         <i className="exp"><i style={{ transform: `scaleX(${lv.into / lv.need})` }} /></i>
         <small className="pass-note">{fmt(p.runs)} runs, {hours(p.playTime)} on the snow. Runs, challenges and new gear give EXP.</small>
       </div>
+      <Tabs label="Profile" value={side} onChange={setSide} items={[{ id: 'solo', en: 'Runs', jp: '滑走記録' }, { id: 'multi', en: 'Multiplayer Status', jp: '対戦成績' }]} />
+      {side === 'multi' ? (token ? <><MultiStatus tally={tally} /><Ladder exp={tally.exp} /></> : <LinkFirst what="earn a rank" onSettings={() => onGo('settings')} />) : <>
       <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'here', en: 'My runs', jp: '自分' }, { id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />
       <Tabs label="Mode" value={mode} onChange={setMode} items={[{ id: 'free', en: 'Unlimited', jp: '無限' }, { id: 'line', en: 'Finish line', jp: 'ゴール' }]} />
       {where === 'here' && <p className="wins"><Icon name="records" /><b>{fmt(p.wins[mode])}</b> {p.wins[mode] === 1 ? 'win' : 'wins'} against rivals<small>{mode === 'line' ? 'First over the line' : `Farthest down when your run ends, after ${fmt(WIN_FROM)} m`}</small></p>}
@@ -146,6 +151,7 @@ function Records() {
           </tbody>
         </table>
       )}
+      </>}
     </>
   );
 }
@@ -212,7 +218,7 @@ function Ask() {
   return (
     <>
       <Yuki cue={cue} place="ask" />
-      <ul className="asks">{QUESTIONS.map((q, i) => <li key={q.ask}><button aria-pressed={at === i} onClick={() => setAt(i)}>{q.ask}<span lang="ja" aria-hidden="true">{q.askJp}</span></button></li>)}</ul>
+      <ul className="asks">{QUESTIONS.map((q, i) => <li key={q.ask} className={at === i && q.badges ? 'shown' : undefined}><button aria-pressed={at === i} onClick={() => setAt(i)}>{q.ask}<span lang="ja" aria-hidden="true">{q.askJp}</span></button>{at === i && q.badges && <div ref={(el) => el?.scrollIntoView({ block: 'nearest' })}><Badges /></div>}</li>)}</ul>
     </>
   );
 }

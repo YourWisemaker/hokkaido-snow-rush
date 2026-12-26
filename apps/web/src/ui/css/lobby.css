@@ -16,7 +16,7 @@
 .you .tag-name{background:var(--gold);color:var(--ink)}.you .tag-name small{color:inherit}
 .speech{position:absolute;z-index:1;left:50%;bottom:calc(100% + 10px);width:max-content;max-width:min(230px,13vw);margin:0;padding:7px 14px;font-size:13px;font-weight:700;text-align:left;overflow-wrap:anywhere;color:var(--ink);background:#fff;clip-path:polygon(8px 0,100% 0,100% calc(100% - 15px),calc(100% - 8px) calc(100% - 7px),calc(50% + 7px) calc(100% - 7px),50% 100%,calc(50% - 7px) calc(100% - 7px),0 calc(100% - 7px),0 8px);padding-bottom:14px;translate:-50% 0;animation:arrive .3s var(--ease)}
 .stands .free{width:auto;transform:translate(-50%,-50%)}
-.spot{position:absolute;left:50%;width:min(9vw,120px);aspect-ratio:3.6;transform:translate(-50%,calc(-50% + 28px));border-radius:50%;background:radial-gradient(closest-side,rgba(143,220,255,.55),rgba(143,220,255,.12) 70%,transparent);animation:breathe 2.8s ease-in-out infinite}
+.free .spot{position:absolute;left:50%;width:min(9vw,120px);aspect-ratio:3.6;transform:translate(-50%,calc(-50% + 28px));border-radius:50%;background:radial-gradient(closest-side,rgba(143,220,255,.55),rgba(143,220,255,.12) 70%,transparent);animation:breathe 2.8s ease-in-out infinite}
 .free button{position:relative;display:grid;place-items:center;width:56px;height:56px;color:#fff;background:rgba(var(--navy),.66);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transition:transform .16s var(--snap),background .16s}
 .free button::before{content:'';position:absolute;inset:3px;background:linear-gradient(var(--ice),var(--ice));clip-path:polygon(evenodd,50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 2px,2px 50%,50% calc(100% - 2px),calc(100% - 2px) 50%,50% 2px)}
 .free button i{font:900 26px/1 var(--type);font-style:normal}
@@ -83,7 +83,7 @@ button.tag-name:is(:hover,:focus-visible){background:var(--ice-deep)}
   .lobby{grid-template-columns:minmax(0,1fr);align-content:end;gap:12px}
   .room-name{top:calc(12px + var(--safe-t));left:auto;right:14px;max-width:50vw;padding:0;font-size:16px;transform:none}
   .code{top:calc(64px + var(--safe-t));left:14px;right:14px}.code p{flex:1;flex-direction:column;gap:0;padding:5px 20px 5px 18px}.code small{font-size:11px}.code b{line-height:26px}.code button span{display:none}
-  .stands li{max-width:30%}.speech{max-width:29vw;padding:5px 10px 12px;font-size:12px}.spot{width:22vw}
+  .stands li{max-width:30%}.speech{max-width:29vw;padding:5px 10px 12px;font-size:12px}.free .spot{width:22vw}
   .speech.old{display:none}
   .tag-name{padding:3px 11px 4px}.tag-name b{font-size:13px}
   /* Five or six in a line: every second name one step higher, or they would touch */

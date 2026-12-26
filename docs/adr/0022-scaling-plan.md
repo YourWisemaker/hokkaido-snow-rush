@@ -47,4 +47,4 @@ Servers can then also stand near the players, one for Asia and one for Europe. C
 
 **Rejected.** Kubernetes, microservices, Redis and several regions from the start: each has to be watched and paid for, and none of them helps thirty players.
 
-**Cost.** Until step 4 a deploy or a crash ends every race that is on. Until step 2 the first player after a quiet time waits a minute.
+**Cost.** Until step 4 a deploy or a crash ends every race that is on. Until step 2 the server would sleep after 15 quiet minutes, so since 27 December 2026 a `pg_cron` job in our Supabase project (`keep-race-server-awake`) calls `/health` every ten minutes. One service awake all month uses about 744 of the 750 free hours in the Render workspace, so a second free service there does not fit. To stop it: `select cron.unschedule('keep-race-server-awake');`. It is no migration, because it belongs to our server and not to the game.

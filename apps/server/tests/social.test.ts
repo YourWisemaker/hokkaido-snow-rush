@@ -6,7 +6,7 @@ import { address, hash, seen } from '../src/db';
 import { clean } from '../src/words';
 
 const SITE = 'http://localhost:5173';
-const people: Me[] = ['aki', 'beni', 'chika', 'dan'].map((id, i) => ({ id, uid: 100_000_001 + i, name: id, country: i === 2 ? 'ID' : 'JP', btc: 0, wins: 0, muted: id === 'dan', google: false, code: false }));
+const people: Me[] = ['aki', 'beni', 'chika', 'dan'].map((id, i) => ({ id, uid: 100_000_001 + i, name: id, country: i === 2 ? 'ID' : 'JP', btc: 0, exp: 0, wins: 0, losses: 0, muted: id === 'dan', google: false, code: false }));
 const who = (token: unknown) => people.find((p) => hash(p.id) === token), reports: unknown[] = [], visits: unknown[] = [];
 const db: Rpc = async (name, a) => {
   if (name === 'player_me') return [who(a.p_token)].filter(Boolean).map((p) => ({ ...p })) as never;
@@ -15,7 +15,7 @@ const db: Rpc = async (name, a) => {
   if (name === 'chat_report') { reports.push(a); return true as never; }
   throw new Error(name);
 };
-const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false, banned: false } : null) });
+const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false, banned: false, exp: 0, wins: 0, losses: 0 } : null) });
 app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100, app.silence)).listen(0); // a hundred times faster, so nobody waits between two lines
 afterAll(async () => { await app.stop(true); });
 

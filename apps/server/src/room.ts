@@ -1,8 +1,9 @@
 import { LOCATIONS } from '@snow/sim/locations';
 import { bitcoins, finishLine } from '@snow/sim/race';
+import { expFor } from '@snow/sim/rank';
 import { Terrain } from '@snow/sim/terrain';
 import type { LocationId } from '@snow/sim/types';
-import { roomTitle, type Guest, type OpenRoom, type Pose, type Result, type ToPlayer } from '@snow/sim/wire';
+import { roomTitle, type Guest, type OpenRoom, type Pose, type Result, type Tally, type ToPlayer } from '@snow/sim/wire';
 
 const FASTEST = 0.05; // m per ms on average. The best skis with endless boost make 0.039
 export const MAX_PLAYERS = 6;
@@ -12,8 +13,10 @@ const GRACE = 60_000; // ms the rest have once the first one is over the line
 const KEEP = 50; // lines somebody can still report
 const LIMIT = 10 * 60_000; // ms after which any race ends
 
-/** paid: the accounts over the line, first one first, with their Bitcoin. Empty unless two linked players were at the start. */
-export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; paid: { account: string; btc: number }[] };
+/** What a race brings an account. */
+export type Score = { account: string; btc: number; exp: number; win: boolean };
+/** scores: every account that was at the start, first one first. Empty unless there were two and somebody got down. */
+export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; scores: Score[] };
 
 interface Player extends Guest { account?: string; send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
 
@@ -31,8 +34,8 @@ export class Room {
   private firstIn = 0; // when the winner crossed the line
   private seed = 0;
   private finish = 0;
-  private linked = 0; // players with an account at the start
-  private paid: Race['paid'] = []; // kept, because they may leave before the race is over
+  private linked: string[] = []; // accounts at the start. Leaving does not save anybody from a defeat
+  private home: string[] = []; // those of them over the line, in order
 
   /** listed: strangers find it in the list. Otherwise only the code opens it. */
   constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '') { this.emptySince = now(); }
@@ -42,10 +45,10 @@ export class Room {
   /** What the list says about it. Null: private, racing, full or empty. */
   get offer(): OpenRoom | null { return this.listed && this.open && this.players[0] ? { code: this.code, title: this.title, host: this.players[0].name, loc: this.loc, players: this.players.length } : null; }
 
-  join(name: string, gear: string, send: Player['send'], account?: string, country?: string): number {
+  join(name: string, gear: string, send: Player['send'], account?: string, country?: string, tally?: Tally): number {
     const id = this.nextId++;
     this.title ||= roomTitle(name);
-    this.players.push({ id, name, gear, country, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
+    this.players.push({ id, name, gear, country, tally, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
     this.roll();
     return id;
   }
@@ -54,7 +57,7 @@ export class Room {
     const i = this.players.findIndex((p) => p.id === id);
     if (i < 0) return;
     this.players.splice(i, 1);
-    if (!this.players.length) { this.phase = 'lobby'; this.emptySince = this.now(); return; }
+    if (!this.players.length) { if (this.phase === 'racing') this.end(); this.phase = 'lobby'; this.emptySince = this.now(); return; }
     this.roll();
     this.settle();
   }
@@ -90,7 +93,7 @@ export class Room {
     this.seed = seed;
     this.finish = finishLine(new Terrain(LOCATIONS[this.loc], seed));
     this.phase = 'loading'; this.since = this.now(); this.firstIn = 0;
-    this.linked = this.players.filter((p) => p.account).length; this.paid = [];
+    this.linked = this.players.flatMap((p) => p.account || []); this.home = [];
     for (const p of this.players) { p.pose = null; p.time = p.place = 0; p.ready = p.out = false; }
     this.tell({ t: 'start', seed, finish: this.finish });
   }
@@ -112,7 +115,7 @@ export class Room {
     if (time * FASTEST < this.finish) { p.out = true; this.settle(); return; } // nobody skis like that
     p.time = time; p.place = this.players.filter((q) => q.time).length;
     this.firstIn ||= this.now();
-    if (p.account && this.linked > 1) this.paid.push({ account: p.account, btc: bitcoins(this.linked - 1 - this.paid.length) });
+    if (p.account) this.home.push(p.account);
     this.tell({ t: 'finish', id, place: p.place, time });
     this.settle();
   }
@@ -142,11 +145,24 @@ export class Room {
     const far = (p: Player) => (p.pose ? -p.pose[3] : 0);
     const results = [...this.players].sort((a, b) => (a.place || 9) - (b.place || 9) || far(b) - far(a)).map(({ id, name, time }) => ({ id, name, time }));
     this.tell({ t: 'over', results });
-    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, paid: this.paid });
+    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, scores: this.scores() });
+  }
+  private scores(): Score[] {
+    const { linked, home } = this, others = linked.length - 1;
+    if (others < 1 || !home.length) return [];
+    return [...home, ...linked.filter((a) => !home.includes(a))].map((account, i) => {
+      const beaten = i < home.length ? others - i : 0; // whoever is not down has beaten nobody
+      return { account, btc: i < home.length ? bitcoins(beaten) : 0, exp: expFor(beaten, others - beaten), win: i === 0 };
+    });
+  }
+  /** After a race, so that the others see the new rank. */
+  rank(account: string, tally: Tally): void {
+    for (const p of this.players) if (p.account === account) p.tally = tally;
+    this.roll();
   }
 
   private roll(): void {
-    const players = this.players.map(({ id, name, gear, country }) => ({ id, name, gear, country }));
+    const players = this.players.map(({ id, name, gear, country, tally }) => ({ id, name, gear, country, tally }));
     for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title });
   }
 

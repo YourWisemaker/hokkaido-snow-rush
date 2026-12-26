@@ -1,0 +1,20 @@
+/* Ranks of multiplayer. The badges are one strip, cut from a drawn sheet, in the order of RANKS */
+.badge{display:inline-block;flex:none;width:var(--badge,36px);height:var(--badge,36px);vertical-align:middle;background:url(../../assets/ranks.webp) 0 0/700% 100% no-repeat}
+.standing{--badge:104px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px 18px;padding:14px 18px;background:#fff;border-left:4px solid var(--gold)}
+.standing h4{margin:0;font-size:24px;font-weight:900;line-height:1.15}.standing h4 span{display:block;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.standing .meter,.rank-gain .meter{height:8px;margin:8px 0 6px;background:#cfdff0}
+.standing .meter i,.rank-gain .meter i{background:linear-gradient(90deg,var(--ice-deep),var(--ice))}
+.standing small{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;font-size:13px;font-variant-numeric:tabular-nums}
+.standing dl{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0;text-align:center}
+.standing dl div{padding:8px 4px;background:var(--frost)}.standing dt{font-size:12px;font-weight:700;color:var(--ink-soft)}.standing dd{margin:0;font-size:22px;font-weight:900;font-variant-numeric:tabular-nums}
+.ladder{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:16px 0 12px;padding:0;list-style:none;text-align:center}
+.ladder li{--badge:min(56px,100%);display:grid;justify-items:center;padding:8px 2px}
+.ladder .badge{width:56px;max-width:100%;height:auto;aspect-ratio:1}
+.ladder b{font-size:12px}.ladder small{font-size:12px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+.ladder .ahead .badge{filter:grayscale(1);opacity:.5}.ladder [aria-current]{background:#fff3cf;box-shadow:inset 0 -3px var(--gold)}
+.asks .shown{grid-column:1/-1}.asks .ladder{margin:8px 0;background:#fff}
+.ladder+.note span{display:block;margin-top:4px}
+.haul .rank-gain{--badge:46px;padding-block:5px}.rank-gain p{flex:1;margin:0}.rank-gain .meter{margin:4px 0 0}.rank-gain:not(.won) .meter{background:rgba(143,220,255,.28)}.rank-gain em{margin-right:8px}
+.board .stand{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}.board .stand small{display:block;font-size:12px;font-weight:700;color:var(--ink-soft)}
+.tag-name .badge{--badge:22px;margin:-4px 4px -2px -6px}
+@media (max-width:480px){.standing{--badge:80px;padding:12px;gap:10px 12px}.standing h4{font-size:20px}.ladder{grid-template-columns:repeat(4,1fr)}.board .stand{--badge:28px}}

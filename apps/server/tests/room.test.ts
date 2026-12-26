@@ -112,11 +112,11 @@ test('six seats, and an empty room is open again', () => {
 });
 
 test('Bitcoin go by linked players beaten, even when the winner leaves first', () => {
-  for (const [accounts, paid] of [[['x', 'y'], [{ account: 'y', btc: 60 }, { account: 'x', btc: 30 }]], [['', 'y'], []], [['x', ''], []]] as const) {
+  for (const [accounts, paid] of [[['x', 'y'], [{ account: 'y', btc: 60, exp: 20, win: true }, { account: 'x', btc: 30, exp: -10, win: false }]], [['', 'y'], []], [['x', ''], []]] as const) {
     const { room, saved, race, wait } = hill([...accounts]), [a, b] = race();
     wait(60_000); room.move(b, HOME); room.leave(b);
     wait(1000); room.move(a, HOME);
-    expect(saved.at(-1)!.paid).toEqual(paid as never);
+    expect(saved.at(-1)!.scores).toEqual(paid as never);
   }
 });
 
@@ -125,7 +125,7 @@ test('somebody over the line faster than anybody can ski gets no place and no wi
   wait(5000); room.move(b, HOME);
   expect(last(0).t).not.toBe('finish');
   wait(60_000); room.move(a, HOME);
-  expect(saved[0]).toMatchObject({ paid: [{ account: 'x', btc: 60 }], results: [{ id: a }, { id: b, time: 0 }] });
+  expect(saved[0]).toMatchObject({ scores: [{ account: 'x', btc: 60, win: true }, { account: 'y', btc: 0, exp: -10, win: false }], results: [{ id: a }, { id: b, time: 0 }] });
 });
 
 test('nobody is sent away during a race', () => {
@@ -139,5 +139,17 @@ test('first of six earns 500 Bitcoin, the last 30', () => {
   room.start(ids[0]!, 5); ids.forEach((id) => room.ready(id));
   wait(3000 + 90_000);
   for (const id of ids) room.move(id, HOME);
-  expect(saved[0]!.paid.map((p) => p.btc)).toEqual([500, 320, 200, 120, 60, 30]);
+  expect(saved[0]!.scores.map((p) => [p.btc, p.exp])).toEqual([[500, 60], [320, 30], [200, 10], [120, -10], [60, -30], [30, -50]]);
+});
+
+test('leaving is a defeat, and a winner who is the last to go still gets everything', () => {
+  const { room, join, saved, wait } = hill(['x', 'y', 'z']), [a, b, c] = [0, 1, 2].map(join);
+  room.start(a!, 5); for (const id of [a, b, c]) room.ready(id!);
+  wait(60_000); room.leave(a!); room.move(b!, HOME); room.leave(b!); room.leave(c!);
+  expect(saved.at(-1)!.scores).toEqual([{ account: 'y', btc: 120, exp: 30, win: true }, { account: 'x', btc: 0, exp: -20, win: false }, { account: 'z', btc: 0, exp: -20, win: false }]);
+});
+test('a race nobody finishes changes no rank', () => {
+  const { room, saved, race } = hill(['x', 'y']);
+  for (const id of race()) room.leave(id);
+  expect(saved.at(-1)?.scores ?? []).toEqual([]);
 });

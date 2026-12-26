@@ -5,7 +5,9 @@ import type { LocationId } from './types';
 /** Race clock in ms, x, y, z, yaw, lean, hearts, 1 while down. Downhill is -z. No hearts: out of the race. */
 export type Pose = [number, number, number, number, number, number, number, number];
 /** gear: the ids of what they wear, joined with dots. country: two letters, for the flag. Missing when the player does not show it. */
-export type Guest = { id: number; name: string; gear: string; country?: string };
+export type Guest = { id: number; name: string; gear: string; country?: string; tally?: Tally };
+/** What multiplayer races have brought somebody. The rank follows from exp, see rank.ts. */
+export type Tally = { exp: number; wins: number; losses: number };
 /** A public room somebody may walk into. host: the name of whoever runs it. */
 export type OpenRoom = { code: string; title: string; host: string; loc: LocationId; players: number };
 /** What a room is called as long as nobody gave it a name. */
@@ -25,7 +27,7 @@ export type ToPlayer =
   | { t: 'link' } // the line had a link or a number in it and was not passed on
   | { t: 'muted' } // silenced by reports, the line was not passed on
   | { t: 'report'; ok: boolean } // ok: noted. Otherwise whoever wrote it has no account that could be silenced
-  | { t: 'won'; btc: number; got?: number }; // paid for a race: how many Bitcoin they have now, and got
+  | { t: 'won'; btc: number; got?: number; gain?: number; tally?: Tally }; // paid for a race: how many Bitcoin they have now, and got
 /** me: only from a linked player, who says so with ?linked=1 and gets in once the server knows the account. */
 export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose } | { t: 'say'; text: string }
   | { t: 'kick'; id: number } // only from the host, and not during a race
@@ -55,10 +57,10 @@ export type FromChat = { t: 'me'; token: string } | { t: 'say'; to: Hall; text: 
 /** state: friend, asks (waits for the player's yes), asked (waits for theirs). */
 export type Friend = { uid: number; name: string; state: 'friend' | 'asks' | 'asked' };
 /** google, code: what leads back to the account when this device is lost. */
-export type Card = { uid: number; btc: number; wins: number; google: boolean; code: boolean };
+export type Card = Tally & { uid: number; btc: number; google: boolean; code: boolean };
 
 /** A line of the online board. value: points, ms to the finish line, or races won. */
-export type BoardRow = { place: number; name: string; country: string | null; value: number; you: boolean };
+export type BoardRow = { place: number; name: string; country: string | null; value: number; you: boolean; exp?: number; losses?: number };
 /** Progress behind a transfer code or a Google account. google: one is linked. token: null as long as it was only looked at. */
 export type Claimed = { name: string; country: string | null; save: string | null; google: boolean; token: string | null };
 /** Which app asks Google who the player is. Public by design. Empty: the game offers no Google login. */

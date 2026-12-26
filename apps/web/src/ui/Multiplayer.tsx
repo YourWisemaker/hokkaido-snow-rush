@@ -11,6 +11,7 @@ import { Crystal } from './icons';
 import { LinkFirst } from './LinkFirst';
 import { OnlineBoard } from './Online';
 import { Tabs } from './parts';
+import { Ladder } from './Rank';
 import { Rooms } from './Rooms';
 import { Yuki } from './Yuki';
 import type { Cue } from './yukiTalk';
@@ -117,12 +118,13 @@ function Friends({ onSettings, onChat }: { onSettings(): void; onChat(f: Mate): 
 }
 
 function Ranking() {
-  const country = useStore(online, (o) => o.country), [where, setWhere] = useState<'world' | 'region'>('world');
+  const country = useStore(online, (o) => o.country), exp = useStore(online, (o) => o.tally.exp), [where, setWhere] = useState<'world' | 'region'>('world');
   return (
     <>
       <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />
-      <p className="note">First over the line is one win here. Everybody who finishes gets Bitcoin: 30 for the last, up to 500 for beating five.<span lang="ja">1位で1勝。完走で30〜500ビットコイン</span></p>
       <OnlineBoard loc="hirafu" kind="wins" country={where === 'region' ? country : null} />
+      <Ladder exp={exp} />
+      <p className="note">Everybody who finishes also gets Bitcoin: 30 for the last, up to 500 for beating five.<span lang="ja">完走で30〜500ビットコイン</span></p>
     </>
   );
 }

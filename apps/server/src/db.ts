@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
+import type { Tally } from '@snow/sim/wire';
 import { status } from 'elysia';
 
 export const hash = (secret: string) => createHash('sha256').update(secret).digest('hex');
@@ -24,7 +25,7 @@ export const rpc = (url: string, key: string, send: typeof fetch = fetch): Rpc =
 /** Where a visitor comes from. Cloudflare sets this header in front of Render and a visitor cannot, unlike x-forwarded-for. Null without Cloudflare. */
 export const address = (headers: Record<string, string | undefined>): string | null => { const ip = headers['cf-connecting-ip'] ?? ''; return isIP(ip) ? ip : null; };
 
-export interface Owner { id: string; muted: boolean; banned: boolean }
+export interface Owner extends Tally { id: string; muted: boolean; banned: boolean }
 /** Whose token this is, and notes the visit. Null when it no longer belongs to anybody, undefined when the database does not say. */
 export const seen = (db: Rpc) => async (token: string, ip: string | null): Promise<Owner | null | undefined> => {
   try { return (await db<Owner[]>('player_seen', { p_token: hash(token), p_ip: ip }))[0] ?? null; } catch { return undefined; } // rpc has logged it

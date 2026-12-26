@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { standOf } from '@snow/sim/rank';
 import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
@@ -10,6 +11,7 @@ import { Crystal } from './icons';
 import { levelOf } from './meta';
 import { Cta, fmt } from './parts';
 import { clockTime } from './Race';
+import { Badge } from './Rank';
 
 const WHY: Record<number, string> = {
   0: 'The server does not answer. Try again in a minute.', 401: 'Your progress has moved to another device.',
@@ -43,6 +45,8 @@ export function RegionPick() {
   );
 }
 
+const Stand = ({ exp }: { exp: number }) => { const { at, en } = standOf(exp); return <span className="stand"><span>{en}<small>{fmt(exp)} EXP</small></span><Badge at={at} /></span>; };
+
 /** The best runs of everybody, or of one region. */
 export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'score' | 'time' | 'wins'; country: string | null }) {
   const [rows, setRows] = useState<BoardRow[] | null>(null), [trouble, setTrouble] = useState('');
@@ -59,7 +63,7 @@ export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'sc
         <div className="join-board">
           {moved
             ? <><p><b>This device is logged out</b><span lang="ja">ログアウト中</span></p><p className="note">Your account is on another device and stays on the board. Log in to play on with it here.</p></>
-            : <><p><b>Link your account to be up here</b><span lang="ja">連携するとランキングに載ります</span></p><p className="note">Your best runs then appear by themselves. Everybody sees your name, region and best results, and our server keeps a copy of your progress.</p></>}
+            : <><p><b>Link your account to be up here</b><span lang="ja">連携するとランキングに載ります</span></p><p className="note">Your best runs then appear by themselves. Everybody sees your name, region, best results and multiplayer rank, and our server keeps a copy of your progress.</p></>}
           <RegionPick />
           <Cta en={moved ? 'Log in with Google' : 'Link with Google'} jp={moved ? 'Google でログイン' : 'Google で連携'} onClick={askGoogle} />
           <p className="note">Without Google: use a transfer code, under Settings.</p>
@@ -68,8 +72,8 @@ export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'sc
       {trouble ? <p className="trouble" role="alert">{trouble}</p> : !rows ? <p className="empty" role="status"><Crystal />Loading the board. The server may have to wake up first.</p>
         : !rows.length ? <p className="empty"><Crystal />Nobody is on this board yet.</p> : (
           <table className="board">
-            <thead><tr><th>#</th><th>Name</th><th>{{ time: 'Time', score: 'Score', wins: 'Wins' }[kind]}</th>{!country && <th>Region</th>}</tr></thead>
-            <tbody>{rows.map((r) => <tr key={r.place} className={r.you ? 'you' : undefined}><td><span>{r.place}</span></td><td>{r.name}{r.you && ' (you)'}</td><td>{kind === 'time' ? clockTime(r.value / 1000) : fmt(r.value)}</td>{!country && <td>{r.country ? regionName(r.country) : ''}</td>}</tr>)}</tbody>
+            <thead><tr><th>#</th><th>Name</th><th>{{ time: 'Time', score: 'Score', wins: 'Rank' }[kind]}</th>{kind === 'wins' && <th>Won<br />Lost</th>}{!country && <th>Region</th>}</tr></thead>
+            <tbody>{rows.map((r) => <tr key={r.place} className={r.you ? 'you' : undefined}><td><span>{r.place}</span></td><td>{r.name}{r.you && ' (you)'}</td><td>{kind === 'time' ? clockTime(r.value / 1000) : kind === 'score' ? fmt(r.value) : <Stand exp={r.exp ?? 0} />}</td>{kind === 'wins' && <td>{fmt(r.value)}<br />{fmt(r.losses ?? 0)}</td>}{!country && <td>{r.country ? regionName(r.country) : ''}</td>}</tr>)}</tbody>
           </table>
         )}
     </>
@@ -98,7 +102,7 @@ export function Account() {
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
-      <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board. We also store your internet address, to keep out people we had to ban.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region, best results and multiplayer rank then also appear on the online board. We also store your internet address, to keep out people we had to ban.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       {token && uid && <p className="linked"><b>UID {uid}</b><span lang="ja">プレイヤーID</span></p>}
       <RegionPick />
       {token && uid && !hasCode && !code && <p className="trouble">{google ? 'Get a transfer code too. If you ever lose your Google account, it is the way back to your progress.' : 'If you lose this device, your progress is gone. Link Google or get a transfer code.'}</p>}

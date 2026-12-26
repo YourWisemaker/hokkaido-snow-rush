@@ -1,12 +1,11 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '@snow/sim/types';
-import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type Tally, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { address, type Owner } from './db';
-import { Room, type Race } from './room';
-import { rows } from './save';
+import { Room, type Race, type Score } from './room';
 import { clean } from './words';
 
 const MAX_ROOMS = 200;
@@ -22,8 +21,8 @@ interface Seat { room: Room; id: number; second: number; count: number; said: nu
 
 const REPORTS = 20; // by one player in one room
 
-/** What the races need from the database. save: gets every finished race. owner: the account behind a token, for a visitor from this address, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: adds Bitcoin and maybe a win, answers with how many they have now. report: about a line in a room, true once that silences whoever wrote it. */
-export interface Keeper { save?(race: Race): void; owner?(token: string, ip: string | null): Promise<Owner | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(account: string, btc: number, win: boolean): Promise<number> }
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token, for a visitor from this address, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: writes down what a race brought, answers with what they have now. gain: the EXP that really came or went. report: about a line in a room, true once that silences whoever wrote it. */
+export interface Keeper { save?(race: Race): void; owner?(token: string, ip: string | null): Promise<Owner | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(score: Score): Promise<Tally & { btc: number; gain: number }> }
 
 /** origins: the sites whose pages may connect. */
 export function createApp(origins: string[], { save, owner, pay, report }: Keeper = {}) {
@@ -37,8 +36,10 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
   const refuse = (ws: { send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, code: number, why: string) => { ws.send({ t: 'no', code }); ws.close(code, why); };
   const done = (race: Race) => {
     save?.(race);
-    if (!pay || !rows(race, '')) return; // rows: null for a race that cannot have happened
-    race.paid.forEach(({ account, btc: got }, i) => pay(account, got, i === 0).then((btc) => { for (const s of seats.values()) if (s.account === account) s.send({ t: 'won', btc, got }); }, () => {})); // db.ts has logged it
+    if (pay) for (const score of race.scores) pay(score).then(({ btc, gain, exp, wins, losses }) => {
+      const tally = { exp, wins, losses };
+      for (const s of seats.values()) if (s.account === score.account) { s.send({ t: 'won', btc, got: score.btc, gain, tally }); s.room.rank(score.account, tally); }
+    }, () => {}); // db.ts has logged it
   };
   const out = (ws: string) => {
     const seat = seats.get(ws);
@@ -64,7 +65,7 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
     if (!room.open) return close(SHUT, 'full or racing');
     rooms.set(code, room);
     const send = (m: ToPlayer) => void ws.send(m);
-    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country), second: 0, count: 0, said: 0, muted: !!who?.muted, reported: new Set(), account, token, send, close });
+    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country, who && { exp: who.exp, wins: who.wins, losses: who.losses }), second: 0, count: 0, said: 0, muted: !!who?.muted, reported: new Set(), account, token, send, close });
   };
   const silence = (account: string) => { for (const s of seats.values()) if (s.account === account) s.muted = true; };
   const complain = async (seat: Seat, line: number) => {

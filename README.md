@@ -38,17 +38,48 @@ Choose **Multiplayer** on the home screen. Two to six people race to the finish 
 - **Private rooms** are not in the list. They open with their code, their link or an invitation.
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
 - **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game.
-- **Bitcoin** is play money of this game. Finishing a room race pays 30, 60, 120, 200, 320 or 500, by how many players you beat: a hundredth of the yen prize against rivals. First place also counts as a win in the ranking.
+- **Bitcoin** is play money of this game. Finishing a room race pays 30, 60, 120, 200, 320 or 500, by how many players you beat: a hundredth of the yen prize against rivals.
 - **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
 
 Yuki explains all of it under **Ask Yuki**.
 
-The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server.
+If the race server was asleep, the first room can take up to a minute to open. Names and times of finished races are saved on the server.
+
+### How a race goes
+1. Open **Multiplayer**, then create a room or join one.
+2. The host picks the mountain and taps **Start race**. Two players are enough, six is full.
+3. Everybody skis the same hill to a finish line about two kilometres down. You have three hearts, and a fall costs one.
+4. The first over the line wins. The others have one more minute to finish.
+5. The results show places, Bitcoin and EXP, and everybody goes back to the room for a rematch.
+
+### Ranks
+<img src="apps/web/src/assets/ranks.webp" width="700" alt="The seven rank badges: Snowflake, Hare, Fox, Crane, Eagle, Bear and Aurora">
+
+| Rank | Snowflake | Hare | Fox | Crane | Eagle | Bear | Aurora |
+|---|---|---|---|---|---|---|---|
+| From | 0 EXP | 300 | 600 | 900 | 1,200 | 1,500 | 1,800 |
+
+Every rank before Aurora has three steps of 100 EXP: III, II and I. A race brings **10 EXP for every player behind you**, takes **10 for every player ahead of you**, and gives the winner **10 more**:
+
+| Players | 1st | 2nd | 3rd | 4th | 5th | 6th |
+|---|---|---|---|---|---|---|
+| 2 | +20 | -10 | | | | |
+| 3 | +30 | 0 | -20 | | | |
+| 4 | +40 | +10 | -10 | -30 | | |
+| 5 | +50 | +20 | 0 | -20 | -40 | |
+| 6 | +60 | +30 | +10 | -10 | -30 | -50 |
+
+- First place is a win, every other place a loss. Leaving, or losing all hearts, counts as last.
+- A rank you have reached is yours to keep. A loss only takes steps inside it.
+- A race that nobody finishes changes nothing.
+- Your badge, EXP, wins, losses and win rate are in your profile under **Multiplayer Status**. Tap a player in a room to see theirs, and open **Ranking** for the world and your region.
+
+Why it works this way: [ADR 23](docs/adr/0023-ranked-multiplayer.md).
 
 ## Boards and your account
 **Records** shows the best runs of the world and of your region. Your region is guessed from your address the first time you open the game, only the country is kept, and you can change or hide it under **Settings**. Your flag and your results on the boards change with it.
 
-What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. A Google account can be unlinked and another one linked, and the progress stays. **Delete my online copy** removes everything from the server. Playing alone needs no server.
+What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region, best results, multiplayer rank, wins and losses then appear on the boards. A Google account can be unlinked and another one linked, and the progress stays. **Delete my online copy** removes everything from the server. Playing alone needs no server.
 
 ## Places
 | Place | What to expect |
@@ -164,7 +195,7 @@ flowchart LR
   G -->|"/chat: world, region, friends, invitations"| S
   G -->|"/rooms: list of public rooms"| S
   G -->|"/online: boards, progress, friends"| S
-  S -->|"results, players, wins"| D[(Supabase)]
+  S -->|"results, players, ranks"| D[(Supabase)]
 ```
 
 `/chat` stays open while a linked player has the game open, so that invitations arrive. Everything the server saves is one short call to the database, so there is no job queue.

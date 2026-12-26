@@ -452,6 +452,7 @@ export const LINES = {
   multiRanking: [
     l('proud', 'Finish a multiplayer race for Bitcoin. Beat all five and it is 500!', 'マルチプレイで完走するとビットコイン。5人に勝てば500枚です！'),
     l('excited', 'Look at those names! Yours would fit in nicely.', 'すごい名前がずらり！あなたの名前も似合いそう。'),
+    l('happy', 'Snowflake, Hare, Fox, Crane, Eagle, Bear, Aurora. Which badge will you reach?', '雪の結晶からオーロラまで七つのランク。どこまで行けるかな？'),
   ],
   tips: [
     l('excited', 'Racing friends is fun! Look under Multiplayer.', '友達とのレースも楽しいですよ！「マルチプレイ」へどうぞ。'),
@@ -470,7 +471,7 @@ export const LINES = {
 export type Topic = keyof typeof LINES;
 
 /** "Ask Yuki". Prices, chances and rewards come from the config, so an answer cannot go stale. */
-export const QUESTIONS: { ask: string; askJp: string; answers: Line[] }[] = [
+export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: true }[] = [
   { ask: 'How do I jump?', askJp: 'ジャンプのしかたは？', answers: [
     l('hello', 'Hold Space to load, then let go. In the air, A and D spin, W and S flip, Shift grabs. Come down with your skis pointing the way you are going.', 'スペースを長押しして離します。空中ではA・Dで回転、W・Sで宙返り、Shiftでグラブ。板を進む向きに戻して着地です。', 'keys'),
     l('hello', 'Hold Jump, then let go. In the air, drag to spin, Tuck and Brake flip, Boost grabs. Come down with your skis pointing the way you are going.', 'ジャンプを長押しして離します。空中ではドラッグで回転、滑降と制動で宙返り、加速でグラブ。板を進む向きに戻して着地です。', 'touch'),
@@ -501,6 +502,9 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[] }[] = [
   ] },
   { ask: 'How do I add friends?', askJp: 'フレンドを追加するには？', answers: [
     l('happy', 'Link your account first, then open Multiplayer, Friends and type in their UID, a number of nine digits. Once they accept you can write to each other. In a room, tap Invite friends to call them. It reaches them anywhere in the game, but they have to be online.', 'まずアカウントを連携。「マルチプレイ」の「フレンド」で相手のUID（9桁の数字）を入れます。承認されるとチャットができます。ルームの「招待」で呼ぶと、ゲーム中ならどこにいても届きます。'),
+  ] },
+  { ask: 'What are all the ranks?', askJp: 'ランクを全部見せて！', badges: true, answers: [
+    l('proud', 'Seven ranks, from Snowflake to Aurora! A race brings 10 EXP for every player behind you and takes 10 for every one ahead. The winner gets 10 more. A rank you reach is yours to keep!', '雪の結晶からオーロラまで七つ！後ろの人数×10 EXPをもらい、前の人数×10を失います。1位はさらに+10。到達したランクは下がりません！'),
   ] },
   { ask: 'What is Bitcoin for?', askJp: 'ビットコインって？', answers: [
     l('proud', 'It is play money of this game and has no value outside. Finish a multiplayer race and you get 30. It grows with every player you beat, up to 500 for beating five. The shop does not sell anything for it yet, so keep them safe!', 'このゲームだけのお金で、外では価値がありません。マルチプレイで完走すると30枚、勝った人数が多いほど増えて、5人に勝つと500枚です。まだショップでは使えないので、大事にためておいてくださいね！'),

@@ -25,6 +25,8 @@ function connect(query: string, origin = SITE, host = base) {
 }
 const any = () => true, at = (s: number) => [0, 1, 2, -s, 0.1, 0, 3, 0];
 
+const NEW = { exp: 0, wins: 0, losses: 0 }; // a player without a race
+
 test('two friends meet by code, race and see each other', async () => {
   const a = connect('name=Aki&loc=teine'), { code } = await a.hear(any);
   const b = connect(`name=Beni&country=ID&room=${code}`);
@@ -77,7 +79,7 @@ test('drops who floods the room, also with rubbish', async () => {
 });
 
 test('an account races on one device at a time', async () => {
-  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : { id: 'player', muted: false, banned: false }) }).listen(0), at = `localhost:${one.server!.port}`;
+  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : { id: 'player', muted: false, banned: false, ...NEW }) }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=A&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const desktop = await join('desktop');
   expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });
@@ -115,7 +117,7 @@ test('the list shows open rooms with a free place, never a private one', async (
 });
 
 test('the host sends somebody away for good, and reports silence an account in the room', async () => {
-  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => (id === 'down' ? undefined : { id, muted: id === 'quiet', banned: false }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
+  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => (id === 'down' ? undefined : { id, muted: id === 'quiet', banned: false, ...NEW }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const host = await join('host'), { code } = host.first, bad = await join('bad', code), guest = await join('down', code); // the database does not answer: they race without an account
   expect(await connect(`name=guest&room=${code}`, SITE, at).hear(any)).toEqual({ t: 'no', code: ACCOUNT });
@@ -142,7 +144,7 @@ test('the host sends somebody away for good, and reports silence an account in t
 });
 
 test('every place pays once, and never for a time nobody can ski', async () => {
-  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false }), pay: async (...p) => { paid.push(p); return 1000 + p[1]; } }).listen(0), host = `localhost:${one.server!.port}`;
+  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, ...NEW }), pay: async ({ account, btc, exp, win }) => { paid.push([account, btc, exp, win]); return { btc: 1000 + btc, exp: 300 + exp, wins: 1, losses: 2, gain: exp }; } }).listen(0), host = `localhost:${one.server!.port}`;
   const race = async (wait: number) => {
     const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room}`, SITE, host); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
     const a = await join('aki'), b = await join('beni', `&room=${a.first.code}`);
@@ -158,8 +160,8 @@ test('every place pays once, and never for a time nobody can ski', async () => {
   };
   await race(1000);
   expect(paid).toEqual([]);
-  expect(await (await race(90_000)).hear((m) => m.t === 'won')).toEqual({ t: 'won', btc: 1060, got: 60 });
-  expect(paid).toEqual([['beni', 60, true], ['aki', 30, false]]);
+  expect(await (await race(90_000)).hear((m) => m.t === 'won')).toEqual({ t: 'won', btc: 1060, got: 60, gain: 20, tally: { exp: 320, wins: 1, losses: 2 } });
+  expect(paid).toEqual([['beni', 60, 20, true], ['aki', 30, -10, false]]);
   await one.stop(true);
 });
 
@@ -176,7 +178,7 @@ test('one line at a time, and only so many rooms', async () => {
 });
 
 test('a banned address gets no room', async () => {
-  const from: unknown[] = [], one = createApp([SITE], { owner: async (id, ip) => { from.push(ip); return { id, muted: false, banned: id === 'bad' }; } }).listen(0), p = connect('name=A&linked=1&open=1', SITE, `localhost:${one.server!.port}`);
+  const from: unknown[] = [], one = createApp([SITE], { owner: async (id, ip) => { from.push(ip); return { id, muted: false, banned: id === 'bad', ...NEW }; } }).listen(0), p = connect('name=A&linked=1&open=1', SITE, `localhost:${one.server!.port}`);
   await new Promise((r) => { p.ws.onopen = r; });
   p.say({ t: 'me', token: 'bad' });
   expect(await p.hear(any)).toEqual({ t: 'no', code: BANNED });
