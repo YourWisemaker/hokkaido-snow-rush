@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Fn, attribute, float, floor, fwidth, mix, mx_noise_float, normalWorldGeometry, property, sin, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import data from '../../assets/yeti.bin?url&inline';
+import { YETI } from '../baked';
 import type { FrameCtx } from '../../contracts';
 import { bounce, createCoat, grow, loadHides, type F, type V3, type V4 } from './fur';
 import { Giant, relief, type GiantModel } from './giant';
@@ -14,7 +14,7 @@ let shared: GiantModel | undefined;
 /** Near and far geometry, made when the first Yeti is and kept for the life of the page. */
 function model(): GiantModel {
   if (shared) return shared;
-  const [near, far] = loadHides(data);
+  const [near, far] = loadHides(YETI);
   return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 13500, 0.027, 2), grow(far, 2500, 0.062, 2)] });
 }
 

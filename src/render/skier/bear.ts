@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Fn, attribute, float, floor, mix, mx_noise_float, normalWorldGeometry, property, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import data from '../../assets/bear.bin?url&inline';
+import { BEAR as hides } from '../baked';
 import type { BearState, FrameCtx } from '../../contracts';
 import { clamp, lerp, smoothstep as ease } from '../../core/math';
 import type { Terrain } from '../../sim/terrain';
@@ -30,7 +30,7 @@ export interface Pelt {
 let shared: { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] } | undefined;
 function model() {
   if (shared) return shared;
-  const [near, far] = loadHides(data);
+  const [near, far] = loadHides(hides);
   return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 4700, 0.037, 2), grow(far, 1300, 0.085, 2)] });
 }
 

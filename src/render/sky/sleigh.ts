@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Fn, attribute, cos, float, floor, fract, instanceIndex, mix, mx_noise_float, sin, smoothstep, step, uniform, uv, varying, vec3, vec4 } from 'three/tsl';
 import { MeshBasicNodeMaterial, MeshStandardNodeMaterial, SpriteNodeMaterial } from 'three/webgpu';
-import data from '../../assets/sleigh.bin?url&inline';
+import { SLEIGH } from '../baked';
 import type { FrameCtx, VisualModule } from '../../contracts';
 import { CoatMaterial, loadHides, type F, type V3, type V4 } from '../skier/fur';
 
@@ -11,7 +11,7 @@ const RED = vec3(0.42, 0.012, 0.016), GOLD = vec3(0.85, 0.52, 0.13);
 
 let shared: THREE.BufferGeometry[] | undefined;
 /** Reindeer and sleigh, unpacked when the first one flies and kept for the life of the page. */
-const models = () => (shared ??= loadHides(data).map(({ geometry }) => { for (const n of ['skinIndex', 'skinWeight']) geometry.deleteAttribute(n); return geometry; }));
+const models = () => (shared ??= loadHides(SLEIGH).map(({ geometry }) => { for (const n of ['skinIndex', 'skinWeight']) geometry.deleteAttribute(n); return geometry; }));
 
 const partOf = () => { const id = floor((varying(attribute('aMeta', 'vec4')) as unknown as V4).x.mul(255).add(0.5)); return (n: number) => step(id.sub(n).abs(), 0.5) as F; };
 

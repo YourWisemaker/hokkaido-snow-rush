@@ -73,7 +73,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R54 | Rivals take coins and finds, and share the bear, oni, avalanche and snowmen with the player. Yeti and Yuki-onna duels are one person at a time, rivals included | sim, fx, ui | `tests/share.test.ts` |
 | R55 | Huri, the red giant bird, dives three times in races only. Escaping her pays ¥8,000 and an SSR jacket | sim, skier, ui | `tests/wild.test.ts` |
 | R56 | Ordinary skiers stay on the hill when there are rivals: men, women, boys and girls | sim, skier | `tests/race.test.ts` |
-| R57 | The resolution never changes during a run. On Auto it may drop one step before the next one, after a run that was slow for a third of the time | engine | manual |
+| R57 | Replaced by R76 | engine | |
 | R58 | Three Rare goggles for sale: Black Lily, Sunset Ridge, Diamond Dust. Beating five rivals wins the Neo Susukino glasses (SSR), doing it three times the Night Circuit jacket (SSR), which glows in the dark | skier, config, sim | `tests/gear.test.ts`, `tests/race.test.ts`, screenshots |
 | R59 | Every item in the shop shows its Japanese name on its card | ui | shop at three screen sizes |
 | R60 | Beating a fixed list of eight enemies, in any runs, wins the Snow Guide Yuki outfit (SSR) with her hair, clips and scarf. Enemies added later do not join the list | config, state, skier | `tests/profile.test.ts`, screenshots |
@@ -92,6 +92,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R73 | A race pays ¥3,000 to ¥50,000 by place | sim | `tests/race.test.ts` |
 | R74 | The six richest prints (Aurora Veil, Kintsugi, Meteor Night, Diamond Dust, Susukino Neon, Red Giant Bird) go on down the trousers and glow at night. The first four also carry one large motif on the back | skier | screenshots by day and night, on both backends |
 | R75 | Every outfit's shop icon shows what is special about it: costumes have a drawing of their own, jackets a hood, zip, pockets and cuffs | ui | screenshots |
+| R76 | No stutter comes before sharpness: when frames fall behind for a second and a half and the graphics chip is the cause, the picture softens a step in the middle of the run (15% a step, two at most), on every quality setting. It sharpens again only between runs. A frame that is nearly on time moves the hill by whole steps | engine | `tests/pace.test.ts`, frame traces with and without extra graphics load |
+| R77 | The engine, the libraries and the baked models are files of their own, fetched beside each other behind the loading screen. An update of the UI leaves every other file in the player's cache | build | two builds with one line changed, a first visit at 20 Mbit/s |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

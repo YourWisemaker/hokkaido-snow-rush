@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Fn, attribute, float, floor, mix, mx_noise_float, normalView, positionViewDirection, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
 import { MeshBasicNodeMaterial } from 'three/webgpu';
-import data from '../../assets/wolf.bin?url&inline';
+import { WOLF as hides } from '../baked';
 import type { FrameCtx } from '../../contracts';
 import { grow, loadHides, type F, type V3, type V4 } from './fur';
 import type { Pelt } from './bear';
@@ -12,7 +12,7 @@ let shared: { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] } | und
 export const WOLF: Pelt = {
   model() {
     if (shared) return shared;
-    const [near, far] = loadHides(data);
+    const [near, far] = loadHides(hides);
     return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 4200, 0.03, 2), grow(far, 1300, 0.07, 2)] });
   },
   materials({ atmos }: FrameCtx) {

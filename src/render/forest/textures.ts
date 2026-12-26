@@ -1,8 +1,6 @@
 import * as THREE from 'three';
-import atlasUrl from '../../assets/forest.webp?url&inline';
-import rocksMesh from '../../assets/forest-rocks.bin?url&inline';
-import rocksUrl from '../../assets/forest-rocks.webp?url&inline';
 import { hash, rng } from '../../core/math';
+import { FOREST, ROCKS, ROCK_SKIN } from '../baked';
 
 /** Fir fronds and birch sprays baked by tools/blender/forest.py. Top row first, so v runs downwards. */
 export const ATLAS_SIZE = 1024;
@@ -11,19 +9,18 @@ export const HEAVY: Tile = [1, 1, 511, 255], MEDIUM: Tile = [1, 257, 511, 511], 
 export const SIDE: readonly Tile[] = [[1, 769, 511, 895], [1, 897, 511, 1023]];
 export const SPRAY: readonly Tile[] = [[513, 1, 1023, 511], [513, 513, 1023, 1023]];
 
-const inlined = (url: string) => Uint8Array.from(atob(url.slice(url.indexOf(',') + 1)), (c) => c.charCodeAt(0));
 /** Decoded before the game starts, so the first frame already has its trees. Shared by every run, never disposed. */
-async function baked(url: string): Promise<THREE.Texture> {
-  const t = new THREE.Texture(await createImageBitmap(new Blob([inlined(url)], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+async function baked(file: Uint8Array<ArrayBuffer>): Promise<THREE.Texture> {
+  const t = new THREE.Texture(await createImageBitmap(new Blob([file], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
   t.flipY = false; t.generateMipmaps = true; t.anisotropy = 4;
   t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
   return t;
 }
-export const [atlas, rockSkin] = await Promise.all([baked(atlasUrl), baked(rocksUrl)]);
+export const [atlas, rockSkin] = await Promise.all([baked(FOREST), baked(ROCK_SKIN)]);
 
 /** Boulders from tools/blender/forest_rocks.py. Five floats a vertex: position, then where it sits in `rockSkin`. */
 export const BOULDERS: { verts: Float32Array; index: Uint16Array }[] = [];
-const raw = inlined(rocksMesh).buffer;
+const raw = ROCKS.buffer;
 for (let at = 0; at < raw.byteLength;) {
   const [v, i] = new Uint32Array(raw, at, 2);
   BOULDERS.push({ verts: new Float32Array(raw, at + 8, v * 5), index: new Uint16Array(raw, at + 8 + v * 20, i) });

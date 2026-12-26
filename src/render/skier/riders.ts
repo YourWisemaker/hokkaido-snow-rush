@@ -3,7 +3,7 @@ import {
   abs, attribute, cameraPosition, dot, float, floor,  fwidth, int, length, max, mix, mx_noise_float, normalWorld, normalize, positionWorld, reflect, sin, smoothstep, step, varying, vec3, vec4,
 } from 'three/tsl';
 import { MeshStandardNodeMaterial, type Node } from 'three/webgpu';
-import data from '../../assets/riders.bin?url&inline';
+import { RIDERS as bytes } from '../baked';
 import type { Atmosphere } from '../../contracts';
 
 /**
@@ -14,7 +14,6 @@ export const RIDER_LOOK = 'aLook'; // per instance, 3 floats: see riderLook
 
 /** [person][near, middle, far]. The caller owns and disposes them. */
 export function riderGeometries(): THREE.BufferGeometry[][] {
-  const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.charCodeAt(0));
   const size = new DataView(bytes.buffer).getUint32(0, true);
   const head: { box: [number[], number[]]; levels: [number, number][] } = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
   let at = 4 + size;

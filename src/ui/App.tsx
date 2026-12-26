@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { createGame, type GameHandle } from '../game/engine';
+import type { GameHandle } from '../game/engine';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
 import { Hud } from './Hud';
@@ -19,6 +19,9 @@ const CLOSE = { dist: 5.2, fov: 32 };
 const shopCam = () => (matchMedia('(max-aspect-ratio:4/5)').matches ? { dist: 8, fov: 63 } : matchMedia('(max-height:500px)').matches ? CLOSE : { dist: 6.5, fov: 43 });
 
 const doneIds = () => new Set(Object.entries(profile.get().challenges).filter(([, c]) => c.done).map(([id]) => id));
+
+/** The engine and its models load beside each other while the loading screen is already up. */
+const engine = Promise.all([import('../game/engine'), import('../render/baked')]).then(([e]) => e);
 
 export function App() {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -38,17 +41,14 @@ export function App() {
   const coarse = useCoarse();
 
   useEffect(() => {
-    let h: GameHandle | undefined, timer = 0;
+    let h: GameHandle | undefined, gone = false;
     // createGame blocks while it builds the world, so let the loading screen paint first.
-    const raf = requestAnimationFrame(() => {
-      timer = window.setTimeout(() => {
-        try { h = createGame(canvas.current!); setHandle(h); }
-        catch (e) { console.warn('Could not start the game', e); setBroken(true); }
-      }, 30);
-    });
+    const painted = new Promise((done) => requestAnimationFrame(() => setTimeout(done, 30)));
+    Promise.all([engine, painted]).then(([{ createGame }]) => { if (!gone) { h = createGame(canvas.current!); setHandle(h); } })
+      .catch((e) => { console.warn('Could not start the game', e); setBroken(true); });
     const noZoom = (e: Event) => e.preventDefault(); // iOS ignores the viewport limit for pinch
     document.addEventListener('gesturestart', noZoom);
-    return () => { cancelAnimationFrame(raf); clearTimeout(timer); h?.dispose(); document.removeEventListener('gesturestart', noZoom); };
+    return () => { gone = true; h?.dispose(); document.removeEventListener('gesturestart', noZoom); };
   }, []);
 
   const api = ready ? handle?.api : undefined;

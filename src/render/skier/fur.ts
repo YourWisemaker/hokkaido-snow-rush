@@ -13,8 +13,7 @@ interface Header { lods: { v: number; i: number; lo: number[]; hi: number[] }[] 
 export interface Hide { geometry: THREE.BufferGeometry; comb: Float32Array; pos: Float32Array; nor: Float32Array; meta: Uint8Array; bone: Uint8Array; weight: Uint8Array; index: Uint16Array }
 
 /** Reads what yeti.py packs: [near, far]. */
-export function loadHides(data: string): Hide[] {
-  const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+export function loadHides(bytes: Uint8Array): Hide[] {
   const size = new DataView(bytes.buffer).getUint32(0, true);
   const head: Header = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + size)));
   let at = 4 + size;

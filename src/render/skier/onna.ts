@@ -1,5 +1,5 @@
 import { Fn, attribute, atan, cos, float, floor, fract, fwidth, mix, mx_noise_float, normalView, positionViewDirection, property, sin, smoothstep, step, varying, vec2, vec3, vec4 } from 'three/tsl';
-import data from '../../assets/onna.bin?url&inline';
+import { ONNA } from '../baked';
 import type { FrameCtx } from '../../contracts';
 import { bounce, CoatMaterial, createCoat, grow, loadHides, type F, type V3, type V4 } from './fur';
 import { Giant, type GiantModel } from './giant';
@@ -10,7 +10,7 @@ const FACE = vec3(0, 1.64, -0.03); // middle of the head, as in onna.py
 let shared: GiantModel | undefined;
 function model(): GiantModel {
   if (shared) return shared;
-  const [near, far] = loadHides(data);
+  const [near, far] = loadHides(ONNA);
   return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 4600, 0.022, 3, 0.14), grow(far, 900, 0.05, 2, 0.14)] });
 }
 

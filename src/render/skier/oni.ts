@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Fn, attribute, float, floor, fract, fwidth, mix, mx_noise_float, normalWorldGeometry, property, sin, smoothstep, step, varying, vec3, vec4 } from 'three/tsl';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
-import data from '../../assets/oni.bin?url&inline';
+import { ONI } from '../baked';
 import type { BearState, FrameCtx } from '../../contracts';
 import { smoothstep as ease } from '../../core/math';
 import { DASH } from '../../sim/wild';
@@ -14,7 +14,7 @@ const FACE = vec3(0, 1.655, -0.06); // middle of the head, as in oni.py
 let shared: GiantModel | undefined;
 function model(): GiantModel {
   if (shared) return shared;
-  const [near, far] = loadHides(data);
+  const [near, far] = loadHides(ONI);
   return (shared = { hide: [near.geometry, far.geometry], coat: [grow(near, 5200, 0.017, 2), grow(far, 900, 0.045, 2)] });
 }
 

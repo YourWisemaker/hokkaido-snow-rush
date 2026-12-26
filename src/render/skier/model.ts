@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import data from '../../assets/skier.bin?url&inline';
+import { SKIER as bytes } from '../baked';
 
 /** Baked by tools/blender/skier.py. Inlined, so it is ready before the first frame and needs no request. */
 type P3 = [number, number, number];
@@ -8,7 +8,6 @@ interface Header {
   map: number; maps: [number, number]; lods: { v: number; i: number; cloth: number; lo: number[]; hi: number[] }[];
 }
 
-const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.charCodeAt(0));
 const headLen = new DataView(bytes.buffer).getUint32(0, true);
 const head: Header = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + headLen)));
 export const BONES = head.bones;

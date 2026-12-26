@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import data from '../../assets/gear.bin?url&inline';
+import { GEAR as bytes } from '../baked';
 import { KNIT_NAMES } from '../../config/knits';
 import type { GearShape } from '../../contracts';
 import { HAIR, SHAVED, shave, tighten, topknot } from './chonmage';
@@ -20,7 +20,6 @@ export interface SkiSize { tip: [number, number]; tail: [number, number]; half: 
 interface Lod { at: number; v: number; i: number; lo: number[]; hi: number[] }
 type Entry = { slot: Slot; lods: Lod[] } & Partial<SkiSize>;
 
-const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.charCodeAt(0));
 const start = 4 + new DataView(bytes.buffer).getUint32(0, true);
 const baked: Record<string, Entry> = JSON.parse(new TextDecoder().decode(bytes.subarray(4, start)));
 /** Gear from another's mould, in its own paint: part number there, part number here. Ids as in gearpaint.ts. */

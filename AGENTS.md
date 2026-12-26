@@ -32,6 +32,7 @@
 - Everything must run on both backends: check with `shot.mjs` and again with `--webgl`. Keep a CPU or vertex path where a compute shader has no fallback.
 - The hill is endless and never rebased (ADR 3). Keep vertex data local to a chunk group, and wrap any world coordinate you feed to shader noise.
 - Obstacle and landmark positions come from `sim.chunks`. Draw exactly what is there: a drawn tree with no collider, or a collider with nothing drawn, is a bug.
+- Baked models a run always needs are listed in `src/render/baked.ts` and fetched before the game starts. Never inline them in the code: every update would make players download them again.
 - Never load anything from another host. Bundle it or generate it. No new dependencies.
 - Performance budget at 1280x720 high quality on an M3: 60 FPS, under 250 draw calls, under 1.5 M triangles including shadows.
 

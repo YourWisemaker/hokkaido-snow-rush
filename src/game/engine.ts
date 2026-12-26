@@ -24,6 +24,7 @@ import { YETI_TIME } from '../sim/yeti';
 import { game, toast } from '../state/game';
 import { addPlayTime, gearLook, isOpen, LOCKED, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
 import { gpuName, strongGpu } from './gpu';
+import { Sharpness, evenly } from './pace';
 import { Input } from './input';
 
 // Sky first: it sets the shared atmosphere the other modules read while building.
@@ -38,7 +39,7 @@ const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
   high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
 };
 let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
-let sharp = 1; // share of the resolution this machine keeps up with. Only changes between runs, and only on Auto: nobody wants to see it happen
+const sharp = new Sharpness();
 /** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
 const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
 const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
@@ -54,7 +55,7 @@ export interface GameHandle { api: GameApi; rig: CameraRig; dispose(): void }
 
 export function createGame(canvas: HTMLCanvasElement): GameHandle {
   // The post stack does its own anti-aliasing. Falls back to WebGL2 by itself where WebGPU is missing.
-  const renderer = new WebGPURenderer({ canvas, antialias: false, powerPreference: 'high-performance', forceWebGL: query.has('webgl') });
+  const renderer = new WebGPURenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', forceWebGL: query.has('webgl') });
   renderer.info.autoReset = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
@@ -73,7 +74,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
   let prime = 0; // frames left that draw everything, see primed()
   const aimed = new THREE.Vector3();
-  let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, timed = 0, slow = 0; // half seconds of this run, and how many of them were slow
+  let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, busy = 0; // busy: milliseconds spent on the frames since fpsAt
 
   const skier = createSkier();
   const ctx = {
@@ -86,9 +87,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     for (const [, m] of modules) m.dispose();
     ctx.quality = pickQuality();
     const { quality } = profile.get().settings;
-    if (builtFor !== quality) sharp = 1;
-    else if (quality === 'auto' && timed > 20 && slow > timed / 3 && sharp > 0.75) sharp *= 0.85;
-    builtFor = quality; timed = slow = 0;
+    if (builtFor !== quality) sharp.reset(); else sharp.next();
+    builtFor = quality;
     ctx.loc = LOCATIONS[id];
     posing = false;
     ctx.gear = gearLook(profile.get());
@@ -147,7 +147,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (!demo && game.get().covered) { acc = 0; return; } // nobody can see the hill yet
     if (demo || ctx.screen === 'playing') {
       acc = Math.min(acc + dt, 0.1);
-      while (acc >= DT) {
+      while (acc > DT - 1e-6) {
         if (demo || auto) autopilot(ctx.sim, wish); else input.read(wish);
         if (demo) wish.accel = wish.boost = false;
         ctx.sim.step(wish);
@@ -156,7 +156,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       }
     }
     // Interpolate between fixed steps so motion stays smooth at any refresh rate.
-    const a = ctx.sim.prev, b = ctx.sim.skier, t = acc / DT;
+    const a = ctx.sim.prev, b = ctx.sim.skier, t = Math.max(0, acc / DT);
     Object.assign(skier, b);
     for (const key of ['x', 'y', 'z', 'lean', 'nx', 'ny', 'nz'] as const satisfies (keyof SkierState)[]) skier[key] = lerp(a[key], b[key], t);
     // Landing resets these by whole turns, so take the short way round.
@@ -223,24 +223,27 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
 
   function loop(now: number): void {
     raf = requestAnimationFrame(loop);
-    const dt = Math.min((now - last) / 1000, 0.1);
+    const dt = evenly(Math.min((now - last) / 1000, 0.1));
     last = now;
     if (manual) return;
+    const from = performance.now();
+    // Before the frame is drawn: a new size clears the canvas.
+    if (now - fpsAt > 500) {
+      const fps = (frames * 1000) / (now - fpsAt);
+      game.set({ fps: Math.round(fps) });
+      if (ctx.screen === 'playing' && !document.hidden && !game.get().covered && sharp.look(fps, busy / frames)) resize();
+      frames = busy = 0; fpsAt = now;
+    }
     frame(dt);
+    busy += performance.now() - from;
     const settled = modules.every(([, m]) => m.settled?.() ?? true);
     if (settled !== game.get().settled) game.set({ settled });
     frames++;
     if (warm > 0 && --warm === 0) game.set({ ready: true });
-    if (now - fpsAt > 500) {
-      const fps = (frames * 1000) / (now - fpsAt);
-      frames = 0; fpsAt = now;
-      game.set({ fps: Math.round(fps) });
-      if (ctx.screen === 'playing' && !document.hidden) { timed++; if (fps < 56) slow++; }
-    }
   }
   function resize(): void {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, pixels(ctx.quality.pixelRatio, w, h) * sharp));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, pixels(ctx.quality.pixelRatio, w, h) * sharp.share));
     renderer.setSize(w, h, false);
     ctx.camera.aspect = w / h;
     ctx.camera.updateProjectionMatrix();
