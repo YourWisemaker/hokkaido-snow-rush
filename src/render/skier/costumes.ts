@@ -153,10 +153,10 @@ const stroke = (p: V2, ax: number, ay: number, bx: number, by: number, ra: numbe
   return mix(float(ra), float(rb), t).sub(length(o.sub(d.mul(t))));
 };
 /** Snow flower: a ring of six soft lobes round a six-armed crystal. `size` is its radius in metres. */
-const snowFlower = (o: V2, size: number, over: (d: F) => F) => {
+const snowFlower = (o: V2, size: number, over: (d: F) => F, petals = true) => {
   const q = o.div(size), r = length(q), a = q.x.atan(q.y), lobe = abs(sin(a.mul(3))).pow(0.6).mul(0.16).add(0.84), k = abs(fract(a.div(Math.PI / 3).add(0.5)).sub(0.5)).mul(Math.PI / 3);
   const u = r.mul(cos(k)), v = r.mul(sin(k)), arm = float(0.035).sub(v).min(float(0.62).sub(u)), twig = float(0.03).sub(abs(v.sub(u.sub(0.34).mul(0.9)))).min(float(0.2).sub(v)).min(v), ring = float(0.045).sub(abs(r.sub(lobe.mul(0.94))));
-  const line = max(ring, max(arm, twig));
+  const line = petals ? max(ring, max(arm, twig)) : max(arm, twig);
   return over(line.mul(size) as unknown as F).mul(step(r, 1.05));
 };
 /** A crane in flight, a body length of 1 from tail to breast. Returns [white, black, red]. */
@@ -219,6 +219,34 @@ const haori = (b: Brush) => {
   } };
 };
 
+/** Yuki's robe, cut like the haori: thick white wool, blue piping at every edge, blue snow crystals. */
+const yuki = (b: Brush) => {
+  const { p, part, c, over, rough, sheen, h, thread, wear, fine, jacket, accent, trousers } = b;
+  const wool = (dye: V3) => {
+    const weave = sin(thread.x.mul(2300)).mul(sin(thread.y.mul(2300))).mul(fine(0.0028)), nap = mx_noise_float(p.mul(420)).mul(fine(0.005));
+    c.assign(dye.mul(weave.mul(0.07).add(nap.mul(0.07)).add(wear.mul(0.05)).add(1))); h.addAssign(weave.mul(0.0001).add(nap.mul(0.0001))); rough.assign(0.92); sheen.assign(dye.mul(0.16));
+  };
+  return { under: () => wool(jacket.mul(0.92) as unknown as V3), own: () => {
+    If(part.equal(18), () => {
+      wool(jacket);
+      const ax = abs(p.x), at = (x: number, y: number) => vec2(ax.sub(x), p.y.sub(y)) as unknown as V2, body = step(ax, 0.245), back = step(0.034, p.z);
+      const flowers = (list: number[][]) => list.map(([x, y, r]) => snowFlower(at(x, y), r * 1.3, over, false)).reduce((m, n) => max(m, n) as unknown as F) as unknown as F;
+      const crystals = mix(flowers([[0.13, 1.33, 0.03], [0.105, 1.27, 0.015], [0.135, 0.9, 0.034], [0.095, 0.955, 0.016]]), flowers([[0.135, 0.89, 0.042], [0.07, 0.93, 0.02], [0.165, 0.985, 0.018], [0, 0.875, 0.026]]), back).mul(body);
+      const along = ax.sub(0.425).mul(0.31).add(p.y.sub(1.045).mul(-0.662)).add(p.z.add(0.25).mul(-0.681)).toVar(), sleeve = smoothstep(0.24, 0.26, ax); // down the forearm, 0 at the wrist
+      const piping = (d: Node<'float'>, w: number) => over(float(w).sub(abs(d)) as unknown as F);
+      const trim = max(max(piping(along.add(0.05), 0.0055), piping(along.add(0.25), 0.004)).mul(sleeve), piping(p.y.sub(0.825), 0.006).mul(body));
+      const arm = snowFlower(vec2(along.add(0.15), p.z.add(p.y.mul(0.6)).sub(0.56)) as unknown as V2, 0.04, over, false).mul(sleeve);
+      c.assign(mix(c, accent, max(trim, max(crystals, arm))));
+    }).ElseIf(part.equal(19), () => { // pleated trousers, blue as evening snow
+      wool(trousers); c.mulAssign(smoothstep(0.3, 0.5, abs(fract(thread.x.mul(26)).sub(0.5))).mul(0.18).add(0.88));
+    }).ElseIf(part.equal(20), () => wool(mix(accent, jacket, 0.45) as unknown as V3))
+      .ElseIf(part.equal(21), () => wool(jacket))
+      .ElseIf(part.equal(22), () => wool(accent))
+      .ElseIf(part.equal(23), () => { wool(accent.mul(0.8) as unknown as V3); c.assign(mix(c, jacket, over(float(0.003).sub(abs(p.y.sub(1.07))) as unknown as F))); })
+      .ElseIf(part.equal(24), () => braid(b, vec3(0.56, 0.03, 0.045) as unknown as V3));
+  } };
+};
+
 const gakuran = (b: Brush) => {
   const { p, part, c, rough, metal, coat, sheen, h, wear, over, fine, thread, jacket, accent, trousers } = b;
   /** Milled wool: matt, a faint twill, lint that catches the light at the edges. */
@@ -250,6 +278,7 @@ export const COSTUMES: Record<string, Coat> = {
   santa: { own: santa }, reindeer: { own: reindeer },
   samurai: { hard: true, own: (b) => samurai(b).own(), jacket: (b) => samurai(b).robe(), trousers: (b) => samurai(b).robe() },
   haori: { own: (b) => haori(b).own(), jacket: (b) => haori(b).kimono() },
+  yuki: { own: (b) => yuki(b).own(), jacket: (b) => yuki(b).under() },
   gakuran: { own: (b) => gakuran(b).own(), jacket: (b) => gakuran(b).jacket(), trousers: (b) => gakuran(b).trousers() },
   ...AINU,
 };

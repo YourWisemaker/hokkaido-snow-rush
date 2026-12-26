@@ -8,6 +8,7 @@ import { CORD, KNOT, SHAVED } from './chonmage';
 import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
 import { GLASS, SHELL, TUBE } from './visor';
+import { CLIP, LOCKS, SCARF } from './yukihair';
 
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;
@@ -58,6 +59,19 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   If(part.equal(40), () => { // running base, stone ground
     c.assign(mix(ink, accent.mul(0.55), step(0.2, abs(z.add(0.05))).mul(0.8)));
     c.mulAssign(sin(q.x.mul(2600)).mul(0.1).mul(fine(0.0024)).add(1)); rough.assign(0.42);
+  }).ElseIf(part.equal(LOCKS), () => { // Yuki's hair: ice blue, deeper towards the tips, with a soft ring of light round the crown
+    const f = p.sub(head).toVar(), turn = f.x.atan(f.z.negate()), cap = smoothstep(-0.03, 0.05, f.y).toVar(), flow = mix(p.x.mul(1.3), turn.mul(0.12), cap).toVar();
+    const lock = mx_noise_float(vec3(flow.mul(95), f.y.mul(5), f.z.mul(4))).toVar(), strand = mx_noise_float(vec3(flow.mul(900), f.y.mul(14), f.z.mul(30))).mul(fine(0.0016)).toVar();
+    c.assign(mix(vec3(0.36, 0.47, 0.82), vec3(0.42, 0.55, 0.9), smoothstep(-0.6, 0, f.y)).mul(lock.mul(0.5).add(strand.mul(0.45)).add(0.92)));
+    const shine = smoothstep(0.02, 0.004, abs(f.y.sub(0.108).add(lock.mul(0.022)))).mul(cap); put(vec3(0.86, 0.92, 1), shine.mul(0.28));
+    h.assign(lock.mul(0.0016).add(strand.mul(0.0005))); rough.assign(0.58); sheen.assign(vec3(0.07, 0.09, 0.15));
+  }).ElseIf(part.equal(CLIP), () => { c.assign(vec3(0.52, 0.02, 0.035)); rough.assign(0.24); coat.assign(1); })
+  .ElseIf(part.equal(SCARF), () => { // thick red wool, cables with ribs between them
+    const hang = step(p.y, 1.43).mul(step(p.z, -0.1)), u = mix(p.y.mul(28).add(p.x.mul(7)), p.x.sub(0.046).mul(28), hang).toVar(), v = mix(p.x.atan(p.z.negate()).mul(3.4), p.y.mul(24), hang).toVar();
+    const x = fract(u).sub(0.5).toVar(), twist = sin(v.mul(Math.PI * 2)).mul(0.17), cable = max(smoothstep(0.17, 0.02, abs(x.sub(twist))), smoothstep(0.17, 0.02, abs(x.add(twist)))).toVar();
+    const rib = abs(sin(u.mul(Math.PI * 5))).mul(cable.oneMinus()), loop = abs(fract(v.mul(5).add(abs(x).mul(3))).sub(0.5)).mul(2).mul(fine(0.006));
+    c.assign(vec3(0.56, 0.03, 0.045).mul(cable.mul(0.42).add(rib.mul(0.2)).add(loop.mul(0.18)).add(0.5)));
+    h.assign(cable.mul(0.004).add(rib.mul(0.0014)).add(loop.mul(0.0008))); rough.assign(0.97); sheen.assign(c.mul(0.9).add(0.02));
   }).ElseIf(part.equal(SHAVED), () => { // oiled hair combed back to the knot, round a crown shaved this morning
     const f = p.sub(head).toVar(), side_ = abs(f.x).sub(mix(float(0.06), float(0.036), smoothstep(-0.07, 0.07, f.z))), back_ = f.z.sub(0.068), bare = over(max(side_, back_).negate() as unknown as F).mul(step(0.035, f.y)).toVar();
     const strand = mx_noise_float(vec3(f.x.mul(560), f.y.mul(60), f.z.mul(60))).toVar(), stubble = mx_noise_float(p.mul(1500)).mul(fine(0.0014));
@@ -270,7 +284,7 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     c.assign(tint.mul(0.6)); rough.assign(0.12); coat.assign(1);
     const arc = over(float(0.0021).sub(abs(length(f).sub(0.0195))) as unknown as F).mul(smoothstep(0.0135, 0.0155, far));
     put(paper, arc); glow.assign(vec3(0.12).mul(arc));
-  }).ElseIf(part.equal(73).or(part.equal(74)).or(part.greaterThanEqual(CHART)), () => { // knitted caps with a folded edge: snow crystals, and the long-tailed tit of Hokkaido
+  }).ElseIf(part.equal(73).or(part.equal(74)).or(part.greaterThanEqual(CHART).and(part.lessThan(CHART + KNIT_NAMES.length))), () => { // knitted caps with a folded edge: snow crystals, and the long-tailed tit of Hokkaido
     const f = p.sub(head).sub(vec3(0, 0.04, 0.014)).toVar(), l = f.y.add(0.032).add(f.z.mul(0.3)).toVar(), angle = f.x.atan(f.z.negate()).toVar(), cuff = over(float(0.0675).sub(l) as unknown as F);
     const v = abs(fract(l.mul(170).add(abs(sin(angle.mul(38))).mul(0.45))).sub(0.5)).mul(2).mul(fine(0.006)), rib = abs(sin(angle.mul(30))).mul(cuff);
     If(part.equal(73), () => {

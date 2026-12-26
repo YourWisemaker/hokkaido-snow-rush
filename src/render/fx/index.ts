@@ -3,6 +3,7 @@ import { uniform } from 'three/tsl';
 import type { FrameCtx, VisualFactory } from '../../contracts';
 import { clamp } from '../../core/math';
 import { Avalanche } from './avalanche';
+import { Fireworks } from './fireworks';
 import { Rescue } from './rescue';
 import { Whiteout, WindLines } from './screen';
 import { sceneBehind } from './shading';
@@ -23,8 +24,8 @@ export const createFx: VisualFactory = (ctx) => {
   const pools = [veils, puffs, grains, glints];
   for (const p of pools) scene.add(p.mesh);
   const spray = new Spray(ctx, puffs, grains, veils);
-  const slide = new Avalanche(ctx, kit, puffs, grains), lines = new WindLines(kit, cap(90)), whiteout = new Whiteout(kit), rescue = new Rescue();
-  scene.add(slide.body, slide.curls, slide.blocks, slide.slabs, lines.mesh, whiteout.mesh, ...rescue.meshes);
+  const slide = new Avalanche(ctx, kit, puffs, grains), lines = new WindLines(kit, cap(90)), whiteout = new Whiteout(kit), rescue = new Rescue(), fireworks = new Fireworks(atmos);
+  scene.add(slide.body, slide.curls, slide.blocks, slide.slabs, lines.mesh, whiteout.mesh, fireworks.mesh, ...rescue.meshes);
 
   const ground = new Ground(ctx.terrain), rnd = Math.random;
   /** Glints ride along with the skier, or they would be behind the camera before anyone saw them. tint: 0 gold, 1 ice. */
@@ -55,14 +56,17 @@ export const createFx: VisualFactory = (ctx) => {
     events.on('rival', ({ what, x, y, z }) => { if (what === 'coin') sparkle(8, x, y + 0.9, z, 4.5, 0.4, 0); else if (what === 'heart' || what === 'shield' || what === 'boost') sparkle(30, x, y + 0.9, z, 7, 0.6, what === 'shield' ? 1 : 0); }),
     events.on('shieldEnd', () => { const k = ctx.sim.skier; sparkle(30, k.x, k.y + 0.9, k.z, 7, 0.45, 1); }),
     events.on('blockLand', ({ x, z, r }) => spray.burst(x, z, 0, -7, 0.4 + r * 0.3, 1, 1.1)),
-    events.on('finish', ({ place }) => { const k = ctx.sim.skier; sparkle(place <= 3 ? 60 : 24, k.x, k.y + 1.2, k.z, 9, 0.6, place === 1 ? 0 : 1); }),
+    events.on('finish', ({ place }) => {
+      const k = ctx.sim.skier; sparkle(place <= 3 ? 60 : 24, k.x, k.y + 1.2, k.z, 9, 0.6, place === 1 ? 0 : 1);
+      if (place === 1 && ctx.sim.standings().length > 1) fireworks.light(k, ctx.time); // alone is no win
+    }),
     events.on('yetiEnd', ({ passed }) => { if (!passed) return; const k = ctx.sim.skier; sparkle(34, k.x, k.y + 0.9, k.z, 7, 0.5, 0); }),
     events.on('shortcut', () => { const k = ctx.sim.skier; sparkle(26, k.x, k.y + 0.9, k.z, 6, 0.5, 0); }),
   ];
   let boosting = false;
   const others = [...ctx.sim.npcs, ctx.sim.yeti];
   // The avalanche, the wind and the finds stay hidden until they are needed. Drawn empty in the first frames, their shaders are ready by then and do not stall the run.
-  const hidden = [slide.body, slide.curls, slide.blocks, slide.slabs, lines.mesh, whiteout.mesh, ...rescue.meshes];
+  const hidden = [slide.body, slide.curls, slide.blocks, slide.slabs, lines.mesh, whiteout.mesh, fireworks.mesh, ...rescue.meshes];
   let warm = 3;
 
   const camLast = new THREE.Vector3().copy(ctx.camera.position), camVel = kit.uCamVel.value;
@@ -78,12 +82,12 @@ export const createFx: VisualFactory = (ctx) => {
       const k = c.skier, start = k.boosting && !boosting;
       boosting = k.boosting;
       if (start && c.dt > 0) { spray.burst(k.x, k.z, k.vx * 0.7, k.vz * 0.7, 0.35, 0.7); sparkle(8, k.x, k.y + 0.3, k.z, 4, 0.36, 1); }
-      slide.update(c); rescue.update(c); lines.update(c); whiteout.update(c, slide.threat, slide.inside, k.mode !== 'crash');
+      slide.update(c); fireworks.update(c); rescue.update(c); lines.update(c); whiteout.update(c, slide.threat, slide.inside, k.mode !== 'crash');
       if (warm > 0) { warm--; for (const m of hidden) m.visible = true; }
       // One pixel in metres at one metre away, for grains that would otherwise flicker.
       kit.uPixel.value = (0.62 * Math.tan((c.camera.fov * Math.PI) / 360)) / (c.renderer.domElement.height / 2);
       for (const p of pools) p.flush();
     },
-    dispose() { for (const f of off) f(); for (const p of pools) p.dispose(); slide.dispose(); rescue.dispose(); lines.dispose(); whiteout.dispose(); noise.dispose(); },
+    dispose() { for (const f of off) f(); for (const p of pools) p.dispose(); slide.dispose(); rescue.dispose(); lines.dispose(); whiteout.dispose(); fireworks.dispose(); noise.dispose(); },
   };
 };

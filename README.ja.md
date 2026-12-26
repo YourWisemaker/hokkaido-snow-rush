@@ -78,13 +78,14 @@
 ## ウェア
 集めたコインで、板、ゴーグル、帽子、ウェアを買ったり、ウェアのガチャを引いたりできます。現実のお金は使いません。確率は常に表示され、重複したウェアはコインに換わります。
 
-<p align="center"><img src="docs/images/outfits.jpg" alt="夜に光る「電脳夜行」と「すすきのネオン」、赤い巨鳥フリ、雪武者、丁髷浪人、学ラン、アイヌの衣服ルウンペ、サンタ" width="100%"></p>
+<p align="center"><img src="docs/images/outfits.jpg" alt="夜に光る「電脳夜行」と「すすきのネオン」、赤い巨鳥フリ、雪武者、丁髷浪人、学ラン、アイヌの衣服ルウンペ、雪の案内人ユキ" width="100%"></p>
 <p align="center"><img src="docs/images/gear.jpg" alt="帽子とゴーグル8組。シマエナガ、シマフクロウ、蝦夷鹿、鮭のニット帽、ダイヤモンドダスト、夕焼け、黒百合、ネオ・ススキノのゴーグルなど" width="100%"></p>
 
 特別な装備は、上の敵に勝つか、次のチャレンジを達成すると手に入ります。
 
 | 報酬 | 条件 |
 |---|---|
+| **雪の案内人ユキ**（SSRウェア、髪とマフラー付き） | 雪崩、イエティ、熊、雪だるま、青鬼、雪女、狼の霊、フリの全8種に勝つ |
 | **電脳夜行**（SSRウェア、暗闇で光る） | ライバル5人に勝ってゴールを3回達成 |
 | **ネオ・ススキノ**（SSRグラス） | ライバル5人に勝ってゴール |
 | **チカㇻカㇻペ**（SSRウェア） | 全コースでゴールし、さらに全コースの無制限で1,000m滑る |
@@ -122,6 +123,9 @@ React、TypeScript、Vite、Three.js で作られ、WebGPU で描画します（
 - 仕様: `docs/PRD.md`
 - 設計上の決定とその理由: `docs/adr/`
 - 開発ルール（人間とAIエージェント共通）: `AGENTS.md`
+
+## コントリビューション
+どなたでも歓迎します。日本語でも英語でもかまいません。まず [CONTRIBUTING.md](CONTRIBUTING.md)（英語）をお読みください。質問やアイデアは [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)、不具合は [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues) へどうぞ。
 
 ## デプロイ
 vercel.com/new でこのリポジトリをインポートしてください。設定は `vercel.json` に含まれており、環境変数は不要です。`main` にプッシュすると本番環境に反映され、プルリクエストごとにプレビューが作成されます。

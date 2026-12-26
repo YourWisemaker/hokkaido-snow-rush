@@ -76,6 +76,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R57 | The resolution never changes during a run. On Auto it may drop one step before the next one, after a run that was slow for a third of the time | engine | manual |
 | R58 | Three Rare goggles for sale: Black Lily, Sunset Ridge, Diamond Dust. Beating five rivals wins the Neo Susukino glasses (SSR), doing it three times the Night Circuit jacket (SSR), which glows in the dark | skier, config, sim | `tests/gear.test.ts`, `tests/race.test.ts`, screenshots |
 | R59 | Every item in the shop shows its Japanese name on its card | ui | shop at three screen sizes |
+| R60 | Beating a fixed list of eight enemies, in any runs, wins the Snow Guide Yuki outfit (SSR) with her hair, clips and scarf. Enemies added later do not join the list | config, state, skier | `tests/profile.test.ts`, screenshots |
+| R61 | Fireworks over the hill for winning a race against rivals | fx | screenshots by day and night, both backends |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

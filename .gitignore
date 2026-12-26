@@ -6,3 +6,4 @@ shots
 .claude
 .vite
 __pycache__/
+.vitest

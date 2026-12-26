@@ -127,7 +127,7 @@ export function updateChallenges(stats: RunStats, loc: LocationId): string[] {
   let coins = p.coins, owned = p.owned, changed = false;
   for (const c of CHALLENGES) {
     if (c.loc && c.loc !== loc) continue;
-    const value = c.tour ? toured(p) : Math.floor(c.value(stats)) + (c.total ? start[c.id]?.best ?? 0 : 0), had = next[c.id];
+    const value = c.every ? c.every.filter((id) => next[id]?.done).length : c.tour ? toured(p) : Math.floor(c.value(stats)) + (c.total ? start[c.id]?.best ?? 0 : 0), had = next[c.id];
     if (had?.done || value <= (had?.best ?? 0)) continue;
     const finished = value >= c.goal;
     next[c.id] = { best: Math.min(value, c.goal), done: finished };

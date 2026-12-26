@@ -1,0 +1,19 @@
+name: Bug
+description: Something is broken, looks wrong or stutters
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: What did you do and what did you see? Drop a screenshot here if you have one. }
+    validations: { required: true }
+  - type: dropdown
+    id: track
+    attributes: { label: Track, options: [Niseko Grand Hirafu, Furano Powder Forest, Rusutsu Adventure, Hokkaido Midnight, Sapporo Teine, Not on a track] }
+    validations: { required: true }
+  - type: input
+    id: machine
+    attributes: { label: Browser and computer or phone, placeholder: 'Chrome 150, MacBook Air M3' }
+    validations: { required: true }
+  - type: input
+    id: quality
+    attributes: { label: Graphics setting, placeholder: Auto }

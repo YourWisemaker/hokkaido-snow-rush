@@ -73,11 +73,11 @@ it('the tour counts every track once each way, and only runs that got somewhere'
 it('pays every challenge exactly once', () => {
   const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, flips: 5, combo: 8, onisDodged: 1, hurisDodged: 1, sweeps: 1, snowmenDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 5, santaPhotos: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
   expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
-  expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc && !['salto-5x5', 'sweep-5x3', 'grand-tour'].includes(c.id)).map((c) => c.id).sort()); // those take many runs
+  expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc && !['salto-5x5', 'sweep-5x3', 'grand-tour', 'all-foes'].includes(c.id)).map((c) => c.id).sort()); // those take many runs
   expect(updateChallenges({ ...full, wolvesDodged: 1 }, 'midnight')).toEqual(['wolf-1', 'midnight-2000']);
   expect(updateChallenges(full, 'midnight')).toEqual([]);
   expect(profile.get().owned).toContain('hat-bear');
-  expect(updateChallenges(stats({ onnasBeaten: 1, distance: 500 }), 'teine').sort()).toEqual(['onna-1', 'teine-500']);
+  expect(updateChallenges(stats({ onnasBeaten: 1, distance: 500 }), 'teine').sort()).toEqual(['all-foes', 'onna-1', 'teine-500']); // the last of the eight enemies
   for (let n = 0; n < 4; n++) updateChallenges(stats({ flips: 5, sweeps: 1 }), 'hirafu');
   tour(); updateChallenges(stats(), 'hirafu');
   expect(profile.get().coins).toBe(CHALLENGES.reduce((n, c) => n + c.coins, 0));
@@ -133,4 +133,14 @@ it('keeps wins of the two modes apart, and the hours on the snow, through a relo
   expect(back.playTime).toBe(90);
   const old = parseProfile(JSON.stringify({ coins: 5, races: 'x', wins: null, playTime: 'many' }));
   expect(old).toMatchObject({ coins: 5, races: [], wins: { line: 0, free: 0 }, playTime: 0 });
+});
+
+it('gives the Yuki outfit for all eight enemies, beaten in any runs, to old players too', () => {
+  const foes = CHALLENGES.find((c) => c.id === 'all-foes')!, done = { best: 1, done: true };
+  expect(foes.every!.every((id) => CHALLENGES.some((c) => c.id === id))).toBe(true);
+  profile.set(parseProfile(JSON.stringify({ challenges: Object.fromEntries(foes.every!.slice(1).map((id) => [id, done])) })));
+  expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
+  expect(profile.get().challenges['all-foes']).toEqual({ best: 7, done: false });
+  expect(updateChallenges(stats({ avalanchesSurvived: 1 }), 'hirafu')).toEqual(['avalanche-1', 'all-foes']);
+  expect(profile.get().owned).toContain('fit-yuki');
 });

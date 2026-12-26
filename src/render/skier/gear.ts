@@ -9,6 +9,7 @@ import { headband, kasa } from './kasa';
 import { BONES, PIVOT } from './model';
 import { pumpkin } from './pumpkin';
 import { visor } from './visor';
+import { LOCKS, yukihair } from './yukihair';
 
 /** Baked by tools/blender/gear.py: every ski, hat and goggle that is not already part of the body in skier.bin. */
 type Slot = 'skis' | 'hat' | 'goggles';
@@ -26,7 +27,7 @@ const REPAINT: Partial<Record<GearShape, { mould: GearShape; paint: Record<numbe
   ...Object.fromEntries(KNIT_NAMES.map((name, i) => [name, { mould: 'cuff', paint: { 46: CHART + i } }])) };
 for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[mould];
 /** Hats built in code. */
-const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband };
+const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband, yuki: yukihair };
 /** Goggles built in code. */
 const VISORS: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { cyber: visor };
 /** Shapes the body comes with. */
@@ -62,12 +63,12 @@ const METAL = 3;
 const OFF: Record<Slot, number[]> = { skis: [12, 13], hat: [7, 8], goggles: [9, 10] };
 
 /** These leave skin and hat bare that the first goggles, or the hat, covered when the shade in their folds was baked. */
-const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'chonmage', 'kasa', 'matanpushi'];
+const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi'];
 const SKIN = 5, HAT = 7, LIT = 215;
 
 /** The body wearing these shapes, as one geometry of its own. The caller disposes it. */
 export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape[]): THREE.BufferGeometry {
-  const head = shapes.includes('pumpkin'), built = shapes.find((s) => s in BUILT), bare = !!built && !head, shades = head ? undefined : shapes.find((s) => s in VISORS);
+  const head = shapes.includes('pumpkin'), built = shapes.find((s) => s in BUILT), bare = !!built && !head && built !== 'yuki', shades = head ? undefined : shapes.find((s) => s in VISORS);
   const worn = shapes.flatMap((s) => (baked[s] && !(head && baked[s].slot === 'goggles') ? { ...baked[s], repaint: REPAINT[s]?.paint } : [])), // the pumpkin hides the body's own goggles, longer ones would stick out
     off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(built ? OFF.hat : []), ...(shades ? OFF.goggles : [])]);
   const base = body.clone(), meta = base.getAttribute('aMeta').array, skin = base.getAttribute('skinIndex').array, pos = base.getAttribute('position');
@@ -86,6 +87,7 @@ export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape
   const extra = worn.map((e) => { const g = unpack(e.lods[lod], e.repaint); if (bare && e.slot === 'goggles') tighten(g, () => true); return g; });
   if (bare) { shave(base, built === 'chonmage' ? SHAVED : HAIR); tighten(base, (n) => OFF.goggles.includes(n)); }
   if (shades) { const v = VISORS[shades]!(lod); if (bare) tighten(v, () => true); extra.push(v); }
+  if (built === 'yuki') { const meta = base.getAttribute('aMeta').array; for (let k = 0; k < meta.length; k += 4) if (meta[k] === HAIR) meta[k] = LOCKS; }
   const g = mergeGeometries([base, ...extra, ...(built ? [BUILT[built]!(lod)] : [])])!;
   g.boundingSphere = body.boundingSphere;
   return g;

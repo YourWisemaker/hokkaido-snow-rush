@@ -58,6 +58,7 @@ export const GEAR: GearItem[] = [
   { id: 'fit-haori', slot: 'outfit', nameEn: 'Snow Haori', nameJp: '雪羽織', price: 0, rarity: 'ssr', costume: 'haori', colors: ['#1c2a52', '#e4ecf4', '#4a505c'] },
   { id: 'fit-ronin', slot: 'outfit', shape: 'chonmage', nameEn: 'Topknot Ronin', nameJp: '丁髷浪人', price: 0, challenge: 'salto-5x5', rarity: 'ssr', costume: 'haori', ownHat: true, colors: ['#15161b', '#e9e4d8', '#474b55'] },
   { id: 'fit-gakuran', slot: 'outfit', nameEn: 'Gakuran', nameJp: '学ラン', price: 0, challenge: 'bear-5', rarity: 'ssr', costume: 'gakuran', colors: ['#23252f', '#e0ae3e', '#23252f'] },
+  { id: 'fit-yuki', slot: 'outfit', shape: 'yuki', nameEn: 'Snow Guide Yuki', nameJp: '雪の案内人ユキ', price: 0, challenge: 'all-foes', rarity: 'ssr', costume: 'yuki', ownHat: true, colors: ['#eef2fb', '#86a9e6', '#a9bbdf'] },
   { id: 'fit-attus', slot: 'outfit', shape: 'matanpushi', nameEn: 'Attus', nameJp: 'アットゥㇱ', price: 0, rarity: 'ssr', costume: 'attus', ownHat: true, colors: ['#a88355', '#1d2433', '#2b2a30'] },
   { id: 'fit-ruunpe', slot: 'outfit', shape: 'matanpushi', nameEn: 'Ruunpe', nameJp: 'ルウンペ', price: 0, rarity: 'ssr', costume: 'ruunpe', ownHat: true, colors: ['#2a3f63', '#a8292c', '#23252e'] },
   { id: 'fit-kaparamip', slot: 'outfit', shape: 'matanpushi', nameEn: 'Kaparamip', nameJp: 'カパラミㇷ゚', price: 0, rarity: 'ssr', costume: 'kaparamip', ownHat: true, colors: ['#1f2f5c', '#eeeae0', '#22242c'] },

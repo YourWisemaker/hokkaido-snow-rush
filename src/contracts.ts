@@ -167,9 +167,9 @@ export interface FrameCtx {
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
 /** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin, the topknot, the kasa and the headband are built in code. */
-export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'bear' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'deer' | 'salmon' | 'owl' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin' | 'lily' | 'dusk' | 'frost' | 'cyber';
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'bear' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'deer' | 'salmon' | 'owl' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin' | 'lily' | 'dusk' | 'frost' | 'cyber' | 'yuki';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
-export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe';
+export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe' | 'yuki';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
 export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon' | 'huri' | 'circuit';
 

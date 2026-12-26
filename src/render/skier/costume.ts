@@ -9,9 +9,9 @@ import type { Costume } from '../../contracts';
 import { BONES, decode } from './model';
 import { PUMPKIN_PART } from './pumpkin';
 
-const FILES: Record<Costume, string> = { santa, samurai, reindeer, haori, gakuran, attus: ainu, ruunpe: ainu, kaparamip: ainu, chikarkarpe: ainu };
+const FILES: Record<Costume, string> = { santa, samurai, reindeer, haori, gakuran, attus: ainu, ruunpe: ainu, kaparamip: ainu, chikarkarpe: ainu, yuki: haori }; // hers is the haori in her own colours
 /** Costumes whose headgear stays on in a fall. */
-export const TIED = new Set<Costume | undefined>(['samurai', 'reindeer']);
+export const TIED = new Set<Costume | undefined>(['samurai', 'reindeer', 'yuki']);
 /** Fur is drawn as a stack of thin sheets, each with fewer hairs left in it. */
 const SHEETS = 9;
 
