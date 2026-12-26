@@ -2,7 +2,7 @@
 
 # Hokkaido Snow Rush (北海道スノーラッシュ)
 
-**English** | [日本語](README.ja.md)
+**English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
 
 A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, and no account unless you race friends.
 
