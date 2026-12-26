@@ -9,7 +9,7 @@
 | Chance per pull | 78 % | 17 % | 5 % |
 | Also sold in the shop | yes | no | no |
 | Look | plain colours | printed Japanese pattern or picture | animated or glowing effect, or a full costume |
-| Coins back for a duplicate | ¥300 | ¥900 | ¥5,000 |
+| Coins back for a duplicate | ¥6,000 | ¥18,000 | ¥100,000 |
 
 - 1 pull costs ¥30,000, 10 pulls cost ¥300,000 and always hold an SR or better.
 - An SSR comes on the 50th pull at the latest. The counter is saved. An SSR never repeats while another is missing.

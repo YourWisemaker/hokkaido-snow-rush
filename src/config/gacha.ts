@@ -8,7 +8,7 @@ export const RATES: Record<Rarity, number> = { r: 78, sr: 17, ssr: 5 };
 /** The SSR comes on this pull at the latest. */
 export const PITY = 50;
 /** Yen back for an outfit that is already owned. */
-export const REFUND: Record<Rarity, number> = { r: 300, sr: 900, ssr: 5000 };
+export const REFUND: Record<Rarity, number> = { r: 6000, sr: 18000, ssr: 100000 };
 
 export const POOL = GEAR.filter((g): g is GearItem & { rarity: Rarity } => !!g.rarity && !g.challenge);
 
