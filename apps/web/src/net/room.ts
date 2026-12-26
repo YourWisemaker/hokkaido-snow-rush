@@ -1,13 +1,14 @@
 import type { LocationId } from '../contracts';
-import { BUSY, GONE, SHUT, type FromPlayer, type Guest, type ToPlayer } from '@snow/sim/wire';
+import { BUSY, GONE, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
+import { online } from './online';
 import { awake, SERVER } from './server';
 import { Trail } from './trail';
 
 const SLOW = 2500; // ms after which the wait gets an explanation
 
-export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost';
+export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | 'moved';
 export interface Race { seed: number; loc: LocationId; you: number; players: Guest[] }
 export interface RoomState {
   stage: 'out' | 'waking' | 'in'; slow: boolean; trouble: Trouble | null;
@@ -49,15 +50,18 @@ export async function connect(to: { code: string } | { loc: LocationId }): Promi
   clearTimeout(slow);
   if (mine !== attempt) return;
   if (!up) { room.set({ stage: 'out', trouble: 'asleep' }); return; }
-  const p = profile.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : to) });
+  const p = profile.get(), { token } = online.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : to), ...(token ? { linked: '1' } : {}) });
   const ws = socket = new WebSocket(`${SERVER.replace('http', 'ws')}/play?${ask}`);
+  // Not in the address, which ends up in logs.
+  if (token) ws.onopen = () => ws.send(JSON.stringify({ t: 'me', token } satisfies FromPlayer));
   ws.onmessage = (e) => { if (ws === socket) hear(JSON.parse(e.data as string) as ToPlayer); };
   ws.onclose = (e) => { if (ws === socket) { socket = null; closed(e.code); } };
 }
 
-const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut' };
+const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut', [TWICE]: 'twice', [MOVED]: 'moved' };
 function closed(code: number): void {
   const { stage, over, code: here } = room.get(), why = REFUSED[code];
+  if (why === 'moved') online.set({ token: null, moved: true, google: false });
   if (why) { room.set({ ...OUT, trouble: why }); return; }
   if (stage !== 'in') { room.set({ stage: 'out', trouble: 'asleep' }); return; }
   room.set({ stage: 'out', trouble: 'lost' });

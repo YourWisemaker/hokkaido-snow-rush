@@ -1,8 +1,8 @@
-import { createHash, randomBytes, randomInt } from 'node:crypto';
+import { randomBytes, randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { BoardRow, Claimed } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
-import type { Rpc } from './db';
+import { hash, type Rpc } from './db';
 import type { Whose } from './google';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
@@ -11,7 +11,6 @@ const FASTEST = 33_000; // ms, two kilometres at 60 m/s
 const HIGHEST = 10_000_000;
 const NEW_A_MINUTE = 60; // players, from everybody together: keeps a script from filling the database
 
-const hash = (secret: string) => createHash('sha256').update(secret).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
 export const newCode = () => Array.from({ length: CODE }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 

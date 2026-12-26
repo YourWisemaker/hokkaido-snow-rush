@@ -1,5 +1,5 @@
 import { createApp } from './app';
-import { rpc } from './db';
+import { owner, rpc } from './db';
 import { GOOGLE_CLIENT } from '@snow/sim/wire';
 import { googleLogin } from './google';
 import { players } from './players';
@@ -8,7 +8,7 @@ import { saver } from './save';
 const origins = (process.env.ORIGINS ?? 'https://hokkaido-snow-rush.vercel.app,http://localhost:5173').split(','); // our own game and its dev server, unless told otherwise
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 const save = SUPABASE_URL && SUPABASE_SECRET_KEY ? saver(SUPABASE_URL, SUPABASE_SECRET_KEY) : undefined; // without them races are played and forgotten
-const app = createApp(origins, save);
+const app = createApp(origins, save, SUPABASE_URL && SUPABASE_SECRET_KEY ? owner(SUPABASE_URL, SUPABASE_SECRET_KEY) : undefined);
 if (SUPABASE_URL && SUPABASE_SECRET_KEY) app.use(players(origins, rpc(SUPABASE_URL, SUPABASE_SECRET_KEY), googleLogin(GOOGLE_CLIENT)));
 app.listen(Number(process.env.PORT ?? 3000));
 console.log(`listening on ${app.server?.url}, ${save ? 'with' : 'without'} a database`);

@@ -14,7 +14,7 @@ From the root. Bun's version is in `.bun-version`.
 | `src/app.ts` | Routes, codes, limits, who may connect. No race rules. |
 | `src/players.ts` | Online boards, saved progress, transfer codes, Google linking. |
 | `src/google.ts` | Checks that Google signed a login for this game. |
-| `src/db.ts` | Calls a database function. |
+| `src/db.ts` | Calls a database function, and finds the account behind a token. |
 | `src/save.ts` | Finished races to Supabase, with `fetch`. |
 | `src/index.ts` | Reads the environment and starts. Nothing else reads it. |
 | `packages/sim/src/wire.ts` | Every message between game and server. Change both sides together. |

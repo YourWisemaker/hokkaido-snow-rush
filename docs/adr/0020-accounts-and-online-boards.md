@@ -9,6 +9,7 @@
 - **Region.** A small function next to the game on Vercel returns the country it sees behind the address. The race server is no good for this, it may be asleep. Only the country is kept, never the address. Without an answer the language decides. The player can change it or hide it.
 - **One device at a time.** The device holds a random token, the database its hash. Taking the progress over with a code or with Google gives the new device a new token, and the old one is told that its progress has moved.
 - **Transfer code.** Twelve random letters, stored as a hash, good for one use. The game shows both saves before it replaces one.
+- **One race at a time.** A linked player shows the token to the race server in the first message, not in the address, which ends up in logs. The server asks the database whose it is and gives an account one seat. A second device is refused, the same device replaces its own seat, because its line may have broken. When the database does not answer, the player gets in as a guest. Somebody who logs out can race as a guest next to their account: a guest has nothing to tell them by.
 - **Google.** The game asks for nothing but the account number (`openid`), no name and no email, and the server stores only its hash. The login comes back in the address of the page, is accepted only with the state this browser made up (kept in localStorage, because phones may come back in a new tab; without it the game says what to do), and the server checks Google's signature.
 
 ```

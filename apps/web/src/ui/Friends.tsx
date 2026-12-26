@@ -15,6 +15,8 @@ const SAY: Record<Trouble, string> = {
   shut: 'This room is full, or its race is on. Try again in a few minutes.',
   busy: 'Every room is taken right now. Try again later.',
   lost: 'The connection broke.',
+  twice: 'Your account is already in a race on another device or tab. Leave that room first.',
+  moved: 'Your account is now on another device, so this one is logged out. Race here as a guest, or link again under Settings.',
 };
 let used = false; // the code from the link is offered once
 

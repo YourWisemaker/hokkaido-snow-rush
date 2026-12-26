@@ -105,6 +105,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R86 | The region is guessed from the address when the game first opens. It can be changed or hidden, and the address is not kept | net, `api/region.js` | `online.test.ts` |
 | R87 | Link account, with a transfer code, and with Google: name, items, costumes, yen, challenges and records are saved while playing, never during a run, and move to another device. Both saves are shown before one is replaced | net, ui, server | `players.test.ts`, `google.test.ts`, two browsers |
 | R88 | A player who never links plays as before, and nothing about them is stored | net | `online.ts` sends only with a token |
+| R89 | A linked account races on one device at a time: the second one is turned away, in the same room and in any other, until the first has left. A device the account has moved away from is logged out and races as a guest | server, net | `app.test.ts`, two browsers |
 
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.
 

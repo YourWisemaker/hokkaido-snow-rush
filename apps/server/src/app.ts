@@ -1,6 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
-import { BUSY, GONE, SHUT } from '@snow/sim/wire';
+import type { LocationId } from '@snow/sim/types';
+import { BUSY, GONE, MOVED, SHUT, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { Room, type Race } from './room';
@@ -11,17 +12,41 @@ const TICK = 66; // ms, 15 times a second
 const MAX_MESSAGES = 40; // a second, from one player
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 
-interface Seat { room: Room; id: number; second: number; count: number }
+/** account: whose seat it is, for a linked player. token: tells their devices apart. */
+interface Seat { room: Room; id: number; second: number; count: number; account?: string; token?: string; close(code: number, why: string): void }
 
-/** origins: the sites whose pages may connect. save: gets every finished race. */
-export function createApp(origins: string[], save?: (race: Race) => void) {
-  const rooms = new Map<string, Room>(), seats = new Map<string, Seat>();
+/** origins: the sites whose pages may connect. save: gets every finished race. owner: the account behind a token, null when it moved, undefined when nobody knows. */
+export function createApp(origins: string[], save?: (race: Race) => void, owner: (token: string) => Promise<string | null | undefined> = async () => undefined) {
+  const rooms = new Map<string, Room>(), seats = new Map<string, Seat>(), asked = new Set<string>(); // asked: who waits for the answer about their account
   const freeCode = (): string => {
     const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
     return rooms.has(code) ? freeCode() : code;
   };
   const clear = (age: number) => { for (const [code, r] of rooms) if (!r.players.length && Date.now() - r.emptySince >= age) rooms.delete(code); };
   const timer = setInterval(() => { for (const r of rooms.values()) r.tick(); clear(KEEP); }, TICK);
+  const out = (ws: string) => {
+    const seat = seats.get(ws);
+    if (!seat) return;
+    seats.delete(ws);
+    seat.room.leave(seat.id);
+  };
+  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, account?: string, token?: string): void => {
+    const close = (code: number, why: string) => { ws.close(code, why); };
+    // One seat an account. The same device may have lost its line, so there the new one counts.
+    if (account) for (const [id, seat] of seats) if (seat.account === account) {
+      if (seat.token !== token) return close(TWICE, 'already racing');
+      out(id);
+      seat.close(TWICE, 'opened again');
+    }
+    const { name, gear, loc, room: wanted } = ws.query;
+    if (!wanted && rooms.size >= MAX_ROOMS) clear(0);
+    if (!wanted && rooms.size >= MAX_ROOMS) return close(BUSY, 'busy');
+    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', save);
+    if (!room) return close(GONE, 'no such room');
+    if (!room.open) return close(SHUT, 'full or racing');
+    rooms.set(code, room);
+    seats.set(ws.id, { room, id: room.join(name, gear ?? '', (m) => void ws.send(m)), second: 0, count: 0, account, token, close });
+  };
   const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number();
 
   return new Elysia()
@@ -36,8 +61,10 @@ export function createApp(origins: string[], save?: (race: Race) => void) {
         gear: t.Optional(t.String({ maxLength: 120, pattern: '^[a-z0-9.-]*$' })),
         room: t.Optional(t.String({ maxLength: 6 })),
         loc: t.Optional(where),
+        linked: t.Optional(t.Literal('1')),
       }),
       body: t.Union([
+        t.Object({ t: t.Literal('me'), token: t.String({ minLength: 1, maxLength: 100 }) }),
         t.Object({ t: t.Literal('start') }),
         t.Object({ t: t.Literal('ready') }),
         t.Object({ t: t.Literal('loc'), loc: where }),
@@ -48,14 +75,7 @@ export function createApp(origins: string[], save?: (race: Race) => void) {
         if (!origins.includes(request.headers.get('origin') ?? '')) throw status(403, 'origin');
       },
       open(ws) {
-        const { name, gear, loc, room: asked } = ws.query;
-        if (!asked && rooms.size >= MAX_ROOMS) clear(0);
-        if (!asked && rooms.size >= MAX_ROOMS) return ws.close(BUSY, 'busy');
-        const code = asked ?? freeCode(), room = asked ? rooms.get(code) : new Room(code, loc ?? 'hirafu', save);
-        if (!room) return ws.close(GONE, 'no such room');
-        if (!room.open) return ws.close(SHUT, 'full or racing');
-        rooms.set(code, room);
-        seats.set(ws.id, { room, id: room.join(name, gear ?? '', (m) => void ws.send(m)), second: 0, count: 0 });
+        if (!ws.query.linked) enter(ws); // a linked player says first who they are
       },
       // Counted before validation, so that rubbish counts too.
       parse(ws) {
@@ -64,7 +84,15 @@ export function createApp(origins: string[], save?: (race: Race) => void) {
         if (seat.second !== second) { seat.second = second; seat.count = 0; }
         if (++seat.count > MAX_MESSAGES) ws.close(1008, 'too many messages');
       },
-      message(ws, m) {
+      async message(ws, m) {
+        if (m.t === 'me') {
+          if (!ws.query.linked || seats.has(ws.id) || asked.has(ws.id)) return;
+          asked.add(ws.id);
+          const account = await owner(m.token);
+          if (!asked.delete(ws.id)) return; // gone meanwhile
+          if (account === null) ws.close(MOVED, 'account moved'); else enter(ws, account, m.token);
+          return;
+        }
         const seat = seats.get(ws.id);
         if (!seat) return;
         const { room, id } = seat;
@@ -74,10 +102,8 @@ export function createApp(origins: string[], save?: (race: Race) => void) {
         else room.move(id, m.at);
       },
       close(ws) {
-        const seat = seats.get(ws.id);
-        if (!seat) return;
-        seats.delete(ws.id);
-        seat.room.leave(seat.id);
+        asked.delete(ws.id);
+        out(ws.id);
       },
     });
 }

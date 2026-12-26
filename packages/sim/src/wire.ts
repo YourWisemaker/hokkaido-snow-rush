@@ -15,10 +15,13 @@ export type ToPlayer =
   | { t: 'at'; at: Record<number, Pose> }
   | { t: 'finish'; id: number; place: number; time: number }
   | { t: 'over'; results: Result[] };
-export type FromPlayer = { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose };
+/** me: only from a linked player, who says so with ?linked=1 and gets in once the server knows the account. */
+export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose };
 
 /** Why the door stays shut. Sent as the close code, because a browser hides the HTTP status of a refused WebSocket. */
 export const BUSY = 4003, GONE = 4004, SHUT = 4009;
+/** MOVED: the account went to another device. TWICE: it is already in a room. */
+export const MOVED = 4001, TWICE = 4010;
 
 /** A line of the online board. value: points, or ms to the finish line. */
 export type BoardRow = { place: number; name: string; country: string | null; value: number; you: boolean };

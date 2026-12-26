@@ -1,5 +1,5 @@
 import { afterAll, expect, test } from 'bun:test';
-import { GONE, SHUT } from '@snow/sim/wire';
+import { GONE, MOVED, SHUT, TWICE } from '@snow/sim/wire';
 import { createApp } from '../src/app';
 import type { Race } from '../src/room';
 
@@ -7,8 +7,8 @@ const SITE = 'http://localhost:5173';
 const saved: Race[] = [], app = createApp([SITE], (r) => { saved.push(r); }).listen(0), base = `localhost:${app.server!.port}`;
 afterAll(async () => { await app.stop(true); });
 
-function connect(query: string, origin = SITE) {
-  const ws = new WebSocket(`ws://${base}/play?${query}`, { headers: { origin } }), heard: any[] = [], wake = new Set<() => void>();
+function connect(query: string, origin = SITE, host = base) {
+  const ws = new WebSocket(`ws://${host}/play?${query}`, { headers: { origin } }), heard: any[] = [], wake = new Set<() => void>();
   let closed = 0;
   ws.onmessage = (e) => { heard.push(JSON.parse(e.data)); wake.forEach((f) => f()); };
   ws.onclose = (e) => { closed = e.code; wake.forEach((f) => f()); };
@@ -72,4 +72,24 @@ test('drops who floods the room, also with rubbish', async () => {
   for (let i = 0; i < 100; i++) a.ws.send('rubbish');
   await a.hear(() => false);
   expect(a.code()).toBe(1008);
+});
+
+test('an account races on one device at a time', async () => {
+  const one = createApp([SITE], undefined, async (token) => (token === 'down' ? undefined : token === 'old' ? null : 'player')).listen(0), at = `localhost:${one.server!.port}`;
+  const join = async (token: string, room = '') => { const p = connect(`name=A&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
+  const desktop = await join('desktop');
+  expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });
+  const { code } = desktop.first;
+  expect((await join('phone', code)).code()).toBe(TWICE); // the same race
+  expect((await join('phone')).code()).toBe(TWICE); // or another one
+  expect((await join('old', code)).code()).toBe(MOVED);
+  expect((await join('down', code)).first.players).toHaveLength(2); // the database is no reason not to play
+  const again = await join('desktop', code); // the line broke, the old seat is still there
+  expect(again.first.players).toHaveLength(2);
+  await desktop.hear(() => false);
+  expect(desktop.code()).toBe(TWICE);
+  again.ws.close();
+  while ((await (await fetch(`http://${at}/health`)).json() as { players: number }).players > 1) await Bun.sleep(10);
+  expect((await join('phone', code)).first).toMatchObject({ t: 'room', code });
+  await one.stop(true);
 });
