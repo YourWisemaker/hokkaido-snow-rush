@@ -109,6 +109,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R93 | Multiplayer has four pages: Race, Chat, Friends and Ranking. Chat has the room, the player's region and the world. A guest talks in the room only | ui, net, server | `social.test.ts`, two browsers |
 | R94 | Chat is safe to open for children: links, addresses and phone numbers are refused, swear words are starred out, anybody can be blocked or reported, and three reports silence somebody for a day | server, ui | `social.test.ts`, the SQL on a real Postgres |
 | R98 | Friends can write to each other in private, and a room talks on the results screen as well | server, ui | `social.test.ts`, two browsers |
+| R99 | The lobby shows everybody in the room side by side in their own gear, on the mountain of the race, with a + for each free place | engine, ui | `lobby.test.ts`, browsers at three sizes |
 | R95 | Friends by UID: ask, accept, remove, and invite to the open room | server, ui | two browsers |
 | R96 | Bitcoin, play money of this game: one for each race won against another linked player, given by the server. The shop shows it beside the yen. What it buys comes later | server, ui | `room.test.ts`, `social.test.ts` |
 | R97 | Multiplayer ranking by wins, for the world and the region | server, ui | the SQL on a real Postgres |

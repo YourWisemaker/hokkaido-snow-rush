@@ -3,12 +3,12 @@ import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { connect, invited, inviteLink, leave, room, say, type RoomState, type Trouble } from '../net/room';
+import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
 import { Crystal } from './icons';
 import { SHORT_JP } from './Panels';
 import { Cta, Tabs, useCoarse } from './parts';
 
-const SEATS = 6;
 const SAY: Record<Trouble, string> = {
   asleep: 'The race server does not answer. Try again in a minute.',
   gone: 'No room has this code. Check it, or open a new room.',
@@ -20,11 +20,12 @@ const SAY: Record<Trouble, string> = {
 };
 let used = false; // the code from the link is offered once
 
-export function Rooms({ picked }: { picked: LocationId }) {
+/** onInvite: to the list of friends. Without one an empty place sends the link. */
+export function Rooms({ picked, onInvite }: { picked: LocationId; onInvite?(): void }) {
   const r = useStore(room, (s) => s);
   // The code of the last room is still there after a broken race.
   useEffect(() => { const s = room.get(); if (s.stage === 'out' && s.trouble === 'lost') void connect({ code: s.code }); }, []);
-  return r.stage === 'out' ? <Door picked={picked} trouble={r.trouble} /> : r.stage === 'waking' ? <Waking slow={r.slow} /> : <Lobby r={r} />;
+  return r.stage === 'out' ? <Door picked={picked} trouble={r.trouble} /> : r.stage === 'waking' ? <Waking slow={r.slow} /> : <Lobby r={r} onInvite={onInvite} />;
 }
 
 /** Outside: a name, then a room of your own or a friend's code. */
@@ -67,7 +68,8 @@ function Waking({ slow }: { slow: boolean }) {
 }
 
 /** Inside: the code to pass on, who is here, and the start for whoever opened the room. */
-function Lobby({ r: { code, you, host, loc, players } }: { r: RoomState }) {
+function Lobby({ r: { code, you, host, loc, players }, onInvite }: { r: RoomState; onInvite?(): void }) {
+  const stands = useStore(game, (s) => s.stands), all = [...players.filter((q) => q.id === you), ...players.filter((q) => q.id !== you)];
   const p = useStore(profile, (x) => x), coarse = useCoarse(), [sent, setSent] = useState(false);
   const mine = you === host, link = inviteLink(code);
   const share = async () => {
@@ -77,20 +79,22 @@ function Lobby({ r: { code, you, host, loc, players } }: { r: RoomState }) {
     } catch { /* closed the share sheet, or no clipboard: the code is on screen */ }
   };
   return (
-    <div className="friends">
-      <div className="ticket"><p><small>Room code</small><b>{code}</b></p><button className="quiet" onClick={share} aria-live="polite">{sent ? 'Copied!' : coarse ? 'Send link' : 'Copy link'}</button></div>
-      <ol className="seats">
-        {Array.from({ length: SEATS }, (_, i) => players[i]).map((q, i) => (
-          <li key={q?.id ?? `free${i}`} className={!q ? 'free' : q.id === you ? 'you' : undefined}><i>{i + 1}</i><b>{q ? q.name : i === 1 ? 'Waiting for a friend' : 'Free'}</b>{q && <small>{[q.id === you && 'You', q.id === host && 'Host'].filter(Boolean).join(', ')}</small>}</li>
-        ))}
+    <div className="friends lobby">
+      <ol className="stands" aria-label="In this room">
+        {stands.map(({ x, top, mid }, i) => { const q = all[i]; return q
+          ? <li key={q.id} className={q.id === you ? 'you' : undefined} style={{ left: `${x}%`, top: `${top}%` }}><b>{q.name}</b>{(q.id === you || q.id === host) && <small>{[q.id === you && 'You', q.id === host && 'Host'].filter(Boolean).join(', ')}</small>}</li>
+          : <li key={`free${i}`} className="free" style={{ left: `${x}%`, top: `${mid}%` }}><button onClick={onInvite ?? share} aria-label="Invite a friend"><i aria-hidden="true">+</i></button></li>; })}
       </ol>
-      {mine
-        ? <Tabs label="Mountain" value={loc} onChange={(id) => say({ t: 'loc', loc: id })} items={LOCATION_IDS.filter((id) => isOpen(p, id)).map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} />
-        : <p className="hill">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>}
-      {mine
-        ? <Cta en="Start race" jp="レース開始" className={players.length < 2 ? 'off' : ''} disabled={players.length < 2} onClick={() => say({ t: 'start' })} />
-        : <p className="lead" role="status">The host starts the race.<span lang="ja">ホストがスタートします。</span></p>}
-      <button className="quiet out" onClick={leave}>Leave room<span lang="ja">ルームを出る</span></button>
+      <div className="dock">
+        <div className="ticket"><p><small>Room code</small><b>{code}</b></p><button className="quiet" onClick={share} aria-live="polite">{sent ? 'Copied!' : coarse ? 'Send link' : 'Copy link'}</button></div>
+        {mine
+          ? <Tabs label="Mountain" value={loc} onChange={(id) => say({ t: 'loc', loc: id })} items={LOCATION_IDS.filter((id) => isOpen(p, id)).map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} />
+          : <p className="hill">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>}
+        {mine
+          ? <Cta en="Start race" jp="レース開始" className={players.length < 2 ? 'off' : ''} disabled={players.length < 2} onClick={() => say({ t: 'start' })} />
+          : <p className="lead" role="status">The host starts the race.<span lang="ja">ホストがスタートします。</span></p>}
+        <button className="quiet out" onClick={leave}>Leave room<span lang="ja">ルームを出る</span></button>
+      </div>
     </div>
   );
 }

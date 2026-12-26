@@ -8,4 +8,5 @@ The front end. The root `AGENTS.md` holds the rules for graphics, axes and perfo
 - Say what becomes public before sending it.
 - A friend is an entry of `sim.npcs` with `rival.friend`. `follow()` moves it, the simulation leaves it alone.
 - `setup.friends` in `src/game/engine.ts` tells a race against friends from the others: no pause, no restart, the server's clock counts.
+- The lobby is the menu scene standing still: `api.lobby()` in `engine.ts`, places and camera in `src/game/lobby.ts`, names in `src/ui/Rooms.tsx`.
 - New screens are checked at 1280x720, 844x390 and 390x844. A new feature for friends gets its own place and does not crowd Start run.

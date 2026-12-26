@@ -32,7 +32,7 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
 
 ## Race your friends
-Choose **Multiplayer** on the home screen, open a room and send the link. Two to six people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch. Winning against another linked player earns a Bitcoin, play money of this game, and a place in the ranking. Chat with the room, your region or the world, and add friends by their UID.
+Choose **Multiplayer** on the home screen, open a room and send the link. Two to six people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch. In the lobby everybody stands side by side in their own gear. Winning against another linked player earns a Bitcoin, play money of this game, and a place in the ranking. Chat with the room, your region or the world, and add friends by their UID.
 
 The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server.
 

@@ -4,6 +4,7 @@ import { Terrain } from '@snow/sim/terrain';
 import type { LocationId } from '@snow/sim/types';
 import type { Guest, Pose, Result, ToPlayer } from '@snow/sim/wire';
 
+const FASTEST = 0.05; // m per ms on average. The best skis with endless boost make 0.039
 export const MAX_PLAYERS = 6;
 const COUNTDOWN = 3000; // ms from "go" to the moment everybody may ski
 const PATIENCE = 20_000; // ms the others wait for somebody whose hill is still loading
@@ -75,7 +76,7 @@ export class Room {
     this.settle();
   }
 
-  // shortcut: trusts the position a player sends, check it against the hill before anything of value hangs on a result
+  // shortcut: apart from the pace it trusts the position a player sends, check it against the hill once Bitcoin buys something
   move(id: number, pose: Pose): void {
     const p = this.players.find((q) => q.id === id), time = this.now() - this.since;
     if (!p || this.phase === 'lobby' || p.time || p.out) return;
@@ -83,6 +84,7 @@ export class Room {
     if (this.phase === 'loading' || time <= 0) return;
     p.pose = pose;
     if (-pose[3] < this.finish) return;
+    if (time * FASTEST < this.finish) { p.out = true; this.settle(); return; } // nobody skis like that
     p.time = time; p.place = this.players.filter((q) => q.time).length;
     if (!this.firstIn) { this.firstIn = this.now(); if (this.linked > 1) this.winner = p.account; }
     this.tell({ t: 'finish', id, place: p.place, time });

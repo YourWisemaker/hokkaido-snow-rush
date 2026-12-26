@@ -1,4 +1,4 @@
-import { afterAll, expect, test } from 'bun:test';
+import { afterAll, expect, test, setSystemTime } from 'bun:test';
 import { GONE, MOVED, SHUT, TWICE } from '@snow/sim/wire';
 import { createApp } from '../src/app';
 import type { Race } from '../src/room';
@@ -39,10 +39,12 @@ test('two friends meet by code, race and see each other', async () => {
   await Bun.sleep((await a.hear((m) => m.t === 'go')).in + 50);
   a.say({ t: 'at', at: at(30) });
   expect((await b.hear((m) => m.t === 'at')).at[1]).toEqual(at(30));
+  setSystemTime(Date.now() + 90_000); // nobody is over the line within a second
   b.say({ t: 'at', at: at(99999) }); // the one who came by code is heard as well
   expect(await a.hear((m) => m.t === 'finish')).toMatchObject({ id: 2, place: 1 });
   a.say({ t: 'at', at: at(99999) });
   expect((await b.hear((m) => m.t === 'over')).results).toMatchObject([{ name: 'Beni' }, { name: 'Aki' }]);
+  setSystemTime();
   expect(b.refused()).toEqual([]);
   a.ws.close();
   await b.hear((m) => m.t === 'room' && m.host === 2);

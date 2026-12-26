@@ -20,7 +20,7 @@ const RAD = Math.PI / 180;
 
 /** Chase camera, menu fly-by and photo orbit. Every spring works on an offset from the skier, so nothing trails the slope itself. */
 export class CameraRig {
-  photo = { yaw: 0.6, pitch: 0.18, dist: 6, fov: 45 };
+  photo: { yaw: number; pitch: number; dist: number; fov: number; aim?: { x: number; y: number; z: number } } = { yaw: 0.6, pitch: 0.18, dist: 6, fov: 45 }; // aim: look beside the skier, in metres
   private fresh = true;
   private wasCrash = false;
   private wasMenu = true;
@@ -50,12 +50,12 @@ export class CameraRig {
   }
 
   private photoOrbit({ camera: cam, skier: k, terrain }: FrameCtx): void {
-    const p = this.photo, cp = Math.cos(p.pitch);
-    cam.position.set(k.x + Math.sin(p.yaw) * cp * p.dist, k.y + 1 + Math.sin(p.pitch) * p.dist, k.z + Math.cos(p.yaw) * cp * p.dist);
+    const p = this.photo, cp = Math.cos(p.pitch), x = k.x + (p.aim?.x ?? 0), y = k.y + (p.aim?.y ?? 0), z = k.z + (p.aim?.z ?? 0);
+    cam.position.set(x + Math.sin(p.yaw) * cp * p.dist, y + 1 + Math.sin(p.pitch) * p.dist, z + Math.cos(p.yaw) * cp * p.dist);
     const lift = Math.max(0, terrain.height(cam.position.x, cam.position.z) + 0.25 - cam.position.y);
     cam.position.y += lift;
     // Tilted up, it keeps looking at the sky even where the hill behind pushes the camera higher.
-    cam.up.set(0, 1, 0); cam.lookAt(k.x, k.y + CHEST + lift * clamp(-p.pitch * 10, 0, 1), k.z);
+    cam.up.set(0, 1, 0); cam.lookAt(x, y + CHEST + lift * clamp(-p.pitch * 10, 0, 1), z);
     this.fov(cam, p.fov);
   }
 

@@ -8,7 +8,7 @@
 - **Lines live in memory.** The last 50 of each hall, gone with a restart. The database keeps only what was reported.
 - **Safety without a moderator.** Links, addresses and phone numbers are refused, swear words starred out. A player can block somebody on their own device and report a line. Three different players reporting within a day silence somebody for a day. The server stores the line it remembers, not the one the report claims.
 - **UID.** Nine random digits, public. It finds a player and proves nothing: the token does that.
-- **Bitcoin and wins are the server's.** Yen live in the save, which the browser writes. Bitcoin is a column that only `race_won` changes, so things can be sold for it one day. A win counts when another linked player was at the start, or two tabs of one person would print money.
+- **Bitcoin and wins are the server's.** Yen live in the save, which the browser writes. Bitcoin is a column that only `race_won` changes, so things can be sold for it one day. A win counts when another linked player was at the start, or two tabs of one person would print money. Whoever is over the line faster than the best skis allow is out.
 
 **Rejected.** Supabase Realtime: it needs a key in the browser and policies on every table. Private messages from strangers.
 

@@ -119,3 +119,11 @@ test('a win counts against another linked player, even when the winner leaves fi
     expect(saved.at(-1)!.winner).toBe(winner as never);
   }
 });
+
+test('somebody over the line faster than anybody can ski gets no place and no win', () => {
+  const { room, saved, race, wait, last } = hill(['x', 'y']), [a, b] = race();
+  wait(5000); room.move(b, HOME);
+  expect(last(0).t).not.toBe('finish');
+  wait(60_000); room.move(a, HOME);
+  expect(saved[0]).toMatchObject({ winner: 'x', results: [{ id: a }, { id: b, time: 0 }] });
+});

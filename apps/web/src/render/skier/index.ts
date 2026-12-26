@@ -194,6 +194,8 @@ export const createSkiers: VisualFactory = (ctx) => {
   /** Gets a figure ready off stage: in the scene, a run that starts meanwhile would draw it and wait for it. */
   const ready = (c: FrameCtx, f: Figure) => { scene.remove(f.mesh); return f.dressed.then(() => c.compile(f.mesh)).catch((e) => console.warn('outfit', e)); };
 
+  /** The friends in the lobby. up: ready to be drawn. */
+  const line = new Map<number, { f: Figure; up: boolean; at: Pick<NpcState, 'x' | 'y' | 'z' | 'yaw' | 'lean' | 'speed'> }>();
   let gone = false;
   /** The last few outfits tried on, ready to wear again. */
   const rack = new Map<string, ReturnType<typeof outfit>>();
@@ -273,6 +275,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   return {
     update(c) {
       updatePlayer(c); updateNpcs(c);
+      for (const [id, { f, up, at }] of line) if (up) f.ski(pose(c, at), c.terrain, c.dt, c.time + id * 3);
       const y = c.sim.yeti;
       race(c, yeti, y.active && !y.onna);
       if (wild) race(c, wild.onna, y.active && y.onna);
@@ -305,6 +308,16 @@ export const createSkiers: VisualFactory = (ctx) => {
       if (warm > 0) for (const f of [yeti, bear, wolf, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;
     },
+    lineup(c, people) {
+      for (const [id, { f }] of line) if (!people.some((p) => p.id === id)) { f.dispose(); line.delete(id); }
+      for (const { id, look, x, z, yaw } of people) {
+        const at = { x, y: c.terrain.height(x, z), z, yaw, lean: 0, speed: 0 }, here = line.get(id);
+        if (here) { here.at = at; continue; }
+        const one = { f: new Figure(scene, look, c, 0), up: false, at };
+        line.set(id, one);
+        void ready(c, one.f).then(() => { if (line.get(id) === one) { scene.add(one.f.mesh); one.f.mesh.visible = one.up = true; } });
+      }
+    },
     settled: () => changed && others.every((f) => f instanceof YetiFigure || f.sewn(0)),
     /** The old outfit stays on until the new one can be drawn. */
     dress(c) {
@@ -317,6 +330,6 @@ export const createSkiers: VisualFactory = (ctx) => {
       });
     },
     async prepare(c, look) { const f = new Figure(scene, look, c, 1); /* the shaders are the same as up close */ await ready(c, f); f.dispose(); },
-    dispose() { gone = true; turn++; player.dispose(); for (const { player: p } of rack.values()) p.dispose(); rack.clear(); yeti.dispose(); oni?.dispose(); huri?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    dispose() { gone = true; turn++; for (const { f } of line.values()) f.dispose(); line.clear(); player.dispose(); for (const { player: p } of rack.values()) p.dispose(); rack.clear(); yeti.dispose(); oni?.dispose(); huri?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

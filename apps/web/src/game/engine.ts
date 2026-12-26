@@ -27,6 +27,7 @@ import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, rec
 import { gpuName, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
+import { frameLobby, isTall, place, PLACES } from './lobby';
 
 // Sky first: it sets the shared atmosphere the other modules read while building.
 const MODULES: Record<string, VisualFactory> = { sky: createSky, snow: createSnow, forest: createForest, props: createProps, skiers: createSkiers, fx: createFx };
@@ -70,6 +71,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let modules: [string, VisualModule][] = [];
   let post: PostStack;
   let posing = false; // trying on gear: the camera circles the skier like photo mode
+  let lobby = false, framed = 0; // friends stand side by side at the top. framed: for this shape of window, 0 = not yet
   let builtFor = ''; // the quality setting the scene was built with
   let auto = false; // test hook: let the autopilot drive a real run
   let manual = false; // test hook: frames advance only through step()
@@ -92,7 +94,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (builtFor !== quality) sharp.reset(); else sharp.next();
     builtFor = quality;
     ctx.loc = LOCATIONS[id];
-    posing = false;
+    posing = lobby = false;
     ctx.gear = gearLook(profile.get());
     ctx.sim = new Sim(ctx.loc, seed, events, skiStats(profile.get()), how);
     ctx.terrain = ctx.sim.terrain;
@@ -107,7 +109,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     post = createPost(ctx);
     prime = 3;
     resize();
-    game.set({ loc: id });
+    game.set({ loc: id, stands: [] });
   }
 
   const newSeed = () => (Date.now() ^ (performance.now() * 1000)) & 0xffffff;
@@ -184,7 +186,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     const demo = ctx.screen === 'menu';
     if (!demo && game.get().covered) { acc = 0; return; } // nobody can see the hill yet
     if (!demo && setup.friends && !together(performance.now())) { acc = 0; return; }
-    if (demo || ctx.screen === 'playing') {
+    if ((demo && !lobby) || ctx.screen === 'playing') {
       acc = Math.min(acc + dt, 0.1);
       while (acc > DT - 1e-6) {
         if (demo || auto) autopilot(ctx.sim, wish); else input.read(wish);
@@ -202,6 +204,23 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     for (const key of ['yaw', 'flip'] as const) skier[key] = b[key] - wrapAngle(b[key] - a[key]) * (1 - t);
   }
 
+  const turnTo = (yaw: number) => { skier.yaw = ctx.sim.prev.yaw = ctx.sim.skier.yaw = yaw; };
+  /** Everybody in the room to their place, you first, and the camera in front of them. */
+  function lineUp(): void {
+    const { players, you } = room.get(), { x, z } = ctx.sim.skier;
+    framed = ctx.camera.aspect;
+    const tall = isTall(framed), { photo, face } = frameLobby(framed);
+    rig.photo = photo; turnTo(face);
+    const people = players.filter((p) => p.id !== you).map((p, i) => { const at = place(i + 1, tall); return { id: p.id, look: lookOf(p.gear), x: x + at.x, z: z + at.z, yaw: face }; });
+    for (const [, m] of modules) m.lineup?.(ctx, people);
+  }
+  /** A point of the lobby in percent of the window. */
+  function spot(i: number, up: number): { x: number; y: number } {
+    const at = place(i, isTall(framed)), x = ctx.sim.skier.x + at.x, z = ctx.sim.skier.z + at.z;
+    aimed.set(x, ctx.terrain.height(x, z) + up, z).project(ctx.camera);
+    return { x: (aimed.x + 1) * 50, y: (1 - aimed.y) * 50 };
+  }
+
   function frame(dt: number): void {
     const live = ctx.screen === 'menu' || ctx.screen === 'playing' || ctx.screen === 'over';
     ctx.dt = live ? dt : 0;
@@ -209,10 +228,13 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     ctx.atmos.uTime.value = ctx.time;
     simulate(dt);
     const shown = ctx.screen;
-    if (posing && shown === 'menu') ctx.screen = 'photo';
+    const line = lobby && framed !== ctx.camera.aspect;
+    if (line) lineUp();
+    if ((posing || lobby) && shown === 'menu') ctx.screen = 'photo';
     rig.update(ctx);
     ctx.screen = shown;
     ctx.camera.updateMatrixWorld();
+    if (line) game.set({ stands: Array.from({ length: PLACES }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, 1).y }; }) });
     for (const [, m] of modules) m.update(ctx);
     audio.update(ctx);
     renderer.info.reset(); // several passes a frame, but info should describe the whole frame
@@ -366,7 +388,20 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     resume: () => { game.set({ leaving: false }); if (ctx.screen === 'paused') setScreen('playing'); },
     restart: () => begin(ctx.loc.id),
     quitRun: () => { if (ctx.screen === 'paused' || ctx.screen === 'playing') ctx.sim.end('quit'); },
-    toMenu: () => api.preview(ctx.loc.id),
+    toMenu: () => {
+      const { stage, loc } = room.get(), stay = stage === 'in';
+      api.preview(stay ? loc : ctx.loc.id);
+      if (stay) { lobby = true; framed = 0; }
+    },
+    lobby: (on) => {
+      if (ctx.screen !== 'menu' || !game.get().ready || (!on && !lobby)) return;
+      const { loc } = room.get();
+      if (on && (!lobby || loc !== ctx.loc.id)) build(loc, 7);
+      lobby = on; framed = 0;
+      if (on) return;
+      for (const [, m] of modules) m.lineup?.(ctx, []);
+      turnTo(0); rig.reset(); game.set({ stands: [] });
+    },
     enterPhoto: () => { if (ctx.screen === 'paused') { rig.photo = { yaw: skier.yaw + 2.4, pitch: 0.12, dist: 5.5, fov: 45 }; setScreen('photo'); } },
     exitPhoto: () => { if (ctx.screen === 'photo') setScreen('paused'); },
     capture: async () => {

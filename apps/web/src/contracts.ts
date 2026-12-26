@@ -58,6 +58,8 @@ export interface VisualModule {
   dress?(ctx: FrameCtx): void;
   /** Gets the shaders of an outfit ready, so that trying it on later is instant. */
   prepare?(ctx: FrameCtx, look: GearLook): Promise<void>;
+  /** Who else stands in the lobby, and where. Nobody: an empty list. */
+  lineup?(ctx: FrameCtx, people: { id: number; look: GearLook; x: number; z: number; yaw: number }[]): void;
   /** False while it still gets things ready that would hold up a frame. */
   settled?(): boolean;
   dispose(): void;
@@ -79,6 +81,7 @@ export interface GameApi {
   start(loc: LocationId, setup?: RunSetup): void; // without a setup: the one chosen on the menu
   race(race: Race): void; // against friends, see net/room.ts
   preview(loc: LocationId): void; // change the live menu backdrop
+  lobby(on: boolean): void; // menu only: everybody in the room stands side by side on its mountain
   tryOn(id?: string): void; // menu only: show an item without saving it, no id shows the saved gear again
   pause(): void; // a race against friends goes on, so there it asks whether to leave
   resume(): void;

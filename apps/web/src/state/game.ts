@@ -22,6 +22,7 @@ export interface GameState {
   santa: boolean; // his sleigh is in the sky
   toGo: number; // m to the finish line, 0 = none
   place: number; standings: Standing[]; // 0 and empty when nobody else is racing
+  stands: { x: number; top: number; mid: number }[]; // the places in the lobby, in percent of the window: above the head, and the chest. Empty: no lobby
   count: number; // before a race against friends: seconds to the start, -1 = waiting for somebody, 0 = off you go
   leaving: boolean; // asked whether to leave the friends
   toasts: Toast[];
@@ -31,7 +32,7 @@ export interface GameState {
 }
 export const game = createStore<GameState>({
   screen: 'menu', ready: false, covered: false, settled: true, failed: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
-  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
+  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], stands: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
 });
 let id = 0;
 export function toast(t: Omit<Toast, 'id'>): void {

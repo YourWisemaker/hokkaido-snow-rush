@@ -41,7 +41,7 @@ export function App() {
   const ready = useStore(game, (s) => s.ready);
   const failed = useStore(game, (s) => s.failed) || broken;
   const leaving = useStore(game, (s) => s.leaving);
-  const call = useStore(room, (s) => s.call);
+  const call = useStore(room, (s) => s.call), inRoom = useStore(room, (s) => s.stage === 'in'), at = useStore(room, (s) => s.loc), players = useStore(room, (s) => s.players);
   const calm = useStore(ui, (s) => s.calm);
   const coarse = useCoarse();
 
@@ -67,8 +67,6 @@ export function App() {
     // A focused button would fire again on Space during the run.
     if (screen === 'playing') (document.activeElement as HTMLElement | null)?.blur();
   }, [screen, api]);
-  // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.
-  useLayoutEffect(() => { dispatchEvent(new Event('resize')); }, [screen === 'menu']);
   useEffect(() => { void guessRegion(); void sync(); }, []);
   useEffect(() => { document.documentElement.classList.toggle('calm', calm); }, [calm]);
   // Screens move the focus themselves, and the browser would ring that button even for a mouse. Only a key brings the ring back.
@@ -86,6 +84,13 @@ export function App() {
   const photo = () => under(() => { api!.start(picked, { finish: false, rivals: 0 }); api!.pause(); api!.enterPhoto(); photoFromHome.current = true; }, picked);
   // The host started. Whatever wipe is on screen finishes first.
   useEffect(() => { if (call && api && !cover) begin(() => api.race(call), call.loc); }, [call, api, cover]);
+  // In a room its people stand on its mountain. A new mountain is built behind the wipe, a new friend just walks in.
+  const lobby = inRoom && panel === 'friends' && screen === 'menu' && !call;
+  useEffect(() => {
+    if (!api || cover || screen !== 'menu' || call) return;
+    const { stands, loc } = game.get();
+    if (lobby && !(stands.length && loc === at)) under(() => api.lobby(true), at); else api.lobby(lobby);
+  }, [api, cover, lobby, at, players]);
   // The picker shows pictures. The mountain itself is built once, on the way out.
   const close = () => {
     if (panel === 'friends') leave();
@@ -107,8 +112,10 @@ export function App() {
     const spin = (now: number) => { handle.rig.photo.yaw = 2.5 + (now - from) / 2600; turn.current = requestAnimationFrame(spin); };
     if (!calm) turn.current = requestAnimationFrame(spin);
   }, [api, handle, panel]);
+  // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.
+  useLayoutEffect(() => { dispatchEvent(new Event('resize')); }, [screen === 'menu', lobby]);
   const home = screen === 'menu' && titled;
-  const pose = screen !== 'menu' ? '' : ' menu' + (!home ? '' : panel === 'shop' ? ' aside' : panel ? '' : ' show');
+  const pose = lobby ? ' stand' : screen !== 'menu' ? '' : ' menu' + (!home ? '' : panel === 'shop' ? ' aside' : panel ? '' : ' show');
   return (
     <>
       <canvas ref={canvas} className={`scene${pose}`} aria-label="Ski slope" />

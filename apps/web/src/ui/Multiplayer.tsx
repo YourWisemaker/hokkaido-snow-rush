@@ -26,7 +26,7 @@ export function Multiplayer({ picked }: { picked: LocationId }) {
         <div className="invite" role="alert"><p><b>{invite.name}</b> invites you to a race<span lang="ja">レースに招待されました</span></p>
           <p className="pair"><button className="quiet" onClick={() => { chat.set({ invite: null }); setPage('race'); void connect({ code: invite.code }); }}>Join</button><button className="quiet" onClick={() => chat.set({ invite: null })}>Not now</button></p></div>
       )}
-      {page === 'race' ? <Rooms picked={picked} /> : page === 'chat' ? <Chat mate={mate} /> : page === 'friends' ? <Friends onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
+      {page === 'race' ? <Rooms picked={picked} onInvite={token ? () => setPage('friends') : undefined} /> : page === 'chat' ? <Chat mate={mate} /> : page === 'friends' ? <Friends onChat={(f) => { setMate(f); setPage('chat'); }} /> : <Ranking />}
     </>
   );
 }
