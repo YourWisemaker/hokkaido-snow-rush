@@ -32,7 +32,7 @@
 .yuki-home .ask-btn{left:calc(var(--at) + 6px);bottom:calc(var(--w)*.96/var(--z) - 52px)}
 .yuki-help .ask-btn{left:calc(var(--w)*.95);bottom:calc(var(--w)*.85 - 52px)}
 .yuki-home.alone .ask-btn,.yuki-help.alone .ask-btn{left:calc(var(--pad) + var(--safe-l));bottom:calc(20px + var(--safe-b))}
-.ask-btn::before{content:'';position:absolute;inset:3px 0;z-index:-1;background:linear-gradient(90deg,var(--ice) 4px,rgba(var(--navy),.88) 4px);clip-path:var(--slant-s)}
+.ask-btn::before{content:'';position:absolute;inset:3px 0;z-index:-1;background:rgba(var(--navy),.88);clip-path:var(--slant-s)}
 .ask-btn:hover::before{background:var(--ice-deep)}
 .ask-btn span{font-size:11px}
 

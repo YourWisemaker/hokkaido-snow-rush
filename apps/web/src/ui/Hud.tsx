@@ -44,7 +44,7 @@ export function Hud({ coarse, onPause }: { coarse: boolean; onPause(): void }) {
       <div className="course plate">
         <p><small>{race ? 'To finish' : 'Distance'}</small><b><Num v={race ? toGo : distance} /> m</b></p>
         <p><small>Altitude</small><b><Num v={altitude} /> m</b></p>
-        <div className="guards" role="img" aria-label={`${falls} falls left${shield ? `, shield on for ${shield} seconds` : ''}`}>
+        <div className="guards" role="img" aria-label={`${falls} hearts left${shield ? `, shield on for ${shield} seconds` : ''}`}>
           {shield > 0 && <><b className="ward-time">{shield}</b><svg className="warded" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c3 2.4 6 3.4 10 3.4 0 11-2 17.600-10 22.600C4 22 2 15.400 2 4.400 6 4.400 9 3.400 12 1z" /><path d="M7 13.500l4 4 6.500-8" /></svg></>}
           {Array.from({ length: Math.max(3, falls) }, (_, i) => i).map((i) => <Guard key={i} on={i < falls} />)}
         </div>
@@ -82,7 +82,7 @@ function Yen() {
 
 const Guard = ({ on }: { on: boolean }) => (
   <svg className={on ? 'guard' : 'guard spent'} viewBox="0 0 24 28" aria-hidden="true">
-    <path className="gem" d="M12 1l10 6v14l-10 6-10-6V7z" /><path className="facet" d="M12 1v26M2 7l20 14M22 7L2 21" />
+    <path d="M12 25C5 19 1.5 14.8 1.5 9.8 1.5 6.3 4.1 4 7 4c2.1 0 4 1.2 5 3.2C13 5.2 14.9 4 17 4c2.9 0 5.5 2.3 5.5 5.8C22.5 14.8 19 19 12 25z" />
   </svg>
 );
 

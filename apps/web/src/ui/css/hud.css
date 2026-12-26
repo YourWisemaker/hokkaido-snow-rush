@@ -17,16 +17,14 @@
 .course p b{font-size:19px;min-width:82px}
 .guards{display:flex;justify-content:flex-end;gap:5px;margin-top:5px}
 .guard{width:24px;height:28px;overflow:visible}
-.gem{fill:var(--ice);stroke:#fff;stroke-width:1.5}
-.facet{stroke:#1a72b0;stroke-width:1.2;fill:none}
-.guard.spent .gem{fill:rgba(var(--navy),.6);stroke:rgba(255,255,255,.7);stroke-dasharray:3 2}
-/* A crystal from a heart */
+.guard path{fill:#ff4d78;stroke:#fff;stroke-width:1.6;stroke-linejoin:round}
+.guard.spent path{fill:rgba(var(--navy),.6);stroke:rgba(255,255,255,.7);stroke-dasharray:3 2}
+/* An extra one found on the piste */
 .guard:nth-of-type(n+4){animation:bump .5s var(--snap)}
 .ward-time{min-width:2ch;text-align:right;font-size:20px;line-height:1.4;font-variant-numeric:tabular-nums}
 .warded{width:26px;height:28px;margin-right:4px;overflow:visible;animation:bump .4s var(--snap);filter:drop-shadow(0 0 5px var(--ice))}
 .warded path{fill:var(--ice-deep);stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
 .warded path+path{fill:none;stroke-width:3;stroke-linecap:round}
-.guard.spent .facet{display:none}
 .guard.spent{animation:crack .5s}
 @keyframes crack{0%{transform:scale(1.8);filter:brightness(3)}40%{transform:translateX(5px)}70%{transform:translateX(-4px)}}
 

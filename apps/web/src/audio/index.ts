@@ -1,6 +1,7 @@
 import type { AudioEngine, FrameCtx, GameEvents } from '../contracts';
 import type { Emitter } from '@snow/sim/events';
 import { Rig } from './rig';
+import { setDice } from './dice';
 import { setVoice } from './voice';
 
 const EVENTS = ['jump', 'takeoff', 'land', 'trick', 'coin', 'nearMiss', 'crash', 'respawn', 'shortcut', 'avalancheStart', 'avalancheEnd', 'boost', 'challenge', 'pickup', 'shieldEnd', 'blockLand', 'thunder', 'yetiStart', 'yetiEnd', 'bearRoar', 'bearEnd', 'snowmenEnd', 'santaStart', 'finish'] as const satisfies (keyof GameEvents)[];
@@ -11,6 +12,7 @@ export function createAudio(events: Emitter<GameEvents>): AudioEngine {
   let ac: AudioContext | null = null, rig: Rig | null = null;
   let music = 0.6, sfx = 0.8;
   setVoice((word) => rig?.say(word));
+  setDice((s) => rig?.dice(s));
   // Events fire inside the sim step. They are held until update() knows which screen they belong to,
   // so the menu's demo skier stays silent.
   const queue: [keyof GameEvents, GameEvents[keyof GameEvents]][] = [];
@@ -47,6 +49,7 @@ export function createAudio(events: Emitter<GameEvents>): AudioEngine {
     dispose() {
       for (const off of offs) off();
       setVoice(null);
+      setDice(null);
       if (Ctor) {
         for (const g of GESTURES) window.removeEventListener(g, unlock);
         document.removeEventListener('visibilitychange', visibility);

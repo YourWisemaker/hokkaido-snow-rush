@@ -5,6 +5,7 @@ import { Ambience } from './ambience';
 import { Kit, tune } from './kit';
 import { Music } from './music';
 import { Sfx } from './sfx';
+import type { DiceSound } from '../render/dice';
 import { Ski } from './ski';
 import { loadFile, loadSong } from './songs';
 import { VOICE_SLOT, WORDS, type Word } from './voice';
@@ -74,6 +75,7 @@ export class Rig {
 
   event<K extends keyof GameEvents>(name: K, p: GameEvents[K]): void { this.sfx.play(name, p); }
 
+  dice(s: DiceSound): void { this.sfx.dice(s); }
   /** One word at a time: a new one cuts the old one off. */
   say(word: Word): void {
     if (!this.words) { this.waiting = word; return; }

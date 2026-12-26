@@ -143,7 +143,9 @@ In a race they come every 450 to 600 m.
 Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause, open the photo mode and catch his sleigh in the picture: the first photo pays ¥5,000 and the Red Nose reindeer skis (SSR).
 
 ## Outfits
-Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back.
+Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. A pull is a throw of dice: the cup shakes, and each die flickers through the colours and stops on blue for R, purple for SR or gold for SSR.
+
+<p align="center"><img src="docs/images/gacha.jpg" alt="The gacha: a red cup of glowing dice, the throw, and a gold die in a pillar of light" width="100%"></p>
 
 <p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit armour and Susukino Neon glowing at night, Kogarashi Ronin, Snow Guide Yuki, Snow Samurai, Red Giant Bird, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Santa" width="100%"></p>
 <p align="center"><img src="docs/images/gear.jpg" alt="Hats and goggles, and the Night Circuit helmet, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>

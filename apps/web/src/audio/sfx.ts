@@ -1,6 +1,7 @@
 // One-shot sounds. The pitched ones are recorded bells and piano, played in the key of the song that is running.
 import type { GameEvents } from '../contracts';
 import { clamp } from '@snow/sim/math';
+import type { DiceSound } from '../render/dice';
 import type { Kit } from './kit';
 
 type Handlers = { [K in keyof GameEvents]?: (p: GameEvents[K]) => void };
@@ -139,6 +140,18 @@ export class Sfx {
   };
 
   play<K extends keyof GameEvents>(name: K, p: GameEvents[K]): void { (this.on[name] as ((x: GameEvents[K]) => void) | undefined)?.(p); }
+
+  /** The gacha: dice knocking in the cup and on the snow, then a bell for each that stops, higher for the rare ones. */
+  dice(s: DiceSound): void {
+    const t = this.now, side = Math.random() - 0.5;
+    if (s === 'shake') for (let i = 0; i < 4; i++) this.kit.burst(this.out, 'pink', 'bandpass', 1500 + Math.random() * 1900, 7, t + i * 0.024 + Math.random() * 0.012, 0.9, 0.002, 0.035, side, side);
+    else if (s === 'hit') { this.kit.burst(this.out, 'pink', 'bandpass', 900 + Math.random() * 700, 4, t, 0.7, 0.002, 0.05, side, side); this.kit.thud(this.out, t, 0.12, side, 1.7); }
+    else {
+      const top = { r: 1, sr: 3, ssr: 6 }[s];
+      for (let i = 0; i < top; i++) this.kit.note(this.out, 'bell', this.key(i + (s === 'r' ? 0 : 1), 79), t + i * 0.06, s === 'r' ? 0.3 : 0.6, side);
+      if (s === 'ssr') this.chord(t + 0.1, 64, 0.4);
+    }
+  }
 
   /** A bright piano chord in the key of the song. */
   private chord(at: number, floor: number, vel: number): void {

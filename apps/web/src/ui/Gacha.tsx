@@ -3,6 +3,7 @@ import { PITY, POOL, PULL_COST, RATES, REFUND, type PullCount, type Pulled } fro
 import type { GearItem, Rarity } from '../config/gear';
 import { useStore } from '../core/store';
 import { equip, poolComplete, profile, pull } from '../state/profile';
+import { DiceCup, loadDice } from './DiceCup';
 import { Showcase } from './Shop';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
@@ -17,7 +18,7 @@ let streak = 0; // pulls since something new, this visit
 
 export function Gacha({ covered, last, onPulled, onStart, onFit }: { covered: boolean; last: Pulled[] | null; onPulled(p: Pulled[]): void; onStart(): void; onFit(g: GearItem): void }) {
   const p = useStore(profile, (x) => x), closed = poolComplete(p);
-  useEffect(() => { markSeen(['gacha']); }, []);
+  useEffect(() => { markSeen(['gacha']); loadDice().catch(() => {}); }, []);
   // A ten-pull ends on a busy list, so she comments on it back here. After one pull she already has.
   const cue = useMemo(() => ({ topic: last && last.length > 1 && streak < last.length ? pullTopic(last) : gachaTopic(profile.get(), streak) }), [last]);
   // pull() pays, draws and saves before anything moves on screen.
@@ -83,8 +84,7 @@ export function Gacha({ covered, last, onPulled, onStart, onFit }: { covered: bo
   );
 }
 
-const FALL = 2600;
-/** Plays back a pull that is already paid and saved. Step 0 is the snowfall, 1..n the outfits, n + 1 the list. */
+/** Plays back a pull that is already paid and saved. Step 0 is the dice cup, 1..n the outfits, n + 1 the list. */
 export function PullShow({ pulled, onFit, onClose }: { pulled: Pulled[]; onFit(g: GearItem): void; onClose(): void }) {
   const n = pulled.length, last = n === 1 ? 1 : n + 1;
   const [step, setStep] = useState(() => (isCalm() ? last : 0));
@@ -94,27 +94,20 @@ export function PullShow({ pulled, onFit, onClose }: { pulled: Pulled[]; onFit(g
   useEffect(() => {
     // Each step swaps the buttons, so hand the focus on.
     root.current!.querySelector<HTMLElement>('[data-next]')?.focus();
-    if (step) return;
-    const t = setTimeout(next, FALL);
-    return () => clearTimeout(t);
   }, [step]);
   useKey((e) => {
     if (e.key !== 'Escape') return;
     e.stopPropagation();
     if (step < last) setStep(last); else onClose();
   }, true);
-  const best = RARE.find((r) => pulled.some((p) => p.item.rarity === r))!;
   const one = pulled[Math.min(step, n) - 1];
   const wear = (g: GearItem) => { equip(g.id); onClose(); onFit(g); };
   return (
-    <Dialog label="Gacha result" className={`playback ${step === 0 ? `falling b-${best}` : step <= n ? 'single' : 'list'}`}>
+    <Dialog label="Gacha result" className={`playback ${step === 0 ? 'throwing' : step <= n ? 'single' : 'list'}`}>
       <div ref={root} className="playback-in" onClick={step < last ? next : undefined}>
         {step === 0 && (
           <>
-            <div className="hills" aria-hidden="true"><i /><i /></div>
-            <div className="beam" aria-hidden="true" />
-            {pulled.map((p, i) => <span key={i} className={`drop g-${p.item.rarity}`} aria-hidden="true" style={{ '--x': n === 1 ? 0 : i * 8 - 36, '--t': `${n === 1 ? 150 : i * 90}ms` } as React.CSSProperties}><i /></span>)}
-            <div className="puff" aria-hidden="true">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--a': `${i * 10 - 85}deg`, '--r': `${18 + ((i * 7) % 5) * 5}vmin` } as React.CSSProperties} />)}</div>
+            <DiceCup rarities={pulled.map((p) => p.item.rarity!)} onEnd={next} />
             <button className="tap-on" data-next>Tap to open<span lang="ja">タップで開ける</span></button>
           </>
         )}
