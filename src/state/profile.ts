@@ -102,7 +102,7 @@ export function equip(id: string): boolean {
   profile.set({ equipped: { ...p.equipped, [g.slot]: id } });
   return true;
 }
-export function gearLook(p: Profile): GearLook {
+export function gearLook(p: Pick<Profile, 'equipped'>): GearLook {
   const c = (s: GearSlot) => gearById(p.equipped[s])!.colors;
   const outfit = gearById(p.equipped.outfit)!;
   const [jacket, jacketAccent, pants] = c('outfit'), [skis, skisAccent] = c('skis');

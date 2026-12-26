@@ -43,6 +43,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
+- **A green arrow marks every rival,** so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
 
@@ -98,6 +99,8 @@ Four outfits are robes of the Ainu, the indigenous people of Hokkaido, each worn
 **Susukino Neon** すすきのネオン (SSR, gacha) has a neon sign on its back, with a mosaic king lifting a cup of hot cocoa. It lights up at night. The bear hat is the Higuma 羆, won from the bear.
 
 <p align="center"><img src="docs/images/neon.jpg" alt="The Susukino Neon jacket from behind and in front at night, with the bear hat" width="70%"></p>
+
+Three jackets and three pairs of skis are common, so a first purchase is never far away: Ringo 林檎 (apple), Lavender and Sweet Corn とうきび, and the North Wind 北風, Shirakaba 白樺 (birch) and Himawari 向日葵 (sunflower) skis, from ¥1,500 to ¥2,500.
 
 Five new beanies are in the shop: Matcha, Yuzu and Sumi poms, and the rare Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. The bamboo hat is the Roningasa 浪人笠, won from the Spirit Wolf.
 

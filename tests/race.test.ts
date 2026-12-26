@@ -3,7 +3,7 @@ import { LOCATIONS, LOCATION_IDS } from '../src/config/locations';
 import type { GameEvents, InputState, LocationId } from '../src/contracts';
 import { Emitter } from '../src/core/events';
 import { autopilot } from '../src/sim/autopilot';
-import { MAX_FALLS, outran, PRIZE, trip } from '../src/sim/race';
+import { lineUp, MAX_FALLS, outran, PRIZE, trip } from '../src/sim/race';
 import { DT, Sim } from '../src/sim/sim';
 
 const make = (id: LocationId, seed: number, rivals: number) => new Sim(LOCATIONS[id], seed, new Emitter<GameEvents>(), undefined, { finish: true, rivals });
@@ -79,4 +79,25 @@ test('an endless run is won by being the farthest down, from 1,000 m on, against
   expect(outran([who(true, 1500), who(false, 1600)], 1500)).toBe(false);
   expect(outran([who(true, 900), who(false, 100)], 900)).toBe(false);
   expect(outran([who(true, 1500)], 1500)).toBe(false);
+});
+
+test('about one line-up in twenty has a Yeti in it, never two', () => {
+  const t = make('hirafu', 1, 0).terrain, runs = 2000;
+  let met = 0;
+  for (let seed = 0; seed < runs; seed++) {
+    const list = lineUp(Object.assign(Object.create(t), { seed }), 1 + (seed % 5)).map((p) => p.rival!), yetis = list.filter((r) => r.yeti);
+    expect(yetis.length).toBeLessThanOrEqual(1); expect(list.filter((r) => r.name === 'YETI')).toEqual(yetis);
+    met += yetis.length;
+  }
+  expect(met / runs).toBeGreaterThan(0.035); expect(met / runs).toBeLessThan(0.065);
+});
+
+test('rivals draw their names from all 44, each once in a race', () => {
+  const t = make('hirafu', 1, 0).terrain, seen = new Set<string>();
+  for (let seed = 0; seed < 400; seed++) {
+    const names = lineUp(Object.assign(Object.create(t), { seed }), 5).map((p) => p.rival!.name);
+    expect(new Set(names).size).toBe(5);
+    for (const n of names) if (n !== 'YETI') seen.add(n);
+  }
+  expect(seen.size).toBe(44);
 });

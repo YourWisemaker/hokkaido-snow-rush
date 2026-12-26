@@ -39,7 +39,7 @@ const FOR_TOPIC: Partial<Record<Topic, Reaction>> = {
   first: 'greet', back: 'greet', morning: 'greet', day: 'greet', evening: 'greet', late: 'startle', shop: 'greet', paused: 'lookOver', tips: 'think', notYet: 'think', beforePull: 'lookOver',
   gotSSR: 'joy', gotSR: 'hop', gotR: 'hop', complete: 'joy', record: 'joy', firstChallenge: 'joy', avalanche: 'startle', wake: 'startle', badRun: 'comfort', streak: 'comfort',
   tap: 'hop', tapHead: 'hop', tapScarf: 'scarf', tapFlake: 'flake', equipped: 'lookOver', bought: 'hop',
-  'ski-rental': 'lookOver', 'ski-carver': 'lookOver', 'ski-powder': 'lookOver', 'ski-park': 'lookOver', 'ski-race': 'lookOver',
+  'ski-rental': 'lookOver', 'ski-kitakaze': 'lookOver', 'ski-shirakaba': 'lookOver', 'ski-himawari': 'lookOver', 'ski-carver': 'lookOver', 'ski-powder': 'lookOver', 'ski-park': 'lookOver', 'ski-race': 'lookOver',
 };
 export const reactionFor = (topic: Topic): Reaction => FOR_TOPIC[topic] ?? 'nod';
 /** Where a tap on her picture landed, 0 to 1 from the top left. */

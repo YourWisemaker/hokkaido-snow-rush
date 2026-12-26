@@ -68,7 +68,7 @@ const out = new THREE.Vector3(), knee = new THREE.Vector3(), away = new THREE.Ve
 
 /** The Yeti: a big hide, short legs and long arms. */
 export class YetiFigure extends Giant {
-  constructor(ctx: FrameCtx) { super(ctx, model(), createMaterials); }
+  constructor(ctx: FrameCtx, scale?: number) { super(ctx, model(), createMaterials, scale); }
   /** Shorter legs and longer arms than the skier the rig was made for. */
   protected build(): void {
     const { shape: { j, chest }, poser } = this;

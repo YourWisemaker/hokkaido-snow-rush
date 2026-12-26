@@ -13,7 +13,11 @@ const REST_AFTER = 6; // seconds until a body lies still
 /** Yen for finishing, by how many rivals were beaten: last of six earns the first, a win over five the last, which is one gacha pull. Two kilometres of coins are worth about 6,700. */
 export const PRIZE = [2000, 4000, 8000, 13000, 20000, 30000];
 const LENGTH = 2000;
-const NAMES = ['Haru', 'Mio', 'Sota', 'Rin', 'Kaito'];
+const NAMES = [
+  'Haru', 'Mio', 'Sota', 'Rin', 'Kaito', 'Aoi', 'Ren', 'Hina', 'Yuto', 'Sakura', 'Riku', 'Mei', 'Hinata', 'Koharu', 'Takumi', 'Akari', 'Minato', 'Tsumugi', 'Daiki', 'Nanami', 'Shota', 'Kaede',
+  'Hayato', 'Misaki', 'Tsubasa', 'Honoka', 'Kenta', 'Ayaka', 'Naoki', 'Chihiro', 'Ryota', 'Mayu', 'Itsuki', 'Shiori', 'Kazuki', 'Emi', 'Taiga', 'Natsuki', 'Makoto', 'Wakana', 'Michael', 'Emma', 'Lucas', 'Sophie',
+];
+const YETI_CHANCE = 0.05; // that one of them turns out to be a Yeti
 
 export interface Standing { name: string; you: boolean; s: number; time: number; hearts: number; coins: number } // time over the line, 0 = still skiing
 
@@ -26,11 +30,13 @@ export function finishLine(t: Terrain): number {
 
 /** Side by side at the top, the player in the middle. The best rival is a little faster than a clean run, the weakest clearly slower. */
 export function lineUp(t: Terrain, count: number): NpcState[] {
-  return NAMES.slice(0, count).map((name, i) => {
+  const odd = hash(0, 140, t.seed) < YETI_CHANCE ? Math.floor(hash(1, 140, t.seed) * count) : -1;
+  const drawn = NAMES.map((name, i) => ({ name, at: hash(i, 141, t.seed) })).sort((a, b) => a.at - b.at);
+  return drawn.slice(0, count).map(({ name }, i) => {
     const lane = (i % 2 ? 1 : -1) * (Math.floor(i / 2) + 1), s = 8 + (i % 2) * 3, x = t.center(s) + lane * Math.min(2.6, (t.halfWidth(s) - 1.5) / 3);
     return {
       x, z: -s, y: t.height(x, -s), yaw: 0, lean: 0, speed: 5, variant: i, phase: hash(i, 72, t.seed) * 6.28, laneBias: hash(i, 73, t.seed) * 1.4 - 0.7, active: true,
-      rival: { name, skill: lerp(0.88, 1.12, (i + 1) / (count + 1)), time: 0, hearts: MAX_FALLS, fell: 0, body: new Ragdoll(), coins: 0, shield: 0, boost: 0, invuln: 0, facing: false },
+      rival: { name: i === odd ? 'YETI' : name, yeti: i === odd, skill: lerp(0.88, 1.12, (i + 1) / (count + 1)), time: 0, hearts: MAX_FALLS, fell: 0, body: new Ragdoll(), coins: 0, shield: 0, boost: 0, invuln: 0, facing: false },
     };
   });
 }

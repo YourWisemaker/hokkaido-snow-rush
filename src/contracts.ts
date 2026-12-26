@@ -86,8 +86,8 @@ export interface SkierState {
 }
 
 export interface NpcState { x: number; y: number; z: number; yaw: number; lean: number; speed: number; variant: number; phase: number; laneBias: number; active: boolean; rival?: Rival }
-/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. shield, boost and invuln are seconds left, facing says they are in the danger of the moment. */
-export interface Rival { name: string; skill: number; time: number; hearts: number; fell: number; body: Ragdoll; coins: number; shield: number; boost: number; invuln: number; facing: boolean }
+/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. shield, boost and invuln are seconds left, facing says they are in the danger of the moment. yeti: looks like one, skis like the rest. */
+export interface Rival { name: string; yeti: boolean; skill: number; time: number; hearts: number; fell: number; body: Ragdoll; coins: number; shield: number; boost: number; invuln: number; facing: boolean }
 /** What the player hears about a rival nearby: something taken, knocked down by a danger, or a race against the Yeti (or the Yuki-onna). */
 export type RivalNews = PickupKind | 'coin' | 'down' | 'yeti' | 'onna' | 'won' | 'lost';
 /** Chosen before a run: down to a finish line or without end, alone or against up to five. */

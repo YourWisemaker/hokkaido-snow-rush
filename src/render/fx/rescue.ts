@@ -2,12 +2,15 @@ import * as THREE from 'three';
 import { float, normalView, positionGeometry, positionViewDirection, smoothstep, uniform, vec3, vec4 } from 'three/tsl';
 import type { MeshBasicNodeMaterial } from 'three/webgpu';
 import type { FrameCtx, Pickup, PickupKind } from '../../contracts';
-import { damp } from '../../core/math';
+import { clamp, damp } from '../../core/math';
 import { MAX_RIVALS } from '../../sim/race';
 import { veiled } from './swarm';
 
 const SEEN = 420, POOL = 2; // metres, and how many of a kind can be in view at once
+const RIVALS_SEEN = 340; // metres, as far as they are drawn themselves
 const BEAM = 16; // metres of light over each find, so it is noticed in time to steer for it
+
+const at = new THREE.Vector3();
 
 function heart(): THREE.Shape {
   const s = new THREE.Shape();
@@ -33,7 +36,7 @@ function bolt(): THREE.Shape {
 const LOOK = { heart: { shape: heart, color: '#ff2f5e' }, shield: { shape: crest, color: '#49b8ff' }, boost: { shape: bolt, color: '#ffae00' } } satisfies Record<PickupKind, { shape(): THREE.Shape; color: string }>;
 const KINDS = Object.keys(LOOK) as PickupKind[];
 
-/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, and the arrow over the Yeti, the bear or the oni. */
+/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, the red arrow over the Yeti, the bear or the oni, and a green one over every rival. */
 export class Rescue {
   readonly meshes: THREE.Mesh[] = [];
   private kinds = KINDS.map((kind) => {
@@ -56,6 +59,7 @@ export class Rescue {
   private bubble: THREE.Mesh<THREE.SphereGeometry, MeshBasicNodeMaterial>;
   private others: THREE.Mesh[]; // the same bubble round every shielded rival
   private arrow = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.75, 4).rotateX(Math.PI), new THREE.MeshStandardMaterial({ color: '#ff2440', emissive: '#ff2440', emissiveIntensity: 1.1, roughness: 0.4, flatShading: true }));
+  private marks: THREE.Mesh[]; // tells the rivals from everybody else on the hill
 
   constructor() {
     const mat = veiled(), rim = float(1).sub(normalView.dot(positionViewDirection).abs());
@@ -65,7 +69,9 @@ export class Rescue {
     const steady = veiled();
     steady.colorNode = vec4(vec3(0.42, 0.82, 1.25), rim.pow(2.6).mul(0.85).add(0.05));
     this.others = Array.from({ length: MAX_RIVALS }, () => { const m = new THREE.Mesh(this.bubble.geometry, steady); m.renderOrder = 18; return m; });
-    this.meshes.push(this.bubble, this.arrow, ...this.others);
+    const cone = new THREE.ConeGeometry(0.24, 0.42, 4).rotateX(Math.PI), green = new THREE.MeshStandardMaterial({ color: '#12d66b', emissive: '#12d66b', emissiveIntensity: 0.9, roughness: 0.4, flatShading: true });
+    this.marks = Array.from({ length: MAX_RIVALS }, () => new THREE.Mesh(cone, green));
+    this.meshes.push(this.bubble, this.arrow, ...this.others, ...this.marks);
     for (const m of this.meshes) m.visible = false;
   }
 
@@ -78,7 +84,7 @@ export class Rescue {
     slot.ray.position.set(p.x, p.y + BEAM / 2 - 0.6, p.z);
   }
 
-  update({ sim, skier: k, time, dt, screen }: FrameCtx): void {
+  update({ sim, skier: k, time, dt, screen, camera }: FrameCtx): void {
     for (const kind of this.kinds) kind.used = 0;
     if (screen !== 'menu') for (const c of sim.chunks.values()) for (const p of c.pickups) if (!p.taken && k.z - p.z < SEEN && k.z - p.z > -6) this.show(p, time);
     for (const { pool, used } of this.kinds) pool.forEach((s, i) => { s.thing.visible = s.ray.visible = i < used; });
@@ -86,6 +92,15 @@ export class Rescue {
     this.bubble.visible = this.uOn.value > 0.02;
     this.bubble.position.set(k.x, k.y + 0.85, k.z);
     this.others.forEach((m, i) => { const p = sim.npcs[i]; m.visible = !!p?.rival?.shield; if (m.visible) m.position.set(p.x, p.y + 0.85, p.z); });
+    this.marks.forEach((m, i) => {
+      const p = sim.npcs[i], away = p ? camera.position.distanceTo(at.set(p.x, p.y, p.z)) : 0;
+      m.visible = !!p?.rival && !p.rival.fell && away < RIVALS_SEEN && screen !== 'photo';
+      if (!m.visible) return;
+      const size = clamp(away / 22, 1, 4); // still readable far down the hill
+      m.scale.setScalar(size);
+      m.position.set(p.x, p.y + 2.1 + 0.3 * size + 0.06 * Math.sin(time * 3 + i), p.z);
+      m.rotation.y = time * 1.5;
+    });
     // White fur on white snow is hard to find, and the bear's warning has to be seen at a glance.
     const { yeti, bear } = sim, warns = bear.mode === 'rear' || bear.mode === 'dash', who = warns ? bear : yeti;
     this.arrow.visible = warns || (yeti.mode === 'chase' && !yeti.who);

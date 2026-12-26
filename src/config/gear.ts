@@ -15,6 +15,9 @@ export interface GearItem {
 }
 export const GEAR: GearItem[] = [
   { id: 'ski-rental', slot: 'skis', shape: 'allround', nameEn: 'Rental All-Mountain', nameJp: 'レンタル', price: 0, colors: ['#e8edf2', '#2c6fb5'], stats: { speed: 1, grip: 1, float: 1, pop: 1 } },
+  { id: 'ski-kitakaze', slot: 'skis', shape: 'allround', nameEn: 'North Wind', nameJp: '北風', price: 2000, colors: ['#22365a', '#8fd8ea'], stats: { speed: 1.03, grip: 0.97, float: 1, pop: 1 } },
+  { id: 'ski-shirakaba', slot: 'skis', shape: 'allround', nameEn: 'Shirakaba', nameJp: '白樺', price: 2000, colors: ['#efe4cb', '#5b4632'], stats: { speed: 1, grip: 1.06, float: 0.95, pop: 1 } },
+  { id: 'ski-himawari', slot: 'skis', shape: 'allround', nameEn: 'Himawari', nameJp: '向日葵', price: 2500, colors: ['#f2bd2c', '#4a3320'], stats: { speed: 0.99, grip: 1, float: 1.12, pop: 1.04 } },
   { id: 'ski-carver', slot: 'skis', shape: 'carver', nameEn: 'Kaze Carver', nameJp: '風カーバー', price: 6000, rarity: 'r', colors: ['#d8342b', '#ffffff'], stats: { speed: 1.05, grip: 1.15, float: 0.9, pop: 1 } },
   { id: 'ski-powder', slot: 'skis', shape: 'powder', nameEn: 'Fukayuki Fat', nameJp: '深雪ファット', price: 9000, rarity: 'r', colors: ['#1d3f72', '#f3c14b'], stats: { speed: 1, grip: 0.95, float: 1.7, pop: 1.08 } },
   { id: 'ski-park', slot: 'skis', shape: 'park', nameEn: 'Tobi Twin', nameJp: '飛びツイン', price: 12000, rarity: 'r', colors: ['#f07fa8', '#26233a'], stats: { speed: 1.02, grip: 1, float: 1.1, pop: 1.25 } },
@@ -22,6 +25,9 @@ export const GEAR: GearItem[] = [
   { id: 'ski-sakura', slot: 'skis', shape: 'sakura', nameEn: 'Yozakura', nameJp: '夜桜', price: 0, challenge: 'onna-1', rarity: 'ssr', colors: ['#2a1b45', '#ffb3cf'], stats: { speed: 1.11, grip: 1.14, float: 1.25, pop: 1.12 } },
   { id: 'ski-reindeer', slot: 'skis', shape: 'reindeer', nameEn: 'Red Nose', nameJp: '赤鼻のトナカイ', price: 0, challenge: 'santa-1', rarity: 'ssr', colors: ['#5b3219', '#f3e6cc'], stats: { speed: 1.09, grip: 1.05, float: 1.6, pop: 1.2 } },
   { id: 'fit-classic', slot: 'outfit', nameEn: 'Blue Bird', nameJp: '青い鳥', price: 0, colors: ['#1fa3d6', '#b9e03a', '#f2621b'] },
+  { id: 'fit-ringo', slot: 'outfit', nameEn: 'Ringo', nameJp: '林檎', price: 1500, colors: ['#c4302b', '#f3e7d3', '#33402f'] },
+  { id: 'fit-lavender', slot: 'outfit', nameEn: 'Lavender', nameJp: 'ラベンダー', price: 2000, colors: ['#8a78c8', '#efe9f7', '#3c4a3a'] },
+  { id: 'fit-kibi', slot: 'outfit', nameEn: 'Sweet Corn', nameJp: 'とうきび', price: 2000, colors: ['#e9c12f', '#3f7d3f', '#4b4436'] },
   { id: 'fit-mustard', slot: 'outfit', nameEn: 'Karashi', nameJp: '辛子', price: 3000, rarity: 'r', colors: ['#c98a16', '#3b2a14', '#2e3136'] },
   { id: 'fit-sakura', slot: 'outfit', nameEn: 'Winter Sakura', nameJp: '冬桜', price: 5000, rarity: 'r', colors: ['#f4b6c8', '#ffffff', '#3d4663'] },
   { id: 'fit-matsuri', slot: 'outfit', nameEn: 'Matsuri Happi', nameJp: '祭り法被', price: 8000, rarity: 'r', colors: ['#1d3a8a', '#e8372c', '#f4f1ea'] },

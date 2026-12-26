@@ -18,6 +18,7 @@ import { OnnaFigure } from './onna';
 import { Snowmen } from './snowmen';
 import { YetiFigure } from './yeti';
 import { ghostly } from './ghost';
+import { rivalLook } from './rivals';
 import { WOLF } from './wolf';
 
 /** Other people on the hill. None of them dresses like the player's starting outfit. */
@@ -30,6 +31,7 @@ const CROWD: Outfit[] = [
   { jacket: '#e97a9c', jacketAccent: '#fff4f0', pants: '#8b95ad', hat: '#5a6b92', skis: '#fff4f0', skisAccent: '#e97a9c', goggles: '#ffd36b', shapes: ['allround', 'pom', 'retro'] },
 ];
 const MEN = 24; // more than the chunks alive at once
+const YETI_RIVAL = 1.15; // a rival in a Yeti's skin is hardly bigger than the others, so nobody takes them for the real one
 const NPC_RANGE = 340, NPC_NEAR = 30, NPC_FINE = 2; // no more than this many in full detail
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
@@ -50,6 +52,7 @@ class Figure {
   private gone = false;
   readonly dressed: Promise<unknown>; // once the costume is on
   private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
+  private costume?: THREE.BufferGeometry; // has one level of detail
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
   constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number) {
@@ -63,9 +66,9 @@ class Figure {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     scene.add(this.mesh);
     // The plain outfit shows until the costume is here.
-    this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = g; } }, (e) => console.warn('costume', e));
+    this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
-  wear(lod: number): THREE.BufferGeometry { return (this.worn[lod] ??= dress(LODS[lod], lod, this.look.shapes)); }
+  wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= dress(LODS[lod], lod, this.look.shapes)); }
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
     this.shape.limp = false;
     this.poser.update(k, terrain, dt, this.shape);
@@ -153,8 +156,10 @@ export const createSkiers: VisualFactory = (ctx) => {
   const { scene, sim } = ctx;
   const outfit = (c: FrameCtx) => ({ player: new Figure(scene, c.gear, c, 0), crash: new Crash(skiSize(c.gear.shapes), TIED.has(c.gear.costume)) });
   let { player, crash } = outfit(ctx);
-  const others = sim.npcs.map((p) => new Figure(scene, CROWD[p.variant % CROWD.length], ctx, 1));
-  const falls = sim.npcs.map((p) => new Crash(skiSize(CROWD[p.variant % CROWD.length].shapes), false));
+  const looks = sim.npcs.map((p) => (p.rival && rivalLook(p.variant, sim.terrain.seed)) || CROWD[p.variant % CROWD.length]);
+  // Everybody starts in plain clothes of the right colours, which share one shader. See changeRivals.
+  const others = sim.npcs.map((p, i) => (p.rival?.yeti ? new YetiFigure(ctx, YETI_RIVAL) : new Figure(scene, { ...looks[i], pattern: undefined, costume: undefined }, ctx, 1)));
+  const falls = looks.map((l) => new Crash(skiSize(l.shapes), TIED.has(l.costume)));
   const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx), wolf = ctx.loc.wolf && !sim.finish ? new BearFigure(ctx, WOLF) : null;
   const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
   const oni = sim.finish ? null : new OniFigure(ctx); // he only comes to endless runs
@@ -168,6 +173,22 @@ export const createSkiers: VisualFactory = (ctx) => {
 
   /** Gets a figure ready off stage: in the scene, a run that starts meanwhile would draw it and wait for it. */
   const ready = (c: FrameCtx, f: Figure) => { scene.remove(f.mesh); return f.dressed.then(() => c.compile(f.mesh)).catch((e) => console.warn('outfit', e)); };
+
+  /** Rivals put on their prints and costumes one by one, each as soon as it can be drawn without holding up a frame. */
+  let gone = false;
+  const changeRivals = async () => {
+    for (const [i, look] of looks.entries()) {
+      const old = others[i];
+      if (old instanceof YetiFigure || !(look.pattern || look.costume)) continue;
+      const f = new Figure(scene, look, ctx, 1);
+      await ready(ctx, f);
+      if (gone) { f.dispose(); return; }
+      f.mesh.visible = false; // the next update shows it
+      scene.add(f.mesh);
+      old.dispose(); others[i] = f;
+    }
+  };
+  void changeRivals();
 
   const updatePlayer = (c: FrameCtx) => {
     Object.assign(state, c.skier);
@@ -195,6 +216,12 @@ export const createSkiers: VisualFactory = (ctx) => {
       const f = others[i], ahead = c.camera.position.z - p.z, far = Math.hypot(p.x - c.camera.position.x, ahead);
       const seen = p.active && far < Math.min(NPC_RANGE, c.quality.viewDistance) && (ahead > -4 || c.screen === 'photo');
       const down = !!p.rival?.fell;
+      if (f instanceof YetiFigure) {
+        f.visible = seen;
+        if (warm > 0) f.wear(warm & 1);
+        if (seen && down) f.fall(pose(c, p), p.rival!.body, c.time); else if (seen) f.ski(pose(c, p), c.terrain, c.dt, c.time);
+        return;
+      }
       if ((seen && !f.mesh.visible) || (!down && falls[i].running)) { f.poser.reset(); falls[i].stop(); }
       f.mesh.visible = seen;
       if (warm > 0) f.mesh.geometry = f.wear(warm & 1); // both levels of detail go to the GPU early
@@ -253,6 +280,6 @@ export const createSkiers: VisualFactory = (ctx) => {
       });
     },
     async prepare(c, look) { const f = new Figure(scene, look, c, 0); await ready(c, f); f.dispose(); },
-    dispose() { turn++; player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    dispose() { gone = true; turn++; player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

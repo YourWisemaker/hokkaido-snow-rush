@@ -4,6 +4,7 @@ import type { GearShape } from '../src/contracts';
 import { dress, hasShape } from '../src/render/skier/gear';
 import { LODS } from '../src/render/skier/model';
 import { PUMPKIN } from '../src/render/skier/pumpkin';
+import { rivalLook } from '../src/render/skier/rivals';
 
 const items = GEAR.filter((g) => g.slot !== 'outfit');
 it.each(items)('$id has a 3D shape or a colour of its own', ({ shape, colors }) => {
@@ -40,4 +41,15 @@ it('the topknot sits on a shaved head at both levels of detail, with the hat off
     expect([70, 71, 72].every((n) => seen.has(n))).toBe(true);
     expect([6, 7, 8].some((n) => seen.has(n))).toBe(false); // hair as it was, hat, pom
   }
+});
+
+it('rivals wear every rarity, and never the same outfit twice in a run', () => {
+  const names = new Set<string>(); let plain = 0;
+  for (let seed = 0; seed < 300; seed++) {
+    const worn = [0, 1, 2, 3, 4].map((i) => rivalLook(i, seed)).filter((l) => l !== null).map((l) => `${l.jacket} ${l.pattern} ${l.costume}`);
+    expect(new Set(worn).size).toBe(worn.length);
+    plain += 5 - worn.length; for (const w of worn) names.add(w);
+  }
+  expect(names.size).toBe(GEAR.filter((g) => g.slot === 'outfit' && g.rarity).length);
+  expect(plain / 1500).toBeGreaterThan(0.2); expect(plain / 1500).toBeLessThan(0.3);
 });

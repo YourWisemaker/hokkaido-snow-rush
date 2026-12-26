@@ -199,7 +199,7 @@ function Help({ inRun, onGo }: Props) {
         <li>Sapporo Teine opens once you have skied the other four mountains. Overtake the Yuki-onna there and you win her sakura skis.</li>
         <li>In an endless run a blue oni comes every 5,000 m and charges three times. Turn when he lifts his club.</li>
         <li>Every 10,000 m of an endless run Santa's sleigh crosses the sky. Pause, open Photo and get him in the picture to win reindeer skis.</li>
-        <li>On the main screen, choose an endless run or a finish line, alone or with up to five rivals. Rivals take coins and finds too, and most dangers can get them as well as you. With a finish line your boost fills by itself, and dangers come more often.</li>
+        <li>On the main screen, choose an endless run or a finish line, alone or with up to five rivals. Each has a green arrow overhead. Rivals take coins and finds too, and most dangers can get them as well as you. With a finish line your boost fills by itself, and dangers come more often.</li>
       </ul>
       <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>

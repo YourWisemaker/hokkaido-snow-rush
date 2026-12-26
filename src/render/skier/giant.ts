@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { cross, dFdx, dFdy, dot, normalViewGeometry, normalize, positionView, uniform } from 'three/tsl';
 import type { FrameCtx, SkierState } from '../../contracts';
+import { JOINTS, type Ragdoll } from '../../sim/ragdoll';
 import type { Terrain } from '../../sim/terrain';
 import { furred, type F, type V3 } from './fur';
 import { Poser } from './pose';
-import { createShape, Rig } from './rig';
+import { createShape, Rig, turnsFromJoints } from './rig';
 
 export const SCALE = 1.6; // the bakes are built round a 1.75 m skier
 const NEAR = 32; // metres from the camera to the lighter model
@@ -58,12 +59,26 @@ export abstract class Giant {
   protected abstract build(): void;
 
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
-    const { shape, poser, rig, ground, skins } = this;
+    const { shape, poser, rig, ground } = this;
     ground.k = k; ground.terrain = terrain;
+    if (shape.limp) { shape.limp = false; poser.reset(); }
     poser.update(k, ground as unknown as Terrain, dt, shape);
     this.build();
     shape.head.multiply(CHIN_UP);
     rig.apply(shape, poser.hem, poser.pom, poser.dangle);
+    this.place(k, time);
+  }
+  /** Knocked down: the ragdoll wears the body, skis and all. */
+  fall(k: SkierState, body: Ragdoll, time: number): void {
+    const { shape, poser, rig } = this;
+    shape.limp = true;
+    for (const n of JOINTS) { const j = shape.j[n]; body.get(n, j); j.x -= k.x; j.y += 0.14 - k.y; j.z -= k.z; } // thicker than the ragdoll, so he lies a little higher
+    turnsFromJoints(shape);
+    rig.apply(shape, poser.hem.identity(), poser.pom, poser.dangle.identity());
+    this.place(k, time);
+  }
+  private place(k: SkierState, time: number): void {
+    const { skins } = this;
     const { camera } = this.ctx;
     this.wear(Math.hypot(camera.position.x - k.x, camera.position.z - k.z) < NEAR ? 0 : 1);
     for (const m of skins) m.position.set(k.x, k.y, k.z);
