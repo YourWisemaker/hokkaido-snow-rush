@@ -144,6 +144,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
 
   function simulate(dt: number): void {
     const demo = ctx.screen === 'menu';
+    if (!demo && game.get().covered) { acc = 0; return; } // nobody can see the hill yet
     if (demo || ctx.screen === 'playing') {
       acc = Math.min(acc + dt, 0.1);
       while (acc >= DT) {
@@ -226,6 +227,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     last = now;
     if (manual) return;
     frame(dt);
+    const settled = modules.every(([, m]) => m.settled?.() ?? true);
+    if (settled !== game.get().settled) game.set({ settled });
     frames++;
     if (warm > 0 && --warm === 0) game.set({ ready: true });
     if (now - fpsAt > 500) {

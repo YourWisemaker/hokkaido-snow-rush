@@ -42,7 +42,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
-- **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
+- **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥3,000 to ¥50,000. Boost fills by itself, and dangers come more often.
 - **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, and their name on the leaderboard has the same colour, so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
 - **The hill stays open:** men, women, boys and girls ski there too, race or not. They have no arrow, and rivals ski around them.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too, and Huri knocks down whoever is in her way. The Yeti and the Yuki-onna race one person at a time.
@@ -88,6 +88,7 @@ The best gear is won. The enemies above give some of it, and these missions give
 | **Snow Guide Yuki** 雪の案内人ユキ (SSR outfit, with her hair and scarf) | Beat all eight enemies: Avalanche, Yeti, Bear, Jumping snowmen, Blue oni, Yuki-onna, Spirit Wolf and Huri |
 | **Night Circuit** 電脳夜行 (SSR armour from helmet to boots, glows in the dark) | Beat five rivals to the finish line, 3 times |
 | **Neo Susukino** ネオ・ススキノ (SSR glasses) | Beat five rivals to the finish line |
+| **Oni Kanabo** 鬼に金棒 (SSR skis for long runs, glow in the dark, blue flames on boost) | Collect ¥60,000 in one run |
 | **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | On every track, reach the finish line and ski 1,000 m unlimited |
 | **Topknot Ronin** 丁髷浪人 (SSR outfit) | Land 5 flips in one run, in 5 different runs |
 | **Gakuran** 学ラン (SSR outfit) | Shake off 5 bears in total |

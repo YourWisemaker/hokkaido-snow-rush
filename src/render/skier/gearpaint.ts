@@ -369,4 +369,33 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     put(vec3(0.72, 0.5, 0.2), brass); metal.assign(brass);
     put(ink.mul(1.6), step(0.0805, f.x)); // the hinge and the strap buckle
   });
+  // On its own: one more link in the chain above and Chrome refuses the shader (127 blocks deep at most).
+  If(part.equal(101), () => { // the blue oni: his face at the shovel, his tiger skin, and his studded iron club to the tail
+    const y = z.add(0.79).toVar(), a = abs(w).toVar(), ink = vec3(0.012, 0.014, 0.03), haze = mx_noise_float(p.mul(vec3(60, 20, 14))).toVar();
+    const club = over(z.add(0.3) as unknown as F).toVar(), hide = over(z.add(0.56) as unknown as F).mul(club.oneMinus()).toVar();
+    c.assign(mix(top.mul(0.5), top.mul(1.9).add(vec3(0.02, 0.05, 0.08)), smoothstep(-0.55, -0.8, z)).mul(haze.mul(0.25).add(1)));
+    // Tiger skin: dark stripes that thin out towards the middle, between two gold cords.
+    const stripe = abs(fract(z.mul(21).add(sin(w.mul(60).add(z.mul(30))).mul(0.12))).sub(0.5)).sub(smoothstep(0.004, 0.05, a).mul(0.2)) as unknown as F;
+    put(mix(vec3(0.9, 0.4, 0.035), ink, over(stripe.mul(-0.047) as unknown as F)), hide);
+    // The club: iron with rows of round studs, every other row set between the last.
+    const s = 0.036, row = floor(z.div(s)), at = vec2(fract(w.div(s).add(fract(row.mul(0.5)))).sub(0.5), fract(z.div(s)).sub(0.5)).mul(s).toVar(), r = length(at).toVar() as unknown as F, stud = over(float(0.0105).sub(r) as unknown as F).mul(club).toVar();
+    put(vec3(0.05, 0.055, 0.07).mul(haze.mul(0.4).add(1)), club); put(ink, over(float(0.0135).sub(r) as unknown as F).mul(club));
+    put(accent.mul(smoothstep(0.012, -0.012, at.y.add(at.x)).mul(0.7).add(0.5)), stud);
+    h.addAssign(stud.mul(smoothstep(0.0105, 0, r)).mul(0.0016));
+    put(accent, max(line(z.add(0.56) as unknown as F, 0.005), line(z.add(0.3) as unknown as F, 0.005)));
+    // The face. Up is towards the tip, so whoever skis on him sees him the right way round.
+    const horn = float(0.0125).mul(smoothstep(-0.105, -0.03, y)).sub(abs(a.sub(0.024).sub(smoothstep(-0.03, -0.1, y).mul(0.012)))) as unknown as F, tall = step(-0.105, y).mul(step(y, -0.024));
+    put(ink, over(horn.add(0.003) as unknown as F).mul(tall)); put(accent.mul(fract(y.mul(70)).mul(0.35).add(0.75)), over(horn).mul(tall));
+    put(ink, over(float(0.0075).sub(abs(y.add(0.013).add(a.mul(0.45)))) as unknown as F).mul(step(0.006, a)).mul(step(a, 0.046))); // brows, drawn down to the nose
+    const eye = over(float(0.0062).sub(abs(y.sub(0.004).add(a.mul(0.3)))).sub(abs(a.sub(0.025)).mul(0.36)) as unknown as F).toVar();
+    put(vec3(1, 0.72, 0.1), eye); put(ink, over(float(0.0026).sub(length(vec2(a.sub(0.023), y.add(0.003)))) as unknown as F));
+    put(top.mul(0.22), over(float(0.0095).sub(length(vec2(w.mul(0.75), y.sub(0.024)))) as unknown as F));
+    const mouth = over(float(0.0115).sub(abs(y.sub(0.05).add(a.mul(0.25)))).sub(smoothstep(0.03, 0.044, a).mul(0.012)) as unknown as F).toVar(); put(vec3(0.3, 0.012, 0.02), mouth);
+    const teeth = over(abs(fract(w.mul(90)).sub(0.5)).mul(0.012).sub(y.sub(0.041).add(a.mul(0.25))) as unknown as F).mul(mouth); put(paper, teeth);
+    const fang = float(0.0065).mul(smoothstep(0.022, 0.056, y)).sub(abs(a.sub(0.027))) as unknown as F; put(paper, over(fang).mul(step(0.024, y)).mul(step(y, 0.056)));
+    sheet(); metal.assign(max(club.mul(0.55), stud.mul(0.8))); rough.assign(mix(float(0.28), float(0.42), club));
+    const lit = max(max(over(horn).mul(tall), stud.mul(0.55)), max(line(z.add(0.56) as unknown as F, 0.005), line(z.add(0.3) as unknown as F, 0.005)));
+    const breath = sin(clock.mul(Math.PI * 0.6)).mul(0.2).add(1);
+    glow.assign(vec3(1.6, 0.8, 0.07).mul(eye.mul(1.3).add(lit.mul(0.6))).add(vec3(1.3, 0.3, 0.02).mul(over(stripe.mul(0.047) as unknown as F)).mul(hide).mul(0.4)).add(vec3(0.9, 0.03, 0.05).mul(mouth).mul(teeth.oneMinus()).mul(0.6)).mul(breath));
+  });
 }

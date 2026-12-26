@@ -129,6 +129,10 @@ export const LINES = {
     l('proud', 'Yozakura! Night blossoms, won from the Yuki-onna herself.', '夜桜！雪女から勝ち取る、夜に咲く桜です。'),
     l('happy', 'Pink petals on dark snow. I could look all night.', '暗い雪に桜色。一晩中ながめていられます。'),
   ],
+  'ski-oni': [
+    l('proud', 'Oni Kanabo! "An iron club for an oni": strong, and now even stronger. Made for long runs.', '鬼に金棒！強い人がもっと強くなる板です。長い滑走に向いていますよ。'),
+    l('excited', 'Collect ¥60,000 in one run and they are yours. Go far on Unlimited!', '一滑走で60,000円集めたら、もらえます。無制限で遠くまで！'),
+  ],
   'ski-reindeer': [
     l('excited', 'Red Nose! Take a photo of the sleigh and these are yours.', '赤鼻のトナカイ！ソリの写真が撮れたら、もらえますよ。'),
     l('happy', 'The nose glows, look! Nobody gets lost behind you.', '見て、鼻が光ってます！これなら誰も迷いません。'),

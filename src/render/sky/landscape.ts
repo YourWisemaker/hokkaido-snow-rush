@@ -188,18 +188,22 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
       const flow = u.uTime.mul(0.011), sheet = (scale: number, x: number, y: number) => texture(noise, vec2(spot.x.mul(0.83).sub(spot.y.mul(0.56 * y)), spot.x.mul(0.56 * x).add(spot.y.mul(0.83))).mul(scale).add(flow.mul(x)));
       const gust = texture(noise, spot.mul(vec2(0.29, 0.47)).add(u.uTime.mul(0.0016))).r, near = sheet(3.7, 1, 1).toVar(), chop = sheet(13.3, -1, -1).toVar();
       const calm = smoothstep(0.52, 0.4, gust).toVar(), ripple = near.rg.add(sheet(8.9, -0.6, 0.7).gr).sub(1).mul(calm.mul(-0.75).add(1)).mul(exp(dist.mul(-0.12))).toVar(), glitter = chop.r.mul(0.6).add(sheet(23.7, 0.7, -0.4).g.mul(0.5));
-      const face = normalize(vec3(ripple.x.mul(0.05), 1, ripple.y.mul(0.05))).toVar(), r = reflect(d, face).toVar();
-      r.assign(normalize(vec3(r.x, abs(r.y).add(0.035), r.z))); // waves too small to see tilt the mirror up on average
-      const far = skyAir(u, r as unknown as Vec3).toVar(), mirror = overcast(u, clouds, r as unknown as Vec3, far as unknown as Vec3, far as unknown as Vec3).toVar();
-      // The shores and islands stand in the water upside down.
-      const hit = float(0).toVar(), along = vec2(r.x, r.z.negate()).div(max(length(r.xz), 1e-3)), climb = r.y.sub(0.02).div(max(length(r.xz), 1e-3));
-      Loop(10, ({ i }) => { const t = (i as unknown as Node<'int'>).toFloat().add(chop.b).div(10), run = t.mul(t).mul(10).add(0.05); hit.assign(max(hit, smoothstep(0, run.mul(0.025).add(0.03), mapAt(spot.add(along.mul(run)), 1).x.sub(run.mul(climb))))); });
-      mirror.assign(mix(mirror, mix(vec3(0.06, 0.065, 0.075).mul(sun.mul(0.4).add(u.uShadowTint).mul(2)), far, 0.35), hit.mul(0.8)));
-      const facing = max(dot(face, d as unknown as Vec3).negate(), 0.02), fresnel = pow(facing.oneMinus(), 5).mul(0.62).add(0.02);
-      const half = normalize(u.uSunDir.sub(d)).toVar(), tilt = half.xz.div(max(half.y, 1e-3)).sub(ripple.mul(0.05)), spread = mix(0.014, 0.005, calm);
-      const glare = exp(dot(tilt, tilt).div(spread).negate()).mul(0.05).div(spread).mul(mix(smoothstep(0.38, 0.78, glitter.mul(0.7).add(near.b.mul(0.3))).mul(2.2).add(0.1), 1, smoothstep(5, 10, dist)));
-      const water = mix(vec3(0.02, 0.05, 0.065).mul(u.uSkyZenith.rgb.add(u.uSkyHorizon.rgb.mul(0.5))), mirror, fresnel).add(u.uSunColor.mul(min(glare, 14).mul(hit.mul(0.9).oneMinus())));
-      col.assign(mix(col, water, smoothstep(-0.25, -0.75, m.w)));
+      // Only water pays for its mirror: most of the view is land.
+      const steps = low ? 6 : 10;
+      If(m.w.lessThan(-0.25), () => {
+        const face = normalize(vec3(ripple.x.mul(0.05), 1, ripple.y.mul(0.05))).toVar(), r = reflect(d, face).toVar();
+        r.assign(normalize(vec3(r.x, abs(r.y).add(0.035), r.z))); // waves too small to see tilt the mirror up on average
+        const far = skyAir(u, r as unknown as Vec3).toVar(), mirror = overcast(u, clouds, r as unknown as Vec3, far as unknown as Vec3, far as unknown as Vec3).toVar();
+        // The shores and islands stand in the water upside down.
+        const hit = float(0).toVar(), along = vec2(r.x, r.z.negate()).div(max(length(r.xz), 1e-3)), climb = r.y.sub(0.02).div(max(length(r.xz), 1e-3));
+        Loop(steps, ({ i }) => { const t = (i as unknown as Node<'int'>).toFloat().add(chop.b).div(steps), run = t.mul(t).mul(10).add(0.05); hit.assign(max(hit, smoothstep(0, run.mul(0.025).add(0.03), mapAt(spot.add(along.mul(run)), 1).x.sub(run.mul(climb))))); });
+        mirror.assign(mix(mirror, mix(vec3(0.06, 0.065, 0.075).mul(sun.mul(0.4).add(u.uShadowTint).mul(2)), far, 0.35), hit.mul(0.8)));
+        const facing = max(dot(face, d as unknown as Vec3).negate(), 0.02), fresnel = pow(facing.oneMinus(), 5).mul(0.62).add(0.02);
+        const half = normalize(u.uSunDir.sub(d)).toVar(), tilt = half.xz.div(max(half.y, 1e-3)).sub(ripple.mul(0.05)), spread = mix(0.014, 0.005, calm);
+        const glare = exp(dot(tilt, tilt).div(spread).negate()).mul(0.05).div(spread).mul(mix(smoothstep(0.38, 0.78, glitter.mul(0.7).add(near.b.mul(0.3))).mul(2.2).add(0.1), 1, smoothstep(5, 10, dist)));
+        const water = mix(vec3(0.02, 0.05, 0.065).mul(u.uSkyZenith.rgb.add(u.uSkyHorizon.rgb.mul(0.5))), mirror, fresnel).add(u.uSunColor.mul(min(glare, 14).mul(hit.mul(0.9).oneMinus())));
+        col.assign(mix(col, water, smoothstep(-0.25, -0.75, m.w)));
+      });
     }
     // Haze pools in the valley: what counts is the height the line of sight passes through on its way.
     const thick = exp(max(d.y.mul(dist).mul(0.5).add(view.eye), 0).mul(-0.8)).mul(1.15).add(0.12);

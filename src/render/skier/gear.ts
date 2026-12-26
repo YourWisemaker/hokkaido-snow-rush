@@ -24,7 +24,7 @@ const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.
 const start = 4 + new DataView(bytes.buffer).getUint32(0, true);
 const baked: Record<string, Entry> = JSON.parse(new TextDecoder().decode(bytes.subarray(4, start)));
 /** Gear from another's mould, in its own paint: part number there, part number here. Ids as in gearpaint.ts. */
-const REPAINT: Partial<Record<GearShape, { mould: GearShape; paint: Record<number, number> }>> = { sakura: { mould: 'carver', paint: { 41: 52 } }, reindeer: { mould: 'powder', paint: { 42: 53 } }, snowflake: { mould: 'cuff', paint: { 46: 73 } }, enaga: { mould: 'cuff', paint: { 46: 74 } },
+const REPAINT: Partial<Record<GearShape, { mould: GearShape; paint: Record<number, number> }>> = { sakura: { mould: 'carver', paint: { 41: 52 } }, reindeer: { mould: 'powder', paint: { 42: 53 } }, oni: { mould: 'powder', paint: { 42: 101 } }, snowflake: { mould: 'cuff', paint: { 46: 73 } }, enaga: { mould: 'cuff', paint: { 46: 74 } },
   lily: { mould: 'ballistic', paint: { 10: 61, 56: 62 } }, dusk: { mould: 'mirror', paint: { 49: 63 } }, frost: { mould: 'retro', paint: { 10: 64, 48: 65 } },
   ...Object.fromEntries(KNIT_NAMES.map((name, i) => [name, { mould: 'cuff', paint: { 46: CHART + i } }])) };
 for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[mould];

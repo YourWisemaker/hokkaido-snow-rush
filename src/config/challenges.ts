@@ -18,6 +18,7 @@ export const CHALLENGES: Challenge[] = [
   { id: 'avalanche-2', nameEn: 'Outrun 2 avalanches in one run', nameJp: '一滑走で雪崩から2回生還', goal: 2, coins: 3000, value: (s) => s.avalanchesSurvived },
   { id: 'yeti-1', nameEn: 'Overtake the Yeti', nameJp: 'イエティを追い抜く', goal: 1, coins: 2000, value: (s) => s.yetisBeaten },
   { id: 'coins-3000', nameEn: 'Collect ¥3,000 in one run', nameJp: '一滑走で3,000円', goal: 3000, coins: 1000, value: (s) => s.coins },
+  { id: 'coins-60000', nameEn: 'Collect ¥60,000 in one run', nameJp: '一滑走で60,000円', goal: 60000, coins: 20000, value: (s) => s.coins },
   { id: 'near-10', nameEn: 'Brush past 10 hazards', nameJp: 'ニアミス10回', goal: 10, coins: 1500, value: (s) => s.nearMisses },
   { id: 'clean-1500', nameEn: 'Ski 1,500 m without a fall', nameJp: '転倒なしで1,500m', goal: 1500, coins: 2000, value: (s) => s.cleanDistance },
   { id: 'teine-500', nameEn: 'Ski 500 m at Sapporo Teine', nameJp: 'テイネで500m滑走', goal: 500, coins: 2000, loc: 'teine', value: (s) => s.distance },

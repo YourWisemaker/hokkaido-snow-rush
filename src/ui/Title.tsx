@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCATIONS } from '../config/locations';
 import type { LocationId } from '../contracts';
+import { game } from '../state/game';
 import { Crystal, Logo } from './icons';
 import { useKey } from './parts';
 
@@ -30,7 +31,7 @@ export function Title({ onDone }: { onDone(): void }) {
 
 export interface Cover { go(): void; loc?: LocationId }
 const IN = 360, OUT = 460;
-const SMOOTH = 5, LIMIT = 4000; // quick frames in a row that count as settled, and the longest wait for them
+const SMOOTH = 10, LIMIT = 2500; // quick frames in a row that count as settled, and the longest wait for them
 /** Diagonal bands close, the slow work happens behind them, then they open. A new world also stalls in its first frames, so they wait for those too. */
 export function Wipe({ cover, onDone }: { cover: Cover; onDone(): void }) {
   const [open, setOpen] = useState(false);
@@ -39,18 +40,20 @@ export function Wipe({ cover, onDone }: { cover: Cover; onDone(): void }) {
   useEffect(() => {
     let raf = 0;
     let timer = window.setTimeout(() => {
+      game.set({ covered: true, settled: false }); // the engine says when
       cover.go();
       const from = performance.now();
       let last = from, quick = 0;
       const wait = () => {
         const now = performance.now();
-        quick = now - last < 80 ? quick + 1 : 0; last = now;
+        quick = game.get().settled && now - last < 80 ? quick + 1 : 0; last = now;
         if (quick < SMOOTH && now - from < LIMIT) { raf = requestAnimationFrame(wait); return; }
+        game.set({ covered: false });
         setOpen(true); timer = window.setTimeout(() => done.current(), OUT);
       };
       raf = requestAnimationFrame(wait);
     }, IN);
-    return () => { clearTimeout(timer); cancelAnimationFrame(raf); };
+    return () => { clearTimeout(timer); cancelAnimationFrame(raf); game.set({ covered: false }); };
   }, [cover]);
   const loc = cover.loc && LOCATIONS[cover.loc];
   return (

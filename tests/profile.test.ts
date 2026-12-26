@@ -71,7 +71,7 @@ it('the tour counts every track once each way, and only runs that got somewhere'
   expect(profile.get().owned).toContain('fit-chikarkarpe');
 });
 it('pays every challenge exactly once', () => {
-  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, flips: 5, combo: 8, onisDodged: 1, hurisDodged: 1, sweeps: 1, snowmenDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 5, santaPhotos: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
+  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, flips: 5, combo: 8, onisDodged: 1, hurisDodged: 1, sweeps: 1, snowmenDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 5, santaPhotos: 1, coins: 60000, nearMisses: 20, cleanDistance: 5000 });
   expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
   expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc && !['salto-5x5', 'sweep-5x3', 'grand-tour', 'all-foes'].includes(c.id)).map((c) => c.id).sort()); // those take many runs
   expect(updateChallenges({ ...full, wolvesDodged: 1 }, 'midnight')).toEqual(['wolf-1', 'midnight-2000']);
@@ -143,4 +143,11 @@ it('gives the Yuki outfit for all eight enemies, beaten in any runs, to old play
   expect(profile.get().challenges['all-foes']).toEqual({ best: 7, done: false });
   expect(updateChallenges(stats({ avalanchesSurvived: 1 }), 'hirafu')).toEqual(['avalanche-1', 'all-foes']);
   expect(profile.get().owned).toContain('fit-yuki');
+});
+it('the oni skis take 60,000 yen in a single run', () => {
+  profile.set({ owned: [], challenges: {} });
+  updateChallenges(stats({ coins: 59_999 }), 'hirafu'); updateChallenges(stats({ coins: 59_999 }), 'hirafu');
+  expect(profile.get().owned).not.toContain('ski-oni');
+  updateChallenges(stats({ coins: 60_000 }), 'hirafu');
+  expect(profile.get().owned).toContain('ski-oni');
 });

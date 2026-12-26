@@ -9,6 +9,7 @@ import { Hair } from './hair';
 import { loadCostume, TIED } from './costume';
 import { dress, skiSize, type SkiSize } from './gear';
 import { Loose } from './loose';
+import { Nitro } from './nitro';
 import { createSkierMaterial, type Outfit, type SkierUniforms } from './material';
 import { FOLDS, LODS, SHADE } from './model';
 import { Poser } from './pose';
@@ -55,6 +56,7 @@ class Figure {
   private mat: THREE.Material;
   private set: SkierUniforms;
   private hair?: Hair;
+  private nitro?: Nitro;
   private gone = false;
   readonly dressed: Promise<unknown>; // once the costume is on
   private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
@@ -72,10 +74,12 @@ class Figure {
     this.mesh.frustumCulled = false;
     this.mesh.scale.setScalar(TALL[body]); // from the feet up, so they stay on the snow
     this.mesh.castShadow = this.mesh.receiveShadow = true;
+    if (look.shapes.includes('oni')) this.nitro = new Nitro(this.mesh, skiSize(look.shapes));
     scene.add(this.mesh);
     // The plain outfit shows until the costume is here.
     this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
+  private bone = (name: string) => this.rig.matrix(name);
   wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
   /** Whether this level of detail is there already. Putting one together takes up to 10 ms. */
   sewn(lod: number): boolean { return !!(this.costume ?? this.worn[lod]); }
@@ -96,6 +100,7 @@ class Figure {
     this.mesh.position.set(k.x, k.y, k.z);
     set.wind.value = 0.0045 * smoothstep(6, 32, k.speed) * (k.boosting ? 1.35 : 1);
     set.clock.value = time % 60;
+    this.nitro?.update(this.bone, k.boosting, dt, set.clock.value);
     this.hair?.update(k, this.shape, this.rig.matrix('head'), dt);
     set.legs.set(f[0], f[1], f[2], f[3]); set.arms.set(f[4], f[5], f[6], 0);
     this.low = clamp(this.low + dt * (k.powder * smoothstep(3, 14, k.speed) * 0.22 + k.skid * 0.12 - 0.035), 0.12, 0.85);
@@ -105,7 +110,7 @@ class Figure {
   }
   dispose(): void {
     this.gone = true;
-    this.scene.remove(this.mesh); this.rig.skeleton.dispose(); this.mat.dispose();
+    this.scene.remove(this.mesh); this.rig.skeleton.dispose(); this.mat.dispose(); this.nitro?.dispose();
     for (const g of this.worn) g?.dispose();
     for (const t of [this.set.folds, this.set.shade]) if (t !== FOLDS && t !== SHADE) t.dispose();
   }
@@ -206,6 +211,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   };
 
   /** Rivals put on their prints and costumes one by one, each as soon as it can be drawn without holding up a frame. */
+  let changed = false;
   const changeRivals = async () => {
     for (const [i, look] of looks.entries()) {
       const old = others[i];
@@ -218,7 +224,7 @@ export const createSkiers: VisualFactory = (ctx) => {
       old.dispose(); others[i] = f;
     }
   };
-  void changeRivals();
+  void Promise.allSettled([changeRivals(), player.dressed]).then(() => { changed = true; });
 
   const updatePlayer = (c: FrameCtx) => {
     Object.assign(state, c.skier);
@@ -304,6 +310,7 @@ export const createSkiers: VisualFactory = (ctx) => {
       if (warm > 0) for (const f of [yeti, bear, wolf, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;
     },
+    settled: () => changed && others.every((f) => f instanceof YetiFigure || f.sewn(0)),
     /** The old outfit stays on until the new one can be drawn. */
     dress(c) {
       const key = JSON.stringify(c.gear), next = rack.get(key) ?? outfit(c), mine = ++turn, tried = rack.delete(key);
