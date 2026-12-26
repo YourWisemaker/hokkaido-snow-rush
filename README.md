@@ -300,7 +300,7 @@ Everybody skis on their own machine, so steering never waits for the network. Th
 - Working rules for people and coding agents: `AGENTS.md`, for the game `apps/web/AGENTS.md`, for the server `apps/server/AGENTS.md`
 
 ## Contributing
-Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
+Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md), [简体中文](CONTRIBUTING.zh-CN.md), [繁體中文](CONTRIBUTING.zh-TW.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
 
 ## Deploy
 GitHub Actions tests, type-checks and builds everything on every push and pull request.
@@ -313,4 +313,4 @@ GitHub Actions tests, type-checks and builds everything on every push and pull r
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.
 
 ## Licence
-[MIT](LICENSE) ([日本語参考訳](docs/LICENSE.ja.md)). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.
+[MIT](LICENSE) (translations: [日本語](docs/LICENSE.ja.md), [简体中文](docs/LICENSE.zh-CN.md), [繁體中文](docs/LICENSE.zh-TW.md)). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.

@@ -302,7 +302,7 @@ sequenceDiagram
 - 面向开发者和编程代理的工作规则：`AGENTS.md`，游戏部分见 `apps/web/AGENTS.md`，服务器部分见 `apps/server/AGENTS.md`
 
 ## 参与贡献
-欢迎所有人参与，请使用英语或日语。请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)（[日本語](CONTRIBUTING.ja.md)）。问题和想法请发到 [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)，错误请提交到 [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues)。
+欢迎所有人参与，请使用英语或日语。请先阅读 [贡献指南](CONTRIBUTING.zh-CN.md)。问题和想法请发到 [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)，错误请提交到 [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues)。
 
 ## 部署
 每次推送和拉取请求时，GitHub Actions 都会测试、检查类型并构建全部内容。
@@ -315,4 +315,4 @@ sequenceDiagram
 这是一个独立的爱好者项目，与任何滑雪场都没有关联，也未获得其认可。游戏中的山坡均为虚构，并非真实雪道。
 
 ## 许可证
-[MIT](LICENSE)。随附的字体 Shippori Mincho 和 Zen Kaku Gothic New 适用各自的 SIL Open Font License。
+[MIT](LICENSE)（[中文参考译文](docs/LICENSE.zh-CN.md)）。随附的字体 Shippori Mincho 和 Zen Kaku Gothic New 适用各自的 SIL Open Font License。
