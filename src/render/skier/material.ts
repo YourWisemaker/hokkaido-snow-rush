@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {
+import { floor,
   Fn, If, Loop, abs, atan, attribute, cameraPosition, cross, dFdx, dFdy, diffuseColor, dot, float, fract, fwidth, int, length, max, min, mix, modelPosition, mx_noise_float, normalLocal, normalView,
   normalWorld, normalize, positionLocal, positionPrevious, positionView, positionWorld, property, reflect, round, sin, smoothstep, step, texture, uniform,
   uniformArray, uv, varying, vec2, vec3, vec4, TBNViewMatrix,
@@ -8,6 +8,8 @@ import { MeshPhysicalNodeMaterial, type Node, type NodeBuilder } from 'three/web
 import { PRINTS } from '../../config/prints';
 import type { Atmosphere, GearLook } from '../../contracts';
 import { clothMap, FOLDS, PIVOT, SHADE } from './model';
+import { Hair, LENGTHS, LINKS } from './hair';
+import { CLIP, LOCKS } from './yukihair';
 import { COSTUMES } from './costumes';
 import { lettering, paintGear, type GearCanvas } from './gearpaint';
 import { PATTERNS } from './patterns';
@@ -38,14 +40,16 @@ export interface SkierUniforms {
 
 class SkierMaterial extends MeshPhysicalNodeMaterial {
   shift: V3 | null = null;
+  turn: V3 | null = null; // the normal that goes with it
   /** Cloth moves in the bind pose, before the bones, and by the same amount last frame, so motion vectors stay true. */
   override setupPosition(builder: NodeBuilder) {
     if (this.shift) { positionLocal.addAssign(this.shift); positionPrevious.addAssign(this.shift); }
+    if (this.turn) normalLocal.assign(this.turn);
     return super.setupPosition(builder);
   }
 }
 
-export function createSkierMaterial(look: Outfit, a: Atmosphere): { mat: THREE.Material; set: SkierUniforms } {
+export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): { mat: THREE.Material; set: SkierUniforms } {
   const color = (c: string) => uniform(new THREE.Color(c)) as unknown as V3;
   // Dyed cloth never reaches the purity of a screen colour, and white cloth stays a little darker than snow.
   const dyed = (c: string) => { const k = new THREE.Color(c), l = k.r * 0.21 + k.g * 0.72 + k.b * 0.07; return uniform(k.lerp(new THREE.Color(l, l, l), 0.07).multiplyScalar(0.8)) as unknown as V3; };
@@ -79,6 +83,19 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere): { mat: THREE.M
   const mat = new SkierMaterial();
   if (picture) mat.addEventListener('dispose', picture.free);
   mat.shift = (attribute('aTuck', 'vec3') as unknown as V3).mul(bend).add(normalLocal.mul(ripple)) as unknown as V3;
+
+  if (hair) { // each lock follows its chain, on a smooth curve through the knots
+    const moved = uniformArray(hair.moved, 'vec3'), lengths = uniformArray(LENGTHS, 'float'), id = meta.x.mul(255), mine = step(LOCKS - 0.5, id).mul(step(id, CLIP + 0.5)), place = uv(), own = place.y;
+    const chain = floor(place.x).toVar(), down = fract(place.x).mul(LINKS).toVar(), i = floor(down).toVar(), f = down.sub(i).toVar(), knot = (n: number) => moved.element(int(chain.mul(LINKS + 1).add(i.add(n).clamp(0, LINKS)))) as unknown as V3;
+    const [k0, k1, k2, k3] = [-1, 0, 1, 2].map((n) => knot(n).toVar()), slack = own.sub(0.5).mul(0.24).add(1); // no two locks trail alike
+    const c1 = k2.sub(k0).mul(0.5), c2 = k0.sub(k1.mul(2.5)).add(k2.mul(2)).sub(k3.mul(0.5)), c3 = k1.sub(k2).mul(1.5).add(k3.sub(k0).mul(0.5));
+    const at = k1.add(c1.mul(f)).add(c2.mul(f).mul(f)).add(c3.mul(f).mul(f).mul(f)), slope = c1.add(c2.mul(f).mul(2)).add(c3.mul(f).mul(f).mul(3)).mul(LINKS).div(lengths.element(int(chain)) as unknown as F);
+    const flutter = sin(clock.mul(Math.PI * 4).add(own.mul(40)).sub(down.mul(1.6))).mul(down).mul(wind).mul(0.9), way = slope.mul(slack).add(vec3(0, -1, 0)).normalize().toVar();
+    mat.shift = (mat.shift as V3).add(at.mul(slack).add(vec3(own.sub(0.5).mul(down).mul(wind).mul(2.4), flutter, 0)).mul(mine)) as unknown as V3;
+    // The shortest turn from straight down to the way the lock runs now.
+    const n = normalLocal, axis = cross(vec3(0, -1, 0), way), level = way.y.negate();
+    mat.turn = mix(n, n.mul(level).add(cross(axis, n)).add(axis.mul(dot(axis, n)).div(level.add(1).max(0.05))), mine).normalize() as unknown as V3;
+  }
 
   // ---------- paint ----------
   const cloth = vMeta.w, added = isWorn(vMeta.x.mul(255) as unknown as F);

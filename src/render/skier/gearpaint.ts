@@ -5,6 +5,7 @@ import {
 import type { Node } from 'three/webgpu';
 import { KNIT_NAMES, KNITS, ROWS, STITCHES } from '../../config/knits';
 import { CORD, KNOT, SHAVED } from './chonmage';
+import { GRIP, SAYA, STRAW, TORN } from './drifter';
 import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
 import { GLASS, SHELL, TUBE } from './visor';
@@ -62,7 +63,7 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   }).ElseIf(part.equal(LOCKS), () => { // Yuki's hair: ice blue, deeper towards the tips, with a soft ring of light round the crown
     const f = p.sub(head).toVar(), turn = f.x.atan(f.z.negate()), cap = smoothstep(-0.03, 0.05, f.y).toVar(), flow = mix(p.x.mul(1.3), turn.mul(0.12), cap).toVar();
     const lock = mx_noise_float(vec3(flow.mul(95), f.y.mul(5), f.z.mul(4))).toVar(), strand = mx_noise_float(vec3(flow.mul(900), f.y.mul(14), f.z.mul(30))).mul(fine(0.0016)).toVar();
-    c.assign(mix(vec3(0.36, 0.47, 0.82), vec3(0.42, 0.55, 0.9), smoothstep(-0.6, 0, f.y)).mul(lock.mul(0.5).add(strand.mul(0.45)).add(0.92)));
+    c.assign(mix(vec3(0.47, 0.55, 0.78), vec3(0.52, 0.61, 0.84), smoothstep(-0.6, 0, f.y)).mul(lock.mul(0.5).add(strand.mul(0.45)).add(0.92)));
     const shine = smoothstep(0.02, 0.004, abs(f.y.sub(0.108).add(lock.mul(0.022)))).mul(cap); put(vec3(0.86, 0.92, 1), shine.mul(0.28));
     h.assign(lock.mul(0.0016).add(strand.mul(0.0005))); rough.assign(0.58); sheen.assign(vec3(0.07, 0.09, 0.15));
   }).ElseIf(part.equal(CLIP), () => { c.assign(vec3(0.52, 0.02, 0.035)); rough.assign(0.24); coat.assign(1); })
@@ -322,6 +323,17 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     c.mulAssign(mix(float(0.5), float(1), smoothstep(-0.004, 0.004, y.sub(float(BRIM.high).mul(r.div(BRIM.r).pow(1.25).oneMinus())).add(0.0045)))); // shade underneath
     h.addAssign(over_.mul(0.0005).sub(strip.mul(0.0006)).mul(near)); rough.assign(0.55); coat.assign(0.15);
   }).ElseIf(part.equal(TIE), () => { c.assign(vec3(0.34, 0.025, 0.02).mul(sin(p.y.mul(1500).add(p.x.mul(1900))).mul(fine(0.003)).mul(0.2).add(0.95))); rough.assign(0.7); })
+  .ElseIf(part.equal(TORN), () => { // bamboo gone grey and brown, strip by strip
+    const r = length(vec2(p.x, p.z)), a = p.x.atan(p.z), n = floor(r.mul(190)), k = floor(a.mul(44 / (Math.PI * 2))), tone = fract(sin(n.mul(12.9).add(k.mul(3.7))).mul(4375.5)), old = mx_noise_float(p.mul(17)).mul(0.5).add(0.5), grain = mx_noise_float(vec3(a.mul(9), r.mul(900), 1)).mul(fine(0.004));
+    const strip = abs(fract(r.mul(190)).sub(0.5)).mul(2);
+    c.assign(mix(vec3(0.47, 0.32, 0.15), vec3(0.24, 0.17, 0.1), old).mul(tone.mul(0.45).add(0.75)).mul(grain.mul(0.25).add(1)).mul(strip.pow(4).mul(fine(0.005)).mul(-0.6).add(1))); rough.assign(0.72);
+  }).ElseIf(part.equal(STRAW), () => {
+    const lock = mx_noise_float(p.mul(vec3(70, 9, 70))), strand = mx_noise_float(p.mul(vec3(900, 60, 900))).mul(fine(0.003));
+    c.assign(mix(vec3(0.2, 0.145, 0.06), vec3(0.5, 0.38, 0.17), lock.mul(0.8).add(0.5).clamp(0, 1)).mul(strand.mul(0.45).add(1))); h.addAssign(strand.mul(0.0003)); rough.assign(0.85); sheen.assign(c.mul(0.2));
+  }).ElseIf(part.equal(GRIP), () => { // dark cord crossed over pale ray skin; the guard is iron
+    const u = p.z.mul(62), gap = abs(fract(u).sub(0.5)).add(abs(fract(p.y.add(p.z.mul(0.34)).mul(30)).sub(0.5)).mul(0.5));
+    c.assign(mix(vec3(0.03, 0.035, 0.055), vec3(0.62, 0.58, 0.48), over(float(0.2).sub(gap).mul(0.016) as unknown as F))); rough.assign(0.7);
+  }).ElseIf(part.equal(SAYA), () => { c.assign(vec3(0.05, 0.018, 0.012).mul(wear.mul(0.3).add(1))); rough.assign(0.28); coat.assign(0.8); })
   .ElseIf(part.equal(BAND), () => { // dark cotton under two rows of curls in white thread
     const f = p.sub(head), a = f.x.atan(f.z.negate()), y = p.y.sub(1.713), u = fract(a.mul(0.095).div(0.034)).sub(0.5).mul(0.034), side_ = step(0, u).mul(2).sub(1);
     const o = vec2(abs(u).sub(0.0085), y.mul(side_)), r = length(o), turn = fract(o.y.atan(o.x).div(Math.PI * 2).add(0.5)), curl = min(abs(r.sub(turn.div(1.7).oneMinus().mul(0.0085))), abs(r.sub(turn.add(1).div(1.7).oneMinus().mul(0.0085))));

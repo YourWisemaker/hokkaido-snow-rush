@@ -43,7 +43,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
-- **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
+- **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, and their name on the leaderboard has the same colour, so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
 - **The hill stays open:** men, women, boys and girls ski there too, race or not. They have no arrow, and rivals ski around them.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too, and Huri knocks down whoever is in her way. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.

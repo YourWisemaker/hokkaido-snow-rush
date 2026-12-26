@@ -173,11 +173,10 @@ function SettingsBody({ inRun }: { inRun: boolean }) {
   );
 }
 
-const KEYS = [
-  ['Steer', 'A D or arrows'], ['Tuck for speed', 'W or up'], ['Brake', 'S or down'], ['Jump', 'Space (hold to load)'], ['Boost', 'Shift'], ['Leaderboard', 'Tab'], ['Pause', 'Esc'],
-];
-const TOUCH = [
-  ['Steer', 'Drag on the left side'], ['Tuck for speed', 'Hold Tuck'], ['Brake', 'Hold Brake'], ['Jump', 'Hold and release Jump'], ['Boost', 'Hold Boost'], ['Leaderboard', 'Tap your place'], ['Pause', 'Top corner button'],
+/** What it does in both languages, then how: on a keyboard, on a touch screen. */
+const CONTROLS = [
+  ['Steer', '曲がる', 'A D or arrows', 'Drag on the left side'], ['Tuck for speed', '加速姿勢', 'W or up', 'Hold Tuck'], ['Brake', 'ブレーキ', 'S or down', 'Hold Brake'],
+  ['Jump', 'ジャンプ', 'Space (hold to load)', 'Hold and release Jump'], ['Boost', 'ブースト', 'Shift', 'Hold Boost'], ['Leaderboard', '順位表', 'Tab', 'Tap your place'], ['Pause', '一時停止', 'Esc', 'Top corner button'],
 ];
 
 const TIP: Cue = { topic: 'tips' };
@@ -186,21 +185,7 @@ function Help({ inRun, onGo }: Props) {
   return (
     <>
       {!inRun && <Yuki cue={TIP} place="help"><button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button></Yuki>}
-      <dl className="keys">{(coarse ? TOUCH : KEYS).map(([what, how]) => <div key={what}><dt>{what}</dt><dd>{how}</dd></div>)}</dl>
-      <ul className="tips">
-        <li>Spin, flip and grab in the air. Land straight to keep the points.</li>
-        <li>Brush past trees and skiers for near miss points. Chains build a combo.</li>
-        <li>Watch the forest edge for hidden trails.</li>
-        <li>Three ice crystals protect you. The third fall ends the run. A heart, a rare find, gives one more.</li>
-        <li>A shield, rare too, stops every fall for 15 seconds, as long as you stay on the piste. A rare bolt fills your boost.</li>
-        <li>If the mountain starts to rumble, tuck, boost and steer round the boulders.</li>
-        <li>When the Yeti storms past, overtake him before the time is up, or he floors you.</li>
-        <li>Snowmen hop into your way. A bear charges three times: turn when it rears up. On the way to a finish line, watch the sky.</li>
-        <li>Sapporo Teine opens once you have skied the other four mountains. Overtake the Yuki-onna there and you win her sakura skis.</li>
-        <li>In an endless run a blue oni comes every 5,000 m and charges three times. Turn when he lifts his club.</li>
-        <li>Every 10,000 m of an endless run Santa's sleigh crosses the sky. Pause, open Photo and get him in the picture to win reindeer skis.</li>
-        <li>On the main screen, choose an endless run or a finish line, alone or with up to five rivals. Each has a green arrow overhead. Rivals take coins and finds too, and most dangers can get them as well as you. With a finish line your boost fills by itself, and dangers come more often.</li>
-      </ul>
+      <dl className="keys">{CONTROLS.map(([what, jp, keys, touch]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{coarse ? touch : keys}</dd></div>)}</dl>
       <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>
   );

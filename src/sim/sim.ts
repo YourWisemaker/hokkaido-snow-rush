@@ -2,7 +2,7 @@ import type { AvalancheState, Charger, ChunkContent, GameEvents, InputState, Loc
 import { Emitter } from '../core/events';
 import { clamp, hash, lerp } from '../core/math';
 import { clear, glide, LAG } from './npc';
-import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing, MAX_RIVALS } from './race';
+import { CRASH_SECONDS, EDGE, finishLine, lineUp, MARKS, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing, MAX_RIVALS } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
 import { callHuri, stepHuri } from './huri';
@@ -418,8 +418,8 @@ export class Sim {
 
   /** Everybody in the race, first to last. */
   standings(): Standing[] {
-    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime, hearts: Math.max(0, this.lives - this.stats.falls), coins: this.stats.coins };
-    return ranked([you, ...this.npcs.flatMap((p) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time, hearts: p.rival.hearts, coins: p.rival.coins }] : []))]);
+    const you: Standing = { name: '', you: true, s: this.s, time: this.finishTime, hearts: Math.max(0, this.lives - this.stats.falls), coins: this.stats.coins, mark: '' };
+    return ranked([you, ...this.npcs.flatMap((p, i) => (p.rival ? [{ name: p.rival.name, you: false, s: -p.z, time: p.rival.time, hearts: p.rival.hearts, coins: p.rival.coins, mark: MARKS[i] }] : []))]);
   }
 
   private race(): void {

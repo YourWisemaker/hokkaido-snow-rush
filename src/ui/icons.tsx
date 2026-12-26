@@ -208,6 +208,7 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M60 14Q36 42 28 75M60 14Q52 44 50 79M60 14q8 30 10 65M60 14q24 28 32 61M44 23q16 5 32 0M31 36q29 10 58 0M18 51q42 16 84 0" fill="none" opacity=".4" strokeWidth="1.8" /><path d="M54 17l6-7 6 7-6 3z" fill="#6b4a22" />
   </>),
   matanpushi: ([cloth, strip]) => AINU(cloth, strip, '#fff', CURLS),
+  yaregasa: () => null,
   yuki: () => null, // only worn with her robe, drawn under DRESSED
   // A shaved crown with the topknot folded over it, tied in white cord
   chonmage: () => <g transform="translate(-18 6) scale(1.3)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round">{CHONMAGE}</g>,
@@ -262,6 +263,15 @@ const DRESSED: Record<string, Draw> = {
     <path d="M88 52q9 6 3 14 8 6 2 14 7 6 1 14 4 6-2 14-8-7-3-14-7-7-1-14-7-7-1-14-6-8 1-14z" fill="#a3baf4" />
     <path d="M47 60q4-5 8 0M66 60q4-5 8 0" fill="none" strokeLinecap="round" /><path d="M57 69q3 3 6 0" fill="none" strokeWidth="2" strokeLinecap="round" />
     <path d="M30 96v10M25.5 98.5l9 5M34.5 98.5l-9 5M92 108v8" stroke={trim} strokeWidth="2.2" strokeLinecap="round" />
+  </g>,
+  // A torn bamboo hat pulled down over the eyes, and straw on the shoulders
+  'fit-kogarashi': ([robe, straw, stripe]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M14 118q4-30 32-38h28q28 8 32 38z" fill={robe} /><path d="M46 84l14 22 14-22v34H46z" fill={stripe} />
+    <path d="M44 72q-26 6-34 34l9-5 1 9 9-8 3 10 8-12 6 8 6-26zM76 72q26 6 34 34l-9-5-1 9-9-8-3 10-8-12-6 8-6-26z" fill={straw} />
+    <path d="M42 50v18q4 14 18 16 14-2 18-16V50z" fill="#e9b48e" /><path d="M52 74q8-4 16 0" fill="none" strokeLinecap="round" />
+    <path d="M60 12q-10 0-16 10L8 52l6 1-3 6 9-3 2 5 7-5q31 6 62 0l5 6 3-6 9 3-3-6 7-2-36-29Q70 12 60 12z" fill={straw} />
+    <path d="M55 13l-3-9 6 4 2-6 3 6 5-4-3 9z" fill={straw} /><path d="M68 44l16-3 9 14-21 3z" fill="#2a2118" />
+    <path d="M76 42l4 15M85 41l-3 15M69 51l22-3" stroke={straw} strokeWidth="2" /><path d="M50 18L30 54M57 16l-9 41M64 16l2 26M71 18l12 20M38 30q22 7 44 0" fill="none" strokeWidth="1.4" opacity=".6" />
   </g>,
   // The topknot over a crested black haori
   'fit-ronin': ([coat, crest, silk]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">

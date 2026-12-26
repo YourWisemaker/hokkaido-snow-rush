@@ -78,6 +78,10 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R59 | Every item in the shop shows its Japanese name on its card | ui | shop at three screen sizes |
 | R60 | Beating a fixed list of eight enemies, in any runs, wins the Snow Guide Yuki outfit (SSR) with her hair, clips and scarf. Enemies added later do not join the list | config, state, skier | `tests/profile.test.ts`, screenshots |
 | R61 | Fireworks over the hill for winning a race against rivals | fx | screenshots by day and night, both backends |
+| R62 | Kogarashi Ronin (SSR, gacha): torn bamboo hat, straw cape, indigo robe, striped hakama, two swords | config, skier | `tests/gacha.test.ts`, screenshots |
+| R63 | Long hair hangs, trails in the wind, swings in turns and lies on the back | skier | `tests/hair.test.ts`, screenshots |
+| R64 | A rival's name on the leaderboard has the colour of the arrow over their head | race, ui | screenshots |
+| R65 | How to play lists the controls in English and Japanese; the rest is in the full guide | ui | screenshots |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

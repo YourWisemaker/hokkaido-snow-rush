@@ -4,6 +4,7 @@ import data from '../../assets/gear.bin?url&inline';
 import { KNIT_NAMES } from '../../config/knits';
 import type { GearShape } from '../../contracts';
 import { HAIR, SHAVED, shave, tighten, topknot } from './chonmage';
+import { drifter } from './drifter';
 import { CHART } from './gearpaint';
 import { headband, kasa } from './kasa';
 import { BONES, PIVOT } from './model';
@@ -27,7 +28,7 @@ const REPAINT: Partial<Record<GearShape, { mould: GearShape; paint: Record<numbe
   ...Object.fromEntries(KNIT_NAMES.map((name, i) => [name, { mould: 'cuff', paint: { 46: CHART + i } }])) };
 for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[mould];
 /** Hats built in code. */
-const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband, yuki: yukihair };
+const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband, yuki: yukihair, yaregasa: drifter };
 /** Goggles built in code. */
 const VISORS: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { cyber: visor };
 /** Shapes the body comes with. */
@@ -63,7 +64,7 @@ const METAL = 3;
 const OFF: Record<Slot, number[]> = { skis: [12, 13], hat: [7, 8], goggles: [9, 10] };
 
 /** These leave skin and hat bare that the first goggles, or the hat, covered when the shade in their folds was baked. */
-const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi'];
+const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi', 'yaregasa'];
 const SKIN = 5, HAT = 7, LIT = 215;
 
 /** The body wearing these shapes, as one geometry of its own. The caller disposes it. */
@@ -87,7 +88,7 @@ export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape
   const extra = worn.map((e) => { const g = unpack(e.lods[lod], e.repaint); if (bare && e.slot === 'goggles') tighten(g, () => true); return g; });
   if (bare) { shave(base, built === 'chonmage' ? SHAVED : HAIR); tighten(base, (n) => OFF.goggles.includes(n)); }
   if (shades) { const v = VISORS[shades]!(lod); if (bare) tighten(v, () => true); extra.push(v); }
-  if (built === 'yuki') { const meta = base.getAttribute('aMeta').array; for (let k = 0; k < meta.length; k += 4) if (meta[k] === HAIR) meta[k] = LOCKS; }
+  if (built === 'yuki') { const uv = base.getAttribute('uv') as THREE.BufferAttribute; for (let k = 0; k < pos.count; k++) if (meta[k * 4] === HAIR) { meta[k * 4] = LOCKS; uv.setXY(k, 0, 0); } } // uv says how loose a lock is: these are not
   const g = mergeGeometries([base, ...extra, ...(built ? [BUILT[built]!(lod)] : [])])!;
   g.boundingSphere = body.boundingSphere;
   return g;

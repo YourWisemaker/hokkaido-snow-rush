@@ -5,6 +5,7 @@ import { JOINTS, REST, type Joint, type Ragdoll } from '../../sim/ragdoll';
 import { createSkier } from '../../sim/skier';
 import type { Terrain } from '../../sim/terrain';
 import { shapeBody, TALL, type Body } from './body';
+import { Hair } from './hair';
 import { loadCostume, TIED } from './costume';
 import { dress, skiSize, type SkiSize } from './gear';
 import { Loose } from './loose';
@@ -53,6 +54,7 @@ class Figure {
   readonly rig = new Rig();
   private mat: THREE.Material;
   private set: SkierUniforms;
+  private hair?: Hair;
   private gone = false;
   readonly dressed: Promise<unknown>; // once the costume is on
   private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
@@ -60,7 +62,8 @@ class Figure {
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
   constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number, private body: Body = 'man') {
-    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos));
+    if (look.shapes.includes('yuki')) this.hair = new Hair();
+    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair));
     this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
     this.poser.half = skiSize(look.shapes).half + 0.004;
     // Bones stay in figure space: float precision holds however far down the hill we are.
@@ -86,6 +89,7 @@ class Figure {
     this.mesh.position.set(k.x, k.y, k.z);
     set.wind.value = 0.0045 * smoothstep(6, 32, k.speed) * (k.boosting ? 1.35 : 1);
     set.clock.value = time % 60;
+    this.hair?.update(k, this.shape, this.rig.matrix('head'), dt);
     set.legs.set(f[0], f[1], f[2], f[3]); set.arms.set(f[4], f[5], f[6], 0);
     this.low = clamp(this.low + dt * (k.powder * smoothstep(3, 14, k.speed) * 0.22 + k.skid * 0.12 - 0.035), 0.12, 0.85);
     this.all = clamp(this.all + dt * (fall ? 0.9 * smoothstep(0.5, 4, k.speed) : -0.05), 0, 0.75);

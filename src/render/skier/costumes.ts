@@ -247,6 +247,28 @@ const yuki = (b: Brush) => {
   } };
 };
 
+/** A wanderer's travelling clothes, cut like the haori: indigo cotton washed pale at the folds and hems, striped hakama. */
+const drifter = (b: Brush) => {
+  const { p, part, c, rough, sheen, h, thread, wear, fine, jacket, trousers } = b;
+  const cotton = (dye: V3, worn: F) => {
+    const weave = sin(thread.x.mul(2600)).mul(sin(thread.y.mul(2600))).mul(fine(0.0025)), slub = mx_noise_float(vec3(thread.x.mul(40), thread.y.mul(700), 1)).mul(fine(0.004));
+    c.assign(mix(dye, vec3(0.3, 0.33, 0.38), worn.mul(0.45)).mul(weave.mul(0.1).add(slub.mul(0.16)).add(wear.mul(0.22)).add(1))); h.addAssign(weave.mul(0.0001).add(slub.mul(0.0001))); rough.assign(0.93); sheen.assign(dye.mul(0.1));
+  };
+  const old = smoothstep(0.1, 0.75, mx_noise_float(p.mul(7)).add(smoothstep(1.0, 0.78, p.y).mul(0.55))) as unknown as F, none = float(0) as unknown as F;
+  return { under: () => cotton(vec3(0.13, 0.14, 0.17) as unknown as V3, none), own: () => {
+    If(part.equal(18), () => cotton(jacket, old))
+      .ElseIf(part.equal(19), () => { // pale stripes, a wide one and a fine one in turn, and mud from the road at the foot
+        const s = fract(thread.x.mul(40)), stripe = smoothstep(0.2, 0.24, s).mul(smoothstep(0.44, 0.4, s)).add(smoothstep(0.7, 0.72, s).mul(smoothstep(0.78, 0.76, s)));
+        cotton(mix(trousers.mul(0.42), trousers.mul(1.25), stripe.mul(fine(0.025))) as unknown as V3, none);
+        c.assign(mix(c, vec3(0.13, 0.1, 0.07), smoothstep(0.5, 0.22, p.y.add(mx_noise_float(p.mul(14)).mul(0.1))).mul(0.55)));
+      }).ElseIf(part.equal(20), () => cotton(vec3(0.035, 0.04, 0.055) as unknown as V3, none))
+      .ElseIf(part.equal(21), () => cotton(vec3(0.13, 0.14, 0.17) as unknown as V3, none))
+      .ElseIf(part.equal(22), () => cotton(vec3(0.42, 0.4, 0.35) as unknown as V3, none))
+      .ElseIf(part.equal(23), () => cotton(vec3(0.05, 0.075, 0.06) as unknown as V3, none))
+      .ElseIf(part.equal(24), () => braid(b, vec3(0.45, 0.42, 0.34) as unknown as V3));
+  } };
+};
+
 const gakuran = (b: Brush) => {
   const { p, part, c, rough, metal, coat, sheen, h, wear, over, fine, thread, jacket, accent, trousers } = b;
   /** Milled wool: matt, a faint twill, lint that catches the light at the edges. */
@@ -278,6 +300,7 @@ export const COSTUMES: Record<string, Coat> = {
   santa: { own: santa }, reindeer: { own: reindeer },
   samurai: { hard: true, own: (b) => samurai(b).own(), jacket: (b) => samurai(b).robe(), trousers: (b) => samurai(b).robe() },
   haori: { own: (b) => haori(b).own(), jacket: (b) => haori(b).kimono() },
+  drifter: { own: (b) => drifter(b).own(), jacket: (b) => drifter(b).under() },
   yuki: { own: (b) => yuki(b).own(), jacket: (b) => yuki(b).under() },
   gakuran: { own: (b) => gakuran(b).own(), jacket: (b) => gakuran(b).jacket(), trousers: (b) => gakuran(b).trousers() },
   ...AINU,

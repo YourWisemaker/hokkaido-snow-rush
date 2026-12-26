@@ -3,7 +3,7 @@ import { float, normalView, positionGeometry, positionViewDirection, smoothstep,
 import type { MeshBasicNodeMaterial } from 'three/webgpu';
 import type { FrameCtx, Pickup, PickupKind } from '../../contracts';
 import { clamp, damp } from '../../core/math';
-import { MAX_RIVALS } from '../../sim/race';
+import { MARKS, MAX_RIVALS } from '../../sim/race';
 import { veiled } from './swarm';
 
 const SEEN = 420, POOL = 2; // metres, and how many of a kind can be in view at once
@@ -37,7 +37,6 @@ const LOOK = { heart: { shape: heart, color: '#ff2f5e' }, shield: { shape: crest
 const KINDS = Object.keys(LOOK) as PickupKind[];
 
 /** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, the red arrow over the Yeti, the bear or the oni, and one over every rival, each in a colour of their own. */
-const MARKS = ['#12d66b', '#2f7bff', '#ffd21f', '#a24bff', '#12d8ec']; // no red: that one means danger
 export class Rescue {
   readonly meshes: THREE.Mesh[] = [];
   private kinds = KINDS.map((kind) => {
