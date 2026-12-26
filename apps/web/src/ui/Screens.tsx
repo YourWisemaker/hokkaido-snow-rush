@@ -8,7 +8,7 @@ import { room } from '../net/room';
 import { game } from '../state/game';
 import { poolComplete, profile } from '../state/profile';
 import { PANELS, type PanelId } from './Panels';
-import { RoomTalk } from './Multiplayer';
+import { RoomTalk } from './RoomTalk';
 import { Yuki } from './Yuki';
 import { Crystal, Icon } from './icons';
 import { rankOf } from './meta';

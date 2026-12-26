@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
+import { listen } from '../net/chat';
 import { askGoogle, hasGoogle, takeLogin } from '../net/google';
 import { board, linkGoogle, look, me, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, unlinkGoogle, type Way } from '../net/online';
 import { parseProfile, profile } from '../state/profile';
@@ -33,10 +34,11 @@ export function RegionPick() {
   const country = useStore(online, (o) => o.country);
   return (
     <label className="region">Your region<span lang="ja">地域</span>
-      <select value={country ?? ''} onChange={(e) => setRegion(e.target.value || null)}>
+      <select value={country ?? ''} onChange={(e) => void setRegion(e.target.value || null).then(listen)}>
         <option value="">Not shown</option>
         {REGIONS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
       </select>
+      <small>Your flag in races, your place on the leaderboard and your region chat change with it.</small>
     </label>
   );
 }

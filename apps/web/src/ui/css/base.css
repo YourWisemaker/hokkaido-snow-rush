@@ -90,3 +90,5 @@ kbd{font:700 11px/1 var(--type);border:1px solid currentColor;padding:4px 7px;op
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes slam{0%{opacity:0;transform:scale(2.6)}60%{opacity:1;transform:scale(.94)}}
 @keyframes sweep{from{transform:translateX(-112%)}}
+
+.flag{margin-right:6px;font-style:normal;font-weight:400;text-decoration:none}

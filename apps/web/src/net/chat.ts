@@ -17,9 +17,9 @@ const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(chat.get().b
 
 let socket: WebSocket | null = null, attempt = 0;
 export const tell = (m: FromChat): void => { chat.set({ note: null }); if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(m)); };
-export function hangUp(): void { attempt++; const old = socket; socket = null; old?.close(); chat.set({ stage: 'out', note: null, invite: null }); }
+export function hangUp(): void { attempt++; const old = socket; socket = null; old?.close(); chat.set({ stage: 'out', note: null }); }
 
-/** Open as long as the multiplayer screen is. Linked players only. */
+/** Open as long as the game is, so that invitations arrive. Linked players only. */
 export async function listen(): Promise<void> {
   hangUp();
   const { token } = online.get(), mine = attempt;

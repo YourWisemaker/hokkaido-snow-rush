@@ -21,7 +21,7 @@ const YETI_CHANCE = 0.05; // that one of them turns out to be a Yeti
 
 /** Colour of each rival's arrow on the hill and name on the leaderboard. No red: that one means danger. */
 export const MARKS = ['#12d66b', '#2f7bff', '#ffd21f', '#a24bff', '#12d8ec'];
-export interface Standing { name: string; you: boolean; s: number; time: number; hearts: number; coins: number; mark: string } // time over the line, 0 = still skiing
+export interface Standing { name: string; you: boolean; s: number; time: number; hearts: number; coins: number; mark: string; country?: string } // time over the line, 0 = still skiing
 
 /** About two kilometres down, where no jump throws anybody over the line. */
 export function finishLine(t: Terrain): number {

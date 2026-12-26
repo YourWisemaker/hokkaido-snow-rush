@@ -12,8 +12,6 @@
 .write{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 .write input{min-height:44px;min-width:0;padding:4px 2px;font:700 16px var(--type);color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
 :is(.write,.friends) .quiet:disabled{opacity:.45;cursor:default}
-.invite{margin:0 0 14px;padding:12px 18px;background:#fff;border-left:4px solid var(--hot)}
-.invite p{margin:0}.invite span{display:block;font-size:12px}
 .mates{display:grid;gap:4px;margin:0;padding:0;list-style:none}
 .mates li{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 14px;background:#d5e3f1}
 .mates p{flex:1;min-width:0;margin:0}.mates b,.mates small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

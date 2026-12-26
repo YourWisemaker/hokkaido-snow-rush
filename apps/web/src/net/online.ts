@@ -39,7 +39,8 @@ export async function guessRegion(): Promise<void> {
   if (!isRegion(country)) country = new Intl.Locale(navigator.language).region;
   if (!online.get().guessed) online.set({ guessed: true, country: isRegion(country) ? country : null }); // the player may have chosen meanwhile
 }
-export const setRegion = (country: string | null): void => { online.set({ country, guessed: true }); void sync(); };
+/** Every result on the boards moves along: they read the region from the player. */
+export const setRegion = (country: string | null): Promise<void> => { online.set({ country, guessed: true }); return sync(); };
 
 export class Refused extends Error { constructor(readonly status: number) { super(`refused ${status}`); } }
 async function call<T>(method: string, path: string, body?: unknown, token = online.get().token, leaving = false): Promise<T> {

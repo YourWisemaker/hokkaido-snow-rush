@@ -17,7 +17,7 @@ import { createSkiers } from '../render/skier';
 import { createSky } from '../render/sky';
 import { createSnow } from '../render/snow';
 import { autopilot } from '@snow/sim/autopilot';
-import { follow, MAX_FALLS, outran, ranked, type Seen, type Standing } from '@snow/sim/race';
+import { MARKS, follow, MAX_FALLS, outran, ranked, type Seen, type Standing } from '@snow/sim/race';
 import { DT, SHIELD_TIME, Sim } from '@snow/sim/sim';
 import { createSkier } from '@snow/sim/skier';
 import { YETI_TIME } from '@snow/sim/yeti';
@@ -27,7 +27,7 @@ import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, rec
 import { gpuName, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
-import { frameLobby, isTall, place, PLACES } from './lobby';
+import { frameLobby, idle, isTall, place, PLACES } from './lobby';
 
 // Sky first: it sets the shared atmosphere the other modules read while building.
 const MODULES: Record<string, VisualFactory> = { sky: createSky, snow: createSnow, forest: createForest, props: createProps, skiers: createSkiers, fx: createFx };
@@ -146,6 +146,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     tailoring = false;
   }
 
+  let flags: Record<string, string | undefined> = {}; // regions in this race, by the mark of the arrow, '' for the player
   let ids: number[] = []; // the friends in this race, in the order of sim.npcs
   let me = 0, sentAt = 0, told = false, cut = false; // told: the server knows our hill is up. cut: the line broke
   const seen: Seen = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, hearts: MAX_FALLS, down: false };
@@ -156,7 +157,9 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   /** Everybody down the hill. The server's clock counts, also for the player. */
   const table = (): Standing[] => {
     const list = ctx.sim.standings(), mine = room.get().times[me];
-    if (!setup.friends || !mine) return list;
+    if (!setup.friends) return list;
+    for (const r of list) r.country = flags[r.mark];
+    if (!mine) return list;
     for (const r of list) if (r.you) r.time = mine / 1000;
     return ranked(list);
   };
@@ -228,13 +231,14 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     ctx.atmos.uTime.value = ctx.time;
     simulate(dt);
     const shown = ctx.screen;
+    if (lobby) skier.lean = idle(0, ctx.time);
     const line = lobby && framed !== ctx.camera.aspect;
     if (line) lineUp();
     if ((posing || lobby) && shown === 'menu') ctx.screen = 'photo';
     rig.update(ctx);
     ctx.screen = shown;
     ctx.camera.updateMatrixWorld();
-    if (line) game.set({ stands: Array.from({ length: PLACES }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, 1).y }; }) });
+    if (line) game.set({ stands: Array.from({ length: PLACES }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, isTall(framed) && i > 2 ? 1.6 : 1).y, foot: spot(i, 0).y }; }) });
     for (const [, m] of modules) m.update(ctx);
     audio.update(ctx);
     renderer.info.reset(); // several passes a frame, but info should describe the whole frame
@@ -370,6 +374,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       const others = players.filter((p) => p.id !== you);
       ids = others.map((p) => p.id); me = you; told = cut = false; sentAt = 0;
       ctx.friends = others.map((p) => lookOf(p.gear));
+      flags = Object.fromEntries(others.map((p, i) => [MARKS[i], p.country]));
+      flags[''] = players.find((p) => p.id === you)?.country;
       begin(loc, seed, { finish: true, rivals: 0, friends: { names: players.map((p) => p.name), you: players.findIndex((p) => p.id === you) } });
       room.set({ call: null });
     },

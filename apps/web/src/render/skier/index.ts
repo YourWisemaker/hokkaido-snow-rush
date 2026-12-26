@@ -18,6 +18,7 @@ import type { Giant } from './giant';
 import { OniFigure } from './oni';
 import { OnnaFigure } from './onna';
 import { HuriFigure } from './huri';
+import { idle } from '../../game/lobby';
 import { Snowmen } from './snowmen';
 import { YetiFigure } from './yeti';
 import { ghostly } from './ghost';
@@ -275,7 +276,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   return {
     update(c) {
       updatePlayer(c); updateNpcs(c);
-      for (const [id, { f, up, at }] of line) if (up) f.ski(pose(c, at), c.terrain, c.dt, c.time + id * 3);
+      for (const [id, { f, up, at }] of line) if (up) { at.lean = idle(id, c.time); f.ski(pose(c, at), c.terrain, c.dt, c.time + id * 3); }
       const y = c.sim.yeti;
       race(c, yeti, y.active && !y.onna);
       if (wild) race(c, wild.onna, y.active && y.onna);

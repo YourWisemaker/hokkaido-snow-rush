@@ -27,8 +27,8 @@ const any = () => true, at = (s: number) => [0, 1, 2, -s, 0.1, 0, 3, 0];
 
 test('two friends meet by code, race and see each other', async () => {
   const a = connect('name=Aki&loc=teine'), { code } = await a.hear(any);
-  const b = connect(`name=Beni&room=${code}`);
-  expect(await b.hear(any)).toMatchObject({ t: 'room', loc: 'teine', you: 2, host: 1, players: [{ name: 'Aki' }, { name: 'Beni' }] });
+  const b = connect(`name=Beni&country=ID&room=${code}`);
+  expect(await b.hear(any)).toMatchObject({ t: 'room', loc: 'teine', you: 2, host: 1, players: [{ name: 'Aki' }, { name: 'Beni', country: 'ID' }] });
   await a.hear((m) => m.players?.length === 2);
   a.say({ t: 'start' });
   const [x, y] = await Promise.all([a, b].map((p) => p.hear((m) => m.t === 'start')));
@@ -65,7 +65,7 @@ test('refuses other sites, unknown rooms and bad names, and says why', async () 
   const why = async (query: string, origin = SITE) => (await fetch(`http://${base}/play?${query}`, {
     headers: { origin, connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==', 'sec-websocket-version': '13' },
   })).status;
-  expect(await Promise.all([why('name=A', 'https://example.com'), why('name='), why('name=A&loc=moon'), why('name=A&gear=%3Cb%3E')])).toEqual([403, 422, 422, 422]);
+  expect(await Promise.all([why('name=A', 'https://example.com'), why('name='), why('name=A&loc=moon'), why('name=A&gear=%3Cb%3E'), why('name=A&country=idn')])).toEqual([403, 422, 422, 422, 422]);
 });
 
 test('drops who floods the room, also with rubbish', async () => {
@@ -93,4 +93,23 @@ test('an account races on one device at a time', async () => {
   while ((await (await fetch(`http://${at}/health`)).json() as { players: number }).players > 1) await Bun.sleep(10);
   expect((await join('phone', code)).first).toMatchObject({ t: 'room', code });
   await one.stop(true);
+});
+
+test('the list shows open rooms with a free place, never a private one', async () => {
+  const list = async () => (await fetch(`http://${base}/rooms`)).json() as Promise<{ code: string }[]>;
+  const hidden = connect('name=Aki'), { code: secret, listed } = await hidden.hear(any);
+  expect(listed).toBe(false);
+  const a = connect('name=shit&loc=teine&open=1'), { code } = await a.hear(any);
+  expect(await list()).toEqual([{ code, title: "****'s Room", host: '****', loc: 'teine', players: 1 }] as any);
+  const b = connect(`name=Beni&room=${code}`);
+  await b.hear(any);
+  const named = connect('name=Emi&open=1&title=Beginners%20only');
+  expect(await named.hear(any)).toMatchObject({ title: 'Beginners only' });
+  named.say({ t: 'bye' });
+  await named.hear(() => false);
+  expect(await connect(`name=Chika&room=${secret}`).hear(any)).toMatchObject({ code: secret, you: 2 }); // the code opens it
+  await a.hear((m) => m.players?.length === 2);
+  a.say({ t: 'start' });
+  await b.hear((m) => m.t === 'start');
+  expect(await list()).toEqual([]); // racing
 });

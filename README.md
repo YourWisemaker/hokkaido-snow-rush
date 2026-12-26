@@ -32,14 +32,23 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
 
 ## Race your friends
-Choose **Multiplayer** on the home screen, open a room and send the link. Two to six people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch. In the lobby everybody stands side by side in their own gear. Winning against another linked player earns a Bitcoin, play money of this game, and a place in the ranking. Chat with the room, your region or the world, and add friends by their UID.
+Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone.
+
+- **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.
+- **Private rooms** are not in the list. They open with their code, their link or an invitation.
+- **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
+- **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game.
+- **Bitcoin** is play money of this game. Winning against another linked player earns one, and a place in the ranking.
+- **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. In a room you can hide a player, in the other chats block or report them.
+
+Yuki explains all of it under **Ask Yuki**.
 
 The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server.
 
 ## Boards and your account
-**Records** shows the best runs of the world and of your region. Your region is guessed from your address the first time you open the game, only the country is kept, and you can change or hide it under **Settings**.
+**Records** shows the best runs of the world and of your region. Your region is guessed from your address the first time you open the game, only the country is kept, and you can change or hide it under **Settings**. Your flag and your results on the boards change with it.
 
-What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. Unlinking deletes the online copy. Playing alone needs no server.
+What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. A Google account can be unlinked and another one linked, and the progress stays. **Delete my online copy** removes everything from the server. Playing alone needs no server.
 
 ## Places
 | Place | What to expect |
@@ -145,6 +154,35 @@ The repository is a Turborepo with npm workspaces. `npm test` and `npm run build
 | `supabase/` | The database, as SQL |
 | `docs/` | Scope, decisions, art direction and credits |
 
+### How the parts talk to each other
+```mermaid
+flowchart LR
+  G[Game in the browser] -->|"page, music, models"| V[Vercel]
+  G -->|"/play: rooms, room chat, race"| S[Race server on Render]
+  G -->|"/chat: world, region, friends, invitations"| S
+  G -->|"/rooms: list of public rooms"| S
+  G -->|"/online: boards, progress, friends"| S
+  S -->|"results, players, wins"| D[(Supabase)]
+```
+
+`/chat` stays open while a linked player has the game open, so that invitations arrive. Everything the server saves is one short call to the database, so there is no job queue.
+
+### How players get into a room
+```mermaid
+flowchart TD
+  M[Multiplayer] --> L[Public list]
+  M --> C[Create room]
+  M --> K[Enter a code]
+  C -->|"public"| L
+  C -->|"private"| P[Code, link or invitation]
+  L --> R[Lobby]
+  K --> R
+  P --> R
+  R -->|"host starts, two or more"| X[Race]
+  X -->|"results"| R
+  R -->|"leave"| M
+```
+
 ### How a race against friends runs
 ```mermaid
 sequenceDiagram
@@ -152,9 +190,11 @@ sequenceDiagram
   participant S as Race server
   participant F as Friend's game
   participant D as Supabase
-  H->>S: open a room
+  H->>S: create a room, public or private
   S-->>H: code
-  F->>S: join by code
+  F->>S: join from the list, by code or by invitation
+  S-->>H: who is here, with outfit and flag
+  S-->>F: who is here, with outfit and flag
   H->>S: start
   S-->>H: seed of the hill
   S-->>F: seed of the hill
@@ -170,7 +210,9 @@ sequenceDiagram
   end
   S-->>H: places and times
   S-->>F: places and times
-  S->>D: one row a player
+  S->>D: one row a player, and the win
+  S-->>H: back in the lobby
+  S-->>F: back in the lobby
 ```
 
 Everybody skis on their own machine, so steering never waits for the network. The server picks the hill, gives the start signal, keeps the time and decides the places. Only the server can write to the database.

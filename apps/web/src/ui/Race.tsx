@@ -4,7 +4,7 @@ import { MAX_RIVALS, PRIZE, type Standing } from '@snow/sim/race';
 import { game } from '../state/game';
 import { profile } from '../state/profile';
 import { Icon } from './icons';
-import { fmt, Tabs, useKey } from './parts';
+import { Flag, fmt, Tabs, useKey } from './parts';
 
 const ORDINAL = ['', '1st', '2nd', '3rd', '4th', '5th', '6th'];
 export const ordinal = (n: number) => ORDINAL[n];
@@ -17,7 +17,7 @@ export function StandingList({ list }: { list: Standing[] }) {
     <ol className="standings">
       {list.map((r, i) => {
         const gap = Math.round(r.s - me.s);
-        return <li key={r.mark || 'you'} className={r.you ? 'you' : undefined} style={r.you ? undefined : ({ '--mark': r.mark } as React.CSSProperties)}><i>{i + 1}</i><b>{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em>{coins && <small>¥{fmt(r.coins)}</small>}<span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
+        return <li key={r.mark || 'you'} className={r.you ? 'you' : undefined} style={r.you ? undefined : ({ '--mark': r.mark } as React.CSSProperties)}><i>{i + 1}</i><b><Flag of={r.country} />{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em>{coins && <small>¥{fmt(r.coins)}</small>}<span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
       })}
     </ol>
   );

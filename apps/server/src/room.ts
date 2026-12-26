@@ -2,7 +2,7 @@ import { LOCATIONS } from '@snow/sim/locations';
 import { finishLine } from '@snow/sim/race';
 import { Terrain } from '@snow/sim/terrain';
 import type { LocationId } from '@snow/sim/types';
-import type { Guest, Pose, Result, ToPlayer } from '@snow/sim/wire';
+import { roomTitle, type Guest, type OpenRoom, type Pose, type Result, type ToPlayer } from '@snow/sim/wire';
 
 const FASTEST = 0.05; // m per ms on average. The best skis with endless boost make 0.039
 export const MAX_PLAYERS = 6;
@@ -29,13 +29,18 @@ export class Room {
   private linked = 0; // players with an account at the start
   private winner?: string; // kept, because they may leave before the race is over
 
-  constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now) { this.emptySince = now(); }
+  /** listed: strangers find it in the list. Otherwise only the code opens it. */
+  constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '') { this.emptySince = now(); }
 
   get open(): boolean { return this.phase === 'lobby' && this.players.length < MAX_PLAYERS; }
 
-  join(name: string, gear: string, send: Player['send'], account?: string): number {
+  /** What the list says about it. Null: private, racing, full or empty. */
+  get offer(): OpenRoom | null { return this.listed && this.open && this.players[0] ? { code: this.code, title: this.title, host: this.players[0].name, loc: this.loc, players: this.players.length } : null; }
+
+  join(name: string, gear: string, send: Player['send'], account?: string, country?: string): number {
     const id = this.nextId++;
-    this.players.push({ id, name, gear, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
+    this.title ||= roomTitle(name);
+    this.players.push({ id, name, gear, country, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
     this.roll();
     return id;
   }
@@ -120,8 +125,8 @@ export class Room {
   }
 
   private roll(): void {
-    const players = this.players.map(({ id, name, gear }) => ({ id, name, gear }));
-    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players });
+    const players = this.players.map(({ id, name, gear, country }) => ({ id, name, gear, country }));
+    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title });
   }
 
   private tell(m: ToPlayer): void { for (const p of this.players) p.send(m); }

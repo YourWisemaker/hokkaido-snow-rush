@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '@snow/sim/types';
-import { BUSY, GONE, MOVED, SHUT, TWICE, type ToPlayer } from '@snow/sim/wire';
+import { BUSY, GONE, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { Room, type Race } from './room';
@@ -13,6 +13,7 @@ const KEEP = 5 * 60_000; // ms an empty room waits: a phone drops the connection
 const TICK = 66; // ms, 15 times a second
 const TALK = 700; // ms between two lines of one player
 const MAX_MESSAGES = 40; // a second, from one player
+const LISTED = 30; // open rooms in one answer
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 
 /** account: whose seat it is, for a linked player. token: tells their devices apart. */
@@ -43,7 +44,7 @@ export function createApp(origins: string[], { save, owner = async () => undefin
     seats.delete(ws);
     seat.room.leave(seat.id);
   };
-  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, account?: string, token?: string): void => {
+  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, account?: string, token?: string): void => {
     const close = (code: number, why: string) => refuse(ws, code, why);
     // One seat an account. The same device may have lost its line, so there the new one counts.
     if (account) for (const [id, seat] of seats) if (seat.account === account) {
@@ -51,15 +52,15 @@ export function createApp(origins: string[], { save, owner = async () => undefin
       out(id);
       seat.close(TWICE, 'opened again');
     }
-    const { name, gear, loc, room: wanted } = ws.query;
+    const { name, gear, loc, room: wanted, open, title, country } = ws.query;
     if (!wanted && rooms.size >= MAX_ROOMS) clear(0);
     if (!wanted && rooms.size >= MAX_ROOMS) return close(BUSY, 'busy');
-    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done);
+    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done, undefined, open === '1', clean(title ?? '') ?? '');
     if (!room) return close(GONE, 'no such room');
     if (!room.open) return close(SHUT, 'full or racing');
     rooms.set(code, room);
     const send = (m: ToPlayer) => void ws.send(m);
-    seats.set(ws.id, { room, id: room.join(name, gear ?? '', send, account), second: 0, count: 0, said: 0, account, token, send, close });
+    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country), second: 0, count: 0, said: 0, account, token, send, close });
   };
   const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number();
 
@@ -68,7 +69,9 @@ export function createApp(origins: string[], { save, owner = async () => undefin
     .onStop(() => clearInterval(timer))
     // Any page may read this one: the game asks it whether the server is awake.
     .get('/health', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return { ok: true, rooms: rooms.size, players: seats.size }; })
-    // With ?room= joins friends, without it opens a new room.
+    // The rooms anybody may join. A private one is never in here.
+    .get('/rooms', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return [...rooms.values()].flatMap((r) => r.offer ?? []).slice(0, LISTED); })
+    // With ?room= joins friends, without it opens a new room, with ?open=1 one that is in the list.
     .ws('/play', {
       query: t.Object({
         name: t.String({ minLength: 1, maxLength: 16 }),
@@ -76,6 +79,9 @@ export function createApp(origins: string[], { save, owner = async () => undefin
         room: t.Optional(t.String({ maxLength: 6 })),
         loc: t.Optional(where),
         linked: t.Optional(t.Literal('1')),
+        country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })),
+        title: t.Optional(t.String({ maxLength: TITLE })),
+        open: t.Optional(t.Literal('1')),
       }),
       body: t.Union([
         t.Object({ t: t.Literal('me'), token: t.String({ minLength: 1, maxLength: 100 }) }),

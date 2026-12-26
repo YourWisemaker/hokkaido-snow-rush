@@ -1,16 +1,15 @@
 /* Racing friends: the sheet, the count before the start, and leaving. The menu tile is in home.css */
 .friends{display:grid;gap:16px;align-content:start}
 :is(.alias,.join label){display:block;font-size:13px;font-weight:700}
-:is(.alias,.join label)>span,.friends .lead span{margin-left:8px;font-size:12px}
+:is(.alias,.join label)>span{margin-left:8px;font-size:12px}
 .friends input:not([type=radio]){display:block;width:100%;margin-top:4px;background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;font:900 22px var(--type);color:var(--ink);padding:4px 2px;-webkit-user-select:text;user-select:text}
-.friends .lead{font-size:15px;font-weight:700}
-.friends .lead span{display:block;margin:2px 0 0}
 .trouble{padding:10px 16px;font-size:14px;font-weight:700;color:var(--ink);background:#ffe1e7;border-left:4px solid var(--hot)}
-.own{display:grid;gap:4px}
+.own{display:grid;gap:8px}
+.part{margin-bottom:6px;font-size:17px;font-weight:900}.part span{margin-left:10px;font-size:12px}
 .own small{font-size:12px;text-align:right}
 .join{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:end}
 .join input{letter-spacing:.22em}
-.join input::placeholder{color:var(--ink-soft);opacity:.45}
+:is(.alias,.join) input::placeholder{color:var(--ink-soft);opacity:.45}
 .join .cta{grid-column:1/-1}
 .join .quiet:disabled{opacity:.45;cursor:default}
 
@@ -25,7 +24,6 @@
 .ticket b{font-size:36px;line-height:1.1;letter-spacing:.12em;-webkit-user-select:text;user-select:text}
 .out{justify-self:center}.out span{margin-left:8px;font-size:12px}
 .friends .tabs{margin:0}
-.hill{font-size:17px;font-weight:900}.hill span{margin-left:10px;font-size:12px}
 
 .count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;text-shadow:0 4px 0 var(--ink),0 8px 26px rgba(var(--navy),.8)}
 .count b{font-size:min(30vh,34vw,200px);line-height:1;color:var(--gold);animation:slam .4s var(--ease) both}
@@ -42,42 +40,5 @@
 /* Phone held sideways: the start button stays on screen */
 @media (max-height:500px){
   .friends{gap:10px}
-  .friends .lead span{display:none}
   .ticket{padding-top:6px;padding-bottom:6px}.ticket small{display:none}.ticket b{font-size:28px}
-}
-
-/* The lobby: the whole window shows the people in the room, the names and the empty places lie over them */
-.sheet:has(.lobby){width:100%;height:100%;top:0;color:#fff;--focus:var(--gold);animation:none}
-.sheet:has(.lobby)::before{clip-path:none;background:linear-gradient(0deg,rgba(var(--navy),.94),rgba(var(--navy),.72) 20%,transparent 44%)}
-.sheet:has(.lobby)::after,.sheet:has(.lobby) .mark{display:none}
-.sheet:has(.lobby) .sheet-body{display:flex;flex-direction:column;padding-left:24px}
-.sheet:has(.lobby) .sheet-body>.tabs{width:min(100%,640px);align-self:center;color:var(--ink)}
-.sheet:has(.lobby) .sheet-head::before{background:linear-gradient(90deg,var(--gold),transparent 60%) 0 100%/100% 2px no-repeat,linear-gradient(90deg,rgba(var(--navy),.92),rgba(var(--navy),.35));clip-path:none}
-/* On the other pages the sheet covers a part of the window, so the people move over */
-:root:has(.sheet-friends):not(:has(.lobby)) .scene.stand{transform:translateX(-25vw)}
-.lobby{flex:1;align-content:end}
-.stands{margin:0;padding:0;list-style:none}
-.stands li{position:fixed;transform:translate(-50%,-100%);max-width:15%;padding:3px 12px;text-align:center;line-height:1.2;background:rgba(var(--navy),.78);clip-path:var(--slant-s)}
-.stands b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stands small{display:block;font-size:11px;color:var(--gold);white-space:nowrap}
-.stands .you{background:var(--gold);color:var(--ink)}.stands .you small{color:inherit}
-.stands .free{transform:translate(-50%,-50%);padding:0;background:none;clip-path:none}
-.stands button{display:grid;place-items:center;width:56px;height:56px;border:2px dashed rgba(255,255,255,.85);border-radius:50%;background:rgba(var(--navy),.45);transition:transform .16s var(--snap)}
-.stands button:hover{transform:scale(1.1);background:var(--hot)}
-.stands i{font:900 30px/1 var(--type);font-style:normal}
-.dock{display:grid;grid-template-columns:auto minmax(0,1fr) 330px;gap:10px 28px;align-items:center}
-.dock .tabs{color:var(--ink)}.dock .out{grid-column:3}
-.dock .tabs label:has(:checked)::before{background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% 3px no-repeat var(--deep)}
-@media (max-height:500px){
-  .sheet:has(.lobby){width:100%}
-  .dock{grid-template-columns:auto minmax(0,1fr) 190px auto;gap:14px}.dock .out{grid-column:auto}.dock .out span{display:none}.dock .cta{min-height:50px}.dock .ticket{padding:4px 14px}.dock .ticket b{font-size:22px}.dock .tabs b{font-size:12px}
-  :root:has(.sheet-friends):not(:has(.lobby)) .scene.stand{transform:translateX(-34vw)}
-  .stands button{width:44px;height:44px}.stands li{padding:1px 9px}.stands b{font-size:12px}.stands small{display:none}
-  .dock .tabs b{max-width:100%;overflow:hidden;text-overflow:ellipsis}
-}
-@media (max-aspect-ratio:4/5){
-  .sheet:not(.sheet-places):has(.lobby){height:100%;top:0}
-  .sheet:has(.lobby) .sheet-body{padding-left:16px}
-  .dock{grid-template-columns:minmax(0,1fr);gap:8px}.dock .out{grid-column:auto}
-  .stands li{max-width:31%}
-  :root:has(.sheet-friends):not(:has(.lobby)) .scene.stand{transform:translateY(-22vh)}
 }

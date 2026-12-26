@@ -22,7 +22,7 @@ export interface GameState {
   santa: boolean; // his sleigh is in the sky
   toGo: number; // m to the finish line, 0 = none
   place: number; standings: Standing[]; // 0 and empty when nobody else is racing
-  stands: { x: number; top: number; mid: number }[]; // the places in the lobby, in percent of the window: above the head, and the chest. Empty: no lobby
+  stands: { x: number; top: number; mid: number; foot: number }[]; // the places in the lobby, in percent of the window: above the head, the chest, the snow. Empty: no lobby
   count: number; // before a race against friends: seconds to the start, -1 = waiting for somebody, 0 = off you go
   leaving: boolean; // asked whether to leave the friends
   toasts: Toast[];

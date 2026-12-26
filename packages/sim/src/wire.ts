@@ -4,12 +4,17 @@ import type { LocationId } from './types';
 
 /** Race clock in ms, x, y, z, yaw, lean, hearts, 1 while down. Downhill is -z. No hearts: out of the race. */
 export type Pose = [number, number, number, number, number, number, number, number];
-/** gear: the ids of what they wear, joined with dots. */
-export type Guest = { id: number; name: string; gear: string };
+/** gear: the ids of what they wear, joined with dots. country: two letters, for the flag. Missing when the player does not show it. */
+export type Guest = { id: number; name: string; gear: string; country?: string };
+/** A public room somebody may walk into. host: the name of whoever runs it. */
+export type OpenRoom = { code: string; title: string; host: string; loc: LocationId; players: number };
+/** What a room is called as long as nobody gave it a name. */
+export const roomTitle = (host: string): string => `${host}'s Room`;
+export const TITLE = 24; // letters
 export type Result = { id: number; name: string; time: number }; // ms, 0 = did not finish
 
 export type ToPlayer =
-  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[] }
+  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed?: boolean; title?: string } // listed: a public room, anybody can find it
   | { t: 'start'; seed: number; finish: number }
   | { t: 'go'; in: number }
   | { t: 'at'; at: Record<number, Pose> }

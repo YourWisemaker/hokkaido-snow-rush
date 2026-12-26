@@ -2,12 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import type { GameHandle } from '../game/engine';
-import { guessRegion, sync } from '../net/online';
+import { hangUp, listen } from '../net/chat';
+import { guessRegion, online, sync } from '../net/online';
 import { cameBack } from '../net/google';
-import { invited, leave, room } from '../net/room';
+import { connect, invited, leave, room } from '../net/room';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
 import { Hud } from './Hud';
+import { Invited } from './Invited';
 import { Menu } from './Menu';
 import { Panel, type PanelId } from './Panels';
 import { Photo } from './Photo';
@@ -68,6 +70,8 @@ export function App() {
     if (screen === 'playing') (document.activeElement as HTMLElement | null)?.blur();
   }, [screen, api]);
   useEffect(() => { void guessRegion(); void sync(); }, []);
+  const token = useStore(online, (o) => o.token);
+  useEffect(() => { void listen(); return hangUp; }, [token]);
   useEffect(() => { document.documentElement.classList.toggle('calm', calm); }, [calm]);
   // Screens move the focus themselves, and the browser would ring that button even for a mouse. Only a key brings the ring back.
   useEffect(() => {
@@ -93,7 +97,7 @@ export function App() {
   }, [api, cover, lobby, at, players]);
   // The picker shows pictures. The mountain itself is built once, on the way out.
   const close = () => {
-    if (panel === 'friends') leave();
+    if (panel === 'friends') { const inside = room.get().stage === 'in'; leave(); if (inside) return; } // out of the room first, then out of Multiplayer
     if (!isOpen(profile.get(), picked)) { setPicked(game.get().loc); setPanel(null); return; }
     if (screen === 'menu' && picked !== game.get().loc) under(() => { api!.preview(picked); setPanel(null); }, picked);
     else setPanel(null);
@@ -131,6 +135,7 @@ export function App() {
       {panel && (home || screen === 'paused') && (
         <Panel key={panel} id={panel} inRun={screen === 'paused'} picked={picked} onPick={setPicked} onStart={() => begin(() => api!.start(picked), picked)} onGo={setPanel} onTry={tryOn} onClose={close} />
       )}
+      {api && titled && !inRoom && <Invited menu={home} onJoin={(code) => { setPanel('friends'); void connect({ code }); }} />}
       {cover && <Wipe cover={cover} onDone={() => setCover(null)} />}
     </>
   );

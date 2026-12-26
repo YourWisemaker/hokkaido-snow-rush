@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
-import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
+import { LOCATIONS } from '@snow/sim/locations';
+import { roomTitle, TITLE, type OpenRoom } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { connect, invited, inviteLink, leave, room, say, type RoomState, type Trouble } from '../net/room';
-import { game } from '../state/game';
-import { isOpen, profile } from '../state/profile';
+import { connect, invited, leave, openRooms, room, type Trouble } from '../net/room';
+import { profile } from '../state/profile';
 import { Crystal } from './icons';
-import { SHORT_JP } from './Panels';
-import { Cta, Tabs, useCoarse } from './parts';
+import { Lobby } from './Lobby';
+import { Cta, Tabs } from './parts';
 
 const SAY: Record<Trouble, string> = {
   asleep: 'The race server does not answer. Try again in a minute.',
@@ -18,22 +18,21 @@ const SAY: Record<Trouble, string> = {
   twice: 'Your account is already in a race on another device or tab. Leave that room first.',
   moved: 'Your account is now on another device, so this one is logged out. Race here as a guest, or link again under Settings.',
 };
+const AGAIN = 5000; // ms
 let used = false; // the code from the link is offered once
 
-/** onInvite: to the list of friends. Without one an empty place sends the link. */
-export function Rooms({ picked, onInvite }: { picked: LocationId; onInvite?(): void }) {
+export function Rooms({ picked }: { picked: LocationId }) {
   const r = useStore(room, (s) => s);
   // The code of the last room is still there after a broken race.
   useEffect(() => { const s = room.get(); if (s.stage === 'out' && s.trouble === 'lost') void connect({ code: s.code }); }, []);
-  return r.stage === 'out' ? <Door picked={picked} trouble={r.trouble} /> : r.stage === 'waking' ? <Waking slow={r.slow} /> : <Lobby r={r} onInvite={onInvite} />;
+  return r.stage === 'out' ? <Door picked={picked} trouble={r.trouble} /> : r.stage === 'waking' ? <Waking slow={r.slow} /> : <Lobby r={r} />;
 }
 
-/** Outside: a name, then a room of your own or a friend's code. */
+/** Outside: the public rooms, a room of your own, or a friend's code. */
 function Door({ picked, trouble }: { picked: LocationId; trouble: Trouble | null }) {
-  const [name, setName] = useState(profile.get().name), [code, setCode] = useState(used ? '' : invited);
+  const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState('');
   const guest = !used && !!invited;
   const go = (to: Parameters<typeof connect>[0]) => {
-    if (name.trim()) profile.set({ name });
     if (guest) { used = true; history.replaceState(null, '', location.pathname); }
     void connect(to);
   };
@@ -45,15 +44,43 @@ function Door({ picked, trouble }: { picked: LocationId; trouble: Trouble | null
       {guest ? <Cta en="Join friends" jp="参加する" /> : <button className="quiet" disabled={code.length < 6}>Join</button>}
     </form>
   );
-  const own = <div className="own"><Cta en="Open a room" jp="ルームを作る" className={guest ? 'alt' : ''} onClick={() => go({ loc: picked })} /><small>on {LOCATIONS[picked].nameEn}</small></div>;
   return (
     <div className="friends">
-      <p className="lead">Two to six friends race to the finish line, each on their own screen.<span lang="ja">2〜6人でゴールまで競走。それぞれの端末で遊べます。</span></p>
       {trouble && <p className="trouble" role="alert">{SAY[trouble]}</p>}
-      <label className="alias">Your name<span lang="ja">名前</span><input value={name} maxLength={16} autoComplete="nickname" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>
-      {guest ? <>{join}{own}</> : <>{own}{join}</>}
-      <p className="note">Names and times of finished races are saved on our server. The prize is the same as in a race alone.</p>
+      {guest && join}
+      <OpenRooms onJoin={(c) => go({ code: c })} />
+      <section className="own" aria-label="Your own room">
+        <h3 className="part">Your own room<span lang="ja">自分のルーム</span></h3>
+        <label className="alias">Room name<span lang="ja">ルーム名</span><input value={title} maxLength={TITLE} autoComplete="off" placeholder={roomTitle(name)} onChange={(e) => setTitle(e.target.value)} /></label>
+        <Tabs label="Who can join" value={kind} onChange={setKind} items={[{ id: 'public', en: 'Public', jp: '公開' }, { id: 'private', en: 'Private', jp: '非公開' }]} />
+        <p className="note">{kind === 'public' ? 'Anybody can see it in the list and join.' : 'Not in the list. Friends join with the code or an invitation.'}</p>
+        <Cta en="Create room" jp="ルームを作る" className={guest ? 'alt' : ''} onClick={() => go({ loc: picked, open: kind === 'public', title: title.trim() })} /><small>on {LOCATIONS[picked].nameEn}, up to six players</small>
+      </section>
+      {!guest && join}
+      <p className="note">You race as {name}, change it under Records. Others see your name and the flag of your region, and finished races are saved on our server.</p>
     </div>
+  );
+}
+
+/** Asks again every few seconds while it is on screen. */
+function OpenRooms({ onJoin }: { onJoin(code: string): void }) {
+  const [list, setList] = useState<OpenRoom[] | null>(null), [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let on = true, timer = 0;
+    const ask = async () => {
+      if (!document.hidden) try { const l = await openRooms(); if (on) { setList(l); setFailed(false); } } catch { if (on) setFailed(true); }
+      if (on) timer = window.setTimeout(ask, AGAIN);
+    };
+    void ask();
+    return () => { on = false; clearTimeout(timer); };
+  }, []);
+  return (
+    <section aria-label="Public rooms">
+      <h3 className="part">Public rooms<span lang="ja">公開ルーム</span></h3>
+      {!list ? <p className="note" role="status">{failed ? 'The race server is waking up. This takes up to a minute.' : 'Looking for rooms.'}</p>
+        : !list.length ? <p className="note">No public room right now. Create one and others can join you.</p>
+        : <ul className="mates">{list.map((r) => <li key={r.code}><p><b>{r.title}</b><small>{LOCATIONS[r.loc].nameEn}, {r.players} of 6 players</small></p><button className="quiet" aria-label={`Join ${r.title}`} onClick={() => onJoin(r.code)}>Join</button></li>)}</ul>}
+    </section>
   );
 }
 
@@ -63,38 +90,6 @@ function Waking({ slow }: { slow: boolean }) {
       <Crystal />
       <p><b>{slow ? 'Waking up the race server' : 'Connecting'}</b><span lang="ja">{slow ? 'サーバーを起動しています' : '接続中'}</span>{slow && <small>It sleeps when nobody plays. This takes up to a minute.</small>}</p>
       <button className="quiet" onClick={leave}>Cancel</button>
-    </div>
-  );
-}
-
-/** Inside: the code to pass on, who is here, and the start for whoever opened the room. */
-function Lobby({ r: { code, you, host, loc, players }, onInvite }: { r: RoomState; onInvite?(): void }) {
-  const stands = useStore(game, (s) => s.stands), all = [...players.filter((q) => q.id === you), ...players.filter((q) => q.id !== you)];
-  const p = useStore(profile, (x) => x), coarse = useCoarse(), [sent, setSent] = useState(false);
-  const mine = you === host, link = inviteLink(code);
-  const share = async () => {
-    try {
-      if (coarse && navigator.share) await navigator.share({ title: 'Hokkaido Snow Rush', text: `Race me! Room ${code}`, url: link });
-      else { await navigator.clipboard.writeText(link); setSent(true); setTimeout(() => setSent(false), 2000); }
-    } catch { /* closed the share sheet, or no clipboard: the code is on screen */ }
-  };
-  return (
-    <div className="friends lobby">
-      <ol className="stands" aria-label="In this room">
-        {stands.map(({ x, top, mid }, i) => { const q = all[i]; return q
-          ? <li key={q.id} className={q.id === you ? 'you' : undefined} style={{ left: `${x}%`, top: `${top}%` }}><b>{q.name}</b>{(q.id === you || q.id === host) && <small>{[q.id === you && 'You', q.id === host && 'Host'].filter(Boolean).join(', ')}</small>}</li>
-          : <li key={`free${i}`} className="free" style={{ left: `${x}%`, top: `${mid}%` }}><button onClick={onInvite ?? share} aria-label="Invite a friend"><i aria-hidden="true">+</i></button></li>; })}
-      </ol>
-      <div className="dock">
-        <div className="ticket"><p><small>Room code</small><b>{code}</b></p><button className="quiet" onClick={share} aria-live="polite">{sent ? 'Copied!' : coarse ? 'Send link' : 'Copy link'}</button></div>
-        {mine
-          ? <Tabs label="Mountain" value={loc} onChange={(id) => say({ t: 'loc', loc: id })} items={LOCATION_IDS.filter((id) => isOpen(p, id)).map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} />
-          : <p className="hill">{LOCATIONS[loc].nameEn}<span lang="ja">{LOCATIONS[loc].nameJp}</span></p>}
-        {mine
-          ? <Cta en="Start race" jp="レース開始" className={players.length < 2 ? 'off' : ''} disabled={players.length < 2} onClick={() => say({ t: 'start' })} />
-          : <p className="lead" role="status">The host starts the race.<span lang="ja">ホストがスタートします。</span></p>}
-        <button className="quiet out" onClick={leave}>Leave room<span lang="ja">ルームを出る</span></button>
-      </div>
     </div>
   );
 }

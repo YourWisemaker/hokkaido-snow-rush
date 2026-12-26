@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode, useId } from 'react';
 
+import { regionName } from '../net/online';
 import { Icon } from './icons';
 import { isCalm } from './meta';
 
@@ -37,6 +38,9 @@ export function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
 export const Stars = ({ n, label }: { n: number; label: string }) => (
   <span className="stars" role="img" aria-label={`${label}: ${n} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= n ? 'on' : undefined} style={{ '--i': i } as React.CSSProperties} />)}</span>
 );
+
+/** Drawn by the emoji font of the device. One without flags shows the two letters. */
+export const Flag = ({ of }: { of?: string | null }) => (of ? <abbr className="flag" role="img" aria-label={regionName(of)} title={regionName(of)}>{String.fromCodePoint(...[...of].map((c) => c.charCodeAt(0) + 0x1f1a5))}</abbr> : null);
 
 export const TIERS = { common: 'Common', r: 'Rare', sr: 'SR', ssr: 'SSR' };
 export const Tier = ({ r = 'common' }: { r?: keyof typeof TIERS }) => <em className={`grade g-${r}`}>{TIERS[r]}</em>;

@@ -1,5 +1,5 @@
 import type { LocationId } from '../contracts';
-import { BUSY, GONE, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type ToPlayer } from '@snow/sim/wire';
+import { BUSY, GONE, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
 import { online } from './online';
@@ -12,17 +12,18 @@ export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | '
 export interface Race { seed: number; loc: LocationId; you: number; players: Guest[] }
 export interface RoomState {
   stage: 'out' | 'waking' | 'in'; slow: boolean; trouble: Trouble | null;
-  code: string; you: number; host: number; loc: LocationId; players: Guest[];
+  code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed: boolean; title: string; // listed: strangers can find the room
   call: Race | null; // a race to go to, until the game takes it
   goAt: number; // performance.now() of the start, 0 = somebody is still loading
   times: Record<number, number>; // ms over the line, by player
   over: boolean; // everybody is down
   lines: { id: number; name: string; text: string }[]; // what was said in the room, id: the player
+  hidden: number[]; // players whose lines are not shown
   refused: boolean; // the last line had a link in it
   won: boolean; // the last race paid a Bitcoin
 }
 const KEEP = 50; // lines
-const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], call: null, goAt: 0, times: {}, over: true, lines: [], refused: false, won: false };
+const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: false, won: false };
 export const room = createStore<RoomState>(OUT);
 /** Where the friends of the running race are, by player. */
 export const trails = new Map<number, Trail>();
@@ -45,8 +46,15 @@ const visible = () => new Promise<void>((done) => {
   document.addEventListener('visibilitychange', look);
 });
 
-/** Joins friends by code, or opens a room on a mountain. */
-export async function connect(to: { code: string } | { loc: LocationId }): Promise<void> {
+/** The rooms anybody may join. Throws when the server does not answer. */
+export async function openRooms(): Promise<OpenRoom[]> {
+  const r = await fetch(`${SERVER}/rooms`, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`rooms ${r.status}`);
+  return r.json() as Promise<OpenRoom[]>;
+}
+
+/** Joins a room by code, or opens one on a mountain. open: it goes on the list. */
+export async function connect(to: { code: string } | { loc: LocationId; open: boolean; title: string }): Promise<void> {
   drop();
   const mine = attempt, slow = setTimeout(() => { if (mine === attempt) room.set({ slow: true }); }, SLOW);
   room.set({ ...OUT, stage: 'waking', code: 'code' in to ? to.code : '' });
@@ -54,7 +62,7 @@ export async function connect(to: { code: string } | { loc: LocationId }): Promi
   clearTimeout(slow);
   if (mine !== attempt) return;
   if (!up) { room.set({ stage: 'out', trouble: 'asleep' }); return; }
-  const p = profile.get(), { token } = online.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : to), ...(token ? { linked: '1' } : {}) });
+  const p = profile.get(), { token, country } = online.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : { loc: to.loc, title: to.title, ...(to.open ? { open: '1' } : {}) }), ...(country ? { country } : {}), ...(token ? { linked: '1' } : {}) });
   const ws = socket = new WebSocket(`${SERVER.replace('http', 'ws')}/play?${ask}`);
   // Not in the address, which ends up in logs.
   if (token) ws.onopen = () => ws.send(JSON.stringify({ t: 'me', token } satisfies FromPlayer));
@@ -79,7 +87,7 @@ function closed(code: number): void {
 
 function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   const s = room.get(), now = performance.now();
-  if (m.t === 'room') room.set({ stage: 'in', slow: false, trouble: null, code: m.code, you: m.you, host: m.host, loc: m.loc, players: m.players });
+  if (m.t === 'room') room.set({ stage: 'in', slow: false, trouble: null, code: m.code, you: m.you, host: m.host, loc: m.loc, players: m.players, listed: m.listed === true, title: m.title ?? '' });
   else if (m.t === 'start') {
     trails.clear();
     for (const p of s.players) if (p.id !== s.you) trails.set(p.id, new Trail());
