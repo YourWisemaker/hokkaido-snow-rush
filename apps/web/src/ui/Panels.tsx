@@ -19,6 +19,7 @@ import { Multiplayer } from './Multiplayer';
 import { LinkFirst } from './LinkFirst';
 import { Account, OnlineBoard } from './Online';
 import { Badges, Ladder, MultiStatus } from './Rank';
+import { TouchHelp } from './TouchHelp';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
@@ -193,10 +194,10 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
   );
 }
 
-/** What it does in both languages, then how: on a keyboard, on a touch screen. */
+/** What it does in both languages, then the key. A touch screen has TouchHelp. */
 const CONTROLS = [
-  ['Steer', '曲がる', 'A D or arrows', 'Drag on the left side'], ['Tuck for speed', '加速姿勢', 'W or up', 'Hold Tuck'], ['Brake', 'ブレーキ', 'S or down', 'Hold Brake'],
-  ['Jump', 'ジャンプ', 'Space (hold to load)', 'Hold and release Jump'], ['Boost', 'ブースト', 'Shift', 'Hold Boost'], ['Leaderboard', '順位表', 'Tab', 'Tap your place'], ['Pause', '一時停止', 'Esc', 'Top corner button'],
+  ['Steer', '曲がる', 'A D or arrows'], ['Tuck for speed', '加速姿勢', 'W or up'], ['Brake', 'ブレーキ', 'S or down'],
+  ['Jump', 'ジャンプ', 'Space (hold to load)'], ['Boost', 'ブースト', 'Shift'], ['Leaderboard', '順位表', 'Tab'], ['Pause', '一時停止', 'Esc'],
 ];
 
 const TIP: Cue = { topic: 'tips' };
@@ -205,7 +206,7 @@ function Help({ inRun, onGo }: Props) {
   return (
     <>
       {!inRun && <Yuki cue={TIP} place="help"><button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button></Yuki>}
-      <dl className="keys">{CONTROLS.map(([what, jp, keys, touch]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{coarse ? touch : keys}</dd></div>)}</dl>
+      {coarse ? <TouchHelp /> : <dl className="keys">{CONTROLS.map(([what, jp, keys]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{keys}</dd></div>)}</dl>}
       <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>
   );

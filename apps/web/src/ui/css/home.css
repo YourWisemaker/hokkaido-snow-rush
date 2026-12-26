@@ -155,6 +155,20 @@
   .side button{padding:0 12px 0 20px;column-gap:10px}
   .depart .cta kbd{display:none}
 }
+/* On a phone the three tiles are the same size and cut on two corners, so no name touches a slanted edge. The small things are round buttons with the name below. */
+@media (max-height:500px),(max-aspect-ratio:4/5){
+  .side{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.side li:nth-child(3){grid-column:auto}
+  .side button,.side li:nth-child(3) button{height:66px;grid-template-columns:auto;justify-items:center;justify-content:center;align-content:end;padding:0 4px 7px;line-height:1.1;overflow:hidden;clip-path:var(--cut-s)}
+  .side button::before,.side li:first-child button:not(:hover)::before,.side li:nth-child(3) button:not(:hover)::before{clip-path:none;background:radial-gradient(90% 80% at 50% 12%,var(--lit),transparent 72%),linear-gradient(170deg,var(--from),var(--to));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+  .side button{--lit:#58c1f5;--from:#1c86c9;--to:#0a3d6d}.side li:first-child button{--lit:#b98aff;--from:#7a3fd0;--to:#35208a}.side li:nth-child(3) button{--lit:#4fe0b8;--from:#119a7d;--to:#07534a}
+  .side .icon,.side li:nth-child(3) .icon{grid-row:auto;font-size:32px;margin-bottom:3px;color:#fff;filter:drop-shadow(0 2px 3px rgba(var(--navy),.6))}.side li:first-child .icon{color:var(--gold)}
+  .side b,.side li:nth-child(3) b{font-size:13px}.side span[lang]{display:none}
+  .side li{position:relative}.side .dot{right:7px;top:6px;width:12px;height:12px}
+  .more button{grid-template-columns:auto;justify-items:center;row-gap:3px;padding:0 6px;height:56px}
+  .more .icon{grid-row:auto;box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(var(--navy),.7);box-shadow:inset 0 0 0 1.5px rgba(143,220,255,.6)}
+  .more b{font-size:11px}.more span[lang]{display:none}
+  .more button:hover{color:inherit}.more button:hover::before{background:none}.more button:active .icon{background:var(--ice);color:var(--ink)}
+}
 /* Phone held sideways: Gacha, Shop and the challenge move to the left, above Yuki */
 @media (max-height:500px){
   .title .logo{top:12vh}
@@ -166,12 +180,9 @@
   .top{gap:16px;top:calc(8px + var(--safe-t))}
   .who{width:120px}.who>b{font-size:14px}.who small{font-size:11px;margin-bottom:3px}.who small span{display:none}
   .home .yen{font-size:16px}
-  .more button{padding:0 9px 0 8px;column-gap:6px}.more b{font-size:12px}
-  .goods{left:calc(var(--edge) + var(--safe-l));right:auto;top:calc(62px + var(--safe-t));bottom:auto;gap:4px;width:280px}
+  .top>nav{margin-left:auto}.home .yen{margin-left:0}.more{gap:4px}
+  .goods{left:calc(var(--edge) + var(--safe-l));right:auto;top:calc(66px + var(--safe-t));bottom:auto;gap:6px;width:280px}
   .goods .side{order:-1}
-  .side{grid-template-columns:1fr 1fr 1.4fr;gap:4px}.side li:nth-child(3){grid-column:auto}
-  .side button,.side li:nth-child(3) button{height:46px;grid-template-columns:auto;justify-items:center;justify-content:center;padding:0;line-height:1.1}
-  .side .icon,.side li:nth-child(3) .icon{grid-row:auto;font-size:19px}.side b{font-size:13px}.side li:nth-child(3) b{font-size:11px}.side span[lang]{display:none}
   .aim{height:44px;padding-bottom:4px}.aim-what b,.aim-pay{font-size:13px}.aim small{font-size:11px}
   .depart{gap:12px}
   .dest{gap:5px 0}
@@ -181,8 +192,8 @@
   .dest-name b{font-size:14px}
   .depart .cta{min-height:64px;padding:0 24px 0 28px}.depart .cta::after{width:72px}.depart .cta-text b{font-size:27px}.depart .cta-text span{font-size:12px;margin-top:0}
 }
-/* Phone held upright, top to bottom: who you are, a row of small things, Yuki on the left with everything about her and the shops in a column on the right, then the place, the mode and Start run.
-   The place is a card, because Yuki stands behind its top edge. --dock is how high that edge is: 14 + 78 + 12 + 72 px and the card. */
+/* Phone held upright, top to bottom: who you are, a row of small things, Yuki, the three tiles and the challenge over the whole width, then the place, the mode and Start run.
+   The place is a card, and Yuki stands behind the tiles. --dock is how high that edge is: 14 + 78 + 12 + 72 px and the card. */
 @media (max-aspect-ratio:4/5){
   /* The menu camera keeps the skier right of centre: draw a wider view and slide it so they stay on screen. */
   .scene.menu{width:160vw;transform:translateX(-55vw)}
@@ -191,22 +202,18 @@
   .logo small{font-size:.25em}.logo p{font-size:.2em}
   .title .logo{top:13vh}
   .title::before{background:linear-gradient(118deg,rgba(255,255,255,.92) 0 3%,var(--gold) 3% 3.3%,rgba(143,220,255,.5) 3.3% 5%,transparent 5% 95%,rgba(143,220,255,.5) 95% 96.5%,var(--gold) 96.5% 96.8%,rgba(var(--navy),.92) 96.8%)}
-  .home{--edge:14px;--pad:14px;--card:clamp(126px,18dvh,170px);--dock:calc(176px + var(--card) + var(--safe-b))}
+  .home{--edge:14px;--pad:14px;--card:clamp(104px,18dvh,170px);--dock:calc(176px + var(--card) + var(--safe-b))}
   .home::after,.top::before{display:none}
   .home::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(var(--navy),.86),rgba(var(--navy),.7) 24%,transparent 36%),linear-gradient(0deg,rgba(var(--navy),.86),rgba(var(--navy),.5) 34%,transparent 48%)}
   .top{top:calc(8px + var(--safe-t));right:14px}
   .who{width:min(170px,40vw)}.who>b{font-size:15px}
-  .goods{left:48vw;right:14px;width:auto;bottom:calc(var(--dock) + 8px);gap:8px}
+  .goods{left:14px;right:14px;width:auto;bottom:calc(var(--dock) + 8px);gap:8px}
   .goods .side{order:-1}
-  .side{grid-template-columns:1fr 1fr 1.4fr;gap:4px}.side li:nth-child(3){grid-column:auto}
-  .side button,.side li:nth-child(3) button{height:64px;grid-template-columns:auto;justify-items:center;justify-content:center;padding:0;line-height:1.1}
-  .side .icon,.side li:nth-child(3) .icon{grid-row:auto;font-size:22px;margin-bottom:2px}.side b{font-size:13px}.side li:nth-child(3) b{font-size:11px}.side span[lang]{display:none}
-  .aim{isolation:isolate;height:60px;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 8px;align-content:center;padding:0 12px 4px 10px}
-  .aim::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(var(--navy),.8)}
-  .aim>.icon{font-size:20px}.aim-what{grid-area:1/2/2/4}.aim-what b{font-size:13px}.aim-what small{display:none}
-  .aim-pay{justify-content:flex-start;font-size:13px}.aim .dot{left:auto;right:10px;top:-5px;width:14px;height:14px}
-  .more{position:absolute;top:52px;left:-6px;right:-6px;justify-content:space-between}
-  .more button{height:44px;padding:0 7px;column-gap:6px}.more .icon{font-size:17px}.more b{font-size:12px}
+  .aim{isolation:isolate;height:46px;padding:0 14px 4px 12px}
+  .aim::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(var(--navy),.84)}
+  .aim-what b,.aim-pay{font-size:13px}.aim small{font-size:11px}
+  .aim .dot{left:auto;right:10px;top:-5px;width:14px;height:14px}
+  .more{position:absolute;top:54px;left:0;right:0;display:grid;grid-template-columns:repeat(4,1fr)}.more button{width:100%}
   .depart{left:14px;right:14px;width:auto;gap:12px;bottom:calc(14px + var(--safe-b))}
   .depart .cta{min-height:78px}.depart .cta-text b{font-size:31px}
   .dest{height:var(--card);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:12px 20px;transition:transform .18s var(--snap)}
@@ -217,4 +224,4 @@
   .dest-name{display:block}.dest-name b{display:block;font-size:23px;line-height:1.15;transform:skewX(-6deg);transform-origin:left bottom}
   .dest-go{position:absolute;right:10px;top:8px;height:28px;padding:0 14px;border:0;background:rgba(var(--navy),.86);clip-path:var(--slant-s)}
 }
-@media (max-width:374px){.more span[lang]{display:none}}
+@media (max-aspect-ratio:4/5) and (max-height:740px){.dest-name b{font-size:19px}}

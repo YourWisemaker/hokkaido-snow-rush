@@ -3,6 +3,7 @@ import { useStore } from '../core/store';
 import { LUNGES } from '@snow/sim/wild';
 import { game, type Toast } from '../state/game';
 import { profile } from '../state/profile';
+import { ActIcon } from './acts';
 import { Buddy } from './Buddy';
 import { Icon } from './icons';
 import { fmt, Num } from './parts';
@@ -172,7 +173,7 @@ function Hint({ coarse }: { coarse: boolean }) {
   return (
     <p className="hint">
       {coarse
-        ? <><span>Drag left to steer</span><span>Tuck to go fast</span><span>Jump to fly</span></>
+        ? <><span><ActIcon act="steer" />Drag on the left</span><span><ActIcon act="tuck" />Hold to go fast</span><span><ActIcon act="jump" />Hold, let go to fly</span></>
         : <><span><kbd>A</kbd><kbd>D</kbd> steer</span><span><kbd>W</kbd> tuck</span><span><kbd>S</kbd> brake</span><span><kbd>Space</kbd> jump</span><span><kbd>Shift</kbd> boost</span></>}
     </p>
   );

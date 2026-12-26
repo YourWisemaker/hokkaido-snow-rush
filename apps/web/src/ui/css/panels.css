@@ -106,6 +106,19 @@ input[role=switch]:checked{background-color:var(--hot);background-position:29px 
 .keys dt{font-weight:900;font-size:16px}
 .keys dt span{margin-left:10px;font-size:13px;font-weight:700;color:var(--ink-soft)}
 .keys dd{padding:4px 14px;background:var(--ink);color:#fff;font-size:13px;font-weight:700;clip-path:var(--slant-s)}
+/* How to play on a phone: the real buttons, then what each one does */
+.demo{position:relative;height:214px;margin:12px 0;color:#fff;background:linear-gradient(180deg,#4a86c4,#dcebf8 78%);clip-path:var(--cut);overflow:hidden}
+.demo::before{content:'';position:absolute;inset:44% 0 0;background:linear-gradient(172deg,transparent 18%,#f7fbff 18.6%,#c9dff2)}
+.demo .btns{right:12px;bottom:12px}
+.demo-stick{position:absolute;left:12px;bottom:24px;width:128px;height:128px}.demo-stick .stick.rest{position:static;width:100%;height:100%}
+.demo-stick.picked i{animation:sway 1.6s ease-in-out infinite}
+@keyframes sway{25%{transform:translateX(-30px) rotate(-50deg)}75%{transform:translateX(30px) rotate(50deg)}}
+.steps{display:grid;gap:6px}
+.steps button{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;width:100%;padding:8px 16px 8px 12px;background:#fff;clip-path:var(--cut-s);font-size:13px;line-height:1.35}
+.steps .act{width:44px;height:44px;padding:9px;border-radius:50%;color:#fff;background:var(--ink)}
+.steps b{display:block;font-size:16px}.steps b i{margin-left:8px;font-size:12px;color:var(--ink-soft)}
+.steps small{display:block;font-size:12px;color:var(--ink-soft)}
+.steps [aria-pressed=true]{background:linear-gradient(90deg,var(--gold) 5px,#fff6d9 5px)}.steps [aria-pressed=true] .act{color:var(--ink);background:var(--gold)}
 .guide{margin-top:18px;font-weight:700}
 
 /* Destination carousel */

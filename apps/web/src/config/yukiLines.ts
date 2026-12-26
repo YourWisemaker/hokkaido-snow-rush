@@ -369,7 +369,7 @@ export const LINES = {
     l('excited', 'Oni out, luck in! You did it!', '鬼は外、福は内！やったね！'),
   ],
   wolfComing: [
-    l('surprised', 'A wolf... I can see right through it! When it rears up, turn!', '狼…体が透けてる！立ち上がったら曲がって！'),
+    l('surprised', 'A wolf... I can see right through it! When it gets low, turn!', '狼…体が透けてる！身を低くしたら曲がって！'),
     l('worried', 'The old stories are true! Do not go straight!', '言い伝えは本当だった！まっすぐはだめ！'),
   ],
   wolfGone: [

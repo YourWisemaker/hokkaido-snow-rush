@@ -1,8 +1,8 @@
 /* Every resting style is the finished state, so motion can be dropped anywhere. */
 .calm *,.calm *::before,.calm *::after{animation:none!important;transition:none!important}
 /* These are only hidden by their own animation. */
-.calm .flash{display:none}
+.calm :is(.flash,.tb-pop){display:none}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .flash{display:none}
+  .flash,.tb-pop{display:none}
 }

@@ -29,7 +29,20 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 | Tab | Hide or show the leaderboard, against rivals |
 | Esc | Pause, with the controls under How to play |
 
-On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
+In the air, A and D spin, W and S flip.
+
+### On a phone
+<p align="center"><img src="docs/images/touch.jpg" alt="The touch controls: a stick on the left, Jump with Tuck, Boost and Brake around it on the right" width="80%"></p>
+
+| Touch | On the snow | In the air |
+|---|---|---|
+| Left side, drag sideways | Steer | Spin |
+| **Jump** | Hold until the gold ring is full, then let go | |
+| **Tuck** | Hold to go faster | Front flip |
+| **Boost** | Hold to use it, its ring shows how much is left | Grab |
+| **Brake** | Hold to slow down | Backflip |
+
+The buttons change their symbol as you take off. How to play in the menu shows the same buttons: tap one to see what it does.
 
 ## Race your friends
 Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone. Rooms need a linked account, with Google or a transfer code, so that whoever is reported or removed stays out.
@@ -115,11 +128,11 @@ All of them turn up on every map, one at a time, except the Yuki-onna, who haunt
 |---|---|---|---|---|
 | <img src="docs/images/enemy-avalanche.jpg" alt="Boulders thrown by an avalanche" width="180"> | **Avalanche** 雪崩 | In turn, every 1,500 to 2,500 m | Stay ahead of the snow and steer round the boulders | ¥2,000. Two in one run: Ballistic goggles (SR) |
 | <img src="docs/images/enemy-yeti.jpg" alt="The Yeti on skis" width="180"> | **Yeti** イエティ | In turn | Overtake him within 20 seconds | ¥2,000 and the Snow Friends outfit |
-| <img src="docs/images/enemy-bear.jpg" alt="The bear rearing up to charge" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 and the Higuma 羆 bear hat (SR) |
+| <img src="docs/images/enemy-bear.jpg" alt="The bear leaping at you" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 and the Higuma 羆 bear hat (SR) |
 | <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | ¥5,000 and the Night Vision goggles (SSR) |
 | <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
 | <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
-| <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | Three charges, dodged like the bear's | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SSR) |
+| <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | He gets low, then leaps three times. Turn away each time | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SSR) |
 | <img src="docs/images/enemy-huri.jpg" alt="Huri, a giant red bird, diving with her claws out" width="180"> | **Huri** フリ | Hidden Boss, Finish Line only | The red giant bird of Ainu folklore dives from the sky three times. Get out of her shadow each time | ¥8,000 and the Red Giant Bird jacket (SSR) |
 
 In a race they come every 450 to 600 m.

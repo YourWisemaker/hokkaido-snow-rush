@@ -96,6 +96,7 @@
 
 .hint{position:absolute;isolation:isolate;left:50%;transform:translateX(-50%);bottom:calc(60px + var(--safe-b));display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;width:max-content;max-width:calc(100% - 480px);font-size:14px;font-weight:700;padding:11px 32px;animation:hint 6s both}
 .hint::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(var(--navy),.86);clip-path:var(--slant)}
+.hint span{display:flex;align-items:center;gap:6px}.hint .act{font-size:24px;color:var(--ice)}
 .hint kbd{margin-right:4px;background:#fff;color:var(--ink);opacity:1}
 @keyframes hint{0%{opacity:0}8%,75%{opacity:1}100%{opacity:0}}
 .hud:has(.banners li) .hint{visibility:hidden}
@@ -134,34 +135,62 @@
 .yeti::before,.bear::before{background:linear-gradient(var(--ice),var(--ice)) 0 0/100% 4px no-repeat rgba(var(--navy),.88)}
 .yeti>i>i{background:linear-gradient(90deg,#fff,var(--ice))}.yeti.late>i>i{background:linear-gradient(90deg,var(--gold),#ff4d78)}
 
-/* Touch */
+/* Touch: glass rings in an arc round Jump, where the thumb turns. Symbols first, a short name below. */
 .touch{position:fixed;inset:0;pointer-events:none;color:#fff;touch-action:none}
+.act{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round}
+.act .s{fill:currentColor;stroke-width:1.5}.act .t{stroke-width:2.6;opacity:.75}.act .hole{fill:rgba(var(--navy),.7);stroke:none}
 .pad{position:absolute;left:0;bottom:0;width:46%;height:62%;pointer-events:auto;touch-action:none}
-.stick{width:124px;height:124px;border:2px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(var(--navy),.32);display:grid;place-items:center;pointer-events:none}
-.stick::before,.stick::after{content:'';position:absolute;top:calc(50% - 7px);width:9px;height:14px;background:var(--ice)}
-.stick::before{left:9px;clip-path:polygon(100% 0,100% 100%,0 50%)}
-.stick::after{right:9px;clip-path:polygon(0 0,100% 50%,0 100%)}
-.stick.rest{position:absolute;left:calc(22px + var(--safe-l));bottom:calc(22px + var(--safe-b));opacity:.85}
+.stick{width:128px;height:128px;display:grid;place-items:center;pointer-events:none}
+.stick svg:not(.act){position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.stick-base{fill:rgba(var(--navy),.5);stroke:rgba(255,255,255,.75);stroke-width:1.6}
+.stick-ticks{fill:none;stroke:rgba(143,220,255,.55);stroke-width:4;stroke-dasharray:.5 3.5}
+.stick-way{fill:none;stroke:var(--ice);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+.stick.live .stick-way{filter:drop-shadow(0 0 5px var(--ice))}
+.stick.rest{position:absolute;left:calc(22px + var(--safe-l));bottom:calc(22px + var(--safe-b))}
 .stick.live{position:fixed;transform:translate(-50%,-50%)}
-.stick i{width:54px;height:54px;background:linear-gradient(160deg,#fff,#cfe8fb);clip-path:var(--hex)}
-.btns{position:absolute;right:calc(14px + var(--safe-r));bottom:calc(14px + var(--safe-b));display:grid;grid-template-columns:68px 86px;grid-template-rows:68px 86px;gap:9px;place-items:center;pointer-events:auto}
-.tb{position:relative;isolation:isolate;width:68px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;line-height:1.15;transition:transform .1s}
-.tb::before,.tb::after{content:'';position:absolute;inset:0;z-index:-2;background:rgba(255,255,255,.9);clip-path:var(--hex)}
-.tb::after{inset:2px;z-index:-1;background:rgb(20,38,76)}
-.tb b{font-size:14px}
-.tb small{font-size:11px}
-.tb-jump{width:86px;height:86px}
-.tb-jump::after{background:linear-gradient(150deg,var(--hot),var(--hot-deep))}
-.tb-jump b{font-size:20px}
-.tb.on{transform:scale(.92);color:var(--ink)}
-.tb.on::after{background:var(--gold)}
+.stick.live .stick-base{fill:rgba(var(--navy),.58);stroke:var(--ice);stroke-width:2.4}
+.stick i{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;font-size:36px;color:var(--ice-deep);background:radial-gradient(circle at 36% 28%,#fff 30%,#cfe8fb 70%,#8fc6ec);box-shadow:0 3px 10px rgba(var(--navy),.55),inset 0 0 0 2px #fff}
+.stick.rest i{transition:transform .18s var(--snap)}
+.stick.live i{box-shadow:0 0 16px var(--ice),inset 0 0 0 2px #fff}
+
+.btns{position:absolute;right:calc(12px + var(--safe-r));bottom:calc(12px + var(--safe-b));width:186px;height:190px}
+.tb{--rim:#fff;--size:66px;--glow:var(--ice);position:absolute;width:var(--size);height:var(--size);border-radius:50%;pointer-events:auto;touch-action:none;transition:transform .16s var(--snap)}
+.tb::before{content:'';position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 18%,rgba(143,220,255,.34),transparent 62%),rgba(var(--navy),.8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 2px 9px rgba(var(--navy),.45)}
+.tb-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
+.tb-ring circle{fill:none;stroke:rgba(255,255,255,.6);stroke-width:2.4}
+.tb-ring .tb-fill{stroke:var(--glow);stroke-width:7;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;transition:stroke-dashoffset .12s linear;opacity:0}
+.tb-face{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:0;line-height:1.1;font-size:30px;text-shadow:0 1px 3px rgb(var(--navy))}
+.tb-face b{font-size:11px;letter-spacing:.02em}
+.air .tb-face{animation:turn-in .26s var(--snap)}
+@keyframes turn-in{from{transform:rotate(-70deg) scale(.5);opacity:0}}
+/* The arc: up, half way, left, 45 degrees apart round the middle of Jump */
+.tb-jump{--size:94px;right:0;bottom:0;--glow:var(--gold)}
+.tb-accel{right:113px;bottom:5px}
+.tb-boost{right:82px;bottom:83px;--glow:var(--gold)}
+.tb-brake{right:7px;bottom:113px;--size:62px}
+.tb-jump::before{background:radial-gradient(circle at 50% 16%,rgba(255,255,255,.5),transparent 58%),linear-gradient(160deg,var(--hot),var(--hot-deep));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 3px 14px rgba(185,13,60,.6)}
+.tb-jump .tb-face{font-size:44px}.tb-jump .tb-face b{font-size:14px}
+.tb-jump .tb-ring circle{stroke:#fff}.tb-jump .tb-ring .tb-fill{stroke:var(--gold)}
+/* The jump is loaded after 0.38 s, see skier.ts */
+.tb-jump.on .tb-fill{opacity:1;stroke-dashoffset:0;transition:stroke-dashoffset .38s linear}
+.tb-boost .tb-fill{opacity:1}
+.tb-boost.full{color:var(--gold);animation:ready 1.3s ease-in-out infinite}
+@keyframes ready{50%{filter:drop-shadow(0 0 9px var(--gold))}}
+.tb-boost.empty .tb-face{opacity:.5}
+.tb.on{transform:scale(.9)}
+.tb.on::before{background:radial-gradient(circle at 50% 40%,#fff,var(--glow) 78%)}
+.tb.on .tb-face{color:var(--ink);text-shadow:none}
+.tb.on .act .hole{fill:var(--gold)}
+.tb.on .tb-ring{filter:drop-shadow(0 0 7px var(--glow))}
+.tb-pop{position:absolute;inset:0;border-radius:50%;border:3px solid var(--glow);animation:pop .42s ease-out both;pointer-events:none}
+@keyframes pop{from{transform:scale(.85);opacity:1}to{transform:scale(1.65);opacity:0}}
 /* Thumbs own the bottom corners on touch, so readouts move up and shrink. */
 .coarse .speed{left:calc(10px + var(--safe-l));top:calc(8px + var(--safe-t));bottom:auto;width:108px;height:116px}
 .coarse .speed svg{width:108px;height:108px}
 .coarse .speed>p{inset:14px 14px 22px}
 .coarse .speed>p b{font-size:34px}
 .coarse .speed small{font-size:11px}
-.coarse .boost{left:4px;right:4px;padding:3px 10px;gap:6px;font-size:11px}
+.coarse .boost{clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden} /* the ring of the button shows it */
 .coarse .tally{left:calc(118px + var(--safe-l));top:calc(8px + var(--safe-t));padding:5px 30px 6px 24px}
 .coarse .tally::before{clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%)}
 .coarse .score small{display:none}
@@ -184,7 +213,7 @@
 .coarse .hint{bottom:auto;top:30%;max-width:92%;font-size:13px}
 
 /* Between the thumbs: left of the buttons, words above her */
-.coarse .buddy{right:calc(184px + var(--safe-r));width:66px}
+.coarse .buddy{right:calc(204px + var(--safe-r));width:66px}
 .coarse .buddy .bubble{right:0;bottom:calc(100% + 2px);padding:7px 14px;max-width:190px}
 .coarse .buddy .bubble::before{clip-path:var(--cut-s);background-position:0 0}
 .coarse .buddy .bubble-en{font-size:13px}
@@ -220,5 +249,6 @@
   .coarse .hint{top:24%;flex-direction:column;align-items:center}
   .pad{height:44%}
   .coarse .buddy .bubble{bottom:calc(100% + 54px)} /* over the thumb stick */
-  .stick{width:112px;height:112px}
+  .stick{width:112px;height:112px}.stick i{width:50px;height:50px;font-size:32px}.stick.rest{left:calc(12px + var(--safe-l))}
+  .coarse .buddy{right:calc(200px + var(--safe-r));width:56px}
 }

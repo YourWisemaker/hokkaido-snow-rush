@@ -10,6 +10,7 @@ let shared: { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] } | und
 
 /** A wolf made of moonlight on the bear's bones: a bright outline, fur that ends in nothing, legs that fade out, and burning eyes. The hill shows through him. */
 export const WOLF: Pelt = {
+  warns: 'crouch',
   model() {
     if (shared) return shared;
     const [near, far] = loadHides(hides);
@@ -24,7 +25,7 @@ export const WOLF: Pelt = {
       const part = floor(meta.x.mul(255).add(0.5)), is = (n: number) => step(part.sub(n).abs(), 0.5) as F;
       const rim = float(1).sub(normalView.dot(positionViewDirection).abs()), eye = is(2);
       const c = mix(mix(vec3(0.5, 0.75, 1.1), vec3(1.4, 1.6, 1.85), rim), vec3(0.5, 3.2, 4), eye);
-      return vec4(c, mix(rim.pow(1.4).mul(0.6).add(0.2).mul(stands).mul(drift), float(1), eye).mul(fade));
+      return vec4(c, mix(rim.pow(1.4).mul(0.6).add(0.32).mul(stands).mul(drift), float(1), eye).mul(fade));
     })() as unknown as V4;
     coat.colorNode = vec4(mix(vec3(0.6, 0.85, 1.2), vec3(1.4, 1.6, 1.85), meta.y), meta.y.oneMinus().mul(0.3).mul(stands).mul(drift).mul(fade)) as unknown as V4;
     return { hide, coat, fade };
