@@ -79,7 +79,7 @@ Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause,
 Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back.
 
 <p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit armour and Susukino Neon glowing at night, Kogarashi Ronin, Snow Guide Yuki, Snow Samurai, Red Giant Bird, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Santa" width="100%"></p>
-<p align="center"><img src="docs/images/gear.jpg" alt="Eight pairs of hats and goggles, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>
+<p align="center"><img src="docs/images/gear.jpg" alt="Hats and goggles, and the Night Circuit helmet, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>
 
 The best gear is won. The enemies above give some of it, and these missions give the rest:
 

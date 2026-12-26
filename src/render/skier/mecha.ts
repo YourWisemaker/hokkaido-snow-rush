@@ -43,7 +43,7 @@ export function mecha(lod: number): THREE.BufferGeometry {
   // ---------- trunk ----------
   // Heights are measured up from y = 1, so a row at 0.3 lies at 1.3 m.
   const [low, high] = up(0, 1, 2);
-  armour('chest', PLATE, 1, low, high, [[0.185, 0.145, 0.12, 0, -0.022], [0.25, 0.168, 0.145, 0, -0.012], [0.36, 0.178, 0.155, 0, -0.008], [0.43, 0.168, 0.138, 0, -0.012], [0.475, 0.125, 0.1, 0, -0.012]]);
+  armour('chest', PLATE, 1, low, high, [[0.185, 0.15, 0.138, 0, -0.03], [0.25, 0.168, 0.145, 0, -0.012], [0.36, 0.178, 0.155, 0, -0.008], [0.43, 0.168, 0.138, 0, -0.012], [0.475, 0.125, 0.1, 0, -0.012]]);
   armour('spine', PLATE, 1, low, high, [[0.1, 0.15, 0.118, 0, -0.032], [0.16, 0.14, 0.112, 0, -0.026]], 0.008);
   armour('spine', LAMP, 1, low, high, [[0.166, 0.134, 0.108, 0, -0.026], [0.178, 0.134, 0.108, 0, -0.026]], 0);
   armour('pelvis', PLATE, 1, low, high, [[-0.03, 0.18, 0.142, 0, -0.05], [0.05, 0.176, 0.136, 0, -0.045]]);
@@ -53,7 +53,7 @@ export function mecha(lod: number): THREE.BufferGeometry {
   armour('pelvis', CORE, 1, v(0, 1.03, -0.114), v(0, 0.99, -0.114), [[0, 0.012, 0.006], [1, 0.012, 0.006]], 0);
   armour('pelvis', SHELL_WHITE, 1, v(0, 1.03, 0.2), v(0, 0.86, 0.225), [[0, 0.1, 0.016], [0.6, 0.095, 0.018], [1, 0.07, 0.014]], 0.007);
   // Collar, core and the frame round it.
-  armour('chest', SHELL_WHITE, 1, low, high, [[0.468, 0.112, 0.098, 0, -0.006], [0.505, 0.1, 0.094, 0, -0.002]], 0.006);
+  armour('chest', SHELL_WHITE, 1, low, high, [[0.462, 0.128, 0.118, 0, -0.006], [0.52, 0.112, 0.112, 0, -0.002]], 0.006);
   const hex = (r: number, z: number, y = 1.335) => Array.from({ length: 6 }, (_, k) => v(Math.sin((k * Math.PI) / 3) * r, y + Math.cos((k * Math.PI) / 3) * r, z));
   solid('chest', SHELL_WHITE, [hex(0.056, -0.15), hex(0.05, -0.176)]);
   solid('chest', PLATE, [hex(0.042, -0.17), hex(0.04, -0.179)]);
@@ -135,8 +135,9 @@ export function mecha(lod: number): THREE.BufferGeometry {
 
 /** The skier's own clothes under it: drawn in towards the body, and stiff. */
 export function undersuit(g: THREE.BufferGeometry): void {
-  const [pos, normal, tuck] = ['position', 'normal', 'aTuck'].map((n) => g.getAttribute(n).array), meta = g.getAttribute('aMeta').array;
+  const [pos, normal, tuck] = ['position', 'normal', 'aTuck'].map((n) => g.getAttribute(n).array), meta = g.getAttribute('aMeta').array, bone = g.getAttribute('skinIndex').array, zip = BONES.indexOf('zip');
   for (let k = 0; k * 4 < meta.length; k++) {
+    if (bone[k * 4] === zip) { pos.set([0, 1.25, 0], k * 3); continue; } // the zip pull would stick out of the collar
     if (meta[k * 4] > 1) continue;
     for (let c = 0; c < 3; c++) { pos[k * 3 + c] -= normal[k * 3 + c] * 0.026; tuck[k * 3 + c] *= 0.3; }
     meta[k * 4 + 3] = 0;
