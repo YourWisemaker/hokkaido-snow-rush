@@ -71,6 +71,9 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R52 | Yuki talks more while skiing: combos, distance, places won and lost, small talk for each map | ui | `src/ui/buddy.test.ts` |
 | R53 | Four goggles won by missions: Night Vision (SSR), Ballistic, Shounen and Boss (SR) | skier, config, ui | `tests/gear.test.ts`, `tests/profile.test.ts`, screenshots |
 | R54 | Rivals take coins and finds, and share the bear, oni, avalanche and snowmen with the player. Yeti and Yuki-onna duels are one person at a time, rivals included | sim, fx, ui | `tests/share.test.ts` |
+| R55 | Huri, the red giant bird, dives three times in races only. Escaping her pays ¥8,000 and an SSR jacket | sim, skier, ui | `tests/wild.test.ts` |
+| R56 | Ordinary skiers stay on the hill when there are rivals | sim, skier | `tests/race.test.ts` |
+| R57 | The resolution never changes during a run. On Auto it may drop one step before the next one, after a run that was slow for a third of the time | engine | manual |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

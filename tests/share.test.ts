@@ -37,7 +37,7 @@ test('the Yeti races one person at a time: a rival\'s duel is no danger to the p
   let duels = 0, was = false;
   for (let i = 0; i < 400 / DT && sim.s < 9000; i++) {
     const { yeti: y, npcs } = sim;
-    sim.shield = 9; sim.stats.falls = 0; for (const p of npcs) p.rival!.hearts = 3;
+    sim.shield = 9; sim.stats.falls = 0; for (const p of npcs) if (p.rival) p.rival.hearts = 3;
     sim.step(input);
     if (y.who && y.active && !was) { duels++; const rest = sim.avalanche.active || sim.bear.mode !== 'off'; if (!rest) expect(sim.chased).toBe(false); }
     was = !!y.who && y.active;

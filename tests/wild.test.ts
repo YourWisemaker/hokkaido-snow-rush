@@ -103,6 +103,44 @@ test('every danger comes as often as the others', () => {
   }
 }, 60000);
 
+test('Huri dives three times: she misses whoever leaves her shadow and hits whoever goes straight, in the air too', () => {
+  const run = (dodge: boolean, up = 0, id: LocationId = 'teine') => {
+    const sim = new Sim(LOCATIONS[id], 4, new Emitter<GameEvents>(), undefined, { finish: true, rivals: 0 }), k = sim.skier, ends: boolean[] = [];
+    let hits = 0, low = Infinity;
+    sim.events.on('bearEnd', (e) => ends.push(e.escaped));
+    sim.events.on('crash', ({ kind }) => { if (kind === 'huri') hits++; });
+    sim.startHuri();
+    for (let i = 0; i < 25 / DT && !ends.length && !hits; i++) {
+      sim.chunks.forEach((c) => { c.obstacles = []; });
+      Object.assign(k, { mode: 'ground', invuln: 0, vx: (dodge && sim.bear.mode === 'dash' ? 5 : 0), vz: -18, speed: 18, airTime: 0, flip: 0, yaw: 0 });
+      if (!dodge || sim.bear.mode !== 'dash') k.x = sim.terrain.center(sim.s);
+      sim.step(idle());
+      k.y = sim.terrain.height(k.x, k.z) + up;
+      low = Math.min(low, sim.bear.y - sim.terrain.height(sim.bear.x, sim.bear.z));
+    }
+    return { hits, ends, low, won: sim.stats.hurisDodged };
+  };
+  for (const id of LOCATION_IDS) expect(run(true, 0, id)).toMatchObject({ hits: 0, ends: [true], won: 1 });
+  expect(run(false)).toMatchObject({ hits: 1, won: 0 });
+  expect(run(false, 1).hits).toBe(1);
+  expect(run(true).low).toBeLessThan(1.6); // she really comes down
+});
+
+test('Huri takes her turn on the way to every finish line, and never in an unlimited run', () => {
+  for (const id of LOCATION_IDS) for (const finish of [true, false]) {
+    const sim = new Sim(LOCATIONS[id], 5, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }), k = sim.skier; let huris = 0;
+    sim.events.on('bearStart', ({ kind }) => { if (kind === 'huri') huris++; });
+    if (finish) Object.assign(sim, { finish: 20000 });
+    for (let s = 100; s < 9000; s += 50) {
+      Object.assign(k, { mode: 'ground', invuln: 0, x: sim.terrain.center(s), z: -s, vx: 0, vz: -10 });
+      sim.step(idle());
+      sim.avalanche.active = sim.yeti.active = false; sim.yeti.mode = sim.bear.mode = 'off'; sim.stats.falls = 0;
+      Object.assign(sim, { packEnd: 0 });
+    }
+    if (finish) expect(huris).toBeGreaterThan(1); else expect(huris).toBe(0);
+  }
+});
+
 test('a bear who caught the skier has no charges left, so the sign goes away for good', () => {
   const sim = new Sim(LOCATIONS.teine, 5, new Emitter<GameEvents>()), idle = { steer: 0, accel: false, brake: false, jump: false, boost: false };
   sim.startBear();

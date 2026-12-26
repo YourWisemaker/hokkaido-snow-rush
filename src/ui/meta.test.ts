@@ -21,7 +21,7 @@ it('grades gear, scores and hills', () => {
 it('flags only what is new, and survives a bad save', () => {
   const p = parseProfile(null);
   expect(news.shop(p)).toEqual([]);
-  expect(news.shop({ ...p, coins: 1300 })).toEqual(['hat-indigo', 'hat-matcha', 'hat-yuzu', 'hat-sumi']);
+  expect(news.shop({ ...p, coins: 1300 })).toEqual(['hat-indigo', 'hat-matcha', 'hat-yuzu', 'hat-sumi', 'hat-gyunyu', 'hat-melon']);
   expect(parseUi('{"seen":[1,"a"],"calm":"x"}')).toEqual({ seen: ['a'], calm: false });
   for (const raw of ['nope', 'null', null]) expect(parseUi(raw)).toEqual({ seen: [], calm: false });
 });

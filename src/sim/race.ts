@@ -14,8 +14,8 @@ const REST_AFTER = 6; // seconds until a body lies still
 export const PRIZE = [2000, 4000, 8000, 13000, 20000, 30000];
 const LENGTH = 2000;
 const NAMES = [
-  'Haru', 'Mio', 'Sota', 'Rin', 'Kaito', 'Aoi', 'Ren', 'Hina', 'Yuto', 'Sakura', 'Riku', 'Mei', 'Hinata', 'Koharu', 'Takumi', 'Akari', 'Minato', 'Tsumugi', 'Daiki', 'Nanami', 'Shota', 'Kaede',
-  'Hayato', 'Misaki', 'Tsubasa', 'Honoka', 'Kenta', 'Ayaka', 'Naoki', 'Chihiro', 'Ryota', 'Mayu', 'Itsuki', 'Shiori', 'Kazuki', 'Emi', 'Taiga', 'Natsuki', 'Makoto', 'Wakana', 'Michael', 'Emma', 'Lucas', 'Sophie',
+  'Haru', 'Sota', 'Kaito', 'Ren', 'Yuto', 'Riku', 'Takumi', 'Minato', 'Daiki', 'Shota', 'Hayato', 'Tsubasa', 'Kenta', 'Naoki', 'Ryota', 'Itsuki', 'Kazuki', 'Taiga', 'Makoto', 'Haruto', 'Hiroto', 'Yuma', 'Sosuke',
+  'Kota', 'Ryusei', 'Shun', 'Kenji', 'Takeru', 'Koki', 'Daisuke', 'Yusuke', 'Tomoya', 'Shinji', 'Ryo', 'Akira', 'Hiroki', 'Tatsuya', 'Masato', 'Keita', 'Jun', 'Michael', 'Lucas', 'Daniel', 'Oliver',
 ];
 const YETI_CHANCE = 0.05; // that one of them turns out to be a Yeti
 

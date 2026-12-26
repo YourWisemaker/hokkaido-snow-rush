@@ -104,7 +104,7 @@ export class Rescue {
     // White fur on white snow is hard to find, and the bear's warning has to be seen at a glance.
     const { yeti, bear } = sim, warns = bear.mode === 'rear' || bear.mode === 'dash', who = warns ? bear : yeti;
     this.arrow.visible = warns || (yeti.mode === 'chase' && !yeti.who);
-    this.arrow.position.set(who.x, who.y + (warns ? bear.kind === 'oni' ? 3.9 : 3.4 : yeti.onna ? 2.9 : 3.9) + 0.15 * Math.sin(time * (warns ? 14 : 4)), who.z);
+    this.arrow.position.set(who.x, who.y + (warns ? bear.kind === 'oni' ? 3.9 : bear.kind === 'huri' ? 2.4 : 3.4 : yeti.onna ? 2.9 : 3.9) + 0.15 * Math.sin(time * (warns ? 14 : 4)), who.z);
     this.arrow.rotation.y = time * 2.5;
     this.bubble.scale.setScalar(1.35 - 0.35 * this.uOn.value + 0.02 * Math.sin(time * 5));
   }

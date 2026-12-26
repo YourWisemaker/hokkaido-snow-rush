@@ -9,6 +9,12 @@ import { DT, Sim } from '../src/sim/sim';
 const make = (id: LocationId, seed: number, rivals: number) => new Sim(LOCATIONS[id], seed, new Emitter<GameEvents>(), undefined, { finish: true, rivals });
 const idle = (): InputState => ({ steer: 0, accel: false, brake: false, jump: false, boost: false });
 
+test.each(LOCATION_IDS)('%s: rivals join the skiers on the hill, they do not replace them', (id) => {
+  const crowd = (rivals: number) => make(id, 1, rivals).npcs.filter((p) => !p.rival).length;
+  expect(crowd(0)).toBeGreaterThan(0);
+  expect(crowd(5)).toBe(crowd(0));
+});
+
 test.each(LOCATION_IDS)('%s: a clean run places well, and the prize fits the place', (id) => {
   const ends: string[] = [], places: number[] = [];
   for (const seed of [1, 2]) {
@@ -19,7 +25,7 @@ test.each(LOCATION_IDS)('%s: a clean run places well, and the prize fits the pla
     for (let i = 0; i < 200 / DT && !sim.over; i++) {
       autopilot(sim, input); sim.step(input);
       sim.stats.falls = 0;
-      if (i % 12 === 0) for (const p of sim.npcs) if (!p.rival!.fell && Math.abs(p.x - sim.terrain.center(-p.z)) > sim.terrain.halfWidth(-p.z)) strays++;
+      if (i % 12 === 0) for (const p of sim.npcs) if (!p.rival?.fell && Math.abs(p.x - sim.terrain.center(-p.z)) > sim.terrain.halfWidth(-p.z)) strays++;
       if (i % 600 === 0) for (const c of sim.chunks.values()) expect(c.coins).toEqual([]);
     }
     places.push(sim.place);

@@ -44,7 +44,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
 - **A green arrow marks every rival,** so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
-- **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too. The Yeti and the Yuki-onna race one person at a time.
+- **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too, and Huri knocks down whoever is in her way. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
 
 Finish first over the line to win a race. In an Unlimited run you win by being the farthest down when it ends, after 1,000 m or more. Records keeps the two apart, with the best scores, the fastest times and the hours you have skied.
@@ -54,7 +54,7 @@ Hearts, shields and boosts lie on the piste to help. Yuki rides along in the cor
 <p align="center"><img src="docs/images/yuki-tea.jpg" alt="Yuki in a warm cabin, holding a cup of hot green tea while it snows outside" width="320"><br><sub>Yuki (ユキ), your guide, on her tea break</sub></p>
 
 ## Enemies
-All of them turn up on every map, one at a time, except the Yuki-onna, who haunts Sapporo Teine alone, and the hidden boss of Midnight Hokkaido. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
+All of them turn up on every map, one at a time, except the Yuki-onna, who haunts Sapporo Teine alone, and the two hidden bosses. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
 
 | | Enemy | When | How to win | First win |
 |---|---|---|---|---|
@@ -65,6 +65,7 @@ All of them turn up on every map, one at a time, except the Yuki-onna, who haunt
 | <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
 | <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
 | <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | Three charges, dodged like the bear's | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SR) |
+| <img src="docs/images/enemy-huri.jpg" alt="Huri, a giant red bird, diving with her claws out" width="180"> | **Huri** フリ | Hidden Boss, Finish Line only | The red giant bird of Ainu folklore dives from the sky three times. Get out of her shadow each time | ¥8,000 and the Red Giant Bird jacket (SSR) |
 
 In a race they come every 450 to 600 m.
 
@@ -100,9 +101,17 @@ Four outfits are robes of the Ainu, the indigenous people of Hokkaido, each worn
 
 <p align="center"><img src="docs/images/neon.jpg" alt="The Susukino Neon jacket from behind and in front at night, with the bear hat" width="70%"></p>
 
-Three jackets and three pairs of skis are common, so a first purchase is never far away: Ringo 林檎 (apple), Lavender and Sweet Corn とうきび, and the North Wind 北風, Shirakaba 白樺 (birch) and Himawari 向日葵 (sunflower) skis, from ¥1,500 to ¥2,500.
+**Red Giant Bird** 赤い巨鳥フリ (SSR) has Huri on its back, wings spread over a winter mountain. She gives it to whoever escapes her on the way to the finish line.
 
-Five new beanies are in the shop: Matcha, Yuzu and Sumi poms, and the rare Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. The bamboo hat is the Roningasa 浪人笠, won from the Spirit Wolf.
+<p align="center"><img src="docs/images/huri.jpg" alt="The Red Giant Bird jacket from behind and in front, with the Ezo Deer Knit" width="70%"></p>
+
+Six jackets and three pairs of skis are common, so a first purchase is never far away: Ringo 林檎 (apple), Lavender, Sweet Corn とうきび, Drift Ice 流氷, Golden Larch 落葉松 and Kelp 昆布, and the North Wind 北風, Shirakaba 白樺 (birch) and Himawari 向日葵 (sunflower) skis, from ¥1,500 to ¥2,500.
+
+Common beanies, from ¥1,000: Matcha, Yuzu, Sumi, Milk and Melon poms, and the Haskap ハスカップ. The Ezo Deer 蝦夷鹿, Salmon Run 鮭 and Fish Owl シマフクロウ knits are rare, each with its animal worked round the crown.
+
+<p align="center"><img src="docs/images/rare-hats.jpg" alt="Ezo Deer, Salmon Run and Fish Owl knits" width="80%"></p>
+
+Two more are rare: the Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. The bamboo hat is the Roningasa 浪人笠, won from the Spirit Wolf.
 
 <p align="center"><img src="docs/images/hats.jpg" alt="Matcha, Yuzu and Sumi pom beanies, Snowflake Knit, Shima Enaga and the Roningasa" width="100%"></p>
 

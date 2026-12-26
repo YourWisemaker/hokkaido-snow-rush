@@ -70,6 +70,7 @@ export function runTopic(was: GameState, now: GameState): Topic | null {
   if (now.bears > was.bears) return 'bearGone';
   if (now.onis > was.onis) return 'oniGone';
   if (now.wolves > was.wolves) return 'wolfGone';
+  if (now.huris > was.huris) return 'huriGone';
   if (now.bear > 0 && was.bear === 0) return `${now.charger}Coming`;
   if (now.yetis > was.yetis) return 'yetiGone';
   if (now.onnas > was.onnas) return 'onnaGone';

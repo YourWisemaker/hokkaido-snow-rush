@@ -11,7 +11,7 @@ const WARN = 1, BETWEEN = 3.2; // seconds: rearing up, crossing over, running be
 const BESIDE = 4.5, AHEAD = 9; // m from the skier, where the camera sees him
 export const SNOWMAN_H = 1.9;
 
-export const createBear = (): BearState => ({ prey: null, kind: 'bear', mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0 });
+export const createBear = (): BearState => ({ prey: null, kind: 'bear', mode: 'off', left: 0, side: 1, time: 0, x: 0, y: 0, z: 0, yaw: 0, speed: 0, lunge: 0, toX: 0, toZ: 0, vx: 0, vy: 0, vz: 0 });
 
 /** He breaks out of the forest beside the skier. The oni and the wolf play by the same rules. */
 export function callBear(sim: Sim, kind: Charger): void {
@@ -58,7 +58,9 @@ export function stepBear(sim: Sim, dt: number): boolean {
   } else if (b.mode === 'leaving' && b.time > 5) b.mode = 'off';
   return false;
 }
-export const bearHits = ({ bear: b, skier: k }: Sim): boolean => b.mode === 'dash' && Math.hypot(b.x - k.x, b.z - k.z) < 1.35 && k.y - b.y < 1.5;
+/** How far they reach, in metres along the snow and up or down. Huri is measured from her chest. */
+const REACH: Record<Charger, [number, number]> = { bear: [1.35, 1.5], oni: [1.35, 1.5], wolf: [1.35, 1.5], huri: [1.7, 2.4] };
+export const bearHits = (b: BearState, k: { x: number; y: number; z: number }): boolean => b.mode === 'dash' && Math.hypot(b.x - k.x, b.z - k.z) < REACH[b.kind][0] && Math.abs(k.y - b.y) < REACH[b.kind][1];
 
 /** Snowmen wake when somebody comes near and hop sideways into their way, but stop aiming at the last moment. */
 export function stepSnowman(m: Snowman, sim: Sim, dt: number): void {

@@ -371,6 +371,13 @@ export const LINES = {
   wolfGone: [
     l('excited', 'It bowed to you! And look, it left a hat!', '狼がおじぎした！見て、笠を置いていったよ！'),
   ],
+  huriComing: [
+    l('surprised', 'Huri! The great red bird! When her shadow stops, turn!', 'フリ！赤い巨鳥です！影が止まったら曲がって！'),
+    l('worried', 'Look up! She dives! Get out of her shadow!', '上です！急降下してきます！影から出て！'),
+  ],
+  huriGone: [
+    l('excited', 'She is flying home! And look, she left you her colours!', '飛んで帰ります！見て、赤い羽の色をくれましたよ！'),
+  ],
   santaComing: [
     l('excited', "Sleigh bells! Santa! Pause and take his photo!", '鈴の音！サンタさん！一時停止して写真を！'),
     l('surprised', "Look up! Santa's sleigh! Quick, a photo!", '空を見て！サンタのソリ！早く写真を！'),

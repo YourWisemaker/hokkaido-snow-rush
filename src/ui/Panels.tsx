@@ -195,7 +195,7 @@ function Help({ inRun, onGo }: Props) {
         <li>A shield, rare too, stops every fall for 15 seconds, as long as you stay on the piste. A rare bolt fills your boost.</li>
         <li>If the mountain starts to rumble, tuck, boost and steer round the boulders.</li>
         <li>When the Yeti storms past, overtake him before the time is up, or he floors you.</li>
-        <li>Snowmen hop into your way. A bear charges three times: turn when it rears up.</li>
+        <li>Snowmen hop into your way. A bear charges three times: turn when it rears up. On the way to a finish line, watch the sky.</li>
         <li>Sapporo Teine opens once you have skied the other four mountains. Overtake the Yuki-onna there and you win her sakura skis.</li>
         <li>In an endless run a blue oni comes every 5,000 m and charges three times. Turn when he lifts his club.</li>
         <li>Every 10,000 m of an endless run Santa's sleigh crosses the sky. Pause, open Photo and get him in the picture to win reindeer skis.</li>

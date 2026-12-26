@@ -15,6 +15,7 @@ import { BearFigure } from './bear';
 import type { Giant } from './giant';
 import { OniFigure } from './oni';
 import { OnnaFigure } from './onna';
+import { HuriFigure } from './huri';
 import { Snowmen } from './snowmen';
 import { YetiFigure } from './yeti';
 import { ghostly } from './ghost';
@@ -162,7 +163,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const falls = looks.map((l) => new Crash(skiSize(l.shapes), TIED.has(l.costume)));
   const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx), wolf = ctx.loc.wolf && !sim.finish ? new BearFigure(ctx, WOLF) : null;
   const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
-  const oni = sim.finish ? null : new OniFigure(ctx); // he only comes to endless runs
+  const oni = sim.finish ? null : new OniFigure(ctx), huri = sim.finish ? new HuriFigure(ctx) : null; // he only comes to endless runs, she only to races
   const beasts: [BearFigure, Charger][] = wolf ? [[bear, 'bear'], [wolf, 'wolf']] : [[bear, 'bear']];
   const men = new Snowmen(ctx, MEN), pack: Snowman[] = [];
   if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
@@ -251,6 +252,11 @@ export const createSkiers: VisualFactory = (ctx) => {
         oni.visible = out;
         if (out) { oni.aim(b); oni.ski(pose(c, Object.assign(charge, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, lean: clamp(b.yaw * 0.5, -0.4, 0.4), speed: b.speed })), c.terrain, c.dt, c.time); }
       }
+      if (huri) {
+        const flies = (b.mode !== 'off' && b.kind === 'huri') || warm > 0;
+        huri.visible = flies;
+        if (flies) huri.update(b, state, c.terrain, c.dt, c.time);
+      }
       for (const [beast, kind] of beasts) {
         const prowls = (b.mode !== 'off' && b.kind === kind) || warm > 0;
         beast.visible = prowls;
@@ -280,6 +286,6 @@ export const createSkiers: VisualFactory = (ctx) => {
       });
     },
     async prepare(c, look) { const f = new Figure(scene, look, c, 0); await ready(c, f); f.dispose(); },
-    dispose() { gone = true; turn++; player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    dispose() { gone = true; turn++; player.dispose(); yeti.dispose(); oni?.dispose(); huri?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

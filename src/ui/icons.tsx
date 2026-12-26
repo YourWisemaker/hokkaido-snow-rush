@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import type { GearItem } from '../config/gear';
+import { type Knit, KNITS } from '../config/knits';
 import { PRINT_BACK, PRINTS } from '../config/prints';
 import type { GearShape, OutfitPattern } from '../contracts';
 
@@ -68,6 +69,15 @@ const goggle = (strap: string, front: React.ReactNode) => (
   <g strokeLinejoin="round"><path d={strap} fill="#e3174c" stroke={INK} strokeWidth="2.5" />{front}</g>
 );
 const hat = (body: React.ReactNode) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">{body}</g>;
+
+/** A beanie with one motif of its chart, stitch by stitch. */
+const knitted = (name: Knit): Draw => ([knit]) => {
+  const { wool, chart } = KNITS[name], marks = chart.flatMap((row, y) => [...row].flatMap((s, x) => (s === '#' && x < 17 ? `M${32 + x * 3.3} ${19 + y * 2.9}h3.4v3h-3.4z` : []))).join('');
+  return hat(<>
+    <path d="M16 74Q14 16 60 14q46 2 44 60z" fill={knit} /><path d={marks} fill={wool} stroke="none" /><path d="M60 14q46 2 44 60H88Q88 32 60 14z" fill={INK} opacity=".18" stroke="none" />
+    <path d="M10 66q50-8 100 0v34q-50 8-100 0z" fill={knit} /><path d="M10 78q50-8 100 0v9q-50-8-100 0z" fill={wool} stroke="none" />
+  </>);
+};
 
 const CHONMAGE = <>
     <path d="M36 44q0-24 24-24t24 24v14q0 24-24 26-24-2-24-26z" fill="#e8b795" /><path d="M36 58q-7-38 14-40-8 10-7 26zM84 58q7-38-14-40 8 10 7 26z" fill="#1b1a1f" />
@@ -160,6 +170,7 @@ const SHAPES: Record<GearShape, Draw> = {
     {[34, 60, 86].map((x) => <path key={x} d={`M${x} 34v24M${x - 10} 40l20 12M${x + 10} 40l-20 12`} stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />)}
     <path d="M24 28l6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5" fill="none" stroke="#fff" strokeWidth="2.5" /><path d="M10 64q50-8 100 0v36q-50 8-100 0z" fill="#fff" /><path d="M10 78q50-8 100 0v9q-50-8-100 0z" fill={knit} stroke="none" />
   </>),
+  deer: knitted('deer'), salmon: knitted('salmon'), owl: knitted('owl'),
   // The bird is all face: two dots, a beak, dark wings
   enaga: ([down]) => hat(<>
     <path d="M14 76Q12 14 60 12q48 2 46 64z" fill={down} /><path d="M14 74Q14 30 32 20q-4 28 0 52zM106 74q0-44-18-54 4 28 0 52z" fill="#2a2523" />

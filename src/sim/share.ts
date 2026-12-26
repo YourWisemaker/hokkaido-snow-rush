@@ -2,6 +2,7 @@ import type { NpcState, Pickup, RivalNews } from '../contracts';
 import { clamp, hash } from '../core/math';
 import { trip } from './race';
 import { MOST_LEFT, SHIELD_TIME, type Sim } from './sim';
+import { bearHits } from './wild';
 import { CHUNK } from './worldgen';
 
 export const RIVAL_BOOST = 4; // seconds a full bar lasts them
@@ -58,7 +59,7 @@ export function steer(sim: Sim, p: NpcState, x: number): number {
     if (sees) for (const m of c?.snowmen ?? []) if (m.active && p.z - m.z > -1 && p.z - m.z < 14) x = aside(x, m.x, m.r + 1.6);
   }
   if (sees) for (const o of sim.avalanche.blocks) if (o.active && o.landed && p.z - o.z > -1 && p.z - o.z < 18) x = aside(x, o.x, o.r + 1.5);
-  if (sees && b.mode === 'dash' && b.prey === p) x = b.toX + (p.x < b.toX ? -5 : 5);
+  if (sees && b.mode === 'dash' && (b.prey === p || (b.kind === 'huri' && Math.hypot(b.toX - p.x, b.toZ - p.z) < 12))) x = b.toX + (p.x < b.toX ? -5 : 5);
   if (y.active && Math.abs(y.z - p.z) < 10) x = aside(x, y.x, 3);
   return x;
 }
@@ -69,7 +70,7 @@ export function befall(sim: Sim, p: NpcState): void {
   const a = sim.avalanche, b = sim.bear;
   if (a.active && a.time < 24 && p.rival!.facing && -p.z - a.s < 3) knock(sim, p);
   for (const o of a.blocks) if (o.active && o.landed && Math.hypot(o.x - p.x, o.z - p.z) < o.r + 0.35) { o.active = false; burst(sim, o.x, o.y, o.z, o.r); knock(sim, p); }
-  if (b.mode === 'dash' && Math.hypot(b.x - p.x, b.z - p.z) < 1.35) knock(sim, p);
+  if (bearHits(b, p)) knock(sim, p);
   for (const m of sim.chunks.get(Math.floor(-p.z / CHUNK))?.snowmen ?? []) if (m.active && Math.hypot(m.x - p.x, m.z - p.z) < m.r + 0.35) { m.active = false; burst(sim, m.x, m.y, m.z, 1.2); knock(sim, p); }
 }
 function burst(sim: Sim, x: number, y: number, z: number, r: number): void { if (Math.abs(z - sim.skier.z) < NEWS) sim.events.emit('blockLand', { x, y, z, r }); }

@@ -54,9 +54,9 @@ export interface ChunkContent { index: number; obstacles: Obstacle[]; coins: Coi
 /** Stands on the piste, wakes and hops into the way. hop is 0..1 height off the ground, beat counts its hops. */
 export interface Snowman { active: boolean; x: number; y: number; z: number; yaw: number; wake: number; hop: number; r: number; beat: number; home: number }
 /** Runs beside his prey (null = the player) and charges at the player `left` more times. lunge 0..1 is how far he has reared up. */
-/** They all charge by the same rules. The wolf is a spirit one can see through. */
-export type Charger = 'bear' | 'oni' | 'wolf';
-export interface BearState { prey: NpcState | null; kind: Charger; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
+/** They all come three times. The wolf is a spirit one can see through, and Huri comes from the sky. */
+export type Charger = 'bear' | 'oni' | 'wolf' | 'huri';
+export interface BearState { prey: NpcState | null; kind: Charger; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number; vx: number; vy: number; vz: number }
 
 export interface InputState { steer: number; accel: boolean; brake: boolean; jump: boolean; boost: boolean }
 
@@ -167,11 +167,11 @@ export interface FrameCtx {
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
 /** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin, the topknot, the kasa and the headband are built in code. */
-export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'bear' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'bear' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'deer' | 'salmon' | 'owl' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
 export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
-export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon';
+export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon' | 'huri';
 
 /** A visual module owns its own Three objects. It is rebuilt whenever the location or seed changes. */
 export interface VisualModule {

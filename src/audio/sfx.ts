@@ -117,6 +117,11 @@ export class Sfx {
         for (const [late, loud] of [[0, 0.8], [0.45, 0.25]]) for (const [f, q] of [[430, 16], [860, 20]]) this.kit.burst(this.out, 'pink', 'bandpass', f, q, this.now + late, loud * (f > 500 ? 0.5 : 1), 0.35, 1.5, -0.4, 0.4);
         return;
       }
+      if (kind === 'huri') { // a scream that breaks and falls, over the rush of big wings
+        for (const [late, f] of [[0, 2600], [0.16, 3100], [0.42, 2300], [0.6, 1800]]) this.kit.burst(this.out, 'pink', 'bandpass', f, 22, this.now + late, 0.9, 0.04, 0.4, -0.2, 0.2);
+        for (const late of [0, 0.38, 0.76]) this.kit.burst(this.out, 'brown', 'lowpass', 420, 0.7, this.now + late, 0.8, 0.12, 0.3, -0.3, 0.3);
+        return;
+      }
       if (kind === 'oni') { // deeper, over two beats of a big drum
         this.kit.burst(this.out, 'brown', 'bandpass', 150, 3, this.now, 1, 0.12, 0.9);
         this.kit.burst(this.out, 'pink', 'bandpass', 380, 4, this.now + 0.05, 0.6, 0.1, 0.6);

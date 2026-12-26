@@ -127,7 +127,7 @@ function Bear() {
   if (!left) return null;
   return (
     <div className="aval">
-      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge the {who}<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
+      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge {who === 'huri' ? 'Huri' : `the ${who}`}<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
     </div>
   );
 }

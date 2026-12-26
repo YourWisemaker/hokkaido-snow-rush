@@ -5,6 +5,7 @@ import { clear, glide, LAG } from './npc';
 import { CRASH_SECONDS, EDGE, finishLine, lineUp, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
+import { callHuri, stepHuri } from './huri';
 import { befall, face, gather, haste, knock, outlast, RIVAL_BOOST, steer, tell, upright } from './share';
 import { Terrain } from './terrain';
 import { scoreTrick } from './tricks';
@@ -23,7 +24,7 @@ export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
 const BLOCKS = 6, FLIGHT = 1.5; // snow blocks in play, and seconds one is in the air
 const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where no coins fill the bar
-const DODGED = { bear: 'bearsDodged', oni: 'onisDodged', wolf: 'wolvesDodged' } as const;
+const DODGED = { bear: 'bearsDodged', oni: 'onisDodged', wolf: 'wolvesDodged', huri: 'hurisDodged' } as const;
 const WOLF_EVERY = 8000; // m between two visits of the wolf spirit, on the one hill he haunts
 const ONI_EVERY = 5000, ONI_ROOM = 600; // m between two visits of the oni in an endless run, and before one where nothing else turns up
 const RACE_LAST = 350; // m before the line where nothing new turns up
@@ -34,7 +35,7 @@ const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, bo
 
 export interface RunStats {
   time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; flips: number; bestTrick: number;
-  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
+  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; hurisDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
 /** The whole game without a renderer: fixed step, no Three, no DOM. Tests and autopilot run this directly. */
@@ -48,7 +49,7 @@ export class Sim {
   readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
     time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
+    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
   readonly bear = createBear();
@@ -97,9 +98,10 @@ export class Sim {
     k.vz = -5; k.speed = 5;
     Object.assign(this.prev, k);
     if (setup.rivals) this.npcs.push(...lineUp(this.terrain, setup.rivals));
-    else for (let i = 0; i < Math.round(6 * loc.density.npc); i++) {
-      this.npcs.push({ x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, variant: i % 6, phase: hash(i, 72, seed) * 6.28, laneBias: hash(i, 73, seed) * 1.4 - 0.7, active: true });
-      this.placeNpc(this.npcs[i], 120 + i * 85);
+    for (let i = 0; i < Math.round(6 * loc.density.npc); i++) { // the hill stays open to everybody else, race or not
+      const p: NpcState = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, variant: i % 6, phase: hash(i, 72, seed) * 6.28, laneBias: hash(i, 73, seed) * 1.4 - 0.7, active: true };
+      this.placeNpc(p, 120 + i * 85);
+      this.npcs.push(p);
     }
     this.stream();
   }
@@ -409,6 +411,7 @@ export class Sim {
       speed /= Math.hypot(1, bend);
       x = clamp(x, t.center(s) - w + EDGE, t.center(s) + w - EDGE) + (bend * speed) / LAG;
       glide(p, x, speed, t, DT, 20);
+      if (p.rival) for (const q of this.npcs) if (!q.rival && Math.hypot(p.x - q.x, p.z - q.z) < 0.95) p.x = q.x + (p.x < q.x ? -1 : 1) * Math.sqrt(0.95 ** 2 - (p.z - q.z) ** 2); // round them, not through
       p.x = clamp(p.x, t.center(-p.z) - t.halfWidth(-p.z) + EDGE, t.center(-p.z) + t.halfWidth(-p.z) - EDGE);
     }
   }
@@ -453,7 +456,7 @@ export class Sim {
       return;
     }
     if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > Math.min(this.nextOni, this.nextWolf) - ONI_ROOM)) return;
-    const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : [])];
+    const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : []), ...(this.finish ? [this.startHuri] : [])];
     const start = kinds[this.turn % kinds.length];
     if (this.yeti.active && (start === this.startYeti || start === this.startOnna)) return; // he is busy with a rival
     this.turn++;
@@ -509,9 +512,10 @@ export class Sim {
   startBear(): void { this.startCharges('bear'); }
   startOni(): void { this.startCharges('oni'); }
   startWolf(): void { this.startCharges('wolf'); }
+  startHuri(): void { this.startCharges('huri'); }
   private startCharges(kind: Charger): void {
     if (this.hunted) return;
-    callBear(this, kind);
+    if (kind === 'huri') callHuri(this); else callBear(this, kind);
     this.dangers++; face(this, this.s - 60);
     this.events.emit('bearStart', { kind });
   }
@@ -527,8 +531,8 @@ export class Sim {
 
   private stepWild(): void {
     const k = this.skier, up = k.mode !== 'crash' && k.invuln <= 0;
-    if (stepBear(this, DT)) { if (k.mode !== 'crash') this.endBear(true); }
-    else if (up && bearHits(this)) this.crash(this.bear.kind);
+    if ((this.bear.kind === 'huri' ? stepHuri : stepBear)(this, DT)) { if (k.mode !== 'crash') this.endBear(true); }
+    else if (up && bearHits(this.bear, k)) this.crash(this.bear.kind);
     if (this.terrain.loc.wild) stepGhost(this, DT);
     if (this.packEnd && this.s >= this.packEnd && k.mode !== 'crash') this.endSnowmen();
     for (const c of this.chunks.values()) for (const m of c.snowmen) {

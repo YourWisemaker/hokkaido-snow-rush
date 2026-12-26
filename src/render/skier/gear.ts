@@ -1,8 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import data from '../../assets/gear.bin?url&inline';
+import { KNIT_NAMES } from '../../config/knits';
 import type { GearShape } from '../../contracts';
 import { HAIR, SHAVED, shave, tighten, topknot } from './chonmage';
+import { CHART } from './gearpaint';
 import { headband, kasa } from './kasa';
 import { BONES, PIVOT } from './model';
 import { pumpkin } from './pumpkin';
@@ -18,7 +20,8 @@ const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), (c) => c.
 const start = 4 + new DataView(bytes.buffer).getUint32(0, true);
 const baked: Record<string, Entry> = JSON.parse(new TextDecoder().decode(bytes.subarray(4, start)));
 /** Skis and beanies from another's mould, in their own paint. Ids as in gearpaint.ts. */
-const REPAINT: Partial<Record<GearShape, { mould: GearShape; from: number; to: number }>> = { sakura: { mould: 'carver', from: 41, to: 52 }, reindeer: { mould: 'powder', from: 42, to: 53 }, snowflake: { mould: 'cuff', from: 46, to: 73 }, enaga: { mould: 'cuff', from: 46, to: 74 } };
+const REPAINT: Partial<Record<GearShape, { mould: GearShape; from: number; to: number }>> = { sakura: { mould: 'carver', from: 41, to: 52 }, reindeer: { mould: 'powder', from: 42, to: 53 }, snowflake: { mould: 'cuff', from: 46, to: 73 }, enaga: { mould: 'cuff', from: 46, to: 74 },
+  ...Object.fromEntries(KNIT_NAMES.map((name, i) => [name, { mould: 'cuff', from: 46, to: CHART + i }])) };
 for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[mould];
 /** Hats built in code. */
 const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband };

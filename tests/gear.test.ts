@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { GEAR } from '../src/config/gear';
+import { KNITS, ROWS, STITCHES } from '../src/config/knits';
 import type { GearShape } from '../src/contracts';
 import { dress, hasShape } from '../src/render/skier/gear';
 import { LODS } from '../src/render/skier/model';
@@ -41,6 +42,10 @@ it('the topknot sits on a shaved head at both levels of detail, with the hat off
     expect([70, 71, 72].every((n) => seen.has(n))).toBe(true);
     expect([6, 7, 8].some((n) => seen.has(n))).toBe(false); // hair as it was, hat, pom
   }
+});
+
+it('knitting charts are the size the hat is knitted from', () => {
+  for (const { chart } of Object.values(KNITS)) { expect(chart).toHaveLength(ROWS); for (const row of chart) expect(row).toHaveLength(STITCHES); }
 });
 
 it('rivals wear every rarity, and never the same outfit twice in a run', () => {

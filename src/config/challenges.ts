@@ -27,6 +27,7 @@ export const CHALLENGES: Challenge[] = [
   { id: 'snowmen-1', nameEn: 'Dodge the jumping snowmen', nameJp: '飛びかかる雪だるまをかわす', goal: 1, coins: 5000, value: (s) => s.snowmenDodged },
   { id: 'oni-1', nameEn: 'Shake off the blue oni', nameJp: '青鬼をかわす', goal: 1, coins: 5000, value: (s) => s.onisDodged },
   { id: 'wolf-1', nameEn: 'Face what haunts Hokkaido Midnight', nameJp: '真夜中に棲むものと向き合う', goal: 1, coins: 8000, loc: 'midnight', value: (s) => s.wolvesDodged },
+  { id: 'huri-1', nameEn: 'Face what hunts from the sky on the way to the finish line', nameJp: 'ゴールへの空から狙うものと向き合う', goal: 1, coins: 8000, value: (s) => s.hurisDodged },
   { id: 'grand-tour', nameEn: 'On every track: reach the finish line, and ski 1,000 m unlimited', nameJp: '全コースでゴール＆無制限1,000m滑走', goal: 2 * LOCATION_IDS.length, coins: 10000, tour: true, value: () => 0 },
   { id: 'midnight-2000', nameEn: 'Ski 2,000 m at Hokkaido Midnight', nameJp: '真夜中に2,000m', goal: 2000, coins: 2500, loc: 'midnight', value: (s) => s.distance },
 ];

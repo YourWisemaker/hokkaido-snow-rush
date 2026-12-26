@@ -38,7 +38,7 @@ const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
   high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
 };
 let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
-let sharp = 1; // share of the resolution this machine keeps up with, learned while playing
+let sharp = 1; // share of the resolution this machine keeps up with. Only changes between runs, and only on Auto: nobody wants to see it happen
 /** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
 const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
 const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
@@ -73,7 +73,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
   let prime = 0; // frames left that draw everything, see primed()
   const aimed = new THREE.Vector3();
-  let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, slow = 0;
+  let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, timed = 0, slow = 0; // half seconds of this run, and how many of them were slow
 
   const skier = createSkier();
   const ctx = {
@@ -85,8 +85,10 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   function build(id: LocationId, seed: number, how = ALONE): void {
     for (const [, m] of modules) m.dispose();
     ctx.quality = pickQuality();
-    if (builtFor !== profile.get().settings.quality) sharp = 1;
-    builtFor = profile.get().settings.quality;
+    const { quality } = profile.get().settings;
+    if (builtFor !== quality) sharp = 1;
+    else if (quality === 'auto' && timed > 20 && slow > timed / 3 && sharp > 0.75) sharp *= 0.85;
+    builtFor = quality; timed = slow = 0;
     ctx.loc = LOCATIONS[id];
     posing = false;
     ctx.gear = gearLook(profile.get());
@@ -198,7 +200,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
-      yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, charger: sim.bear.kind, onis: st.onisDodged, wolves: st.wolvesDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, charger: sim.bear.kind, onis: st.onisDodged, wolves: st.wolvesDodged, huris: st.hurisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
@@ -229,12 +231,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       const fps = (frames * 1000) / (now - fpsAt);
       frames = 0; fpsAt = now;
       game.set({ fps: Math.round(fps) });
-      // Trade resolution for frame rate after one slow second: a laptop without a fan can take twice as long per frame once it is hot. Later runs start from there.
-      slow = fps < 56 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
-      if (slow >= 2 && sharp > 0.6) {
-        sharp *= 0.85;
-        slow = 0; resize();
-      }
+      if (ctx.screen === 'playing' && !document.hidden) { timed++; if (fps < 56) slow++; }
     }
   }
   function resize(): void {
@@ -270,7 +267,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   events.on('santaStart', () => toast({ kind: 'info', en: 'Santa! Pause and take his photo', jp: 'サンタだ！一時停止して撮影しよう' }));
   events.on('snowmenStart', () => toast({ kind: 'avalanche', en: 'Snowmen! They jump at you', jp: '雪だるまだ！飛んでくるぞ！' }));
   events.on('snowmenEnd', (e) => { if (e.dodged) toast({ kind: 'avalanche', en: 'You dodged the snowmen!', jp: '雪だるまをかわした！' }); });
-  const CHARGERS = { wolf: { comes: { en: 'A wolf spirit! Dodge its charges', jp: '狼の霊だ！突進をかわせ！' }, won: { en: 'The wolf spirit bows to you', jp: '狼の霊に認められた！' }, lost: { en: 'The wolf spirit fades away', jp: '狼の霊は闇に消えた' } }, bear: { comes: { en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }, won: { en: 'You shook off the bear!', jp: '熊をまいた！' }, lost: { en: 'The bear lost interest', jp: '熊は去った' } }, oni: { comes: { en: 'An oni! Dodge his charges', jp: '鬼だ！突進をかわせ！' }, won: { en: 'You escaped the oni!', jp: '鬼から逃げ切った！' }, lost: { en: 'The oni goes home, laughing', jp: '鬼は笑って去った' } } };
+  const CHARGERS = { huri: { comes: { en: 'Huri! Leave her shadow when she dives', jp: 'フリだ！急降下の影から逃げろ！' }, won: { en: 'Huri flies home. You escaped!', jp: 'フリから逃げ切った！' }, lost: { en: 'Huri flies away', jp: 'フリは飛び去った' } }, wolf: { comes: { en: 'A wolf spirit! Dodge its charges', jp: '狼の霊だ！突進をかわせ！' }, won: { en: 'The wolf spirit bows to you', jp: '狼の霊に認められた！' }, lost: { en: 'The wolf spirit fades away', jp: '狼の霊は闇に消えた' } }, bear: { comes: { en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }, won: { en: 'You shook off the bear!', jp: '熊をまいた！' }, lost: { en: 'The bear lost interest', jp: '熊は去った' } }, oni: { comes: { en: 'An oni! Dodge his charges', jp: '鬼だ！突進をかわせ！' }, won: { en: 'You escaped the oni!', jp: '鬼から逃げ切った！' }, lost: { en: 'The oni goes home, laughing', jp: '鬼は笑って去った' } } };
   events.on('bearEnd', (e) => { const say = CHARGERS[e.kind]; toast(e.escaped ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
   events.on('land', (e) => rig.kick(Math.min(0.6, e.impact / 18)));
   events.on('crash', () => rig.kick(1));
@@ -292,7 +289,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (!game.get().ready) return;
     setup = how; banked = 0;
     build(id, seed, setup);
-    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
+    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
     setScreen('playing');
   };
   const api: GameApi = {
@@ -369,6 +366,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       bear: () => ctx.sim.startBear(),
       oni: () => ctx.sim.startOni(),
       wolf: () => ctx.sim.startWolf(),
+      huri: () => ctx.sim.startHuri(),
       santa: () => ctx.sim.startSanta(),
       snowmen: () => ctx.sim.startSnowmen(),
       /** Puts a find on the skier's line, some metres ahead. */

@@ -115,6 +115,7 @@ export const PATTERNS: Record<OutfitPattern, (k: Cloth) => Finish> = {
   // Pictures, see print.ts.
   manga: (k) => ({ c: k.art }),
   chibi: (k) => ({ c: k.art }),
+  huri: (k) => ({ c: k.art }),
   // The sign is switched on: its tubes shine, faintly by day.
   neon: (k) => ({ c: k.art, glow: k.art.mul(smoothstep(0.25, 0.7, max(k.art.x, k.art.y, k.art.z))).mul(mix(float(0.12), float(0.75), k.night)) as unknown as V3 }),
 };

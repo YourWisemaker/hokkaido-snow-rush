@@ -1,7 +1,9 @@
+import { Color, Vector3 } from 'three';
 import {
-  abs, cos, float, floor, fract, length, max, min, mix, mx_noise_float, sin, smoothstep, step, vec2, vec3, If,
+  abs, cos, float, floor, fract, int, length, max, min, mix, mx_noise_float, sin, smoothstep, step, uniformArray, vec2, vec3, If,
 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
+import { KNIT_NAMES, KNITS, ROWS, STITCHES } from '../../config/knits';
 import { CORD, KNOT, SHAVED } from './chonmage';
 import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
@@ -36,6 +38,12 @@ export interface GearCanvas {
   top: V3; accent: V3; knit: V3; tint: V3;
   c: V3 & Var<V3>; rough: F & Var<F>; metal: F & Var<F>; sheen: V3 & Var<V3>; coat: F & Var<F>; h: F & Var<F>; glow: V3 & Var<V3>;
 }
+
+/** Part number of the first of the beanies knitted from a chart (config/knits.ts). */
+export const CHART = 79;
+const charts = uniformArray(KNIT_NAMES.flatMap((k) => KNITS[k].chart.map((row) => parseInt([...row].map((s) => +(s === '#')).join(''), 2))), 'float'); // one number a row, one bit a stitch
+const rounds = uniformArray(KNIT_NAMES.map((k) => (KNITS[k].around * STITCHES) / (Math.PI * 2)), 'float'); // stitches a radian
+const wools = uniformArray(KNIT_NAMES.map((k) => { const w = new Color(KNITS[k].wool); return new Vector3(w.r, w.g, w.b).multiplyScalar(0.85); }), 'vec3');
 
 /** Colours of the parts in gear.bin. The ids are the ones tools/blender/gear.py writes. */
 export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint, c, rough, metal, sheen, coat, h, glow }: GearCanvas): void {
@@ -227,7 +235,7 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     c.assign(tint.mul(0.6)); rough.assign(0.12); coat.assign(1);
     const arc = over(float(0.0021).sub(abs(length(f).sub(0.0195))) as unknown as F).mul(smoothstep(0.0135, 0.0155, far));
     put(paper, arc); glow.assign(vec3(0.12).mul(arc));
-  }).ElseIf(part.equal(73).or(part.equal(74)), () => { // two knitted caps with a folded edge: snow crystals, and the long-tailed tit of Hokkaido
+  }).ElseIf(part.equal(73).or(part.equal(74)).or(part.greaterThanEqual(CHART)), () => { // knitted caps with a folded edge: snow crystals, and the long-tailed tit of Hokkaido
     const f = p.sub(head).sub(vec3(0, 0.04, 0.014)).toVar(), l = f.y.add(0.032).add(f.z.mul(0.3)).toVar(), angle = f.x.atan(f.z.negate()).toVar(), cuff = over(float(0.0675).sub(l) as unknown as F);
     const v = abs(fract(l.mul(170).add(abs(sin(angle.mul(38))).mul(0.45))).sub(0.5)).mul(2).mul(fine(0.006)), rib = abs(sin(angle.mul(30))).mul(cuff);
     If(part.equal(73), () => {
@@ -238,6 +246,13 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
       const dots = float(0.0028).sub(length(vec2(abs(fract(u.div(0.0175)).sub(0.5)).mul(0.0175), l.sub(0.15))));
       c.assign(mix(knit, wool, over(max(max(crystal, teeth), max(rows, dots)) as unknown as F)));
       c.assign(mix(c, mix(wool, knit, over(abs(l.sub(0.035)).sub(0.005).negate() as unknown as F)), cuff));
+    }).ElseIf(part.greaterThanEqual(CHART), () => { // one stitch of colour for every mark on the chart
+      const size = 0.0041, row = float(0.0785 + ROWS * size).sub(l).div(size).toVar(), which = float(part).sub(CHART), u = angle.mul(rounds.element(int(which.add(0.01))) as unknown as F).add(STITCHES * 0.4);
+      const at_ = u.sub(floor(u.div(STITCHES)).mul(STITCHES)).floor(), bits = int(charts.element(int(which.mul(ROWS).add(row.clamp(0, ROWS - 0.01).floor()).add(0.01))) as unknown as I);
+      const stitch = float(bits.shiftRight(int(float(STITCHES - 1).sub(at_).add(0.01)) as unknown as I).bitAnd(int(1) as unknown as I) as unknown as F).mul(step(0, row)).mul(step(row, ROWS)), wool = wools.element(int(which.add(0.01))) as unknown as V3;
+      const rows = max(float(0.0016).sub(abs(l.sub(0.0735))), float(0.0016).sub(abs(l.sub(0.147))));
+      c.assign(mix(knit, wool, max(stitch, over(rows as unknown as F))));
+      c.assign(mix(c, mix(knit.mul(0.8), wool, over(float(0.0045).sub(abs(l.sub(0.035))) as unknown as F)), cuff));
     }).Else(() => { // a round white face with a tiny beak, dark wings drawn over the sides
       const a = abs(f.x), front = smoothstep(0, -0.03, f.z), y = l.sub(0.098), wing = over(a.sub(0.05).sub(y.mul(0.25)).add(smoothstep(0, 0.06, f.z).mul(0.03)).mul(0.6) as unknown as F).mul(smoothstep(0.075, 0.085, l));
       c.assign(knit);
