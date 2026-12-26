@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { askGoogle, cameBack, hasGoogle, takeLogin } from '../net/google';
+import { askGoogle, hasGoogle, takeLogin } from '../net/google';
 import { board, join, linkGoogle, look, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, type Way } from '../net/online';
 import { parseProfile, profile } from '../state/profile';
 import { Crystal } from './icons';
@@ -80,7 +80,7 @@ const NOTHING = 'No progress has this code. A code works once.';
 /** In the settings: region, and the account that keeps the progress: Google, or a code for another device. */
 export function Account() {
   const { token, moved, google } = useStore(online, (o) => o), p = useStore(profile, (x) => x);
-  const [code, setCode] = useState(''), [typed, setTyped] = useState(''), [found, setFound] = useState<{ way: Way; got: Claimed } | null>(null), [none, setNone] = useState(false), [sure, setSure] = useState(false);
+  const [code, setCode] = useState(''), [typed, setTyped] = useState(''), [found, setFound] = useState<{ way: Way; got: Claimed } | null>(null), [none, setNone] = useState(false), [lost, setLost] = useState(false), [sure, setSure] = useState(false);
   const { busy, ask, say } = useAsk();
   const find = (way: Way) => ask(async () => {
     setNone(false);
@@ -89,11 +89,11 @@ export function Account() {
   });
   const here = useRef<HTMLElement>(null);
   // Just back from Google: progress is there already, or this one goes there.
-  useEffect(() => { const login = cameBack ? takeLogin() : null; if (!login) return; here.current?.scrollIntoView(); void find({ google: login }); }, []);
+  useEffect(() => { const login = takeLogin(); if (login === undefined) return; here.current?.scrollIntoView(); if (login) void find({ google: login }); else setLost(true); }, []);
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
-      <p className="note">{token ? 'Linked. Your items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
       <RegionPick />
       {moved && <p className="trouble">Your progress has moved to another device. What is on this one stays, but no longer counts online.</p>}
       {found ? (
@@ -105,7 +105,8 @@ export function Account() {
           <p className="pair"><button className="quiet" disabled={busy} onClick={() => setFound(null)}>Keep this one</button><button className="quiet" disabled={busy} onClick={() => ask(async () => { await take(found.way); location.reload(); })}>Replace</button></p>
         </div>
       ) : <>
-        {hasGoogle && (google ? <p className="linked"><b>Google account linked</b><span lang="ja">連携済み</span></p> : <button className="quiet" disabled={busy} onClick={askGoogle}>Link with Google</button>)}
+        {hasGoogle && (google ? <p className="linked"><b>Google account linked</b><span lang="ja">連携済み</span></p> : <Cta en="Link with Google" jp="Google で連携" disabled={busy} className={busy ? 'off' : ''} onClick={askGoogle} />)}
+        {lost && <p className="trouble" role="alert">The Google login did not arrive. Open the game in Chrome or Safari, not inside another app, and try again. A transfer code works too.</p>}
         {code ? <div className="ticket"><p><small>Transfer code, works once</small><b>{pretty(code)}</b></p><button className="quiet" onClick={() => void navigator.clipboard?.writeText(code)}>Copy</button></div>
           : <button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Get a transfer code</button>}
         <p className="note">{code ? 'Type it in on the other device. Whoever has it can take your progress, so keep it to yourself. A new code replaces this one.' : 'A transfer code moves everything to another device, without an account.'}</p>

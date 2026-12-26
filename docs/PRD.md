@@ -103,7 +103,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R84 | Finished races are saved in Supabase by the server, never by the browser. Without the database everything still plays | server | `save.test.ts` |
 | R85 | Leaderboards of the world and of the player's region, by score and by time, for every mountain. The best 50, and the player wherever they stand | server, ui | `players.test.ts`, two browsers on a real Postgres |
 | R86 | The region is guessed from the address when the game first opens. It can be changed or hidden, and the address is not kept | net, `api/region.js` | `online.test.ts` |
-| R87 | Link account, with a transfer code, and with Google once a client ID is set: items, costumes, yen, challenges and records are saved while playing, never during a run, and move to another device. Both saves are shown before one is replaced | net, ui, server | `players.test.ts`, `google.test.ts`, two browsers |
+| R87 | Link account, with a transfer code, and with Google: name, items, costumes, yen, challenges and records are saved while playing, never during a run, and move to another device. Both saves are shown before one is replaced | net, ui, server | `players.test.ts`, `google.test.ts`, two browsers |
 | R88 | A player who never links plays as before, and nothing about them is stored | net | `online.ts` sends only with a token |
 
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.

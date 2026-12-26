@@ -42,10 +42,10 @@ export async function guessRegion(): Promise<void> {
 export const setRegion = (country: string | null): void => { online.set({ country, guessed: true }); void sync(); };
 
 export class Refused extends Error { constructor(readonly status: number) { super(`refused ${status}`); } }
-async function call<T>(method: string, path: string, body?: unknown, token = online.get().token): Promise<T> {
-  if (!(await awake())) throw new Refused(0);
+async function call<T>(method: string, path: string, body?: unknown, token = online.get().token, leaving = false): Promise<T> {
+  if (!leaving && !(await awake())) throw new Refused(0);
   const r = await fetch(`${SERVER}/online/${path}`, {
-    method, signal: AbortSignal.timeout(20_000), body: body === undefined ? undefined : JSON.stringify(body),
+    method, keepalive: leaving, signal: AbortSignal.timeout(20_000), body: body === undefined ? undefined : JSON.stringify(body),
     headers: { ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(token ? { authorization: `Bearer ${token}` } : {}) },
   });
   if (r.status === 401 && token === online.get().token) online.set({ token: null, moved: true, google: false });
@@ -65,18 +65,20 @@ export function bestsOf(p: Pick<Profile, 'leaderboard' | 'races'>): { loc: Locat
 }
 
 const who = () => ({ name: profile.get().name.trim(), country: online.get().country });
-const send = () => call('PUT', 'me', { ...who(), save: JSON.stringify(profile.get()), bests: bestsOf(profile.get()) });
+const send = (leaving = false) => call('PUT', 'me', { ...who(), save: JSON.stringify(profile.get()), bests: bestsOf(profile.get()) }, undefined, leaving);
 
 /** Sends name, region, best results and progress. Whatever does not arrive goes along the next time. */
-export async function sync(): Promise<void> {
-  if (online.get().token) try { await send(); } catch { /* next time */ }
+export async function sync(leaving = false): Promise<void> {
+  if (online.get().token) try { await send(leaving); } catch { /* next time */ }
 }
 let timer: ReturnType<typeof setTimeout> | undefined;
 const later = () => {
   clearTimeout(timer);
-  if (online.get().token) timer = setTimeout(() => { if (game.get().screen === 'playing') later(); else void sync(); }, CALM); // never during a run
+  if (online.get().token) timer = setTimeout(() => { timer = undefined; if (game.get().screen === 'playing') later(); else void sync(); }, CALM); // never during a run
 };
 profile.subscribe(later);
+// Leaving with something unsent: it goes out now, or the next device would get old progress.
+globalThis.document?.addEventListener('visibilitychange', () => { if (document.hidden && timer !== undefined) void sync(true); });
 
 export async function join(): Promise<void> {
   const { token } = await call<{ token: string }>('POST', 'me', who(), null);

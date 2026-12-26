@@ -1,0 +1,24 @@
+import { afterEach, expect, it, vi } from 'vitest';
+
+afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
+const open = async (hash: string, kept: string | null) => {
+  vi.stubGlobal('location', { hash, pathname: '/', search: '' });
+  vi.stubGlobal('history', { replaceState: () => {} });
+  vi.stubGlobal('localStorage', { getItem: () => kept, removeItem: () => {} });
+  return import('../src/net/google');
+};
+
+it('takes a login only with our own state, and hands it out once', async () => {
+  const g = await open('#state=a&id_token=t', 'a');
+  expect([g.cameBack, g.takeLogin(), g.takeLogin()]).toEqual([true, 't', undefined]);
+});
+
+it.each([['another browser', '#state=a&id_token=t', null], ['a slipped in link', '#state=evil&id_token=t', 'a'], ['cancelled at Google', '#state=a&error=access_denied', 'a']])('says so when no login arrives: %s', async (_, hash, kept) => {
+  const g = await open(hash, kept);
+  expect([g.cameBack, g.takeLogin()]).toEqual([true, null]);
+});
+
+it('stays quiet on a normal visit', async () => {
+  const g = await open('', null);
+  expect([g.cameBack, g.takeLogin()]).toEqual([false, undefined]);
+});
