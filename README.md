@@ -39,7 +39,7 @@ The race server sleeps when nobody plays, so the first room can take up to a min
 ## Boards and your account
 **Records** shows the best runs of the world and of your region. Your region is guessed from your address the first time you open the game, only the country is kept, and you can change or hide it under **Settings**.
 
-What you earn stays in your browser until you link an account under **Settings**, with a transfer code. Google login is built in and appears once a client ID is set. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. Unlinking deletes the online copy. Playing alone needs no server.
+What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region and best results then appear on the boards. Unlinking deletes the online copy. Playing alone needs no server.
 
 ## Places
 | Place | What to expect |
@@ -175,7 +175,7 @@ GitHub Actions tests, type-checks and builds everything on every push and pull r
 
 - **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
 - **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `SERVER` in `apps/web/src/net/server.ts` to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
-- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your OAuth client ID in `packages/sim/src/wire.ts`.
+- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your own OAuth client ID in `packages/sim/src/wire.ts`.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.

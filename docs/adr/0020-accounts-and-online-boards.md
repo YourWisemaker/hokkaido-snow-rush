@@ -25,4 +25,4 @@ Game                         Race server                    Supabase
 
 **Rejected.** Supabase Auth: it brings a client library and sessions for one button. Replaying runs on the server to check them: the arithmetic differs between browsers, so honest runs would fail.
 
-**Cost.** The boards believe the game within limits (nobody is faster than 60 m/s), so a determined cheater can get on. Two devices cannot play the same progress side by side. Google login appears only when `GOOGLE_CLIENT` in `packages/sim/src/wire.ts` is set.
+**Cost.** The boards believe the game within limits (nobody is faster than 60 m/s), so a determined cheater can get on. Two devices cannot play the same progress side by side. Google login works only on the live address, the one its client is registered for. An empty `GOOGLE_CLIENT` in `packages/sim/src/wire.ts` hides it.

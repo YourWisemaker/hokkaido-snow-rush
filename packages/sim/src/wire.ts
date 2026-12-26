@@ -25,4 +25,4 @@ export type BoardRow = { place: number; name: string; country: string | null; va
 /** Progress behind a transfer code or a Google account. google: one is linked. token: null as long as it was only looked at. */
 export type Claimed = { name: string; country: string | null; save: string | null; google: boolean; token: string | null };
 /** Which app asks Google who the player is. Public by design. Empty: the game offers no Google login. */
-export const GOOGLE_CLIENT = '';
+export const GOOGLE_CLIENT: string = '1063333166492-vsmci0dm1o68uvgd309pvfo6jt0npvp1.apps.googleusercontent.com';
