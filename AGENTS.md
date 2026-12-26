@@ -1,5 +1,7 @@
 # Hokkaido Snow Rush: agent guide
 
+**English** | [日本語](AGENTS.ja.md) | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+
 3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. Single player never waits for the server. Races against friends, the online boards and linked accounts use it. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
 
 | Working on | Read also |
@@ -51,6 +53,8 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 
 ## Style
 Plain, short code. No unused options. Comments say why, one line. No em dashes anywhere. A new branchy piece of logic gets one small test in `tests/`.
+
+Documentation is in English, Japanese, Simplified and Traditional Chinese (Taiwan wording). Change all four together: below the English in `docs/`, in files of their own for the READMEs, `CONTRIBUTING.md` and the `AGENTS.md` guides. The English counts.
 
 ## Working in parallel
 Edit only the paths you own. Work in your own worktree (run `npm ci` in it: a linked `node_modules` would bring the other checkout's `@snow/sim`), commit there, and report what you need from someone else's area instead of editing it.

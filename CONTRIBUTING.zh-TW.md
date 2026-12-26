@@ -20,7 +20,7 @@ npm test
 npm run build
 ```
 
-寫程式之前請先閱讀 `AGENTS.md`，裡面有專案的結構和容易踩雷的規則。`docs/PRD.md` 說明範圍，`docs/ART.md` 說明畫面風格，`docs/adr/` 記錄重大決策的原因（皆為英文）。
+寫程式之前請先閱讀 [`AGENTS.zh-TW.md`](AGENTS.zh-TW.md)，裡面有專案的結構和容易踩雷的規則。`docs/PRD.md` 說明範圍，`docs/ART.md` 說明畫面風格，`docs/adr/` 記錄重大決策的原因（英文下方皆有中文譯文）。
 
 ## 拉取請求
 1. 複刻（fork）儲存庫，並從 `main` 建立分支。

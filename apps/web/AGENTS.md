@@ -1,5 +1,7 @@
 # The game: agent guide
 
+**English** | [日本語](AGENTS.ja.md) | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+
 The front end. The root `AGENTS.md` holds the rules for graphics, axes and performance, this one what touches the network. The backend has its own guide in `apps/server/AGENTS.md`.
 
 - Only `src/net/` talks to the server: `room.ts` friend races, `trail.ts` smooths their positions, `online.ts` boards, friends and linked progress, `chat.ts` world and region chat, `google.ts` the Google login, `notify.ts` messages from the system, `server.ts` its address and waking it up. What is said is described once, in `packages/sim/src/wire.ts`.

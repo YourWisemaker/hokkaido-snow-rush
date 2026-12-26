@@ -20,7 +20,7 @@ npm test
 npm run build
 ```
 
-写代码之前请先阅读 `AGENTS.md`，里面有项目的结构和容易踩坑的规则。`docs/PRD.md` 说明范围，`docs/ART.md` 说明画面风格，`docs/adr/` 记录重大决策的原因（均为英语）。
+写代码之前请先阅读 [`AGENTS.zh-CN.md`](AGENTS.zh-CN.md)，里面有项目的结构和容易踩坑的规则。`docs/PRD.md` 说明范围，`docs/ART.md` 说明画面风格，`docs/adr/` 记录重大决策的原因（英语下方均有中文译文）。
 
 ## 拉取请求
 1. 复刻（fork）仓库，并从 `main` 创建分支。
