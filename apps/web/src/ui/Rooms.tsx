@@ -8,7 +8,7 @@ import { Crystal } from './icons';
 import { SHORT_JP } from './Panels';
 import { Cta, Tabs, useCoarse } from './parts';
 
-const SEATS = 4;
+const SEATS = 6;
 const SAY: Record<Trouble, string> = {
   asleep: 'The race server does not answer. Try again in a minute.',
   gone: 'No room has this code. Check it, or open a new room.',
@@ -20,7 +20,7 @@ const SAY: Record<Trouble, string> = {
 };
 let used = false; // the code from the link is offered once
 
-export function Friends({ picked }: { picked: LocationId }) {
+export function Rooms({ picked }: { picked: LocationId }) {
   const r = useStore(room, (s) => s);
   // The code of the last room is still there after a broken race.
   useEffect(() => { const s = room.get(); if (s.stage === 'out' && s.trouble === 'lost') void connect({ code: s.code }); }, []);
@@ -47,7 +47,7 @@ function Door({ picked, trouble }: { picked: LocationId; trouble: Trouble | null
   const own = <div className="own"><Cta en="Open a room" jp="ルームを作る" className={guest ? 'alt' : ''} onClick={() => go({ loc: picked })} /><small>on {LOCATIONS[picked].nameEn}</small></div>;
   return (
     <div className="friends">
-      <p className="lead">Two to four friends race to the finish line, each on their own screen.<span lang="ja">2〜4人でゴールまで競走。それぞれの端末で遊べます。</span></p>
+      <p className="lead">Two to six friends race to the finish line, each on their own screen.<span lang="ja">2〜6人でゴールまで競走。それぞれの端末で遊べます。</span></p>
       {trouble && <p className="trouble" role="alert">{SAY[trouble]}</p>}
       <label className="alias">Your name<span lang="ja">名前</span><input value={name} maxLength={16} autoComplete="nickname" spellCheck={false} onChange={(e) => setName(e.target.value)} /></label>
       {guest ? <>{join}{own}</> : <>{own}{join}</>}

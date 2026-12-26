@@ -2,7 +2,7 @@
 
 The front end. The root `AGENTS.md` holds the rules for graphics, axes and performance, this one what touches the network. The backend has its own guide in `apps/server/AGENTS.md`.
 
-- Only `src/net/` talks to the server: `room.ts` friend races, `trail.ts` smooths their positions, `online.ts` boards and linked progress, `google.ts` the Google login, `server.ts` its address and waking it up. What is said is described once, in `packages/sim/src/wire.ts`.
+- Only `src/net/` talks to the server: `room.ts` friend races, `trail.ts` smooths their positions, `online.ts` boards, friends and linked progress, `chat.ts` world and region chat, `google.ts` the Google login, `server.ts` its address and waking it up. What is said is described once, in `packages/sim/src/wire.ts`.
 - Single player must work without the server and never wait for it. Nothing connects before the player opens Multiplayer or an online board, or has linked an account.
 - localStorage is the progress, the server has a copy. A new field in the profile is saved online by itself, but `parseProfile` must accept saves without it. The copy may hold 60,000 characters.
 - Say what becomes public before sending it.

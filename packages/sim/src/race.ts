@@ -43,8 +43,8 @@ export function lineUp(t: Terrain, count: number): NpcState[] {
   });
 }
 
-/** x at the top of the hill for one of up to four friends. The same on every machine. */
-export const seat = (t: Terrain, i: number, of: number): number => t.center(8) + (i - (of - 1) / 2) * Math.min(2.6, (t.halfWidth(8) - 1.5) / 2);
+/** x at the top of the hill for one of up to six friends. The same on every machine. */
+export const seat = (t: Terrain, i: number, of: number): number => t.center(8) + (i - (of - 1) / 2) * Math.min(2.6, (t.halfWidth(8) - 1.5) / Math.max(2, (of - 1) / 2));
 /** The friends who play elsewhere. They stand still until follow() moves them. */
 export function friendsOf(t: Terrain, { names, you }: Friends): NpcState[] {
   return names.map((name, i): NpcState => {

@@ -17,8 +17,12 @@ export interface RoomState {
   goAt: number; // performance.now() of the start, 0 = somebody is still loading
   times: Record<number, number>; // ms over the line, by player
   over: boolean; // everybody is down
+  lines: { id: number; name: string; text: string }[]; // what was said in the room, id: the player
+  refused: boolean; // the last line had a link in it
+  won: boolean; // the last race paid a Bitcoin
 }
-const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], call: null, goAt: 0, times: {}, over: true };
+const KEEP = 50; // lines
+const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], call: null, goAt: 0, times: {}, over: true, lines: [], refused: false, won: false };
 export const room = createStore<RoomState>(OUT);
 /** Where the friends of the running race are, by player. */
 export const trails = new Map<number, Trail>();
@@ -33,7 +37,7 @@ let attempt = 0; // counts them: whatever an older one still says is ignored
 export const say = (m: FromPlayer): void => { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(m)); };
 
 function drop(): void { attempt++; const old = socket; socket = null; old?.close(); }
-export function leave(): void { drop(); trails.clear(); room.set(OUT); }
+export function leave(): void { say({ t: 'bye' }); drop(); trails.clear(); room.set(OUT); }
 
 const visible = () => new Promise<void>((done) => {
   if (!document.hidden) { done(); return; }
@@ -79,9 +83,12 @@ function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   else if (m.t === 'start') {
     trails.clear();
     for (const p of s.players) if (p.id !== s.you) trails.set(p.id, new Trail());
-    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false });
+    room.set({ call: { seed: m.seed, loc: s.loc, you: s.you, players: s.players }, goAt: 0, times: {}, over: false, won: false });
   } else if (m.t === 'go') room.set({ goAt: now + m.in });
   else if (m.t === 'at') { for (const [id, trail] of trails) if (m.at[id]) trail.push(m.at[id], now); }
   else if (m.t === 'finish') room.set({ times: { ...s.times, [m.id]: m.time } });
+  else if (m.t === 'say') room.set({ lines: [...s.lines, { id: m.id, name: m.name, text: m.text }].slice(-KEEP) });
+  else if (m.t === 'link') room.set({ refused: true });
+  else if (m.t === 'won') { online.set({ btc: m.btc }); room.set({ won: true }); }
   else room.set({ over: true });
 }

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import { Emitter } from '../src/events';
 import { LOCATIONS } from '../src/locations';
-import { follow, PRIZE, type Seen } from '../src/race';
+import { follow, PRIZE, seat, type Seen } from '../src/race';
+import { Terrain } from '../src/terrain';
 import { DT, Sim } from '../src/sim';
 import type { GameEvents, InputState } from '../src/types';
 
@@ -16,6 +17,14 @@ test('everybody stands in the same place on every machine', () => {
   expect(friends(a).map((p) => p.rival!.name)).toEqual(['Beni', 'Chika']);
   expect(friends(a)[0].x).toBeCloseTo(b.skier.x);
   expect(friends(b)[0].x).toBeCloseTo(a.skier.x);
+});
+
+test('six stand on the piste of every mountain, with room between them', () => {
+  for (const loc of Object.values(LOCATIONS)) {
+    const t = new Terrain(loc, 5), x = [0, 1, 2, 3, 4, 5].map((i) => seat(t, i, 6));
+    for (const p of x) expect(Math.abs(p - t.center(8))).toBeLessThanOrEqual(t.halfWidth(8) - 1.5 + 1e-9);
+    expect(x[1] - x[0]).toBeGreaterThan(1.2);
+  }
 });
 
 test('a friend goes where the network says, falls only when told, and is no danger and no prize', () => {

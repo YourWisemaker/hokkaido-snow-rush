@@ -4,17 +4,18 @@ import { Terrain } from '@snow/sim/terrain';
 import type { LocationId } from '@snow/sim/types';
 import type { Guest, Pose, Result, ToPlayer } from '@snow/sim/wire';
 
-export const MAX_PLAYERS = 4;
+export const MAX_PLAYERS = 6;
 const COUNTDOWN = 3000; // ms from "go" to the moment everybody may ski
 const PATIENCE = 20_000; // ms the others wait for somebody whose hill is still loading
 const GRACE = 60_000; // ms the rest have once the first one is over the line
 const LIMIT = 10 * 60_000; // ms after which any race ends
 
-export type Race = { loc: LocationId; seed: number; finish: number; results: Result[] };
+/** winner: the account of the first one over the line, if another linked player was at the start. */
+export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; winner?: string };
 
-interface Player extends Guest { send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
+interface Player extends Guest { account?: string; send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
 
-/** Two to four friends on one hill. Everybody skis on their own machine, the room passes positions on and keeps the time. */
+/** Two to six friends on one hill. Everybody skis on their own machine, the room passes positions on and keeps the time. */
 export class Room {
   readonly players: Player[] = [];
   emptySince: number;
@@ -24,14 +25,16 @@ export class Room {
   private firstIn = 0; // when the winner crossed the line
   private seed = 0;
   private finish = 0;
+  private linked = 0; // players with an account at the start
+  private winner?: string; // kept, because they may leave before the race is over
 
   constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now) { this.emptySince = now(); }
 
   get open(): boolean { return this.phase === 'lobby' && this.players.length < MAX_PLAYERS; }
 
-  join(name: string, gear: string, send: Player['send']): number {
+  join(name: string, gear: string, send: Player['send'], account?: string): number {
     const id = this.nextId++;
-    this.players.push({ id, name, gear, send, pose: null, time: 0, place: 0, ready: false, out: false });
+    this.players.push({ id, name, gear, send, account, pose: null, time: 0, place: 0, ready: false, out: false });
     this.roll();
     return id;
   }
@@ -45,6 +48,11 @@ export class Room {
     this.settle();
   }
 
+  say(id: number, text: string): void {
+    const p = this.players.find((q) => q.id === id);
+    if (p) this.tell({ t: 'say', id, name: p.name, text });
+  }
+
   /** Only the host, who has been here longest, picks the mountain and starts a race, and not while one is on. */
   goto(id: number, loc: LocationId): void {
     if (this.phase !== 'lobby' || this.players[0]!.id !== id) return;
@@ -56,6 +64,7 @@ export class Room {
     this.seed = seed;
     this.finish = finishLine(new Terrain(LOCATIONS[this.loc], seed));
     this.phase = 'loading'; this.since = this.now(); this.firstIn = 0;
+    this.linked = this.players.filter((p) => p.account).length; this.winner = undefined;
     for (const p of this.players) { p.pose = null; p.time = p.place = 0; p.ready = p.out = false; }
     this.tell({ t: 'start', seed, finish: this.finish });
   }
@@ -75,7 +84,7 @@ export class Room {
     p.pose = pose;
     if (-pose[3] < this.finish) return;
     p.time = time; p.place = this.players.filter((q) => q.time).length;
-    this.firstIn ||= this.now();
+    if (!this.firstIn) { this.firstIn = this.now(); if (this.linked > 1) this.winner = p.account; }
     this.tell({ t: 'finish', id, place: p.place, time });
     this.settle();
   }
@@ -105,7 +114,7 @@ export class Room {
     const far = (p: Player) => (p.pose ? -p.pose[3] : 0);
     const results = [...this.players].sort((a, b) => (a.place || 9) - (b.place || 9) || far(b) - far(a)).map(({ id, name, time }) => ({ id, name, time }));
     this.tell({ t: 'over', results });
-    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results });
+    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, winner: this.winner });
   }
 
   private roll(): void {

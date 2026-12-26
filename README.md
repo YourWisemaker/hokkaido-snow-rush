@@ -32,7 +32,7 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
 
 ## Race your friends
-Choose **Multiplayer** on the home screen, open a room and send the link. Two to four people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch.
+Choose **Multiplayer** on the home screen, open a room and send the link. Two to six people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch. Winning against another linked player earns a Bitcoin, play money of this game, and a place in the ranking. Chat with the room, your region or the world, and add friends by their UID.
 
 The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server.
 
@@ -118,7 +118,20 @@ npm run build    # output in apps/web/dist/
 npm run dev -w server   # race server on http://localhost:3000
 ```
 
-Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallback. The race server is Elysia 2 on Bun. The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
+### Stack
+| Part | Built with |
+|---|---|
+| Game | TypeScript, React 19, Vite, Three.js on WebGPU with a WebGL2 fallback, shaders in TSL |
+| Rules and physics | Plain TypeScript in `packages/sim`, shared by the game and the server |
+| Race server and chat | Elysia 2 on Bun, WebSockets |
+| Database | Supabase (Postgres), reached by the server only |
+| Login | Google OpenID Connect, or a transfer code |
+| Hosting | Vercel for the game, Render for the server |
+| Repository | Turborepo, npm workspaces, GitHub Actions |
+| Tests | Vitest for the game and the rules, `bun test` for the server |
+| 3D models | Blender, driven by Python scripts in `apps/web/tools/blender` |
+
+The songs are original scores rendered with recorded instruments, and most sound effects are generated in code. Credits: `docs/CREDITS.md`.
 
 ### Folders
 The repository is a Turborepo with npm workspaces. `npm test` and `npm run build` cover all of it and skip what has not changed.
@@ -126,7 +139,7 @@ The repository is a Turborepo with npm workspaces. `npm test` and `npm run build
 | Path | What |
 |---|---|
 | `apps/web/` | The game: graphics, sound, menus and its tools |
-| `apps/server/` | The race server: rooms of two to four friends, live positions, time and results |
+| `apps/server/` | The race server: rooms of two to six friends, chat, live positions, time and results |
 | `packages/sim/` | The rules both share: terrain, tracks, ski physics, scoring. It knows nothing about rendering, so it is tested without a browser |
 | `api/` | One Vercel function that tells the game the visitor's country |
 | `supabase/` | The database, as SQL |

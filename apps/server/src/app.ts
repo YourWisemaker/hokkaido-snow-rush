@@ -5,18 +5,24 @@ import { BUSY, GONE, MOVED, SHUT, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { Room, type Race } from './room';
+import { rows } from './save';
+import { clean } from './words';
 
 const MAX_ROOMS = 200;
 const KEEP = 5 * 60_000; // ms an empty room waits: a phone drops the connection while its owner sends the link in another app
 const TICK = 66; // ms, 15 times a second
+const TALK = 700; // ms between two lines of one player
 const MAX_MESSAGES = 40; // a second, from one player
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 
 /** account: whose seat it is, for a linked player. token: tells their devices apart. */
-interface Seat { room: Room; id: number; second: number; count: number; account?: string; token?: string; close(code: number, why: string): void }
+interface Seat { room: Room; id: number; second: number; count: number; said: number; account?: string; token?: string; send(m: ToPlayer): void; close(code: number, why: string): void }
 
-/** origins: the sites whose pages may connect. save: gets every finished race. owner: the account behind a token, null when it moved, undefined when nobody knows. */
-export function createApp(origins: string[], save?: (race: Race) => void, owner: (token: string) => Promise<string | null | undefined> = async () => undefined) {
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token, null when it moved, undefined when nobody knows. won: counts a win, answers with the winner's Bitcoin. */
+export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<string | null | undefined>; won?(account: string): Promise<number> }
+
+/** origins: the sites whose pages may connect. */
+export function createApp(origins: string[], { save, owner = async () => undefined, won }: Keeper = {}) {
   const rooms = new Map<string, Room>(), seats = new Map<string, Seat>(), asked = new Set<string>(); // asked: who waits for the answer about their account
   const freeCode = (): string => {
     const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -25,6 +31,12 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
   const clear = (age: number) => { for (const [code, r] of rooms) if (!r.players.length && Date.now() - r.emptySince >= age) rooms.delete(code); };
   const timer = setInterval(() => { for (const r of rooms.values()) r.tick(); clear(KEEP); }, TICK);
   const refuse = (ws: { send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, code: number, why: string) => { ws.send({ t: 'no', code }); ws.close(code, why); };
+  const done = (race: Race) => {
+    save?.(race);
+    const { winner } = race;
+    if (!winner || !won || !rows(race, '')) return; // rows: null for a race that cannot have happened
+    won(winner).then((btc) => { for (const s of seats.values()) if (s.account === winner) s.send({ t: 'won', btc }); }, () => {}); // db.ts has logged it
+  };
   const out = (ws: string) => {
     const seat = seats.get(ws);
     if (!seat) return;
@@ -42,15 +54,16 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
     const { name, gear, loc, room: wanted } = ws.query;
     if (!wanted && rooms.size >= MAX_ROOMS) clear(0);
     if (!wanted && rooms.size >= MAX_ROOMS) return close(BUSY, 'busy');
-    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', save);
+    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done);
     if (!room) return close(GONE, 'no such room');
     if (!room.open) return close(SHUT, 'full or racing');
     rooms.set(code, room);
-    seats.set(ws.id, { room, id: room.join(name, gear ?? '', (m) => void ws.send(m)), second: 0, count: 0, account, token, close });
+    const send = (m: ToPlayer) => void ws.send(m);
+    seats.set(ws.id, { room, id: room.join(name, gear ?? '', send, account), second: 0, count: 0, said: 0, account, token, send, close });
   };
   const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number();
 
-  return new Elysia()
+  const app = new Elysia()
     .use(websocket({ maxPayloadLength: 512, idleTimeout: 60, backpressureLimit: 65_536, closeOnBackpressureLimit: true }))
     .onStop(() => clearInterval(timer))
     // Any page may read this one: the game asks it whether the server is awake.
@@ -69,6 +82,8 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
         t.Object({ t: t.Literal('start') }),
         t.Object({ t: t.Literal('ready') }),
         t.Object({ t: t.Literal('loc'), loc: where }),
+        t.Object({ t: t.Literal('say'), text: t.String({ minLength: 1, maxLength: 120 }) }),
+        t.Object({ t: t.Literal('bye') }),
         t.Object({ t: t.Literal('at'), at: t.Tuple([n, n, n, n, n, n, n, n]) }),
       ]),
       // Not in beforeHandle: that one runs again for every message.
@@ -97,7 +112,12 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
         const seat = seats.get(ws.id);
         if (!seat) return;
         const { room, id } = seat;
-        if (m.t === 'start') room.start(id, randomInt(1, 2 ** 31));
+        if (m.t === 'bye') { out(ws.id); ws.close(); }
+        else if (m.t === 'say') {
+          const line = clean(m.text);
+          if (!line) seat.send({ t: 'link' });
+          else if (Date.now() - seat.said >= TALK) { seat.said = Date.now(); room.say(id, line); }
+        } else if (m.t === 'start') room.start(id, randomInt(1, 2 ** 31));
         else if (m.t === 'ready') room.ready(id);
         else if (m.t === 'loc') room.goto(id, m.loc);
         else room.move(id, m.at);
@@ -107,4 +127,6 @@ export function createApp(origins: string[], save?: (race: Race) => void, owner:
         out(ws.id);
       },
     });
+  /** The code of the room an account is in. */
+  return Object.assign(app, { roomOf: (account: string) => [...seats.values()].find((s) => s.account === account)?.room.code });
 }

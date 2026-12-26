@@ -1,0 +1,95 @@
+import { afterAll, expect, test } from 'bun:test';
+import { createApp } from '../src/app';
+import { chat, type Me } from '../src/chat';
+import type { Rpc } from '../src/db';
+import { hash } from '../src/db';
+import { clean } from '../src/words';
+
+const SITE = 'http://localhost:5173';
+const people: Me[] = ['aki', 'beni', 'chika', 'dan'].map((id, i) => ({ id, uid: 100_000_001 + i, name: id, country: i === 2 ? 'ID' : 'JP', btc: 0, wins: 0, muted: id === 'dan', google: false, code: false }));
+const who = (token: unknown) => people.find((p) => hash(p.id) === token), reports: unknown[] = [];
+const db: Rpc = async (name, a) => {
+  if (name === 'player_me') return [who(a.p_token)].filter(Boolean).map((p) => ({ ...p })) as never;
+  if (name === 'friend_list') return (a.p_token === hash('aki') ? [{ uid: 100_000_002, name: 'beni', state: 'friend' }, { uid: 100_000_003, name: 'chika', state: 'asked' }] : []) as never;
+  if (name === 'chat_report') { reports.push(a); return true as never; }
+  throw new Error(name);
+};
+const wins: string[] = [];
+const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? t : null), won: async (id) => { wins.push(id); return 7; } });
+app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100)).listen(0); // a hundred times faster, so nobody waits between two lines
+afterAll(async () => { await app.stop(true); });
+
+function line(path: string, token?: string, origin = SITE) {
+  const ws = new WebSocket(`ws://localhost:${app.server!.port}/${path}`, { headers: { origin } }), heard: any[] = [];
+  ws.onopen = () => { if (token) say({ t: 'me', token }); };
+  ws.onmessage = (e) => heard.push(JSON.parse(e.data));
+  const say = (m: unknown) => ws.send(JSON.stringify(m));
+  const hear = async (fits: (m: any) => boolean) => { for (let i = 0; i < 200; i++) { const m = heard.find(fits); if (m) return m; await Bun.sleep(5); } return null; };
+  return { ws, say, hear, heard };
+}
+const enter = async (token: string) => { const c = line('chat', token); await c.hear((m) => m.t === 'in'); await Bun.sleep(20); return c; };
+
+test('the world hears everything, a region only itself, and links and bad words stay out', async () => {
+  const [a, b, c] = await Promise.all(['aki', 'beni', 'chika'].map(enter));
+  a.say({ t: 'say', to: 'world', text: 'hello  all' });
+  expect((await c.hear((m) => m.t === 'line')).line).toMatchObject({ uid: 100_000_001, name: 'aki', text: 'hello all' });
+  await Bun.sleep(20);
+  a.say({ t: 'say', to: 'region', text: 'こんにちは' });
+  expect(await b.hear((m) => m.to === 'region')).toMatchObject({ line: { text: 'こんにちは' } });
+  await Bun.sleep(20);
+  a.say({ t: 'say', to: 'world', text: 'see evil.com' });
+  expect(await a.hear((m) => m.t === 'no')).toEqual({ t: 'no', why: 'link' });
+  expect(c.heard.some((m) => m.to === 'region' || m.line?.text.includes('evil'))).toBe(false);
+  const late = line('chat', 'chika'), past = await late.hear((m) => m.t === 'in');
+  expect(past.world.map((l: any) => l.text)).toEqual(['hello all']);
+  expect(past.region).toEqual([]);
+  expect(JSON.stringify([past, ...c.heard])).not.toContain('"by"'); // whose account it is stays here
+  c.say({ t: 'report', id: past.world[0].id });
+  expect(await c.hear((m) => m.why === 'reported')).not.toBeNull();
+  expect(reports).toEqual([{ p_by: 'chika', p_about: 'aki', p_text: 'hello all' }]);
+  a.say({ t: 'say', to: 'world', text: 'still here' });
+  expect(await a.hear((m) => m.why === 'muted')).not.toBeNull();
+});
+test('nobody talks without an account, silenced, or from another site', async () => {
+  const none = line('chat'); await Bun.sleep(30); none.say({ t: 'say', to: 'world', text: 'x' });
+  const old = line('chat', 'old'), dan = await enter('dan');
+  expect(await old.hear((m) => m.why === 'moved')).not.toBeNull();
+  dan.say({ t: 'say', to: 'world', text: 'x' });
+  expect(await dan.hear((m) => m.why === 'muted')).not.toBeNull();
+  expect(none.heard).toEqual([]);
+  const far = line('chat', 'aki', 'https://evil.example'); await Bun.sleep(50);
+  expect(far.heard).toEqual([]);
+});
+test('a friend is invited to the room, somebody who has not said yes is not', async () => {
+  const [a, b, c] = await Promise.all(['aki', 'beni', 'chika'].map(enter)), seat = line('play?name=Aki&linked=1', 'aki'), { code } = await seat.hear((m) => m.t === 'room');
+  a.say({ t: 'invite', uid: 100_000_002 });
+  expect(await b.hear((m) => m.t === 'invite')).toEqual({ t: 'invite', uid: 100_000_001, name: 'aki', code });
+  await Bun.sleep(20);
+  a.say({ t: 'invite', uid: 100_000_003 });
+  expect(await a.hear((m) => m.why === 'away')).not.toBeNull();
+  expect(c.heard.some((m) => m.t === 'invite')).toBe(false);
+  // Private lines reach the friend and nobody else, and somebody who is no friend is not reached.
+  a.say({ t: 'mate', uid: 100_000_002, text: 'psst' });
+  expect(await b.hear((m) => m.t === 'mate')).toMatchObject({ uid: 100_000_001, line: { text: 'psst' } });
+  expect(await a.hear((m) => m.t === 'mate')).toMatchObject({ uid: 100_000_002 });
+  c.say({ t: 'mate', uid: 100_000_001, text: 'let me in' });
+  expect(await c.hear((m) => m.why === 'away')).not.toBeNull();
+  expect(JSON.stringify([a.heard, c.heard.filter((m) => m.t === 'mate')])).not.toContain('let me in');
+  const [again, other] = [line('chat', 'beni'), line('chat', 'chika')];
+  expect((await again.hear((m) => m.t === 'in')).mates[100_000_001]).toMatchObject([{ text: 'psst' }]);
+  expect((await other.hear((m) => m.t === 'in')).mates).toEqual({});
+  // The room talks as well, and leaving is heard at once.
+  const guest = line(`play?name=Gast&room=${code}`); await guest.hear((m) => m.t === 'room');
+  guest.say({ t: 'say', text: 'hi' });
+  expect(await seat.hear((m) => m.t === 'say')).toEqual({ t: 'say', id: 2, name: 'Gast', text: 'hi' });
+  guest.say({ t: 'bye' });
+  await Bun.sleep(50);
+  expect(seat.heard.at(-1).players.length).toBe(1);
+  seat.ws.close();
+});
+test('words', () => {
+  expect(clean('you SHIT, Scunthorpe')).toBe('you ****, Scunthorpe');
+  expect(clean('死ね')).toBe('**');
+  expect(clean('my uid is 600545336')).toBe('my uid is 600545336');
+  for (const bad of ['http://x', 'a@b', '0812 3456 7890', '  ']) expect(clean(bad)).toBeNull();
+});

@@ -1,0 +1,27 @@
+/* Chat, friends by UID and invitations. Tickets and inputs look like those in friends.css */
+.chat{display:grid;gap:10px}
+.chat .tabs{margin:0}
+.lines{height:clamp(120px,38dvh,380px);overflow-y:auto;overscroll-behavior:contain;margin:0;padding:10px 14px;list-style:none;background:#fff;border-left:4px solid var(--ice-deep)}
+.lines li{padding:4px 0;font-size:14px;line-height:1.4}
+.lines :is(b,button){font-size:12px;font-weight:900;color:var(--ink-soft)}
+.lines li>button{min-height:28px;text-decoration:underline;text-underline-offset:3px}
+.lines .own b{color:var(--hot)}
+.lines p{margin:0;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.lines .acts-on{display:flex;gap:6px;margin:2px 0 6px}
+.lines .hush{color:var(--ink-soft)}.hush span{display:block;font-size:12px}
+.write{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.write input{min-height:44px;min-width:0;padding:4px 2px;font:700 16px var(--type);color:var(--ink);background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;-webkit-user-select:text;user-select:text}
+:is(.write,.friends) .quiet:disabled{opacity:.45;cursor:default}
+.invite{margin:0 0 14px;padding:12px 18px;background:#fff;border-left:4px solid var(--hot)}
+.invite p{margin:0}.invite span{display:block;font-size:12px}
+.mates{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.mates li{display:flex;align-items:center;gap:8px;min-height:56px;padding:4px 14px;background:#d5e3f1}
+.mates p{flex:1;min-width:0;margin:0}.mates b,.mates small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mates small{font-size:12px;color:var(--ink-soft)}
+.tabs .dot{right:8px;top:-3px}
+.yen.btc .icon{color:#f7931a}
+.shop-btc{font-size:12px}
+.mates .quiet{position:relative;padding:0 10px}
+.room-talk{margin:10px 0}.room-talk div{grid-column:1/-1}.room-talk p{margin:0;font-size:13px;overflow-wrap:anywhere}
+@media (max-width:480px){.sheet-shop .sheet-head h2 span{display:none}.sheet-shop .yen{gap:6px;font-size:16px}}
+@media (max-height:500px){.lines{height:42dvh}}

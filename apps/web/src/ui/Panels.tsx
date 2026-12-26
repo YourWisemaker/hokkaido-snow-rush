@@ -7,14 +7,14 @@ import { QUESTIONS } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { WIN_FROM } from '@snow/sim/race';
-import { online, regionName } from '../net/online';
+import { me, online, regionName } from '../net/online';
 import { game } from '../state/game';
 import { profile, type Settings } from '../state/profile';
 import { Fitting, Gacha, PullShow } from './Gacha';
 import { Places } from './Places';
 import { clockTime, ordinal } from './Race';
 import { Reveal, Shop } from './Shop';
-import { Friends } from './Friends';
+import { Multiplayer } from './Multiplayer';
 import { Account, OnlineBoard } from './Online';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
@@ -35,7 +35,7 @@ export const PANELS: { id: PanelId; en: string; jp: string }[] = [
   { id: 'ask', en: 'Ask Yuki', jp: 'ユキに聞く' },
 ];
 interface Props { inRun: boolean; picked: LocationId; onPick(id: LocationId): void; covered: boolean; last: Pulled[] | null; onStart(): void; onGo(p: PanelId): void; onBought(g: GearItem): void; onPulled(p: Pulled[]): void; onFit(g: GearItem): void; onTry(id?: string): void }
-const BODY: Record<PanelId, (p: Props) => React.ReactNode> = { places: Places, friends: Friends, gacha: Gacha, shop: Shop, challenges: Challenges, records: Records, settings: SettingsBody, help: Help, ask: Ask };
+const BODY: Record<PanelId, (p: Props) => React.ReactNode> = { places: Places, friends: Multiplayer, gacha: Gacha, shop: Shop, challenges: Challenges, records: Records, settings: SettingsBody, help: Help, ask: Ask };
 
 export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPulled' | 'onFit' | 'last' | 'covered'> & { id: PanelId; onClose(): void }) {
   const meta = PANELS.find((p) => p.id === id)!, Body = BODY[id];
@@ -43,7 +43,8 @@ export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPull
   const [pulled, setPulled] = useState<Pulled[] | null>(null);
   const [last, setLast] = useState<Pulled[] | null>(null);
   const [fit, setFit] = useState<GearItem | null>(null);
-  const coins = useStore(profile, (p) => p.coins);
+  const coins = useStore(profile, (p) => p.coins), { btc, token } = useStore(online, (o) => o);
+  useEffect(() => { if (id === 'shop' && token) void me(); }, [id, token]);
   useKey((e) => {
     if (e.key !== 'Escape' || (pulled && !fit)) return; // the pull has its own Escape
     e.stopImmediatePropagation(); // otherwise the engine resumes the run, or a pull underneath closes too
@@ -56,6 +57,7 @@ export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPull
           <button className="back" data-autofocus={id === 'places' ? undefined : true} onClick={onClose} aria-label={`Close ${meta.en}`}><Icon name="prev" /><kbd>Esc</kbd></button>
           <h2>{meta.en}<span lang="ja">{meta.jp}</span></h2>
           {(id === 'shop' || id === 'gacha') && <p className="yen"><Icon name="coin" /><span className="sr">Your yen</span><b>{fmt(coins)}</b></p>}
+          {id === 'shop' && <p className="yen btc" title="Won in multiplayer races"><Icon name="bitcoin" /><span className="sr">Your Bitcoin, won in multiplayer races</span><b>{fmt(token ? btc : 0)}</b></p>}
         </header>
         <Crystal className="mark" />
         <div className="sheet-body"><Body {...rest} last={last} covered={!!(bought || pulled || fit)} onBought={setBought} onPulled={setPulled} onFit={setFit} /></div>

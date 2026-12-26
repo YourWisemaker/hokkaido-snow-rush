@@ -1,7 +1,8 @@
 import { randomBytes, randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
-import type { BoardRow, Claimed } from '@snow/sim/wire';
+import type { BoardRow, Card, Claimed, Friend } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
+import type { Me } from './chat';
 import { hash, type Rpc } from './db';
 import type { Whose } from './google';
 
@@ -19,6 +20,7 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
   let minute = 0, made = 0;
   const loc = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), kind = t.Union([t.Literal('score'), t.Literal('time')]);
   const name = t.String({ minLength: 1, maxLength: 16 }), country = t.Nullable(t.String({ pattern: '^[A-Z]{2}$' }));
+  const uid = t.Integer({ minimum: 1, maximum: 999_999_999 });
   const token = (h: Record<string, string | undefined>) => hash(h.authorization?.replace('Bearer ', '') || secret());
   /** The database says whether the token still belongs to a player. */
   const mine = async (ok: Promise<boolean>) => { if (!(await ok)) throw status(401, 'moved'); return { ok: true }; };
@@ -44,6 +46,24 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
     .get('/online/board', { query: t.Object({ loc, kind, country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })) }) }, async ({ query: q, headers }) => ({
       rows: await db<BoardRow[]>('board', { p_loc: q.loc, p_kind: q.kind, p_country: q.country ?? null, p_token: token(headers) }),
     }))
+    .get('/online/ranks', { query: t.Object({ country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })) }) }, async ({ query: q, headers }) => ({
+      rows: await db<BoardRow[]>('ranks', { p_country: q.country ?? null, p_token: token(headers) }),
+    }))
+    .get('/online/me', async ({ headers }): Promise<Card> => {
+      const [me] = await db<Me[]>('player_me', { p_token: token(headers) });
+      if (!me) throw status(401, 'moved');
+      const { uid, btc, wins, google, code } = me;
+      return { uid, btc, wins, google, code };
+    })
+    .get('/online/friends', async ({ headers }) => ({ friends: await db<Friend[]>('friend_list', { p_token: token(headers) }) }))
+    .post('/online/friends', { body: t.Object({ uid }) }, async ({ body, headers }) => {
+      const said = await db<string>('friend_add', { p_token: token(headers), p_uid: body.uid });
+      if (said === 'moved') throw status(401, said);
+      if (said === 'nobody') throw status(404, said);
+      if (said === 'full') throw status(409, said);
+      return { said };
+    })
+    .delete('/online/friends/:uid', { params: t.Object({ uid }) }, ({ params, headers }) => mine(db('friend_drop', { p_token: token(headers), p_uid: params.uid })))
     .post('/online/me', { body: t.Object({ name, country }) }, async ({ body }) => {
       const m = Math.floor(now() / 60_000);
       if (m !== minute) { minute = m; made = 0; }
@@ -71,7 +91,10 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       return { ok: true };
     })
     // The player and their progress stay. Another Google account can be linked after.
-    .delete('/online/google', ({ headers }) => mine(db('player_link', { p_token: token(headers), p_google: null })))
+    .delete('/online/google', async ({ headers }) => {
+      if (!(await db<boolean>('player_unlink', { p_token: token(headers) }))) throw status(409, 'no code');
+      return { ok: true };
+    })
     // take: false only looks, so that the player sees what replaces what before the old device is cut off.
     .post('/online/claim', { body: t.Object({ code: t.Optional(t.String({ minLength: CODE, maxLength: CODE })), google: t.Optional(login), take: t.Boolean() }) }, async ({ body }): Promise<Claimed> => {
       const token = secret(), [found] = await db<Omit<Claimed, 'token'>[]>('player_claim', { p_code: body.code ? hash(body.code) : null, p_google: body.google ? await google(body.google) : null, p_token: hash(token), p_take: body.take });

@@ -3,7 +3,7 @@ import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { askGoogle, hasGoogle, takeLogin } from '../net/google';
-import { board, linkGoogle, look, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, unlinkGoogle, type Way } from '../net/online';
+import { board, linkGoogle, look, me, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, unlinkGoogle, type Way } from '../net/online';
 import { parseProfile, profile } from '../state/profile';
 import { Crystal } from './icons';
 import { levelOf } from './meta';
@@ -42,7 +42,7 @@ export function RegionPick() {
 }
 
 /** The best runs of everybody, or of one region. */
-export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'score' | 'time'; country: string | null }) {
+export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'score' | 'time' | 'wins'; country: string | null }) {
   const [rows, setRows] = useState<BoardRow[] | null>(null), [trouble, setTrouble] = useState('');
   const { token, moved } = useStore(online, (o) => o);
   useEffect(() => {
@@ -66,7 +66,7 @@ export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'sc
       {trouble ? <p className="trouble" role="alert">{trouble}</p> : !rows ? <p className="empty" role="status"><Crystal />Loading the board. The server may have to wake up first.</p>
         : !rows.length ? <p className="empty"><Crystal />Nobody is on this board yet.</p> : (
           <table className="board">
-            <thead><tr><th>#</th><th>Name</th><th>{kind === 'time' ? 'Time' : 'Score'}</th>{!country && <th>Region</th>}</tr></thead>
+            <thead><tr><th>#</th><th>Name</th><th>{{ time: 'Time', score: 'Score', wins: 'Wins' }[kind]}</th>{!country && <th>Region</th>}</tr></thead>
             <tbody>{rows.map((r) => <tr key={r.place} className={r.you ? 'you' : undefined}><td><span>{r.place}</span></td><td>{r.name}{r.you && ' (you)'}</td><td>{kind === 'time' ? clockTime(r.value / 1000) : fmt(r.value)}</td>{!country && <td>{r.country ? regionName(r.country) : ''}</td>}</tr>)}</tbody>
           </table>
         )}
@@ -81,7 +81,7 @@ const NOTHING = 'No progress has this code. A code works once.';
 
 /** In the settings: region, and the account that keeps the progress: Google, or a code for another device. */
 export function Account() {
-  const { token, moved, google } = useStore(online, (o) => o), p = useStore(profile, (x) => x);
+  const { token, moved, google, uid, code: hasCode } = useStore(online, (o) => o), p = useStore(profile, (x) => x);
   const [code, setCode] = useState(''), [typed, setTyped] = useState(''), [found, setFound] = useState<{ way: Way; got: Claimed } | null>(null), [none, setNone] = useState(false), [lost, setLost] = useState(false), [sure, setSure] = useState(false);
   const { busy, ask, say } = useAsk();
   const find = (way: Way) => ask(async () => {
@@ -89,6 +89,7 @@ export function Account() {
     const got = await look(way);
     if (got) setFound({ way, got }); else if ('google' in way) await linkGoogle(way.google); else setNone(true);
   });
+  useEffect(() => { if (token) void me(); }, [token]);
   const here = useRef<HTMLElement>(null);
   // Just back from Google: progress is there already, or this one goes there.
   useEffect(() => { const login = takeLogin(); if (login === undefined) return; here.current?.scrollIntoView(); if (login) void find({ google: login }); else setLost(true); }, []);
@@ -96,7 +97,9 @@ export function Account() {
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
       <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region and best results then also appear on the online board.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      {token && uid && <p className="linked"><b>UID {uid}</b><span lang="ja">プレイヤーID</span></p>}
       <RegionPick />
+      {token && uid && !hasCode && !code && <p className="trouble">{google ? 'Get a transfer code too. If you ever lose your Google account, it is the way back to your progress.' : 'If you lose this device, your progress is gone. Link Google or get a transfer code.'}</p>}
       {moved && <p className="trouble">Your progress has moved to another device. What is on this one stays, but no longer counts online.</p>}
       {found ? (
         <div className="join-board">

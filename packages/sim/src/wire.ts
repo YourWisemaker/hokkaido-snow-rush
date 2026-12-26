@@ -15,16 +15,34 @@ export type ToPlayer =
   | { t: 'at'; at: Record<number, Pose> }
   | { t: 'finish'; id: number; place: number; time: number }
   | { t: 'over'; results: Result[] }
-  | { t: 'no'; code: number }; // refused, see the codes below
+  | { t: 'no'; code: number } // refused, see the codes below
+  | { t: 'say'; id: number; name: string; text: string }
+  | { t: 'link' } // the line had a link or a number in it and was not passed on
+  | { t: 'won'; btc: number }; // to the winner: how many Bitcoin they have now
 /** me: only from a linked player, who says so with ?linked=1 and gets in once the server knows the account. */
-export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose };
+export type FromPlayer = { t: 'me'; token: string } | { t: 'start' } | { t: 'ready' } | { t: 'loc'; loc: LocationId } | { t: 'at'; at: Pose } | { t: 'say'; text: string }
+  | { t: 'bye' }; // leaving. Render's proxy passes a closed line on ten seconds late
 
 /** Why the door stays shut. Sent as a message and as the close code: Render's proxy swallows the code, and a browser hides the HTTP status of a refused WebSocket. */
 export const BUSY = 4003, GONE = 4004, SHUT = 4009;
 /** MOVED: the account went to another device. TWICE: it is already in a room. */
 export const MOVED = 4001, TWICE = 4010;
 
-/** A line of the online board. value: points, or ms to the finish line. */
+/** World and region chat, on a line of its own (/chat). */
+export type Hall = 'world' | 'region';
+export type ChatLine = { id: number; uid: number; name: string; text: string };
+export type Invite = { uid: number; name: string; code: string };
+export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'invited' | 'moved' | 'busy' | 'broken';
+export type ToChat = { t: 'in'; world: ChatLine[]; region: ChatLine[]; mates: Record<number, ChatLine[]> } | { t: 'line'; to: Hall; line: ChatLine }
+  // mate: a private line. uid: the friend at the other end
+  | { t: 'mate'; uid: number; line: ChatLine } | ({ t: 'invite' } & Invite) | { t: 'no'; why: Note };
+export type FromChat = { t: 'me'; token: string } | { t: 'say'; to: Hall; text: string } | { t: 'mate'; uid: number; text: string } | { t: 'report'; id: number } | { t: 'invite'; uid: number };
+/** state: friend, asks (waits for the player's yes), asked (waits for theirs). */
+export type Friend = { uid: number; name: string; state: 'friend' | 'asks' | 'asked' };
+/** google, code: what leads back to the account when this device is lost. */
+export type Card = { uid: number; btc: number; wins: number; google: boolean; code: boolean };
+
+/** A line of the online board. value: points, ms to the finish line, or races won. */
 export type BoardRow = { place: number; name: string; country: string | null; value: number; you: boolean };
 /** Progress behind a transfer code or a Google account. google: one is linked. token: null as long as it was only looked at. */
 export type Claimed = { name: string; country: string | null; save: string | null; google: boolean; token: string | null };

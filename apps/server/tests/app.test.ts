@@ -4,7 +4,7 @@ import { createApp } from '../src/app';
 import type { Race } from '../src/room';
 
 const SITE = 'http://localhost:5173';
-const saved: Race[] = [], app = createApp([SITE], (r) => { saved.push(r); }).listen(0), base = `localhost:${app.server!.port}`;
+const saved: Race[] = [], app = createApp([SITE], { save: (r) => { saved.push(r); } }).listen(0), base = `localhost:${app.server!.port}`;
 afterAll(async () => { await app.stop(true); });
 
 function connect(query: string, origin = SITE, host = base) {
@@ -75,7 +75,7 @@ test('drops who floods the room, also with rubbish', async () => {
 });
 
 test('an account races on one device at a time', async () => {
-  const one = createApp([SITE], undefined, async (token) => (token === 'down' ? undefined : token === 'old' ? null : 'player')).listen(0), at = `localhost:${one.server!.port}`;
+  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : 'player') }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=A&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const desktop = await join('desktop');
   expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });

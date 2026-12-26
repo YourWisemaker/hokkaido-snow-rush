@@ -13,6 +13,8 @@ From the root. Bun's version is in `.bun-version`.
 | `src/room.ts` | One race: lobby, loading, racing. No network and no real clock, so tests drive it. |
 | `src/app.ts` | Routes, codes, limits, who may connect. No race rules. |
 | `src/players.ts` | Online boards, saved progress, transfer codes, Google linking. |
+| `src/chat.ts` | World and region chat, reports, invitations. Linked players only, lines in memory only. |
+| `src/words.ts` | What a line of chat may hold. |
 | `src/google.ts` | Checks that Google signed a login for this game. |
 | `src/db.ts` | Calls a database function, and finds the account behind a token. |
 | `src/save.ts` | Finished races to Supabase, with `fetch`. |
@@ -31,6 +33,9 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - The secret key lives in Render's environment only. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
 - Every new table: row level security on, no grants for `anon` and `authenticated`, explicit grants for `service_role`.
 - Render's proxy does not pass on a close code, the browser only sees the line break 20 s later. Whatever a player must know goes out as a message first.
+- The proxy also passes a player's leaving on ten seconds late, so the game says `bye` first.
+- Every text a player writes goes through `clean()` before anybody else sees it.
+- Bitcoin and wins are written by `race_won` only. The save in `players.save` comes from the browser and is worth nothing.
 - Never store or log an IP address.
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.

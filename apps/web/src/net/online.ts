@@ -1,4 +1,4 @@
-import type { BoardRow, Claimed } from '@snow/sim/wire';
+import type { BoardRow, Card, Claimed, Friend } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { createStore } from '../core/store';
 import { game } from '../state/game';
@@ -9,7 +9,7 @@ const KEY = 'hokkaido-snow-rush/online';
 const CALM = 5000; // ms without a change before progress is sent
 
 /** token: proves to the server that this device is the player. Null: not linked. google: an account is linked too. */
-export interface Online { token: string | null; country: string | null; guessed: boolean; moved: boolean; google: boolean }
+export interface Online { token: string | null; country: string | null; guessed: boolean; moved: boolean; google: boolean; uid: number | null; btc: number; code: boolean }
 
 const names = new Intl.DisplayNames(['en'], { type: 'region', fallback: 'none' });
 const GROUPS = ['EU', 'EZ', 'UN', 'QO', 'XA', 'XB', 'ZZ']; // the browser has names for these, but nobody lives there
@@ -24,8 +24,8 @@ export const regionName = (id: string) => names.of(id) ?? id;
 export function parseOnline(raw: string | null): Online {
   try {
     const o = JSON.parse(raw ?? '{}') as Partial<Online>;
-    return { token: typeof o.token === 'string' && o.token ? o.token : null, country: isRegion(o.country) ? o.country : null, guessed: o.guessed === true, moved: o.moved === true, google: o.google === true };
-  } catch { return { token: null, country: null, guessed: false, moved: false, google: false }; }
+    return { token: typeof o.token === 'string' && o.token ? o.token : null, country: isRegion(o.country) ? o.country : null, guessed: o.guessed === true, moved: o.moved === true, google: o.google === true, uid: Number.isInteger(o.uid) ? o.uid! : null, btc: Number.isInteger(o.btc) ? o.btc! : 0, code: o.code === true };
+  } catch { return parseOnline(null); }
 }
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 export const online = createStore<Online>(parseOnline(read()));
@@ -86,15 +86,24 @@ async function join(): Promise<void> {
   online.set({ token, moved: false, google: false });
   await send();
 }
-export async function quit(): Promise<void> { await call('DELETE', 'me'); online.set({ token: null, google: false }); }
-export const board = async (loc: LocationId, kind: 'score' | 'time', country: string | null): Promise<BoardRow[]> =>
-  (await call<{ rows: BoardRow[] }>('GET', `board?${new URLSearchParams({ loc, kind, ...(country ? { country } : {}) })}`)).rows;
+export async function quit(): Promise<void> { await call('DELETE', 'me'); online.set({ token: null, google: false, uid: null, btc: 0, code: false }); }
+export const board = async (loc: LocationId, kind: 'score' | 'time' | 'wins', country: string | null): Promise<BoardRow[]> =>
+  (await call<{ rows: BoardRow[] }>('GET', kind === 'wins' ? `ranks${country ? `?country=${country}` : ''}` : `board?${new URLSearchParams({ loc, kind, ...(country ? { country } : {}) })}`)).rows;
+
+/** UID, Bitcoin and what is linked, which only the server knows. Keeps the last known ones when it does not answer. */
+export async function me(): Promise<void> { try { const { uid, btc, google, code } = await call<Card>('GET', 'me'); online.set({ uid, btc, google, code }); } catch { /* next time */ } }
+export const friends = async (): Promise<Friend[]> => (await call<{ friends: Friend[] }>('GET', 'friends')).friends;
+/** Asks somebody, or says yes to who asked. */
+export const addFriend = (uid: number) => call('POST', 'friends', { uid });
+export const dropFriend = (uid: number) => call('DELETE', `friends/${uid}`);
 
 /** A code that brings this progress to another device, once. */
 export async function transferCode(): Promise<string> {
   if (online.get().moved) throw new Refused(401);
   if (!online.get().token) await join(); else await send();
-  return (await call<{ code: string }>('POST', 'code')).code;
+  const { code } = await call<{ code: string }>('POST', 'code');
+  online.set({ code: true });
+  return code;
 }
 /** What leads to progress on the server: a transfer code, or a Google login. */
 export type Way = { code: string } | { google: string };
@@ -114,6 +123,6 @@ export async function take(way: Way): Promise<void> {
   const { token: old, google } = online.get(), got = await call<Claimed>('POST', 'claim', { ...way, take: true }, null);
   // In this order: the new token must never go with the old progress.
   profile.set({ ...parseProfile(got.save), name: got.name, settings: profile.get().settings });
-  online.set({ token: got.token, country: got.country, guessed: true, moved: false, google: got.google });
+  online.set({ token: got.token, country: got.country, guessed: true, moved: false, google: got.google, uid: null, btc: 0, code: false });
   if (old && !google) await call('DELETE', 'me', undefined, old).catch(() => {}); // nobody could reach that player any more
 }

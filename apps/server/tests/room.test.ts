@@ -4,10 +4,10 @@ import { Room, type Race } from '../src/room';
 
 const at = (s: number, hearts = 3): Pose => [0, 0, 0, -s, 0, 0, hearts, 0], HOME = at(99999);
 
-function hill() {
+function hill(accounts: string[] = []) {
   let clock = 1000;
-  const saved: Race[] = [], room = new Room('ABCDEF', 'hirafu', (r) => saved.push(r), () => clock), heard: ToPlayer[][] = [[], [], [], []];
-  const join = (i: number) => room.join(`p${i}`, 'skis', (m) => heard[i]!.push(m));
+  const saved: Race[] = [], room = new Room('ABCDEF', 'hirafu', (r) => saved.push(r), () => clock), heard: ToPlayer[][] = [[], [], [], [], [], []];
+  const join = (i: number) => room.join(`p${i}`, 'skis', (m) => heard[i]!.push(m), accounts[i]);
   const last = (i: number) => heard[i]!.at(-1)!;
   /** Two friends on their way down. */
   const race = () => { const a = join(0), b = join(1); room.start(a, 5); room.ready(a); room.ready(b); clock += 3000; return [a, b] as const; };
@@ -100,11 +100,22 @@ test('a race ends a minute after the winner, the farthest of the others first', 
   expect(heard[0]!.at(-1)).toMatchObject({ t: 'over', results: [{ id: ids[1] }, { id: ids[2], time: 0 }, { id: ids[0], time: 0 }] });
 });
 
-test('four seats, and an empty room is open again', () => {
+test('six seats, and an empty room is open again', () => {
   const { room, join } = hill();
-  [0, 1, 2, 3].forEach(join);
+  [0, 1, 2, 3, 4].forEach(join);
+  expect(room.open).toBe(true);
+  join(5);
   expect(room.open).toBe(false);
   const two = hill(), ids = two.race();
   ids.forEach((id) => two.room.leave(id));
   expect(two.room.open).toBe(true);
+});
+
+test('a win counts against another linked player, even when the winner leaves first', () => {
+  for (const [accounts, winner] of [[['x', 'y'], 'y'], [['', 'y'], undefined], [['x', ''], undefined]] as const) {
+    const { room, saved, race, wait } = hill([...accounts]), [a, b] = race();
+    wait(60_000); room.move(b, HOME); room.leave(b);
+    wait(1000); room.move(a, HOME);
+    expect(saved.at(-1)!.winner).toBe(winner as never);
+  }
 });

@@ -8,6 +8,7 @@ import { room } from '../net/room';
 import { game } from '../state/game';
 import { poolComplete, profile } from '../state/profile';
 import { PANELS, type PanelId } from './Panels';
+import { RoomTalk } from './Multiplayer';
 import { Yuki } from './Yuki';
 import { Crystal, Icon } from './icons';
 import { rankOf } from './meta';
@@ -61,9 +62,9 @@ export function Leave({ api }: { api: GameApi }) {
 /** next: what the big button does, another run or back to the friends. */
 export function Results({ before, onNext, onHome, onGacha }: { before: Set<string>; onNext(): void; onHome(): void; onGacha(): void }) {
   const result = useStore(game, (s) => s.result), loc = useStore(game, (s) => s.loc);
-  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over);
+  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over), paid = useStore(room, (r) => r.won);
   // Only a fresh press: a key still held from the run must not skip the results.
-  useKey((e) => { if (e.key === 'Enter' && !e.repeat && !(e.target as Element).closest('button, a')) { e.preventDefault(); onNext(); } });
+  useKey((e) => { if (e.key === 'Enter' && !e.repeat && !(e.target as Element).closest('button, a, input')) { e.preventDefault(); onNext(); } });
   const done = CHALLENGES.filter((c) => challenges[c.id]?.done && !before.has(c.id));
   const cue = useMemo(() => ({ topic: result?.race ? raceTopic(result.race.place, result.race.standings.length) : result ? resultTopic(result.stats, result.place === 0, before.size === 0 && done.length > 0) : 'goodRun' as const }), [result?.stats]);
   if (!result) return null;
@@ -99,6 +100,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
         {race ? <StandingList list={race.standings} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
         <ul className="haul">
           <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>
+          {race?.friends && paid && <li className="won"><Icon name="bitcoin" /><span>Bitcoin for the win</span><b>+1</b></li>}
           {!poolComplete(p) && (
             <li className="next-pull">
               <Icon name="gacha" />
@@ -110,6 +112,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
           {opened && <li className="won" style={{ '--i': 0 } as React.CSSProperties}><em lang="ja">解放</em><span>Sapporo Teine is open. The hardest one.</span></li>}
           {done.map((c, i) => <li key={c.id} className="won" style={{ '--i': i } as React.CSSProperties}><em lang="ja">達成</em><span>{c.nameEn}</span><b>+<CountUp to={c.coins} delay={1000 + i * 120} /></b></li>)}
         </ul>
+        {race?.friends && <RoomTalk />}
         <div className="acts">
           <button className="quiet" onClick={onHome}>Main menu</button>
           {race?.friends ? <Cta en="Back to room" jp="ルームへ" onClick={onNext} /> : <Cta en="Retry" jp="もう一本" kbd="Enter" onClick={onNext} />}
