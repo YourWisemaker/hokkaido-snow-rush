@@ -35,7 +35,7 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - Render's proxy does not pass on a close code, the browser only sees the line break 20 s later. Whatever a player must know goes out as a message first.
 - The proxy also passes a player's leaving on ten seconds late, so the game says `bye` first.
 - Every text a player writes goes through `clean()` before anybody else sees it.
-- Bitcoin, wins, losses and EXP are written by `race_ranked` only. The save in `players.save` comes from the browser and is worth nothing.
+- Wins, losses and EXP are written by `race_ranked` only, Bitcoin by it and, after a casual race, by `race_paid`. The save in `players.save` comes from the browser and is worth nothing.
 - An IP address goes into `players.register_ip` and `ip_ban_list` and nowhere else, never into a log. It comes from `address()`: `x-forwarded-for` can be forged.
 - To ban somebody by UID, in the SQL editor: `insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` To lift it, delete the row. Phones on one mobile network often share an address, so look first who else has it: `select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.

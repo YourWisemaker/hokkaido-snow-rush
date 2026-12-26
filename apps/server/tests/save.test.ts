@@ -2,12 +2,12 @@ import { expect, test } from 'bun:test';
 import type { Race } from '../src/room';
 import { rows, saver } from '../src/save';
 
-const race = (...times: number[]): Race => ({ loc: 'teine', seed: 5, finish: 2000, scores: [], results: times.map((time, i) => ({ id: i + 1, name: `p${i}`, time })) });
+const race = (...times: number[]): Race => ({ loc: 'teine', seed: 5, finish: 2000, ranked: true, scores: [], results: times.map((time, i) => ({ id: i + 1, name: `p${i}`, time })) });
 
 test('one row a player, no time for whoever did not finish', () => {
   expect(rows(race(90_000, 0), 'x')).toEqual([
-    { race_id: 'x', loc: 'teine', seed: 5, name: 'p0', place: 1, time_ms: 90_000 },
-    { race_id: 'x', loc: 'teine', seed: 5, name: 'p1', place: 2, time_ms: null },
+    { race_id: 'x', loc: 'teine', seed: 5, name: 'p0', place: 1, time_ms: 90_000, ranked: true },
+    { race_id: 'x', loc: 'teine', seed: 5, name: 'p1', place: 2, time_ms: null, ranked: true },
   ]);
 });
 

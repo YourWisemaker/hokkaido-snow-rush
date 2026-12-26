@@ -27,7 +27,7 @@ export function Ladder({ exp }: { exp: number }) {
   return (
     <>
       <Badges at={standOf(exp).at} />
-      <p className="note">A race brings 10 EXP for every player behind you and takes 10 for every player ahead of you. The winner gets 10 more. {STEP} EXP are one step, three steps a rank, and a rank you have reached is yours to keep. Leaving a race counts as a loss.<span lang="ja">先着1人につき+10、遅れると−10。1位はさらに+10。到達したランクは下がりません</span></p>
+      <p className="note">A ranked race brings 10 EXP for every player behind you and takes 10 for every player ahead of you. A casual race changes nothing. The winner gets 10 more. {STEP} EXP are one step, three steps a rank, and a rank you have reached is yours to keep. Leaving a race counts as a loss.<span lang="ja">ランク戦では先着1人につき+10、遅れると−10。1位はさらに+10。到達したランクは下がりません</span></p>
     </>
   );
 }

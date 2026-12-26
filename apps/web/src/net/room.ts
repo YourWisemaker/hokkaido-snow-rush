@@ -14,7 +14,7 @@ export interface Said { id: number; name: string; text: string; line?: number } 
 export interface Race { seed: number; loc: LocationId; you: number; players: Guest[] }
 export interface RoomState {
   stage: 'out' | 'waking' | 'in'; slow: boolean; trouble: Trouble | null;
-  code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed: boolean; title: string; // listed: strangers can find the room
+  code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed: boolean; title: string; ranked: boolean; // listed: strangers can find the room. ranked: its races count for the rank
   call: Race | null; // a race to go to, until the game takes it
   goAt: number; // performance.now() of the start, 0 = somebody is still loading
   times: Record<number, number>; // ms over the line, by player
@@ -27,7 +27,7 @@ export interface RoomState {
   gain: number | null; // EXP it brought or took. Null: not known yet, or it did not count
 }
 const KEEP = 50; // lines
-const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: 0, gain: null };
+const OUT: RoomState = { stage: 'out', slow: false, trouble: null, code: '', you: 0, host: 0, loc: 'hirafu', players: [], listed: false, title: '', ranked: false, call: null, goAt: 0, times: {}, over: true, lines: [], hidden: [], refused: null, reported: null, won: 0, gain: null };
 export const room = createStore<RoomState>(OUT);
 /** Where the friends of the running race are, by player. */
 export const trails = new Map<number, Trail>();
@@ -55,9 +55,9 @@ const visible = () => new Promise<void>((done) => {
   document.addEventListener('visibilitychange', look);
 });
 
-/** The rooms anybody may join. Throws when the server does not answer. */
-export async function openRooms(): Promise<OpenRoom[]> {
-  const r = await fetch(`${SERVER}/rooms`, { signal: AbortSignal.timeout(15_000) });
+/** The rooms of one kind that anybody may join. Throws when the server does not answer. */
+export async function openRooms(ranked: boolean): Promise<OpenRoom[]> {
+  const r = await fetch(`${SERVER}/rooms?ranked=${Number(ranked)}`, { signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`rooms ${r.status}`);
   return r.json() as Promise<OpenRoom[]>;
 }
@@ -66,7 +66,7 @@ export async function openRooms(): Promise<OpenRoom[]> {
 export const guestsWelcome = async (): Promise<boolean> => (await (await fetch(`${SERVER}/health`, { signal: AbortSignal.timeout(15_000) })).json() as { guests?: boolean }).guests === true;
 
 /** Joins a room by code, or opens one on a mountain. open: it goes on the list. */
-export async function connect(to: { code: string } | { loc: LocationId; open: boolean; title: string }): Promise<void> {
+export async function connect(to: { code: string } | { loc: LocationId; open: boolean; title: string; ranked: boolean }): Promise<void> {
   drop();
   if ('code' in to && barred.has(to.code)) { room.set({ ...OUT, trouble: 'kicked' }); return; }
   const mine = attempt, slow = setTimeout(() => { if (mine === attempt) room.set({ slow: true }); }, SLOW);
@@ -75,7 +75,7 @@ export async function connect(to: { code: string } | { loc: LocationId; open: bo
   clearTimeout(slow);
   if (mine !== attempt) return;
   if (!up) { room.set({ stage: 'out', trouble: 'asleep' }); return; }
-  const p = profile.get(), { token, country } = online.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : { loc: to.loc, title: to.title, ...(to.open ? { open: '1' } : {}) }), ...(country ? { country } : {}), ...(token ? { linked: '1' } : {}) });
+  const p = profile.get(), { token, country } = online.get(), ask = new URLSearchParams({ name: p.name.trim(), gear: gearIds(p), ...('code' in to ? { room: to.code } : { loc: to.loc, title: to.title, ...(to.open ? { open: '1' } : {}), ...(to.ranked ? { ranked: '1' } : {}) }), ...(country ? { country } : {}), ...(token ? { linked: '1' } : {}) });
   const ws = socket = new WebSocket(`${SERVER.replace('http', 'ws')}/play?${ask}`);
   // Not in the address, which ends up in logs.
   if (token) ws.onopen = () => ws.send(JSON.stringify({ t: 'me', token } satisfies FromPlayer));
@@ -101,7 +101,7 @@ function closed(code: number): void {
 
 function hear(m: Exclude<ToPlayer, { t: 'no' }>): void {
   const s = room.get(), now = performance.now();
-  if (m.t === 'room') room.set({ stage: 'in', slow: false, trouble: null, code: m.code, you: m.you, host: m.host, loc: m.loc, players: m.players, listed: m.listed === true, title: m.title ?? '' });
+  if (m.t === 'room') room.set({ stage: 'in', slow: false, trouble: null, code: m.code, you: m.you, host: m.host, loc: m.loc, players: m.players, listed: m.listed === true, title: m.title ?? '', ranked: m.ranked === true });
   else if (m.t === 'start') {
     trails.clear();
     for (const p of s.players) if (p.id !== s.you) trails.set(p.id, new Trail());

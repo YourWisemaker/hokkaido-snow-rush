@@ -6,8 +6,10 @@ import { useStore } from '../core/store';
 import { block, chat, tell, unblockAll } from '../net/chat';
 import { addFriend, dropFriend, friends, me, online, Refused, regionName } from '../net/online';
 import { askNotify, mayAsk } from '../net/notify';
-import { room } from '../net/room';
+import { room, waiting } from '../net/room';
 import { Crystal } from './icons';
+import { ui } from './meta';
+import { Modes } from './Modes';
 import { LinkFirst } from './LinkFirst';
 import { OnlineBoard } from './Online';
 import { Tabs } from './parts';
@@ -26,8 +28,10 @@ export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'set
   const inside = useStore(room, (r) => r.stage !== 'out');
   useEffect(() => { if (token) void me(); }, [token]);
   useEffect(() => { if (inside) setPage('race'); }, [inside]);
-  const cue = useMemo<Cue>(() => ({ topic: TALK[page] }), [page]);
+  const choosing = useStore(ui, (u) => !u.mode) && !waiting(); // an invitation goes first
+  const cue = useMemo<Cue>(() => ({ topic: choosing ? 'multiMode' : TALK[page] }), [page, choosing]);
   if (inside) return <Rooms picked={picked} onSettings={settings} />; // in a room there is only the room
+  if (choosing) return <><Yuki cue={cue} place="friends" /><Modes /></>;
   return (
     <>
       <Yuki cue={cue} place="friends" />

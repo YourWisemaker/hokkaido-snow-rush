@@ -7,6 +7,8 @@ import { barred, connect, guestsWelcome, invited, leave, openRooms, room, type T
 import { online } from '../net/online';
 import { profile } from '../state/profile';
 import { Crystal } from './icons';
+import { MODES } from './Modes';
+import { ui } from './meta';
 import { LinkFirst } from './LinkFirst';
 import { Lobby } from './Lobby';
 import { Cta, Tabs } from './parts';
@@ -35,7 +37,7 @@ export function Rooms({ picked, onSettings }: { picked: LocationId; onSettings()
 
 /** Outside: the public rooms, a room of your own, or a friend's code. */
 function Door({ picked, trouble, onSettings }: { picked: LocationId; trouble: Trouble | null; onSettings(): void }) {
-  const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState('');
+  const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState(''), mode = useStore(ui, (u) => u.mode) ?? 'casual', ranked = mode === 'ranked';
   const guest = !used && !!invited, linked = useStore(online, (o) => !!o.token), [open, setOpen] = useState(false), off = !linked && !open;
   useEffect(() => { if (!linked) guestsWelcome().then(setOpen, () => {}); }, [linked]);
   const go = (to: Parameters<typeof connect>[0]) => {
@@ -55,13 +57,15 @@ function Door({ picked, trouble, onSettings }: { picked: LocationId; trouble: Tr
       {trouble && <p className="trouble" role="alert">{SAY[trouble]}</p>}
       {off && <LinkFirst what={guest ? 'join your friends' : 'race in multiplayer'} onSettings={onSettings} />}
       {guest && join}
-      <OpenRooms off={off} onJoin={(c) => go({ code: c })} />
+      <Tabs label="Kind of race" value={mode} onChange={(m) => ui.set({ mode: m })} items={[{ id: 'casual', en: 'Casual', jp: 'カジュアル' }, { id: 'ranked', en: 'Ranked', jp: 'ランク戦' }]} />
+      <p className="note">{MODES[mode].en}<span lang="ja">{MODES[mode].jp}</span></p>
+      <OpenRooms key={mode} ranked={ranked} off={off} onJoin={(c) => go({ code: c })} />
       <section className="own" aria-label="Your own room">
         <h3 className="part">Your own room<span lang="ja">自分のルーム</span></h3>
         <label className="alias">Room name<span lang="ja">ルーム名</span><input value={title} maxLength={TITLE} autoComplete="off" placeholder={roomTitle(name)} onChange={(e) => setTitle(e.target.value)} /></label>
         <Tabs label="Who can join" value={kind} onChange={setKind} items={[{ id: 'public', en: 'Public', jp: '公開' }, { id: 'private', en: 'Private', jp: '非公開' }]} />
         <p className="note">{kind === 'public' ? 'Anybody can see it in the list and join.' : 'Not in the list. Friends join with the code or an invitation.'}</p>
-        <Cta en="Create room" jp="ルームを作る" disabled={off} className={off ? 'off' : guest ? 'alt' : ''} onClick={() => go({ loc: picked, open: kind === 'public', title: title.trim() })} /><small>on {LOCATIONS[picked].nameEn}, up to six players</small>
+        <Cta en={ranked ? 'Create ranked room' : 'Create casual room'} jp="ルームを作る" disabled={off} className={off ? 'off' : guest ? 'alt' : ''} onClick={() => go({ loc: picked, open: kind === 'public', title: title.trim(), ranked })} /><small>on {LOCATIONS[picked].nameEn}, up to six players</small>
       </section>
       {!guest && join}
       <p className="note">You race as {name}, change it under Records. Others see your name and the flag of your region, and finished races are saved on our server.</p>
@@ -70,22 +74,22 @@ function Door({ picked, trouble, onSettings }: { picked: LocationId; trouble: Tr
 }
 
 /** Asks again every few seconds while it is on screen. */
-function OpenRooms({ off, onJoin }: { off: boolean; onJoin(code: string): void }) {
+function OpenRooms({ ranked, off, onJoin }: { ranked: boolean; off: boolean; onJoin(code: string): void }) {
   const [list, setList] = useState<OpenRoom[] | null>(null), [failed, setFailed] = useState(false);
   useEffect(() => {
     let on = true, timer = 0;
     const ask = async () => {
-      if (!document.hidden) try { const l = await openRooms(); if (on) { setList(l.filter((r) => !barred.has(r.code))); setFailed(false); } } catch { if (on) setFailed(true); }
+      if (!document.hidden) try { const l = await openRooms(ranked); if (on) { setList(l.filter((r) => !!r.ranked === ranked && !barred.has(r.code))); setFailed(false); } } catch { if (on) setFailed(true); }
       if (on) timer = window.setTimeout(ask, AGAIN);
     };
     void ask();
     return () => { on = false; clearTimeout(timer); };
-  }, []);
+  }, [ranked]);
   return (
     <section aria-label="Public rooms">
-      <h3 className="part">Public rooms<span lang="ja">公開ルーム</span></h3>
+      <h3 className="part">Public {ranked ? 'ranked' : 'casual'} rooms<span lang="ja">公開ルーム</span></h3>
       {!list ? <p className="note" role="status">{failed ? 'The race server is waking up. This takes up to a minute.' : 'Looking for rooms.'}</p>
-        : !list.length ? <p className="note">No public room right now. Create one and others can join you.</p>
+        : !list.length ? <p className="note">No public {ranked ? 'ranked' : 'casual'} room right now. Create one and others can join you.</p>
         : <ul className="mates">{list.map((r) => <li key={r.code}><p><b>{r.title}</b><small>{LOCATIONS[r.loc].nameEn}, {r.players} of 6 players</small></p><button className="quiet" disabled={off} aria-label={`Join ${r.title}`} onClick={() => onJoin(r.code)}>Join</button></li>)}</ul>}
     </section>
   );

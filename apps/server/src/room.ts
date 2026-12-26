@@ -16,7 +16,7 @@ const LIMIT = 10 * 60_000; // ms after which any race ends
 /** What a race brings an account. */
 export type Score = { account: string; btc: number; exp: number; win: boolean };
 /** scores: every account that was at the start, first one first. Empty unless there were two and somebody got down. */
-export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; scores: Score[] };
+export type Race = { loc: LocationId; seed: number; finish: number; results: Result[]; ranked: boolean; scores: Score[] };
 
 interface Player extends Guest { account?: string; send(m: ToPlayer): void; pose: Pose | null; time: number; place: number; ready: boolean; out: boolean }
 
@@ -37,13 +37,13 @@ export class Room {
   private linked: string[] = []; // accounts at the start. Leaving does not save anybody from a defeat
   private home: string[] = []; // those of them over the line, in order
 
-  /** listed: strangers find it in the list. Otherwise only the code opens it. */
-  constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '') { this.emptySince = now(); }
+  /** listed: strangers find it in the list. Otherwise only the code opens it. ranked: a race brings and takes EXP, for as long as the room is there. */
+  constructor(readonly code: string, private loc: LocationId, private done: (race: Race) => void = () => {}, private now: () => number = Date.now, readonly listed = false, private title = '', readonly ranked = false) { this.emptySince = now(); }
 
   get open(): boolean { return this.phase === 'lobby' && this.players.length < MAX_PLAYERS; }
 
   /** What the list says about it. Null: private, racing, full or empty. */
-  get offer(): OpenRoom | null { return this.listed && this.open && this.players[0] ? { code: this.code, title: this.title, host: this.players[0].name, loc: this.loc, players: this.players.length } : null; }
+  get offer(): OpenRoom | null { return this.listed && this.open && this.players[0] ? { code: this.code, title: this.title, host: this.players[0].name, loc: this.loc, players: this.players.length, ranked: this.ranked } : null; }
 
   join(name: string, gear: string, send: Player['send'], account?: string, country?: string, tally?: Tally): number {
     const id = this.nextId++;
@@ -145,7 +145,7 @@ export class Room {
     const far = (p: Player) => (p.pose ? -p.pose[3] : 0);
     const results = [...this.players].sort((a, b) => (a.place || 9) - (b.place || 9) || far(b) - far(a)).map(({ id, name, time }) => ({ id, name, time }));
     this.tell({ t: 'over', results });
-    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, scores: this.scores() });
+    this.done({ loc: this.loc, seed: this.seed, finish: this.finish, results, ranked: this.ranked, scores: this.scores() });
   }
   private scores(): Score[] {
     const { linked, home } = this, others = linked.length - 1;
@@ -163,7 +163,7 @@ export class Room {
 
   private roll(): void {
     const players = this.players.map(({ id, name, gear, country, tally }) => ({ id, name, gear, country, tally }));
-    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title });
+    for (const p of this.players) p.send({ t: 'room', code: this.code, you: p.id, host: players[0]!.id, loc: this.loc, players, listed: this.listed, title: this.title, ranked: this.ranked });
   }
 
   private tell(m: ToPlayer): void { for (const p of this.players) p.send(m); }

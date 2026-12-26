@@ -21,11 +21,11 @@ interface Seat { room: Room; id: number; second: number; count: number; said: nu
 
 const REPORTS = 20; // by one player in one room
 
-/** What the races need from the database. save: gets every finished race. owner: the account behind a token, for a visitor from this address, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: writes down what a race brought, answers with what they have now. gain: the EXP that really came or went. report: about a line in a room, true once that silences whoever wrote it. */
-export interface Keeper { save?(race: Race): void; owner?(token: string, ip: string | null): Promise<Owner | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(score: Score): Promise<Tally & { btc: number; gain: number }> }
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token, for a visitor from this address, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: adds Bitcoin, answers with how many they have now. rank: writes down what a ranked race brought, answers with what they have now. gain: the EXP that really came or went. report: about a line in a room, true once that silences whoever wrote it. */
+export interface Keeper { save?(race: Race): void; owner?(token: string, ip: string | null): Promise<Owner | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(account: string, btc: number): Promise<number>; rank?(score: Score): Promise<Tally & { btc: number; gain: number }> }
 
 /** origins: the sites whose pages may connect. */
-export function createApp(origins: string[], { save, owner, pay, report }: Keeper = {}) {
+export function createApp(origins: string[], { save, owner, pay, rank, report }: Keeper = {}) {
   const rooms = new Map<string, Room>(), seats = new Map<string, Seat>(), asked = new Set<string>(); // asked: who waits for the answer about their account
   const freeCode = (): string => {
     const code = Array.from({ length: 6 }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -36,9 +36,12 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
   const refuse = (ws: { send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, code: number, why: string) => { ws.send({ t: 'no', code }); ws.close(code, why); };
   const done = (race: Race) => {
     save?.(race);
-    if (pay) for (const score of race.scores) pay(score).then(({ btc, gain, exp, wins, losses }) => {
+    const seatsOf = (account: string) => [...seats.values()].filter((s) => s.account === account);
+    // A casual race pays the same Bitcoin and leaves rank, wins and losses alone.
+    if (!race.ranked) { for (const { account, btc: got } of race.scores) if (got) pay?.(account, got).then((btc) => { for (const s of seatsOf(account)) s.send({ t: 'won', btc, got }); }, () => {}); return; } // db.ts has logged it
+    if (rank) for (const score of race.scores) rank(score).then(({ btc, gain, exp, wins, losses }) => {
       const tally = { exp, wins, losses };
-      for (const s of seats.values()) if (s.account === score.account) { s.send({ t: 'won', btc, got: score.btc, gain, tally }); s.room.rank(score.account, tally); }
+      for (const s of seatsOf(score.account)) { s.send({ t: 'won', btc, got: score.btc, gain, tally }); s.room.rank(score.account, tally); }
     }, () => {}); // db.ts has logged it
   };
   const out = (ws: string) => {
@@ -47,7 +50,7 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
     seats.delete(ws);
     seat.room.leave(seat.id);
   };
-  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, who?: Owner, token?: string): void => {
+  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; ranked?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, who?: Owner, token?: string): void => {
     const account = who?.id;
     const close = (code: number, why: string) => refuse(ws, code, why);
     // One seat an account. The same device may have lost its line, so there the new one counts.
@@ -56,10 +59,10 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
       out(id);
       seat.close(TWICE, 'opened again');
     }
-    const { name, gear, loc, room: wanted, open, title, country } = ws.query;
+    const { name, gear, loc, room: wanted, open, ranked, title, country } = ws.query;
     if (!wanted && rooms.size >= MAX_ROOMS) clear(0);
     if (!wanted && rooms.size >= MAX_ROOMS) return close(BUSY, 'busy');
-    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done, undefined, open === '1', clean(title ?? '') ?? '');
+    const code = wanted ?? freeCode(), room = wanted ? rooms.get(code) : new Room(code, loc ?? 'hirafu', done, undefined, open === '1', clean(title ?? '') ?? '', ranked === '1');
     if (!room) return close(GONE, 'no such room');
     if (account && room.barred.has(account)) return close(KICKED, 'sent away');
     if (!room.open) return close(SHUT, 'full or racing');
@@ -85,9 +88,9 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
     .onStop(() => clearInterval(timer))
     // Any page may read this one: the game asks it whether the server is awake.
     .get('/health', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return { ok: true, guests: !owner, rooms: rooms.size, players: seats.size }; })
-    // The rooms anybody may join. A private one is never in here.
-    .get('/rooms', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return [...rooms.values()].flatMap((r) => r.offer ?? []).slice(0, LISTED); })
-    // With ?room= joins friends, without it opens a new room, with ?open=1 one that is in the list.
+    // The rooms anybody may join, with ?ranked= only one kind. A private one is never in here.
+    .get('/rooms', { query: t.Object({ ranked: t.Optional(t.Union([t.Literal('0'), t.Literal('1')])) }) }, ({ query: { ranked }, set }) => { set.headers['access-control-allow-origin'] = '*'; return [...rooms.values()].filter((r) => !ranked || r.ranked === (ranked === '1')).flatMap((r) => r.offer ?? []).slice(0, LISTED); })
+    // With ?room= joins friends, without it opens a new room, with ?open=1 one that is in the list, with ?ranked=1 one that counts for the rank.
     .ws('/play', {
       query: t.Object({
         name: t.String({ minLength: 1, maxLength: 16 }),
@@ -98,6 +101,7 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
         country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })),
         title: t.Optional(t.String({ maxLength: TITLE })),
         open: t.Optional(t.Literal('1')),
+        ranked: t.Optional(t.Literal('1')),
       }),
       body: t.Union([
         t.Object({ t: t.Literal('me'), token: t.String({ minLength: 1, maxLength: 100 }) }),

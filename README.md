@@ -34,6 +34,7 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Race your friends
 Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone. Rooms need a linked account, with Google or a transfer code, so that whoever is reported or removed stays out.
 
+- **Casual or ranked:** you choose the first time you open Multiplayer, and can switch at any time. Casual is for fun and leaves your rank, wins and losses alone. Ranked races count. A room is one or the other for as long as it is open, and each kind has its own list. Both pay Bitcoin.
 - **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.
 - **Private rooms** are not in the list. They open with their code, their link or an invitation.
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
@@ -46,11 +47,11 @@ Yuki explains all of it under **Ask Yuki**.
 If the race server was asleep, the first room can take up to a minute to open. Names and times of finished races are saved on the server.
 
 ### How a race goes
-1. Open **Multiplayer**, then create a room or join one.
+1. Open **Multiplayer**, pick **Casual** or **Ranked**, then create a room or join one.
 2. The host picks the mountain and taps **Start race**. Two players are enough, six is full.
 3. Everybody skis the same hill to a finish line about two kilometres down. You have three hearts, and a fall costs one.
 4. The first over the line wins. The others have one more minute to finish.
-5. The results show places, Bitcoin and EXP, and everybody goes back to the room for a rematch.
+5. The results show places, Bitcoin and, after a ranked race, EXP, and everybody goes back to the room for a rematch.
 
 ### Ranks
 <img src="apps/web/src/assets/ranks.webp" width="700" alt="The seven rank badges: Snowflake, Hare, Fox, Crane, Eagle, Bear and Aurora">
@@ -59,7 +60,7 @@ If the race server was asleep, the first room can take up to a minute to open. N
 |---|---|---|---|---|---|---|---|
 | From | 0 EXP | 300 | 600 | 900 | 1,200 | 1,500 | 1,800 |
 
-Every rank before Aurora has three steps of 100 EXP: III, II and I. A race brings **10 EXP for every player behind you**, takes **10 for every player ahead of you**, and gives the winner **10 more**:
+Every rank before Aurora has three steps of 100 EXP: III, II and I. Only ranked rooms count. A race there brings **10 EXP for every player behind you**, takes **10 for every player ahead of you**, and gives the winner **10 more**:
 
 | Players | 1st | 2nd | 3rd | 4th | 5th | 6th |
 |---|---|---|---|---|---|---|

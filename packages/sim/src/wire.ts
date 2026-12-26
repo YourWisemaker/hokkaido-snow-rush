@@ -9,14 +9,14 @@ export type Guest = { id: number; name: string; gear: string; country?: string; 
 /** What multiplayer races have brought somebody. The rank follows from exp, see rank.ts. */
 export type Tally = { exp: number; wins: number; losses: number };
 /** A public room somebody may walk into. host: the name of whoever runs it. */
-export type OpenRoom = { code: string; title: string; host: string; loc: LocationId; players: number };
+export type OpenRoom = { code: string; title: string; host: string; loc: LocationId; players: number; ranked?: boolean };
 /** What a room is called as long as nobody gave it a name. */
 export const roomTitle = (host: string): string => `${host}'s Room`;
 export const TITLE = 24; // letters
 export type Result = { id: number; name: string; time: number }; // ms, 0 = did not finish
 
 export type ToPlayer =
-  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed?: boolean; title?: string } // listed: a public room, anybody can find it
+  | { t: 'room'; code: string; you: number; host: number; loc: LocationId; players: Guest[]; listed?: boolean; title?: string; ranked?: boolean } // listed: a public room, anybody can find it. ranked: its races count for the rank
   | { t: 'start'; seed: number; finish: number }
   | { t: 'go'; in: number }
   | { t: 'at'; at: Record<number, Pose> }

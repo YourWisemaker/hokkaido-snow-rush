@@ -64,7 +64,7 @@ export function Leave({ api }: { api: GameApi }) {
 /** next: what the big button does, another run or back to the friends. */
 export function Results({ before, onNext, onHome, onGacha }: { before: Set<string>; onNext(): void; onHome(): void; onGacha(): void }) {
   const result = useStore(game, (s) => s.result), loc = useStore(game, (s) => s.loc);
-  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over), paid = useStore(room, (r) => r.won), gain = useStore(room, (r) => r.gain), exp = useStore(online, (o) => o.tally.exp);
+  const p = useStore(profile, (x) => x), { challenges, coins } = p, waiting = useStore(room, (r) => r.stage === 'in' && !r.over), paid = useStore(room, (r) => r.won), gain = useStore(room, (r) => r.gain), casual = useStore(room, (r) => r.stage === 'in' && !r.ranked), exp = useStore(online, (o) => o.tally.exp);
   // Only a fresh press: a key still held from the run must not skip the results.
   useKey((e) => { if (e.key === 'Enter' && !e.repeat && !(e.target as Element).closest('button, a, input')) { e.preventDefault(); onNext(); } });
   const done = CHALLENGES.filter((c) => challenges[c.id]?.done && !before.has(c.id));
@@ -98,7 +98,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
           : <p className="final"><small>Score</small><b><CountUp to={stats.score} delay={250} /></b></p>}
         <p className="spot">{race ? (race.place ? `${ordinal(race.place)} of ${race.standings.length}` : 'Reach the line to win the prize')
           : (place >= 0 && place < 10 ? `Number ${place + 1} on this mountain's board` : 'Not on the board this time') + (rivals.length ? `, ${ordinal(rivals.findIndex((r) => r.you) + 1)} of ${rivals.length} on the hill${won ? '. You won!' : ''}` : '')}</p>
-        {race?.friends && <p className="spot" role="status">{waiting ? 'Friends are still on the hill' : 'Everybody is down'}</p>}
+        {race?.friends && <p className="spot" role="status">{waiting ? 'Friends are still on the hill' : 'Everybody is down'}{casual && '. Casual race, your rank stays the same'}</p>}
         {race ? <StandingList list={race.standings} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
         <ul className="haul">
           <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>

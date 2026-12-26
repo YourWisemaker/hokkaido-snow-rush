@@ -20,7 +20,7 @@ const BUBBLE = 6000; // ms a line stays over the head of whoever said it
 const PAUSE = 1600; // ms between two invitations, a little more than the server asks for
 
 /** Inside a room: who is here, what they say, where the race goes, and nothing else. */
-export function Lobby({ r: { code, you, host, loc, players, listed, title } }: { r: RoomState }) {
+export function Lobby({ r: { code, you, host, loc, players, listed, title, ranked } }: { r: RoomState }) {
   const p = useStore(profile, (x) => x), stands = useStore(game, (s) => s.stands), said = useBubbles(), latest = useStore(room, (s) => s.lines.at(-1)?.id), [inviting, setInviting] = useState(false), [who, setWho] = useState<{ id: number; name: string; line?: Said } | null>(null);
   const mine = you === host, few = players.length < 2, all = [...players.filter((q) => q.id === you), ...players.filter((q) => q.id !== you)];
   return (
@@ -33,7 +33,7 @@ export function Lobby({ r: { code, you, host, loc, players, listed, title } }: {
               {q.id === you ? <span className="tag-name"><Plate q={q} you={you} host={host} /></span> : <button className="tag-name" aria-haspopup="dialog" onClick={() => setWho(q)}><Plate q={q} you={you} host={host} /></button>}</li>
           : <li key={`free${i}`} className="free" style={{ left: `${x}%`, top: `${mid}%` }}><i className="spot" style={{ top: `${foot - mid}dvh` }} /><button onClick={() => setInviting(true)} aria-label="Invite a friend"><i aria-hidden="true">+</i></button></li>; })}
       </ol>
-      <div className="code"><p><small>{listed ? 'Public' : 'Private'}</small><b>{code}</b></p><button onClick={() => setInviting(true)}>Invite friends<span lang="ja">招待</span><em>{players.length}/{PLACES}</em></button></div>
+      <div className="code"><p><small>{ranked ? 'Ranked' : 'Casual'}, {listed ? 'public' : 'private'}</small><b>{code}</b></p><button onClick={() => setInviting(true)}>Invite friends<span lang="ja">招待</span><em>{players.length}/{PLACES}</em></button></div>
       <RoomTalk full onPick={(l) => setWho({ id: l.id, name: l.name, line: l })} />
       <section className="go" aria-label="Race">
         {mine

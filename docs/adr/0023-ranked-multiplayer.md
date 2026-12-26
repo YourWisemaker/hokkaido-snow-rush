@@ -1,6 +1,6 @@
 # ADR 23: Ranks for multiplayer
 
-Decided 2026-12-27.
+Decided 2026-12-27. Since [ADR 24](0024-casual-and-ranked.md), the same day, only ranked rooms count.
 
 **Context.** Arief wants every win and loss saved, ranks with badges like the big competitive games have, EXP that lifts a player from one rank to the next, and a tab in the player profile that shows it all. Races are for two to six players, many of them children, and the ranking so far only counted wins.
 
@@ -29,4 +29,4 @@ Decided 2026-12-27.
 - Seasons with a reset: needs a job that closes them exactly once, see ADR 22. Later, if the ranking gets stale.
 - Yen, skis or anything else for a rank.
 
-**Cost.** Every room counts, so friends can lose to each other on purpose and one person with two accounts can climb alone. It costs a full race each time and buys nothing but a place in the ranking. Before a rank or Bitcoin is worth something, only public rooms should count, or repeated pairs should bring less. A lost connection is a loss, because the server cannot tell it from leaving. Wins from before have no EXP.
+**Cost.** Private rooms count too, so friends can lose to each other on purpose and one person with two accounts can climb alone. It costs a full race each time and buys nothing but a place in the ranking. Before a rank or Bitcoin is worth something, only public rooms should count, or repeated pairs should bring less. A lost connection is a loss, because the server cannot tell it from leaving. Wins from before have no EXP.

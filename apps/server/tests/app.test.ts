@@ -98,15 +98,16 @@ test('an account races on one device at a time', async () => {
 });
 
 test('the list shows open rooms with a free place, never a private one', async () => {
-  const list = async () => (await fetch(`http://${base}/rooms`)).json() as Promise<{ code: string }[]>;
+  const list = async () => (await fetch(`http://${base}/rooms`)).json() as Promise<{ code: string }[]>, kind = async (n: 0 | 1) => (await (await fetch(`http://${base}/rooms?ranked=${n}`)).json() as { title: string }[]).map((r) => r.title);
   const hidden = connect('name=Aki'), { code: secret, listed } = await hidden.hear(any);
   expect(listed).toBe(false);
   const a = connect('name=shit&loc=teine&open=1'), { code } = await a.hear(any);
-  expect(await list()).toEqual([{ code, title: "****'s Room", host: '****', loc: 'teine', players: 1 }] as any);
+  expect(await list()).toEqual([{ code, title: "****'s Room", host: '****', loc: 'teine', players: 1, ranked: false }] as any);
   const b = connect(`name=Beni&room=${code}`);
   await b.hear(any);
-  const named = connect('name=Emi&open=1&title=Beginners%20only');
-  expect(await named.hear(any)).toMatchObject({ title: 'Beginners only' });
+  const named = connect('name=Emi&open=1&ranked=1&title=Beginners%20only');
+  expect(await named.hear(any)).toMatchObject({ title: 'Beginners only', ranked: true });
+  expect([await kind(0), await kind(1)]).toEqual([["****'s Room"], ['Beginners only']]);
   named.say({ t: 'bye' });
   await named.hear(() => false);
   expect(await connect(`name=Chika&room=${secret}`).hear(any)).toMatchObject({ code: secret, you: 2 }); // the code opens it
@@ -143,11 +144,11 @@ test('the host sends somebody away for good, and reports silence an account in t
   await one.stop(true);
 });
 
-test('every place pays once, and never for a time nobody can ski', async () => {
-  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, ...NEW }), pay: async ({ account, btc, exp, win }) => { paid.push([account, btc, exp, win]); return { btc: 1000 + btc, exp: 300 + exp, wins: 1, losses: 2, gain: exp }; } }).listen(0), host = `localhost:${one.server!.port}`;
-  const race = async (wait: number) => {
+test('every place pays once, never for a time nobody can ski, and only a ranked race touches the rank', async () => {
+  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, ...NEW }), pay: async (...p) => { paid.push(p); return 2000 + p[1]; }, rank: async ({ account, btc, exp, win }) => { paid.push([account, btc, exp, win]); return { btc: 1000 + btc, exp: 300 + exp, wins: 1, losses: 2, gain: exp }; } }).listen(0), host = `localhost:${one.server!.port}`;
+  const race = async (wait: number, ranked = '&ranked=1') => {
     const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room}`, SITE, host); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
-    const a = await join('aki'), b = await join('beni', `&room=${a.first.code}`);
+    const a = await join('aki', ranked), b = await join('beni', `&room=${a.first.code}`);
     a.say({ t: 'start' }); await b.hear((m) => m.t === 'start');
     a.say({ t: 'ready' }); b.say({ t: 'ready' });
     setSystemTime(Date.now() + (await a.hear((m) => m.t === 'go')).in + wait);
@@ -162,6 +163,9 @@ test('every place pays once, and never for a time nobody can ski', async () => {
   expect(paid).toEqual([]);
   expect(await (await race(90_000)).hear((m) => m.t === 'won')).toEqual({ t: 'won', btc: 1060, got: 60, gain: 20, tally: { exp: 320, wins: 1, losses: 2 } });
   expect(paid).toEqual([['beni', 60, 20, true], ['aki', 30, -10, false]]);
+  paid.length = 0;
+  expect(await (await race(90_000, '')).hear((m) => m.t === 'won')).toEqual({ t: 'won', btc: 2060, got: 60 });
+  expect(paid).toEqual([['beni', 60], ['aki', 30]]);
   await one.stop(true);
 });
 

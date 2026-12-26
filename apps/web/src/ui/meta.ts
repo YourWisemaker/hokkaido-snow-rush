@@ -35,12 +35,13 @@ export function levelOf(p: Pick<Profile, 'runs' | 'challenges' | 'owned'>) {
 
 /** UI-only memory: what the player has already looked at, and the motion switch. Losing it costs nothing. */
 const KEY = 'hokkaido-snow-rush/ui';
-interface UiState { seen: string[]; calm: boolean }
+export type Mode = 'casual' | 'ranked';
+interface UiState { seen: string[]; calm: boolean; mode: Mode | null } // mode: which rooms to look for, null until the player has chosen
 export function parseUi(raw: string | null): UiState {
   try {
     const p = JSON.parse(raw ?? '{}');
-    return { seen: Array.isArray(p?.seen) ? p.seen.filter((x: unknown) => typeof x === 'string') : [], calm: p?.calm === true };
-  } catch { return { seen: [], calm: false }; }
+    return { seen: Array.isArray(p?.seen) ? p.seen.filter((x: unknown) => typeof x === 'string') : [], calm: p?.calm === true, mode: p?.mode === 'casual' || p?.mode === 'ranked' ? p.mode : null };
+  } catch { return { seen: [], calm: false, mode: null }; }
 }
 const read = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
 export const ui = createStore<UiState>(parseUi(read()));
