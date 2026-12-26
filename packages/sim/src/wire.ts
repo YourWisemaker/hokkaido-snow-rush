@@ -49,13 +49,17 @@ export const BANNED = 4013;
 
 /** World and region chat, on a line of its own (/chat). */
 export type Hall = 'world' | 'region';
-export type ChatLine = { id: number; uid: number; name: string; text: string };
+/** at: seconds since 1970. */
+export type ChatLine = { id: number; uid: number; name: string; text: string; at?: number };
+/** Where a line belongs: a hall, or the private chat with the friend of this UID. */
+export type Talk = Hall | number;
 export type Invite = { uid: number; name: string; code: string };
-export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'invited' | 'moved' | 'busy' | 'broken' | 'banned';
-export type ToChat = { t: 'in'; world: ChatLine[]; region: ChatLine[]; mates: Record<number, ChatLine[]> } | { t: 'line'; to: Hall; line: ChatLine }
+export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'stranger' | 'invited' | 'moved' | 'busy' | 'broken' | 'banned';
+export type ToChat = { t: 'in'; world: ChatLine[]; region: ChatLine[]; mates: Record<number, ChatLine[]>; unread?: number[] } | { t: 'line'; to: Hall; line: ChatLine }
   // mate: a private line. uid: the friend at the other end
-  | { t: 'mate'; uid: number; line: ChatLine } | ({ t: 'invite' } & Invite) | { t: 'no'; why: Note };
+  | { t: 'mate'; uid: number; line: ChatLine } | { t: 'past'; of: Talk; lines: ChatLine[] } | ({ t: 'invite' } & Invite) | { t: 'no'; why: Note };
 export type FromChat = { t: 'me'; token: string } | { t: 'say'; to: Hall; text: string } | { t: 'mate'; uid: number; text: string } | { t: 'report'; id: number } | { t: 'invite'; uid: number }
+  | { t: 'past'; of: Talk; before: number } | { t: 'read'; uid: number }
   | { t: 'look'; ranked: boolean | null }; // which kind of race they look at in Multiplayer, null: none
 /** state: friend, asks (waits for the player's yes), asked (waits for theirs). online, ago: only of friends. ago: seconds since they were last there. */
 export type Friend = { uid: number; name: string; state: 'friend' | 'asks' | 'asked'; online?: boolean; ago?: number | null };

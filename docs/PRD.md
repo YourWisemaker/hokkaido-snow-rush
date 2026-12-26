@@ -129,6 +129,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R113 | After the race of a match every party is back in its own room, with the same host and code. While it is away nobody can join it | server | `app.test.ts`, three browsers |
 | R114 | The list of friends, also when inviting, shows who is online and how long ago the others were, those who are there first. Nobody but friends sees it, not even whoever has only asked | server, SQL, ui | `social.test.ts`, `lastSeen.test.ts` |
 | R115 | Casual and ranked each say how many players are online in it: in rooms and matches, or looking at its list. One account counts once | server, ui | `social.test.ts`, two browsers |
+| R116 | World, region and private chat are saved, the newest 1,000 lines of each, and earlier ones can be loaded. A line that could not be saved is heard by nobody | server, SQL, ui | `social.test.ts`, `chat_lines` on a real Postgres |
+| R117 | A friend who is away gets private lines later, with an unread mark that is the same on every device | server, SQL, ui | two browsers |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |

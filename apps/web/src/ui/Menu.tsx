@@ -3,6 +3,7 @@ import { CHALLENGES } from '../config/challenges';
 import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
+import { chat } from '../net/chat';
 import { profile } from '../state/profile';
 import { PANELS, type PanelId } from './Panels';
 import { ART, LocFacts } from './Places';
@@ -20,6 +21,7 @@ interface Props { picked: LocationId; onStart(): void; onPhoto(): void; panel: P
 export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
   const p = useStore(profile, (x) => x);
   const seen = useStore(ui, (s) => s.seen);
+  const mail = useStore(chat, (c) => c.unread.length > 0);
   const root = useRef<HTMLElement>(null);
   const [cue, setCue] = useState<Cue>(() => ({ topic: homeTopic(p.runs, greeted, picked, new Date().getHours()) }));
   useEffect(() => { greeted = true; }, []);
@@ -36,7 +38,7 @@ export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
   });
 
   const here = LOCATIONS[picked], lv = levelOf(p);
-  const dot = (id: PanelId) => (id === 'gacha' ? !seen.includes(id) : (id === 'shop' || id === 'challenges') && news[id](p).some((x) => !seen.includes(x)));
+  const dot = (id: PanelId) => (id === 'friends' ? mail : id === 'gacha' ? !seen.includes(id) : (id === 'shop' || id === 'challenges') && news[id](p).some((x) => !seen.includes(x)));
   // The unfinished challenge closest to its goal.
   const next = CHALLENGES.filter((c) => !p.challenges[c.id]?.done).map((c) => ({ c, best: p.challenges[c.id]?.best ?? 0 })).sort((a, b) => b.best / b.c.goal - a.best / a.c.goal)[0];
   const tile = (id: PanelId & IconName, run = () => onPanel(id)) => { const m = PANELS.find((x) => x.id === id)!; return (

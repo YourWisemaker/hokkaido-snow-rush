@@ -4,8 +4,8 @@
 
 **Decision.**
 - **Two lines.** Room chat goes along the race connection, and shows in the lobby. World and region chat has a connection of its own (`/chat`), for linked players, open as long as the game is, so that an invitation finds them on any screen. Invitations to a hidden tab go through a small service worker, which caches nothing. With the game closed nothing arrives: that needs push keys and a stored address for every device.
-- **Private lines between friends only.** Both must have said yes and be in the game, otherwise the sender is told that nothing was sent. They can be reported like any other.
-- **Lines live in memory.** The last 50 of each hall, gone with a restart. The database keeps only what was reported.
+- **Private lines between friends only.** Both must have said yes. Until v0.1.48 both also had to be in the game, see [ADR 27](0027-saved-chat.md). They can be reported like any other.
+- **Lines lived in memory** until v0.1.48. Now they are saved, see [ADR 27](0027-saved-chat.md).
 - **Safety without a moderator.** Links, addresses and phone numbers are refused, swear words starred out. A player can block somebody on their own device and report a line. Three different players reporting within a day silence somebody for a day. The server stores the line it remembers, not the one the report claims.
 - **Public and private rooms.** A room is public unless its host says otherwise, and `/rooms` lists it with name, host, mountain and head count while it has a free place. A private one is never in the list. Strangers can meet in a public room, so names and room names go through the same filter as chat, and a player can hide or report what somebody in the room writes. The host can remove a player before a race, never during one, or a host about to lose would.
 - **UID.** Nine random digits, public. It finds a player and proves nothing: the token does that.

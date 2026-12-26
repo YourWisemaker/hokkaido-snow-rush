@@ -43,7 +43,7 @@ Choose **Multiplayer** on the home screen. Two to six people race to the finish 
 - **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game. The list shows who is online, and when the others last were: "Recently online", "Last online 2 hours ago", "Last online 3 days ago". Only friends see that.
 - **How many are there:** Casual and Ranked each show how many players are online in it, in rooms and matches or looking for one.
 - **Bitcoin** is play money of this game. Finishing a room race pays 30, 60, 120, 200, 320 or 500, by how many players you beat: a hundredth of the yen prize against rivals.
-- **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
+- **Chat** with the room, your region, the world or one friend. World, region and friend chats are saved (the newest 1,000 messages of each), and a friend who is away finds yours when they come back. Room chat ends with the room. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
 
 Yuki explains all of it under **Ask Yuki**.
 
@@ -204,6 +204,18 @@ flowchart LR
 ```
 
 `/chat` stays open while a linked player has the game open, so that invitations arrive. Everything the server saves is one short call to the database, so there is no job queue.
+
+### How a chat message travels
+```mermaid
+flowchart TD
+  W[You write] --> C{Allowed? No link, not too fast, not silenced}
+  C -->|no| T[You are told why]
+  C -->|yes| D[(Saved in Supabase)]
+  D -->|"could not be saved"| T
+  D -->|"world, region"| E[Everybody there hears it]
+  D -->|"friend in the game"| F[Your friend hears it]
+  D -->|"friend away"| U[Unread mark when they come back]
+```
 
 ### How players get into a room
 ```mermaid

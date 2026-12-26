@@ -3,7 +3,7 @@ import type { ChatLine, Friend, Hall, Note } from '@snow/sim/wire';
 import type { Topic } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { block, chat, look, tell, unblockAll } from '../net/chat';
+import { block, chat, earlier, look, seen, tell, unblockAll } from '../net/chat';
 import { addFriend, dropFriend, friends, me, online, Refused, regionName } from '../net/online';
 import { askNotify, mayAsk } from '../net/notify';
 import { room, waiting } from '../net/room';
@@ -46,21 +46,24 @@ export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'set
   );
 }
 
+const FIRST = 20; // lines of a friend that come at the start, fewer are all there are
 const REST = 1600; // ms between two lines, a little more than the server asks for
 let spoke = -REST; // when the last line went out, from whichever chat
+/** The time of a line, with the day unless it is today. */
+const when = (at: number) => { const d = new Date(at * 1000); return d.toLocaleString([], { ...(d.toDateString() === new Date().toDateString() ? {} : { day: 'numeric', month: 'short' }), hour: '2-digit', minute: '2-digit' }); };
 const NOTES: Record<Note, string> = {
   banned: 'Multiplayer is closed for this account or internet connection.',
   muted: 'You cannot write for now, because several players reported you.', fast: 'One moment, then send again.', link: 'Links, addresses and phone numbers are not allowed here.',
-  reported: 'Thank you. We look at every report.', away: 'This friend is not in the game right now, so nothing was sent.', invited: 'Invited.', moved: '', busy: 'The chat is full right now. Try again later.', broken: 'That did not work. Try again in a minute.',
+  reported: 'Thank you. We look at every report.', away: 'This friend is not in the game right now.', stranger: 'You are not friends any more, so nothing was sent.', invited: 'Invited.', moved: '', busy: 'The chat is full right now. Try again later.', broken: 'That did not work. Try again in a minute.',
 };
 
 /** World and region, and a friend. For linked players. The room has its own chat, see RoomTalk. */
 function Chat({ mate, onSettings }: { mate: Mate | null; onSettings(): void }) {
-  const { token, country, uid } = useStore(online, (o) => o), { stage, note, blocked, world, region, mates, unread } = useStore(chat, (c) => c);
+  const { token, country, uid } = useStore(online, (o) => o), { stage, note, blocked, world, region, mates, unread, ends } = useStore(chat, (c) => c);
   const [here, setHall] = useState<Hall | 'mate'>(mate ? 'mate' : 'world'), [text, setText] = useState(''), [rest, setRest] = useState(() => performance.now() - spoke < REST), [on, setOn] = useState<ChatLine | null>(null), end = useRef<HTMLOListElement>(null);
   const lines: (ChatLine & { own: boolean })[] = (here === 'mate' ? mates[mate!.uid] ?? [] : here === 'world' ? world : region).filter((l) => !blocked.includes(l.uid)).map((l) => ({ ...l, own: l.uid === uid }));
-  useEffect(() => { end.current?.scrollTo(0, end.current.scrollHeight); }, [lines.length, here]);
-  useEffect(() => { if (here === 'mate' && unread.includes(mate!.uid)) chat.set({ unread: unread.filter((u) => u !== mate!.uid) }); }, [here, mate, unread]);
+  useEffect(() => { end.current?.scrollTo(0, end.current.scrollHeight); }, [lines.at(-1)?.id, here]); // not for earlier lines
+  useEffect(() => { if (here === 'mate' && unread.includes(mate!.uid)) seen(mate!.uid); }, [here, mate, unread]);
   useEffect(() => { if (!rest) return; const t = setTimeout(() => setRest(false), REST); return () => clearTimeout(t); }, [rest]);
   const send = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,6 +73,7 @@ function Chat({ mate, onSettings }: { mate: Mate | null; onSettings(): void }) {
     if (here === 'mate') tell({ t: 'mate', uid: mate!.uid, text: line }); else tell({ t: 'say', to: here, text: line });
     setText('');
   };
+  const of = here === 'mate' ? mate!.uid : here, first = (here === 'mate' ? mates[mate!.uid] ?? [] : here === 'world' ? world : region)[0]?.id;
   const trouble = note && NOTES[note];
   return (
     <div className="chat">
@@ -77,8 +81,9 @@ function Chat({ mate, onSettings }: { mate: Mate | null; onSettings(): void }) {
       {!token ? <LinkFirst what="chat with everybody" onSettings={onSettings} /> : <>
         {stage !== 'in' ? <p className="empty" role="status"><Crystal />Connecting. The server may have to wake up first.</p> : (
           <ol className="lines" ref={end} role="log" aria-label="Chat">
+            {first !== undefined && !ends.includes(of) && lines.length >= FIRST && <li><button onClick={() => earlier(of, first)}>Show earlier messages</button></li>}
             {!lines.length && <li className="hush">Nobody has written here yet.<span lang="ja">まだメッセージはありません</span></li>}
-            {lines.map((l) => <li key={l.id} className={l.own ? 'own' : undefined}>{!l.own ? <button onClick={() => setOn(on?.id === l.id ? null : l)} aria-expanded={on?.id === l.id}>{l.name}</button> : <b>{l.name}</b>}<p>{l.text}</p>
+            {lines.map((l) => <li key={l.id} className={l.own ? 'own' : undefined}>{!l.own ? <button onClick={() => setOn(on?.id === l.id ? null : l)} aria-expanded={on?.id === l.id}>{l.name}</button> : <b>{l.name}</b>}{l.at && <time>{when(l.at)}</time>}<p>{l.text}</p>
               {on?.id === l.id && <p className="acts-on"><button className="quiet" onClick={() => { void addFriend(l.uid).catch(() => {}); setOn(null); }}>Add friend</button><button className="quiet" onClick={() => { block(l.uid); setOn(null); }}>Block</button><button className="quiet" onClick={() => { tell({ t: 'report', id: l.id }); setOn(null); }}>Report</button></p>}</li>)}
           </ol>
         )}
@@ -87,7 +92,7 @@ function Chat({ mate, onSettings }: { mate: Mate | null; onSettings(): void }) {
           <input value={text} maxLength={120} autoComplete="off" enterKeyHint="send" aria-label="Message" placeholder="Say something nice" onChange={(e) => setText(e.target.value)} />
           <button className="quiet" disabled={!text.trim() || rest || stage !== 'in'}>Send</button>
         </form>
-        {here === 'mate' ? <p className="note">Only {mate!.name} can read this. Tap a name to block or report.</p> : <p className="note">Everybody can read this. Keep your real name, school and address to yourself. Tap a name to block or report.</p>}
+        {here === 'mate' ? <p className="note">Only you and {mate!.name} see this. It is saved, and {mate!.name} also gets it when they come back. Tap a name to block or report.</p> : <p className="note">Everybody can read this, also later: it is saved. Keep your real name, school and address to yourself. Tap a name to block or report.</p>}
       </>}
     </div>
   );

@@ -1,6 +1,6 @@
 # Race server: agent guide
 
-The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results and players in Supabase. The root `AGENTS.md` applies too. The flows are drawn in `docs/adr/`: `0019` a race with friends, `0020` accounts, `0025` matchmaking, `0026` who is online.
+The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results and players in Supabase. The root `AGENTS.md` applies too. The flows are drawn in `docs/adr/`: `0019` a race with friends, `0020` accounts, `0025` matchmaking, `0026` who is online, `0027` chat.
 
 ## Commands
 From the root. Bun's version is in `.bun-version`.
@@ -13,7 +13,7 @@ From the root. Bun's version is in `.bun-version`.
 | `src/room.ts` | One race: lobby, loading, racing. No network and no real clock, so tests drive it. |
 | `src/app.ts` | Routes, codes, limits, who may connect. No race rules. |
 | `src/players.ts` | Online boards, saved progress, transfer codes, Google linking. |
-| `src/chat.ts` | World and region chat, reports, invitations. Linked players only, lines in memory only. |
+| `src/chat.ts` | World and region chat, reports, invitations. Linked players only. A line is saved before anybody hears it. |
 | `src/words.ts` | What a line of chat may hold. |
 | `src/google.ts` | Checks that Google signed a login for this game. |
 | `src/db.ts` | Calls a database function, and finds the account behind a token. |

@@ -5,7 +5,8 @@
 .lines li{padding:4px 0;font-size:14px;line-height:1.4}
 .lines :is(b,button){font-size:12px;font-weight:900;color:var(--ink-soft)}
 .lines li>button{min-height:28px;text-decoration:underline;text-underline-offset:3px}
-.lines .own b{color:var(--hot)}
+.lines time{margin-left:8px;font-size:12px;color:var(--ink-soft)}
+.lines .own{display:block}.lines .own b{color:var(--hot)}
 .lines p{margin:0;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 .lines .acts-on{display:flex;gap:6px;margin:2px 0 6px}
 .lines .hush{color:var(--ink-soft)}.hush span{display:block;font-size:12px}

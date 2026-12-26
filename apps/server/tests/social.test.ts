@@ -9,7 +9,20 @@ import { clean } from '../src/words';
 const SITE = 'http://localhost:5173';
 const people: Me[] = ['aki', 'beni', 'chika', 'dan'].map((id, i) => ({ id, uid: 100_000_001 + i, name: id, country: i === 2 ? 'ID' : 'JP', btc: 0, exp: 0, wins: 0, losses: 0, muted: id === 'dan', google: false, code: false }));
 const who = (token: unknown) => people.find((p) => hash(p.id) === token), reports: unknown[] = [], visits: unknown[] = [];
+// What chat_lines does, in short. The real one runs on Postgres in the browser check.
+const saved: { id: number; hall: string | null; by: Me; to?: Me; text: string }[] = [], mates = ['aki', 'beni'], byId = (id: unknown) => people.find((p) => p.id === id)!;
+let full = false;
+const out = (l: (typeof saved)[number]) => ({ id: l.id, uid: l.by.uid, name: l.by.name, text: l.text, at: 1 });
 const db: Rpc = async (name, a) => {
+  if (name === 'chat_save') {
+    if (full) throw new Error('down');
+    const by = byId(a.p_by), to = people.find((p) => p.uid === a.p_uid);
+    if (a.p_hall === null && !(to && mates.includes(by.id) && mates.includes(to.id))) return null as never;
+    return saved.push({ id: saved.length + 1, hall: a.p_hall as string | null, by, to, text: a.p_text as string }) as never;
+  }
+  if (name === 'chat_past') return saved.filter((l) => l.hall !== null && l.hall === a.p_hall && (a.p_before === null || l.id < (a.p_before as number))).map(out) as never;
+  if (name === 'chat_mates') return saved.filter((l) => l.to && [l.by.id, l.to.id].includes(a.p_me as string)).map((l) => ({ ...out(l), mate: l.by.id === a.p_me ? l.to!.uid : l.by.uid, fresh: l.by.id !== a.p_me })) as never;
+  if (name === 'chat_line') return saved.filter((l) => l.id === a.p_id && l.by.id !== a.p_me && (l.hall === 'world' || l.hall === a.p_region || l.to?.id === a.p_me)).map((l) => ({ by_id: l.by.id, text: l.text })) as never;
   if (name === 'player_me') return [who(a.p_token)].filter(Boolean).map((p) => ({ ...p })) as never;
   if (name === 'friend_list') return (a.p_token === hash('aki') ? [{ uid: 100_000_002, name: 'beni', state: 'friend' }, { uid: 100_000_003, name: 'chika', state: 'asked' }] : []) as never;
   if (name === 'player_seen') { visits.push(a.p_ip); return [{ id: who(a.p_token)?.id, muted: false, banned: a.p_ip === '6.6.6.6' }] as never; }
@@ -78,7 +91,7 @@ test('a friend is invited to the room, somebody who has not said yes is not', as
   expect(await b.hear((m) => m.t === 'mate')).toMatchObject({ uid: 100_000_001, line: { text: 'psst' } });
   expect(await a.hear((m) => m.t === 'mate')).toMatchObject({ uid: 100_000_002 });
   c.say({ t: 'mate', uid: 100_000_001, text: 'let me in' });
-  expect(await c.hear((m) => m.why === 'away')).not.toBeNull();
+  expect(await c.hear((m) => m.why === 'stranger')).not.toBeNull();
   expect(JSON.stringify([a.heard, c.heard.filter((m) => m.t === 'mate')])).not.toContain('let me in');
   const [again, other] = [line('chat', 'beni'), line('chat', 'chika')];
   expect((await again.hear((m) => m.t === 'in')).mates[100_000_001]).toMatchObject([{ text: 'psst' }]);
@@ -91,6 +104,23 @@ test('a friend is invited to the room, somebody who has not said yes is not', as
   await Bun.sleep(50);
   expect(seat.heard.at(-1).players.length).toBe(1);
   seat.ws.close();
+});
+test('a line is saved before anybody hears it, waits for a friend who is away, and earlier ones can be asked for', async () => {
+  const a = await enter('aki'); // beni is not there
+  a.say({ t: 'mate', uid: 100_000_002, text: 'see you later' });
+  expect(await a.hear((m) => m.t === 'mate' && m.line.text === 'see you later')).not.toBeNull();
+  const b = line('chat', 'beni'), first = await b.hear((m) => m.t === 'in');
+  expect([first.mates[100_000_001].at(-1).text, first.unread]).toEqual(['see you later', [100_000_001]]);
+  full = true; await Bun.sleep(20);
+  a.say({ t: 'say', to: 'world', text: 'lost' });
+  expect(await a.hear((m) => m.why === 'broken')).not.toBeNull();
+  full = false;
+  expect(b.heard.some((m) => m.line?.text === 'lost')).toBe(false);
+  await Bun.sleep(20); a.say({ t: 'say', to: 'world', text: 'newest' });
+  const { line: last } = await b.hear((m) => m.line?.text === 'newest');
+  b.say({ t: 'past', of: 'world', before: last.id });
+  const past = await b.hear((m) => m.t === 'past');
+  expect([past.of, past.lines.some((l: any) => l.id >= last.id), past.lines.some((l: any) => l.text === 'hello all')]).toEqual(['world', false, true]);
 });
 test('words', () => {
   expect(clean('you SHIT, Scunthorpe')).toBe('you ****, Scunthorpe');

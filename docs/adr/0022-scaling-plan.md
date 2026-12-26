@@ -26,7 +26,7 @@ A cloud core is slower and we have a tenth of one, so we count on about 30 racin
 | 4. Several race servers | One full core busy, or over 1,000 connections | Split by room, see below |
 | 5. More database | Over 400 MB stored, or calls slower than 200 ms | Supabase's paid plan first. Then delete `race_results` older than 90 days, and keep the boards in memory for a minute |
 
-**Worker and queue.** Nothing we do today needs one. Every save is one short call, and an invitation is only worth something while both are online. These would need one:
+**Worker and queue.** Nothing we do today needs one. Every save is one short call, a chat line is saved before anybody hears it ([ADR 27](0027-saved-chat.md)), and an invitation is only worth something while both are online. These would need one:
 - Messages to somebody whose game is closed (web push): many receivers, slow services, second tries.
 - Seasons: closing a ranking and paying prizes, exactly once.
 - Paying Bitcoin again after the database was down. Today that race is not paid.
