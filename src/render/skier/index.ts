@@ -190,6 +190,7 @@ export const createSkiers: VisualFactory = (ctx) => {
       const down = !!p.rival?.fell;
       if ((seen && !f.mesh.visible) || (!down && falls[i].running)) { f.poser.reset(); falls[i].stop(); }
       f.mesh.visible = seen;
+      if (warm > 0) f.mesh.geometry = f.wear(warm & 1); // both levels of detail go to the GPU early
       if (!seen) return;
       f.mesh.geometry = f.wear(far < NPC_NEAR && fine++ < NPC_FINE ? 0 : 1);
       f.mesh.castShadow = far < 60;
@@ -229,6 +230,7 @@ export const createSkiers: VisualFactory = (ctx) => {
       pack.length = 0;
       for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
       men.update(pack, c.time);
+      if (warm > 0) for (const f of [yeti, bear, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;
     },
     dispose() { player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },

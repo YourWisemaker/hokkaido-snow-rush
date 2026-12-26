@@ -99,6 +99,8 @@ export class BearFigure {
     this.bones[i].matrixWorld.makeRotationFromQuaternion(q).setPosition(at.x - off.x, at.y - off.y, at.z - off.z);
   }
 
+  /** 0 near, 1 far. */
+  wear(lod: number): void { const set = model(); this.skins[0].geometry = set.hide[lod]; this.skins[1].geometry = set.coat[lod]; }
   update(b: { x: number; y: number; z: number; yaw: number; speed: number; lunge: number }, terrain: Terrain, dt: number, time: number): void {
     const { skins, stride: t } = this, run = ease(0.5, 5, b.speed), up2 = ease(0, 1, b.lunge), long = 1.5 + 0.13 * b.speed; // metres a stride covers
     this.stride = (this.stride + (Math.min(3.2, b.speed / long) * dt)) % 1;
@@ -143,8 +145,8 @@ export class BearFigure {
       off.copy(l.foot).applyQuaternion(q.setFromAxisAngle(X, paw));
       this.bones[l.first + 2].matrixWorld.makeRotationFromQuaternion(q).setPosition(foot.x - off.x, foot.y - off.y, foot.z - off.z);
     }
-    const { camera } = this.ctx, lod = Math.hypot(camera.position.x - b.x, camera.position.z - b.z) < NEAR ? 0 : 1, set = model();
-    skins[0].geometry = set.hide[lod]; skins[1].geometry = set.coat[lod];
+    const { camera } = this.ctx, lod = Math.hypot(camera.position.x - b.x, camera.position.z - b.z) < NEAR ? 0 : 1;
+    this.wear(lod);
     for (const s of skins) { s.position.set(b.x, b.y, b.z); s.quaternion.copy(q2); }
     this.sway.value.set(0, 0.012 * rock * run, 0.006 + 0.016 * run + 0.014 * gather);
   }

@@ -192,7 +192,6 @@ export class Swarm {
     this.data = new Float32Array(capacity * STRIDE);
     for (let i = 0; i < capacity; i++) { this.data[i * STRIDE + 3] = -1e5; this.data[i * STRIDE + 7] = 1; }
     this.buffer = new THREE.InstancedInterleavedBuffer(this.data, STRIDE);
-    this.buffer.setUsage(THREE.DynamicDrawUsage);
     this.head = capacity;
     const g = quad();
     for (let i = 0; i < 4; i++) g.setAttribute(`a${i}`, new THREE.InterleavedBufferAttribute(this.buffer, 4, i * 4));

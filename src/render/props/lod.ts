@@ -1,5 +1,12 @@
 import * as THREE from 'three';
 
+/** Sends the first `items` of a buffer to the GPU and leaves the unused rest, so a new piece of map stays cheap. */
+export function upload(a: THREE.BufferAttribute, items: number): void {
+  if (!items) return;
+  a.clearUpdateRanges(); a.addUpdateRange(0, items * a.itemSize);
+  a.needsUpdate = true;
+}
+
 /** Index of the level that draws something `d` metres away, ranges being where each level ends. */
 export function levelAt(ranges: number[], d: number): number {
   let i = 0;
@@ -30,6 +37,6 @@ export class Lod {
       const to = m.instanceMatrix.array, t = m.count++ * 16;
       for (let k = 0; k < 16; k++) to[t + k] = this.at[o + k];
     }
-    for (const m of this.levels) { m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.frustumCulled = true; }
+    for (const m of this.levels) { upload(m.instanceMatrix, m.count); m.computeBoundingSphere(); m.frustumCulled = true; }
   }
 }

@@ -34,7 +34,7 @@ function solid(pos: Float32Array, nor: Float32Array, meta: Uint8Array, bone: Uin
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('aMeta', new THREE.BufferAttribute(meta, 4, true));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(bone, 4));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint32Array(bone), 4)); // the type Three turns it into on upload: a change of type there rebuilds the shader
   g.setAttribute('skinWeight', new THREE.BufferAttribute(weight, 4, true));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 3);
   return g;

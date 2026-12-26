@@ -40,7 +40,7 @@ export function dent(tracks: Tracks, xz: Node<'vec2'>): Node<'float'> {
 export class Patch {
   readonly mesh: THREE.Mesh;
   private data = new Float32Array(NS * NU * FLOATS);
-  private buf = new THREE.InstancedInterleavedBuffer(this.data, FLOATS, 1).setUsage(THREE.DynamicDrawUsage);
+  private buf = new THREE.InstancedInterleavedBuffer(this.data, FLOATS, 1);
   private geo = new THREE.InstancedBufferGeometry();
   private key = '';
 

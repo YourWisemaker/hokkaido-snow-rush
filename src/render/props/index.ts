@@ -9,7 +9,7 @@ import { GroundDecals, Sprites } from './effects';
 import { lump } from './kit';
 import { coinMaterial, createMotion, solidMaterial } from './material';
 import { chairsIn, coinSize, ropeHeight } from './layout';
-import { levelAt, Lod } from './lod';
+import { levelAt, Lod, upload } from './lod';
 import { chair, coin, flagPole, LANTERN_Y, paperLantern, ROPE_X, ropeSegment, SEATS, SIGN_H, SIGN_W, SIGN_Y, stoneLantern, tower, TOWER_H, trailMarker, trailSign } from './objects';
 import { RIDER_LOOK, riderGeometries, riderLook, riderMaterial } from '../skier/riders';
 import { FinishArch } from './finish';
@@ -97,7 +97,7 @@ export const createProps: VisualFactory = (ctx) => {
   riderMat.mrtNode = motion.velocity(attribute<'vec3'>('aMove', 'vec3'));
   owned.push(riderMat);
   const riders = riderGeometries().map((levels) => levels.map((g) => {
-    g.setAttribute(RIDER_LOOK, new THREE.InstancedBufferAttribute(new Float32Array(160 * 3), 3).setUsage(THREE.DynamicDrawUsage));
+    g.setAttribute(RIDER_LOOK, new THREE.InstancedBufferAttribute(new Float32Array(160 * 3), 3));
     return inst(g, 160, false, riderMat);
   }));
   const seats = SEATS.map(([x, y, z]) => new THREE.Matrix4().makeRotationY(Math.PI).setPosition(x, y, z));
@@ -105,7 +105,7 @@ export const createProps: VisualFactory = (ctx) => {
   const coins = [false, true].map((big) => [false, true].map((far) => inst(coin(big, far), big ? 160 : 500, false, gold)));
   // How far each moving instance went since the last frame, for the motion vectors.
   const moves = new Map<THREE.InstancedMesh, THREE.InstancedBufferAttribute>([...chairs.flat(), ...riders.flat(), ...coins.flat()].map((m) => {
-    const a = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3).setUsage(THREE.DynamicDrawUsage);
+    const a = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3);
     m.geometry.setAttribute('aMove', a);
     return [m, a] as const;
   }));
@@ -133,9 +133,9 @@ export const createProps: VisualFactory = (ctx) => {
     else m.setMatrixAt(m.count++, o.matrix);
   };
   const flush = (m: THREE.InstancedMesh) => {
-    m.instanceMatrix.needsUpdate = true;
+    upload(m.instanceMatrix, m.count);
     const a = moves.get(m);
-    if (a) a.needsUpdate = true;
+    if (a) upload(a, m.count);
   };
   // Things that stand still can be culled, which pays for their detail.
   const settle = (m: THREE.InstancedMesh) => { flush(m); m.computeBoundingSphere(); m.frustumCulled = true; };

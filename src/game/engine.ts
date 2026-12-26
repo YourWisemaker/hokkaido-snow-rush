@@ -68,6 +68,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let auto = false; // test hook: let the autopilot drive a real run
   let manual = false; // test hook: frames advance only through step()
   let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
+  let prime = 0; // frames left that draw everything, see primed()
   const aimed = new THREE.Vector3();
   let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, slow = 0;
 
@@ -96,6 +97,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     modules = Object.entries(MODULES).map(([name, make]) => [name, make(ctx)]);
     post?.dispose();
     post = createPost(ctx);
+    prime = 3;
     resize();
     game.set({ loc: id });
   }
@@ -152,8 +154,21 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     for (const [, m] of modules) m.update(ctx);
     audio.update(ctx);
     renderer.info.reset(); // several passes a frame, but info should describe the whole frame
-    post.render(ctx);
+    if (prime) { prime--; primed(() => post.render(ctx)); } else post.render(ctx);
     hud();
+  }
+
+  /** Draws with nothing hidden or culled, so every shader is ready behind the wipe and none is built in the middle of a run. */
+  function primed(draw: () => void): void {
+    const undo: (() => void)[] = [];
+    ctx.scene.traverse((o) => {
+      if ((o as THREE.Light).isLight) return;
+      const { visible, frustumCulled } = o;
+      undo.push(() => { o.visible = visible; o.frustumCulled = frustumCulled; });
+      o.visible = true; o.frustumCulled = false;
+    });
+    draw();
+    for (const f of undo) f();
   }
 
   function hud(): void {
@@ -196,7 +211,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       frames = 0; fpsAt = now;
       game.set({ fps: Math.round(fps) });
       // On auto quality, trade resolution for frame rate after three slow seconds in a row.
-      slow = fps < 50 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
+      slow = fps < 55 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
       if (slow >= 3 && profile.get().settings.quality === 'auto' && ctx.quality.pixelRatio > 0.75) {
         ctx.quality.pixelRatio = Math.max(0.75, ctx.quality.pixelRatio * 0.85);
         slow = 0; resize();

@@ -8,6 +8,7 @@ import type { Atmosphere } from '../../contracts';
 import type { Terrain } from '../../sim/terrain';
 import { applyAtmosphere } from '../atmosphere';
 import { S } from './textures';
+import { upload } from './lod';
 
 /** Additive light must only be dimmed by fog, never have the fog colour added on top. */
 function dimmed(atmos: Atmosphere, col: Node<'vec3'>, rel: Node<'vec3'>, y: Node<'float'>): Node<'vec3'> {
@@ -30,8 +31,8 @@ export class Sprites {
     const g = new THREE.InstancedBufferGeometry();
     g.setIndex(quad.index);
     g.setAttribute('position', quad.attributes.position);
-    this.pos = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
-    this.col = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage);
+    this.pos = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
+    this.col = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
     g.setAttribute('aPos', this.pos);
     g.setAttribute('aCol', this.col);
 
@@ -71,7 +72,7 @@ export class Sprites {
   flush(): void {
     this.mesh.geometry.instanceCount = this.n;
     this.mesh.visible = this.n > 0;
-    this.pos.needsUpdate = this.col.needsUpdate = true;
+    upload(this.pos, this.n); upload(this.col, this.n);
   }
   dispose(): void { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }
@@ -149,7 +150,7 @@ export class GroundDecals {
     const g = this.mesh.geometry;
     g.setDrawRange(0, this.v);
     this.mesh.visible = this.v > 0;
-    for (const a of Object.values(g.attributes)) (a as THREE.BufferAttribute).needsUpdate = true;
+    for (const a of Object.values(g.attributes)) upload(a as THREE.BufferAttribute, this.v);
   }
   dispose(): void { this.mesh.geometry.dispose(); this.mesh.material.dispose(); }
 }

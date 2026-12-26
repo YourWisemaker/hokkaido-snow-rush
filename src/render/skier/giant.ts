@@ -52,18 +52,20 @@ export abstract class Giant {
     if (on && !this.skins[0].visible) this.poser.reset();
     for (const m of this.skins) m.visible = on;
   }
+  /** 0 near, 1 far. */
+  wear(lod: number): void { this.skins[0].geometry = this.model.hide[lod]; this.skins[1].geometry = this.model.coat[lod]; }
   /** Bends the skier's pose to this body. */
   protected abstract build(): void;
 
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
-    const { shape, poser, rig, ground, skins, model } = this;
+    const { shape, poser, rig, ground, skins } = this;
     ground.k = k; ground.terrain = terrain;
     poser.update(k, ground as unknown as Terrain, dt, shape);
     this.build();
     shape.head.multiply(CHIN_UP);
     rig.apply(shape, poser.hem, poser.pom, poser.dangle);
-    const { camera } = this.ctx, lod = Math.hypot(camera.position.x - k.x, camera.position.z - k.z) < NEAR ? 0 : 1;
-    skins[0].geometry = model.hide[lod]; skins[1].geometry = model.coat[lod];
+    const { camera } = this.ctx;
+    this.wear(Math.hypot(camera.position.x - k.x, camera.position.z - k.z) < NEAR ? 0 : 1);
     for (const m of skins) m.position.set(k.x, k.y, k.z);
     const fast = Math.min(1, k.speed / 28);
     this.sway.value.set(0.006 * Math.sin(time * 2.3), 0.012 * fast + 0.004 * Math.sin(time * 5.1), 0.004 + 0.05 * fast);

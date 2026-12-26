@@ -126,10 +126,11 @@
   .bubble-jp{display:none}
   .bubble{padding:16px 14px 11px 21px}
   .bubble-en{font-size:13px}
-  /* Behind the top edge of the destination card: 14 + 78 + 12 + 74 px (the mode picker) and the card, as in .depart */
-  .yuki-home{--w:46vw;right:calc(10px + var(--safe-r));bottom:calc(176px + min(160px,21vh) + var(--safe-b))}
-  .yuki-home .bubble{flex:1;width:auto;margin:0 0 calc(var(--w)*1.02) calc(var(--w)*.05)}
-  .yuki-home .ask-btn{left:auto;right:0;bottom:calc(var(--w)*1.02 - 50px);padding:0 18px;font-size:12px}.yuki-home .ask-btn span{display:none}
+  /* Behind the top edge of the destination card, as tall as the room under the small buttons. Her words stand on the shops, see .goods */
+  .yuki-home{--w:min(46vw,(100dvh - var(--dock) - 112px - var(--safe-t))*.7);right:14px;bottom:var(--dock)}
+  .yuki-home .bubble{position:absolute;right:0;bottom:148px;width:calc(52vw - 14px);margin:0}
+  .yuki-home .ask-btn{left:auto;right:0;bottom:144px;padding:0 18px;font-size:12px}.yuki-home .ask-btn span{display:none}
+  .yuki-home:not(.alone):has(.ask-btn) .bubble{bottom:200px}
   .yuki-home.alone .ask-btn{left:14px;right:auto;bottom:8px}
   .pause-box:has(.yuki){margin-top:4vh}
   .yuki-pause{--w:min(38vw,19vh)}.yuki-pause .bubble{width:44vw;margin-bottom:calc(var(--w)*.5);padding:14px 21px 10px 14px}
@@ -156,7 +157,7 @@
 }
 @media (max-aspect-ratio:4/5) and (max-height:740px){
   .yuki-pause{--w:24vw}.yuki-pause .bubble{width:46vw;margin-bottom:8px;padding:12px 18px 7px 12px}.yuki-pause .bubble-en{font-size:12px}
-  .yuki-home{--w:38vw}.yuki-home .bubble{margin-bottom:calc(var(--w)*.6)}.yuki-home .ask-btn{display:none} /* How to play has the same button */
+  .yuki-home:not(.alone):has(.ask-btn) .bubble{bottom:148px}.yuki-home:not(.alone) .ask-btn{display:none} /* How to play has the same button */
 }
 /* The smallest phones: her longest answer still fits, and a won outfit stays in full view */
 @media (max-aspect-ratio:4/5) and (max-height:740px){
@@ -190,3 +191,5 @@
   .yuki-gacha .yuki-snow{display:none}
 }
 @media (max-height:500px){.yuki-gacha{--w:62px}.yuki-gacha .bubble-en{font-size:12px}}
+/* No height for words above the shops */
+@media (max-aspect-ratio:4/5) and (max-height:630px){.yuki-home .bubble{display:none}}

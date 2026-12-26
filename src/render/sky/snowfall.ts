@@ -62,8 +62,8 @@ export function createSnowfall(ctx: FrameCtx) {
   // Spindrift: ribbons of loose snow that hug the slope and snake along with the wind.
   const dGeo = new THREE.InstancedBufferGeometry();
   dGeo.setAttribute('position', quad); dGeo.setIndex([0, 1, 2, 2, 1, 3]); dGeo.instanceCount = DRIFTS;
-  const ends = new THREE.InstancedBufferAttribute(new Float32Array(DRIFTS * 4), 4).setUsage(THREE.DynamicDrawUsage); // x, z, y at tail, y at head
-  const extra = new THREE.InstancedBufferAttribute(new Float32Array(DRIFTS * 2), 2).setUsage(THREE.DynamicDrawUsage); // alpha, random
+  const ends = new THREE.InstancedBufferAttribute(new Float32Array(DRIFTS * 4), 4); // x, z, y at tail, y at head
+  const extra = new THREE.InstancedBufferAttribute(new Float32Array(DRIFTS * 2), 2); // alpha, random
   dGeo.setAttribute('ends', ends); dGeo.setAttribute('extra', extra);
   const along = new THREE.Vector3(1, 0, 0);
   const uAlong = uniform(along), dMat = veil(), tip = attribute<'vec4'>('ends', 'vec4'), more = attribute<'vec2'>('extra', 'vec2');

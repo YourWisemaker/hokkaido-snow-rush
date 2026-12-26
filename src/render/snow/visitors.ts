@@ -48,7 +48,7 @@ export class Visitors {
   constructor(ctx: FrameCtx, corners: THREE.InstancedBufferGeometry, mats: THREE.Material[], scenes: THREE.Scene[]) {
     this.count = visitors(ctx.loc);
     this.blocks = Array.from({ length: Math.ceil(FAR_LEN / BLOCK) + 1 }, () => {
-      const data = new Float32Array((CAP + 1) * STRIDE), views = [data, data.subarray(STRIDE)].map((d) => new THREE.InstancedInterleavedBuffer(d, STRIDE, 1).setUsage(THREE.DynamicDrawUsage));
+      const data = new Float32Array((CAP + 1) * STRIDE), views = [data, data.subarray(STRIDE)].map((d) => new THREE.InstancedInterleavedBuffer(d, STRIDE, 1));
       const geo = new THREE.InstancedBufferGeometry();
       geo.setAttribute('position', corners.attributes.position); geo.setIndex(corners.index);
       views.forEach((v, i) => { for (let k = 0; k < 3; k++) geo.setAttribute(`${'ab'[i]}${k}`, new THREE.InterleavedBufferAttribute(v, 4, k * 4)); });

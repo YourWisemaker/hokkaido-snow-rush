@@ -175,7 +175,8 @@
   .dest-name b{font-size:14px}
   .depart .cta{min-height:64px;padding:0 24px 0 28px}.depart .cta::after{width:72px}.depart .cta-text b{font-size:27px}.depart .cta-text span{font-size:12px;margin-top:0}
 }
-/* Phone held upright: the place is a card, because Yuki stands behind its top edge */
+/* Phone held upright, top to bottom: who you are, a row of small things, Yuki on the left with everything about her and the shops in a column on the right, then the place, the mode and Start run.
+   The place is a card, because Yuki stands behind its top edge. --dock is how high that edge is: 14 + 78 + 12 + 72 px and the card. */
 @media (max-aspect-ratio:4/5){
   /* The menu camera keeps the skier right of centre: draw a wider view and slide it so they stay on screen. */
   .scene.menu{width:160vw;transform:translateX(-55vw)}
@@ -184,26 +185,29 @@
   .logo small{font-size:.25em}.logo p{font-size:.2em}
   .title .logo{top:13vh}
   .title::before{background:linear-gradient(118deg,rgba(255,255,255,.92) 0 3%,var(--gold) 3% 3.3%,rgba(143,220,255,.5) 3.3% 5%,transparent 5% 95%,rgba(143,220,255,.5) 95% 96.5%,var(--gold) 96.5% 96.8%,rgba(var(--navy),.92) 96.8%)}
-  .home{--edge:14px;--pad:14px}
+  .home{--edge:14px;--pad:14px;--card:clamp(126px,18dvh,170px);--dock:calc(176px + var(--card) + var(--safe-b))}
   .home::after,.top::before{display:none}
   .home::before{inset:0;height:auto;background:linear-gradient(180deg,rgba(var(--navy),.86),rgba(var(--navy),.7) 24%,transparent 36%),linear-gradient(0deg,rgba(var(--navy),.86),rgba(var(--navy),.5) 34%,transparent 48%)}
   .top{top:calc(8px + var(--safe-t));right:14px}
   .who{width:min(170px,40vw)}.who>b{font-size:15px}
-  .goods{left:14px;right:14px;width:auto;top:calc(64px + var(--safe-t));bottom:auto;gap:8px}
+  .goods{left:48vw;right:14px;width:auto;bottom:calc(var(--dock) + 8px);gap:8px}
   .goods .side{order:-1}
-  .side button{height:52px;grid-template-columns:28px auto;column-gap:12px;padding:0 14px 0 24px}
-  .side .icon{font-size:27px}.side b{font-size:17px}.side span[lang]{font-size:11px}
-  .aim{height:48px;padding-bottom:6px}
-  .more{position:absolute;top:170px;left:-6px;right:-6px;justify-content:space-between}
+  .side button{height:64px;grid-template-columns:auto;justify-items:center;padding:0;line-height:1.1}
+  .side .icon{grid-row:auto;font-size:22px;margin-bottom:2px}.side b{font-size:14px}.side span[lang]{font-size:11px;line-height:1.2}
+  .aim{isolation:isolate;height:60px;grid-template-columns:20px minmax(0,1fr) auto;gap:2px 8px;align-content:center;padding:0 12px 4px 10px}
+  .aim::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(var(--navy),.8)}
+  .aim>.icon{font-size:20px}.aim-what{grid-area:1/2/2/4}.aim-what b{font-size:13px}.aim-what small{display:none}
+  .aim-pay{justify-content:flex-start;font-size:13px}.aim .dot{left:auto;right:10px;top:-5px;width:14px;height:14px}
+  .more{position:absolute;top:52px;left:-6px;right:-6px;justify-content:space-between}
   .more button{height:44px;padding:0 7px;column-gap:6px}.more .icon{font-size:17px}.more b{font-size:12px}
   .depart{left:14px;right:14px;width:auto;gap:12px;bottom:calc(14px + var(--safe-b))}
   .depart .cta{min-height:78px}.depart .cta-text b{font-size:31px}
-  .dest{height:min(160px,21vh);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;padding:14px 20px;transition:transform .18s var(--snap)}
+  .dest{height:var(--card);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;padding:12px 20px;transition:transform .18s var(--snap)}
   .dest::before{content:'';position:absolute;inset:0;z-index:-3;background:linear-gradient(135deg,#fff,var(--gold) 40%,#fff);clip-path:var(--cut)}
   .dest::after{content:'';position:absolute;inset:2px;z-index:-1;background:linear-gradient(0deg,rgba(var(--navy),.94),rgba(var(--navy),.72) 34%,transparent 66%);clip-path:var(--cut)}
   .dest-art{display:block;position:absolute;inset:2px;z-index:-2;background:#17408a 50% 46%/cover;clip-path:var(--cut);animation:fade .4s}
   .dest-word{display:none}
   .dest-name{display:block}.dest-name b{display:block;font-size:23px;line-height:1.15;transform:skewX(-6deg);transform-origin:left bottom}
-  .dest-go{position:absolute;right:12px;top:10px;height:32px;padding:0 14px;border:0;background:rgba(var(--navy),.86);clip-path:var(--slant-s)}
+  .dest-go{position:absolute;right:10px;top:8px;height:28px;padding:0 14px;border:0;background:rgba(var(--navy),.86);clip-path:var(--slant-s)}
 }
 @media (max-width:374px){.more span[lang]{display:none}}

@@ -175,7 +175,7 @@ export class Tracks {
     this.others = [...ctx.sim.npcs, ctx.sim.yeti];
     const n = this.others.length, total = PLAYER + 1 + n * (NPC + 1), data = new Float32Array((total + 1) * STRIDE);
     // Each instance reads its own node and the next one: two views of one array, because WebGPU attributes may not reach past their stride.
-    const views = [data, data.subarray(STRIDE)].map((d) => new THREE.InstancedInterleavedBuffer(d, STRIDE, 1).setUsage(THREE.DynamicDrawUsage));
+    const views = [data, data.subarray(STRIDE)].map((d) => new THREE.InstancedInterleavedBuffer(d, STRIDE, 1));
     const touched = (first: number, count: number) => {
       views[0].addUpdateRange(first * STRIDE, count * STRIDE); views[0].needsUpdate = true;
       if (first > 0) { views[1].addUpdateRange((first - 1) * STRIDE, count * STRIDE); views[1].needsUpdate = true; }

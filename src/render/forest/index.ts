@@ -72,7 +72,6 @@ export const createForest: VisualFactory = (ctx) => {
   const batches: Batch[] = [];
   const make = (shape: THREE.InstancedBufferGeometry, mat: THREE.Material, cap: number): Batch => {
     const place = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4), spin = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4);
-    for (const a of [place, spin]) a.setUsage(THREE.DynamicDrawUsage);
     shape.setAttribute('iPlace', place); shape.setAttribute('iSpin', spin);
     shape.instanceCount = 0;
     const mesh = new THREE.Mesh(shape, mat);
