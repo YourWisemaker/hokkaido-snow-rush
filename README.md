@@ -127,7 +127,7 @@ npm run build    # output in apps/web/dist/
 npm run dev -w server   # race server on http://localhost:3000
 ```
 
-The race server runs without any settings. To save results, copy `apps/server/.env.example` to `apps/server/.env` and fill in your Supabase project. Git ignores `.env`, so keys stay on your machine.
+The race server runs without any settings. To save results, copy `apps/server/.env.example` to `apps/server/.env` and fill in your Supabase project. Git ignores `.env`, so keys stay on your machine. `apps/web/.env.example` holds the port of the game.
 
 ### Stack
 | Part | Built with |
@@ -231,7 +231,7 @@ Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING
 GitHub Actions tests, type-checks and builds everything on every push and pull request.
 
 - **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
-- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `SERVER` in `apps/web/src/net/server.ts` to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
+- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `VITE_SERVER` for the build of the game to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
 - **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your own OAuth client ID in `packages/sim/src/wire.ts`.
 
 ## Note

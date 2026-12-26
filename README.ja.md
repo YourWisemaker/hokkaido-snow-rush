@@ -127,7 +127,7 @@ npm run build    # 本番ビルド（apps/web/dist/ に出力）
 npm run dev -w server   # レースサーバー http://localhost:3000
 ```
 
-レースサーバーは設定なしで動きます。結果を保存するには `apps/server/.env.example` を `apps/server/.env` にコピーし、Supabase の情報を入れてください。`.env` は Git の対象外なので、キーは手元にだけ残ります。
+レースサーバーは設定なしで動きます。結果を保存するには `apps/server/.env.example` を `apps/server/.env` にコピーし、Supabase の情報を入れてください。`.env` は Git の対象外なので、キーは手元にだけ残ります。ゲームのポートは `apps/web/.env.example` にあります。
 
 ### 技術スタック
 | 部分 | 使っているもの |
@@ -236,7 +236,7 @@ sequenceDiagram
 プッシュとプルリクエストのたびに、GitHub Actions が全体のテスト、型チェック、ビルドを行います。
 
 - **ゲーム（Vercel）：** vercel.com/new でこのリポジトリをインポートしてください。設定は `vercel.json` に含まれており、環境変数は不要です。`main` にプッシュすると本番環境に反映され、プルリクエストごとにプレビューが作成されます。
-- **レースサーバー（Render）：** 設定は `render.yaml` に含まれています。`ORIGINS` にはゲームのアドレスを指定してください。そのアドレスのページだけが接続できます。ゲーム側の接続先は `apps/web/src/net/server.ts` の `SERVER` です。サーバーのコードか共通のルールが `main` で変更され、CI が成功すると更新されます。
+- **レースサーバー（Render）：** 設定は `render.yaml` に含まれています。`ORIGINS` にはゲームのアドレスを指定してください。そのアドレスのページだけが接続できます。ゲーム側の接続先は、ビルド時の `VITE_SERVER` で指定します。サーバーのコードか共通のルールが `main` で変更され、CI が成功すると更新されます。
 - **レース結果（Supabase、任意）：** `supabase/migrations/` のファイルをプロジェクトの SQL エディターで実行し、レースサーバーに `SUPABASE_URL` と `SUPABASE_SECRET_KEY` を設定してください。設定しない場合もレースはできますが、結果は保存されず、ランキングとアカウント連携も使えません。Google 連携には、ご自身の OAuth クライアント ID を `packages/sim/src/wire.ts` に設定してください。
 
 ## ご注意
