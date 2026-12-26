@@ -36,10 +36,11 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - The proxy also passes a player's leaving on ten seconds late, so the game says `bye` first.
 - Every text a player writes goes through `clean()` before anybody else sees it.
 - Bitcoin and wins are written by `race_paid` only. The save in `players.save` comes from the browser and is worth nothing.
-- Never store or log an IP address.
+- An IP address goes into `players.register_ip` and `ip_ban_list` and nowhere else, never into a log. It comes from `address()`: `x-forwarded-for` can be forged.
+- To ban somebody by UID, in the SQL editor: `insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` To lift it, delete the row. Phones on one mobile network often share an address, so look first who else has it: `select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.
 - In Elysia 2 the schema comes before the handler: `.get(path, schema, handler)`.
 - Validate everything a client sends in the route's schema, and give it a maximum length.
-- One instance only, because rooms are in memory. A deploy ends the races that are on.
+- One instance only, because rooms are in memory. What we do when that is too small, and why there is no queue: `docs/adr/0022-scaling-plan.md`. A deploy ends the races that are on.
 - `render.yaml` describes the service, but the running one was made by hand: repeat changes in the dashboard.

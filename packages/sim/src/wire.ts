@@ -40,12 +40,14 @@ export const MOVED = 4001, TWICE = 4010;
 export const KICKED = 4011;
 /** Rooms are for linked players. */
 export const ACCOUNT = 4012;
+/** The address is on the ban list. */
+export const BANNED = 4013;
 
 /** World and region chat, on a line of its own (/chat). */
 export type Hall = 'world' | 'region';
 export type ChatLine = { id: number; uid: number; name: string; text: string };
 export type Invite = { uid: number; name: string; code: string };
-export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'invited' | 'moved' | 'busy' | 'broken';
+export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'invited' | 'moved' | 'busy' | 'broken' | 'banned';
 export type ToChat = { t: 'in'; world: ChatLine[]; region: ChatLine[]; mates: Record<number, ChatLine[]> } | { t: 'line'; to: Hall; line: ChatLine }
   // mate: a private line. uid: the friend at the other end
   | { t: 'mate'; uid: number; line: ChatLine } | ({ t: 'invite' } & Invite) | { t: 'no'; why: Note };

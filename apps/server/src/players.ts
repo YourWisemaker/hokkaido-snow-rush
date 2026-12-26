@@ -3,7 +3,7 @@ import { LOCATION_IDS } from '@snow/sim/locations';
 import type { BoardRow, Card, Claimed, Friend } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import type { Me } from './chat';
-import { hash, type Rpc } from './db';
+import { address, hash, seen, type Rpc } from './db';
 import type { Whose } from './google';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
@@ -64,12 +64,13 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       return { said };
     })
     .delete('/online/friends/:uid', { params: t.Object({ uid }) }, ({ params, headers }) => mine(db('friend_drop', { p_token: token(headers), p_uid: params.uid })))
-    .post('/online/me', { body: t.Object({ name, country }) }, async ({ body }) => {
+    .post('/online/me', { body: t.Object({ name, country }) }, async ({ body, headers }) => {
       const m = Math.floor(now() / 60_000);
       if (m !== minute) { minute = m; made = 0; }
       if (++made > NEW_A_MINUTE) throw status(429, 'busy');
       const token = secret();
       await db('player_new', { p_token: hash(token), p_name: body.name, p_country: body.country });
+      await seen(db)(token, address(headers));
       return { token };
     })
     .put('/online/me', {

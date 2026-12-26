@@ -43,5 +43,6 @@ function hear(m: ToChat): void {
     if (!s.blocked.includes(m.uid)) chat.set({ mates: { ...s.mates, [m.uid]: [...(s.mates[m.uid] ?? []), m.line].slice(-KEEP) }, unread: m.line.uid === m.uid ? [...new Set([...s.unread, m.uid])] : s.unread });
   } else if (m.t === 'invite') { if (!s.blocked.includes(m.uid)) chat.set({ invite: { uid: m.uid, name: m.name, code: m.code } }); }
   else if (m.why === 'moved') { hangUp(); online.set({ token: null, moved: true, google: false }); }
+  else if (m.why === 'banned') { hangUp(); chat.set({ note: 'banned' }); } // and does not ask again
   else chat.set({ note: m.why });
 }

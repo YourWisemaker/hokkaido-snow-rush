@@ -2,24 +2,25 @@ import { afterAll, expect, test } from 'bun:test';
 import { createApp } from '../src/app';
 import { chat, type Me } from '../src/chat';
 import type { Rpc } from '../src/db';
-import { hash, owner } from '../src/db';
+import { address, hash, seen } from '../src/db';
 import { clean } from '../src/words';
 
 const SITE = 'http://localhost:5173';
 const people: Me[] = ['aki', 'beni', 'chika', 'dan'].map((id, i) => ({ id, uid: 100_000_001 + i, name: id, country: i === 2 ? 'ID' : 'JP', btc: 0, wins: 0, muted: id === 'dan', google: false, code: false }));
-const who = (token: unknown) => people.find((p) => hash(p.id) === token), reports: unknown[] = [];
+const who = (token: unknown) => people.find((p) => hash(p.id) === token), reports: unknown[] = [], visits: unknown[] = [];
 const db: Rpc = async (name, a) => {
   if (name === 'player_me') return [who(a.p_token)].filter(Boolean).map((p) => ({ ...p })) as never;
   if (name === 'friend_list') return (a.p_token === hash('aki') ? [{ uid: 100_000_002, name: 'beni', state: 'friend' }, { uid: 100_000_003, name: 'chika', state: 'asked' }] : []) as never;
+  if (name === 'player_seen') { visits.push(a.p_ip); return [{ id: who(a.p_token)?.id, muted: false, banned: a.p_ip === '6.6.6.6' }] as never; }
   if (name === 'chat_report') { reports.push(a); return true as never; }
   throw new Error(name);
 };
-const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false } : null) });
+const app = createApp([SITE], { owner: async (t) => (people.some((p) => p.id === t) ? { id: t, muted: false, banned: false } : null) });
 app.use(chat([SITE], db, app.roomOf, () => 1e12 + performance.now() * 100, app.silence)).listen(0); // a hundred times faster, so nobody waits between two lines
 afterAll(async () => { await app.stop(true); });
 
-function line(path: string, token?: string, origin = SITE) {
-  const ws = new WebSocket(`ws://localhost:${app.server!.port}/${path}`, { headers: { origin } }), heard: any[] = [];
+function line(path: string, token?: string, origin = SITE, ip = '1.2.3.4') {
+  const ws = new WebSocket(`ws://localhost:${app.server!.port}/${path}`, { headers: { origin, 'cf-connecting-ip': ip, 'x-forwarded-for': '9.9.9.9' } }), heard: any[] = [];
   ws.onopen = () => { if (token) say({ t: 'me', token }); };
   ws.onmessage = (e) => heard.push(JSON.parse(e.data));
   const say = (m: unknown) => ws.send(JSON.stringify(m));
@@ -96,9 +97,11 @@ test('words', () => {
   expect(clean('my uid is 600545336')).toBe('my uid is 600545336');
   for (const bad of ['http://x', 'a@b', '0812 3456 7890', '  ']) expect(clean(bad)).toBeNull();
 });
-test('reports silence for a time, not for ever', async () => {
-  const ask = (row: unknown[], ok = true) => owner('http://db', 'key', (async () => new Response(JSON.stringify(row), { status: ok ? 200 : 500 })) as unknown as typeof fetch)('token');
-  const day = 86_400_000, until = (ms: number) => [{ id: 'aki', muted_until: new Date(Date.now() + ms).toISOString() }];
-  expect(await Promise.all([ask(until(day)), ask(until(-day)), ask([{ id: 'aki', muted_until: null }])])).toEqual([{ id: 'aki', muted: true }, { id: 'aki', muted: false }, { id: 'aki', muted: false }]);
-  expect([await ask([]), await ask([], false)]).toEqual([null, undefined]); // moved, and nobody knows
+test('a banned address gets no chat, and only the header of Cloudflare counts', async () => {
+  const bad = line('chat', 'beni', SITE, '6.6.6.6');
+  expect(await bad.hear((m) => m.t === 'no')).toEqual({ t: 'no', why: 'banned' });
+  expect(bad.heard.some((m) => m.t === 'in')).toBe(false);
+  expect(new Set(visits)).toEqual(new Set(['1.2.3.4', '6.6.6.6']));
+  expect([address({ 'x-forwarded-for': '1.1.1.1' }), address({ 'cf-connecting-ip': 'x; drop' }), address({ 'cf-connecting-ip': '2001:db8::1' })]).toEqual([null, null, '2001:db8::1']);
+  expect([await seen(async () => [] as never)('t', null), await seen(async () => { throw new Error('down'); })('t', null)]).toEqual([null, undefined]); // moved, and nobody knows
 });

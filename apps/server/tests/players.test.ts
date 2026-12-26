@@ -18,8 +18,9 @@ const me = { name: 'Aki', country: 'JP', save: '{}', bests: [] as unknown[] };
 
 test('the token goes to the player, only its hash to the database', async () => {
   const { token } = await (await call('POST', 'me', { name: 'Aki', country: 'JP' })).json() as any;
-  const [name, args] = last();
-  expect(name).toBe('player_new');
+  const [[name, args], [then, visit]] = calls.slice(-2) as [[string, any], [string, any]];
+  expect([name, then]).toEqual(['player_new', 'player_seen']);
+  expect(visit.p_token).toBe(args.p_token);
   expect(args.p_token).toMatch(/^[0-9a-f]{64}$/);
   expect(args.p_token).not.toBe(token);
   await call('PUT', 'me', me, token);

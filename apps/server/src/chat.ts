@@ -1,6 +1,6 @@
 import type { ChatLine, Hall, Invite, ToChat } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
-import { hash, type Rpc } from './db';
+import { address, hash, seen, type Rpc } from './db';
 import { clean } from './words';
 
 const KEEP = 50; // lines of each hall, in memory only
@@ -98,9 +98,10 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
           if (g || asked.has(ws.id)) return;
           if (guests.size + asked.size >= MAX_GUESTS) { ws.send({ t: 'no', why: 'busy' } satisfies ToChat); ws.close(); return; }
           asked.add(ws.id);
-          const [me] = await db<Me[]>('player_me', { p_token: hash(m.token) }).catch((e) => { asked.delete(ws.id); throw e; });
+          const [[me], visit] = await Promise.all([db<Me[]>('player_me', { p_token: hash(m.token) }), seen(db)(m.token, address(ws.headers))]).catch((e) => { asked.delete(ws.id); throw e; });
           if (!asked.delete(ws.id)) return; // gone meanwhile
           if (!me) { ws.send({ t: 'no', why: 'moved' } satisfies ToChat); ws.close(); return; }
+          if (visit?.banned) { ws.send({ t: 'no', why: 'banned' } satisfies ToChat); ws.close(); return; }
           guests.set(ws.id, { me, token: m.token, last: 0, invited: 0, asked: -Infinity, friends: [], reported: new Set(), send: (x) => void ws.send(x) });
           ws.send({ t: 'in', world: past('world', me), region: past('region', me), mates: mates(me) } satisfies ToChat);
         } else if (!g) return;

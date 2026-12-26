@@ -1,9 +1,10 @@
 import { randomInt } from 'node:crypto';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '@snow/sim/types';
-import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type ToPlayer } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
+import { address, type Owner } from './db';
 import { Room, type Race } from './room';
 import { rows } from './save';
 import { clean } from './words';
@@ -21,8 +22,8 @@ interface Seat { room: Room; id: number; second: number; count: number; said: nu
 
 const REPORTS = 20; // by one player in one room
 
-/** What the races need from the database. save: gets every finished race. owner: the account behind a token and whether it is silenced, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: adds Bitcoin and maybe a win, answers with how many they have now. report: about a line in a room, true once that silences whoever wrote it. */
-export interface Keeper { save?(race: Race): void; owner?(token: string): Promise<{ id: string; muted: boolean } | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(account: string, btc: number, win: boolean): Promise<number> }
+/** What the races need from the database. save: gets every finished race. owner: the account behind a token, for a visitor from this address, null when it moved, undefined when nobody knows. Without it there are no accounts and anybody may race. pay: adds Bitcoin and maybe a win, answers with how many they have now. report: about a line in a room, true once that silences whoever wrote it. */
+export interface Keeper { save?(race: Race): void; owner?(token: string, ip: string | null): Promise<Owner | null | undefined>; report?(by: string, about: string, text: string): Promise<boolean>; pay?(account: string, btc: number, win: boolean): Promise<number> }
 
 /** origins: the sites whose pages may connect. */
 export function createApp(origins: string[], { save, owner, pay, report }: Keeper = {}) {
@@ -45,7 +46,7 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
     seats.delete(ws);
     seat.room.leave(seat.id);
   };
-  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, who?: { id: string; muted: boolean }, token?: string): void => {
+  const enter = (ws: { id: string; query: { name: string; gear?: string; loc?: LocationId; room?: string; open?: string; title?: string; country?: string }; send(m: ToPlayer): unknown; close(code: number, why: string): unknown }, who?: Owner, token?: string): void => {
     const account = who?.id;
     const close = (code: number, why: string) => refuse(ws, code, why);
     // One seat an account. The same device may have lost its line, so there the new one counts.
@@ -127,9 +128,9 @@ export function createApp(origins: string[], { save, owner, pay, report }: Keepe
         if (m.t === 'me') {
           if (!ws.query.linked || seats.has(ws.id) || asked.has(ws.id)) return;
           asked.add(ws.id);
-          const account = await owner?.(m.token);
+          const account = await owner?.(m.token, address(ws.headers));
           if (!asked.delete(ws.id)) return; // gone meanwhile
-          if (account === null) refuse(ws, MOVED, 'account moved'); else enter(ws, account, m.token);
+          if (account === null) refuse(ws, MOVED, 'account moved'); else if (account?.banned) refuse(ws, BANNED, 'banned'); else enter(ws, account, m.token);
           return;
         }
         const seat = seats.get(ws.id);

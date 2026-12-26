@@ -20,6 +20,7 @@ const SAY: Record<Trouble, string> = {
   twice: 'Your account is already in a race on another device or tab. Leave that room first.',
   kicked: 'The host removed you from this room. Join another one, or create your own.',
   moved: 'Your account is now on another device, so this one is logged out. To race here, link again under Settings.',
+  banned: 'Multiplayer is closed for this account or internet connection. If you think this is a mistake, write to us through the Privacy page.',
   account: 'Rooms are for linked players. Link your account first.',
 };
 const AGAIN = 5000; // ms

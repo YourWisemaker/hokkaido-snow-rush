@@ -1,6 +1,6 @@
 import './google'; // first: back from Google it puts the invitation into the address again
 import type { LocationId } from '../contracts';
-import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
 import { online } from './online';
@@ -9,7 +9,7 @@ import { Trail } from './trail';
 
 const SLOW = 2500; // ms after which the wait gets an explanation
 
-export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | 'moved' | 'kicked' | 'account';
+export type Trouble = 'asleep' | 'gone' | 'shut' | 'busy' | 'lost' | 'twice' | 'moved' | 'kicked' | 'account' | 'banned';
 export interface Said { id: number; name: string; text: string; line?: number } // id: the player, line: its number on the server
 export interface Race { seed: number; loc: LocationId; you: number; players: Guest[] }
 export interface RoomState {
@@ -86,7 +86,7 @@ export async function connect(to: { code: string } | { loc: LocationId; open: bo
   ws.onclose = (e) => { if (ws === socket) { socket = null; closed(e.code); } };
 }
 
-const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut', [TWICE]: 'twice', [MOVED]: 'moved', [KICKED]: 'kicked', [ACCOUNT]: 'account' };
+const REFUSED: Record<number, Trouble> = { [BUSY]: 'busy', [GONE]: 'gone', [SHUT]: 'shut', [TWICE]: 'twice', [MOVED]: 'moved', [KICKED]: 'kicked', [ACCOUNT]: 'account', [BANNED]: 'banned' };
 function closed(code: number): void {
   const { stage, over, code: here } = room.get(), why = REFUSED[code];
   if (why === 'kicked') barred.add(here);

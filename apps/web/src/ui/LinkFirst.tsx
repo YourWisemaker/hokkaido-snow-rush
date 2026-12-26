@@ -3,5 +3,5 @@ import { Cta } from './parts';
 
 /** Shown where only linked players may go on. */
 export const LinkFirst = ({ what, onSettings }: { what: string; onSettings(): void }) => (
-  <div className="join-board"><p><b>Link your account to {what}</b><span lang="ja">アカウント連携が必要です</span></p><Cta en="Link with Google" jp="Google で連携" onClick={askGoogle} /><button className="quiet" onClick={onSettings}>Use a transfer code</button><p className="note">It is free and keeps your progress. Your name, region and best results then also appear on the online board.</p></div>
+  <div className="join-board"><p><b>Link your account to {what}</b><span lang="ja">アカウント連携が必要です</span></p><Cta en="Link with Google" jp="Google で連携" onClick={askGoogle} /><button className="quiet" onClick={onSettings}>Use a transfer code</button><p className="note">It is free and keeps your progress. Your name, region and best results then also appear on the online board. We store your internet address, to keep out people we had to ban. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p></div>
 );

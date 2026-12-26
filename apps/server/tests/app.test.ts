@@ -1,5 +1,5 @@
 import { afterAll, expect, test, setSystemTime } from 'bun:test';
-import { ACCOUNT, BUSY, GONE, KICKED, MOVED, SHUT, TWICE } from '@snow/sim/wire';
+import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TWICE } from '@snow/sim/wire';
 import { createApp } from '../src/app';
 import type { Race } from '../src/room';
 
@@ -77,7 +77,7 @@ test('drops who floods the room, also with rubbish', async () => {
 });
 
 test('an account races on one device at a time', async () => {
-  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : { id: 'player', muted: false }) }).listen(0), at = `localhost:${one.server!.port}`;
+  const one = createApp([SITE], { owner: async (token) => (token === 'down' ? undefined : token === 'old' ? null : { id: 'player', muted: false, banned: false }) }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=A&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const desktop = await join('desktop');
   expect(desktop.first).toMatchObject({ t: 'room', players: [{ name: 'A' }] });
@@ -115,7 +115,7 @@ test('the list shows open rooms with a free place, never a private one', async (
 });
 
 test('the host sends somebody away for good, and reports silence an account in the room', async () => {
-  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => (id === 'down' ? undefined : { id, muted: id === 'quiet' }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
+  const told: string[][] = [], one = createApp([SITE], { owner: async (id) => (id === 'down' ? undefined : { id, muted: id === 'quiet', banned: false }), report: async (...r) => { told.push(r); return true; } }).listen(0), at = `localhost:${one.server!.port}`;
   const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room && `&room=${room}`}`, SITE, at); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
   const host = await join('host'), { code } = host.first, bad = await join('bad', code), guest = await join('down', code); // the database does not answer: they race without an account
   expect(await connect(`name=guest&room=${code}`, SITE, at).hear(any)).toEqual({ t: 'no', code: ACCOUNT });
@@ -142,7 +142,7 @@ test('the host sends somebody away for good, and reports silence an account in t
 });
 
 test('every place pays once, and never for a time nobody can ski', async () => {
-  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false }), pay: async (...p) => { paid.push(p); return 1000 + p[1]; } }).listen(0), host = `localhost:${one.server!.port}`;
+  const paid: unknown[][] = [], one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false }), pay: async (...p) => { paid.push(p); return 1000 + p[1]; } }).listen(0), host = `localhost:${one.server!.port}`;
   const race = async (wait: number) => {
     const join = async (token: string, room = '') => { const p = connect(`name=${token}&linked=1${room}`, SITE, host); await new Promise((r) => { p.ws.onopen = r; }); p.say({ t: 'me', token }); return { ...p, first: await p.hear(any) }; };
     const a = await join('aki'), b = await join('beni', `&room=${a.first.code}`);
@@ -172,5 +172,15 @@ test('one line at a time, and only so many rooms', async () => {
   expect((await a.hear((m) => m.text === 'three')).line).toBe(2); // the second was too soon
   for (let left = 199; left > 0; left -= 40) expect((await Promise.all(Array.from({ length: Math.min(left, 40) }, () => connect('name=A', SITE, host).hear(any)))).every((m) => m?.t === 'room')).toBe(true); // not at once, or the system turns some away
   expect(await connect('name=A', SITE, host).hear(any)).toEqual({ t: 'no', code: BUSY });
+  await one.stop(true);
+});
+
+test('a banned address gets no room', async () => {
+  const from: unknown[] = [], one = createApp([SITE], { owner: async (id, ip) => { from.push(ip); return { id, muted: false, banned: id === 'bad' }; } }).listen(0), p = connect('name=A&linked=1&open=1', SITE, `localhost:${one.server!.port}`);
+  await new Promise((r) => { p.ws.onopen = r; });
+  p.say({ t: 'me', token: 'bad' });
+  expect(await p.hear(any)).toEqual({ t: 'no', code: BANNED });
+  expect(from).toEqual([null]);
+  expect(await (await fetch(`http://localhost:${one.server!.port}/rooms`)).json()).toEqual([]);
   await one.stop(true);
 });

@@ -39,6 +39,7 @@ export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'set
 const REST = 1600; // ms between two lines, a little more than the server asks for
 let spoke = -REST; // when the last line went out, from whichever chat
 const NOTES: Record<Note, string> = {
+  banned: 'Multiplayer is closed for this account or internet connection.',
   muted: 'You cannot write for now, because several players reported you.', fast: 'One moment, then send again.', link: 'Links, addresses and phone numbers are not allowed here.',
   reported: 'Thank you. We look at every report.', away: 'This friend is not in the game right now, so nothing was sent.', invited: 'Invited.', moved: '', busy: 'The chat is full right now. Try again later.', broken: 'That did not work. Try again in a minute.',
 };
