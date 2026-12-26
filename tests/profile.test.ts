@@ -76,6 +76,7 @@ it('pays every challenge exactly once', () => {
   expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc && !['salto-5x5', 'grand-tour'].includes(c.id)).map((c) => c.id).sort()); // those take many runs
   expect(updateChallenges({ ...full, wolvesDodged: 1 }, 'midnight')).toEqual(['wolf-1', 'midnight-2000']);
   expect(updateChallenges(full, 'midnight')).toEqual([]);
+  expect(profile.get().owned).toContain('hat-bear');
   expect(updateChallenges(stats({ onnasBeaten: 1, distance: 500 }), 'teine').sort()).toEqual(['onna-1', 'teine-500']);
   for (let n = 0; n < 4; n++) updateChallenges(stats({ flips: 5 }), 'hirafu');
   tour(); updateChallenges(stats(), 'hirafu');

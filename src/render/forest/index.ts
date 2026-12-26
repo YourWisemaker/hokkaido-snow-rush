@@ -98,7 +98,7 @@ export const createForest: VisualFactory = (ctx) => {
   const cache = new Map<number, Float64Array>();
   const frustum = new THREE.Frustum(), proj = new THREE.Matrix4(), sphere = new THREE.Sphere();
   const lastEye = new THREE.Vector3(Infinity, 0, 0), lastDir = new THREE.Vector3(), dir = new THREE.Vector3(), eye = u.uEye.value, origin = u.uOrigin.value;
-  let lastLens = 0, lastChunks = NaN;
+  let lastLens = 0, lastChunks = NaN, lastFar = NaN, waited = 0;
 
   const push = (t: Batch, x: number, y: number, z: number, variant: number, rot: number, scale: number, tall: number, dx: number, dz: number) => {
     if (t.count >= t.cap) return;
@@ -154,11 +154,12 @@ export const createForest: VisualFactory = (ctx) => {
       w.multiplyScalar((sun.r + sun.g + sun.b) / (w.x + w.y + w.z)).set(w.x / sun.r, w.y / sun.g, w.z / sun.b);
       if (quality.post) u.uJitter.value = (u.uJitter.value + 1) % 64;
       // Chunk set changes: build the newcomers, drop the old.
-      let key = 0;
-      for (const i of sim.chunks.keys()) key += i * 31 + 1;
-      const changed = key !== lastChunks;
+      let key = 0, far = 0;
+      for (const i of sim.chunks.keys()) { key += i * 31 + 1; far = Math.max(far, i); }
+      // One new chunk can wait two frames, so that it is not built in the same frame as the ground. After a jump there is no time to wait.
+      const changed = key !== lastChunks && (far !== lastFar + 1 || ++waited > 2);
       if (changed) {
-        lastChunks = key;
+        lastChunks = key; lastFar = far; waited = 0;
         for (const i of cache.keys()) if (!sim.chunks.has(i)) cache.delete(i);
         for (const [i, chunk] of sim.chunks) if (!cache.has(i)) cache.set(i, items(c, chunk));
       }

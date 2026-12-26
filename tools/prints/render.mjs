@@ -1,4 +1,4 @@
-// Draws the jacket pictures into src/assets/prints. Usage: node tools/prints/render.mjs [manga|chibi ...] [--png dir]  also save full-quality copies to look at
+// Draws the jacket pictures into src/assets/prints. Usage: node tools/prints/render.mjs [manga|chibi|neon ...] [--png dir]  also save full-quality copies to look at
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ const png = args.includes('--png') ? args.splice(args.indexOf('--png'), 2)[1] : 
 const LIMIT = 150 * 1024;
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
-for (const name of args.length ? args : ['manga', 'chibi']) {
+for (const name of args.length ? args : ['manga', 'chibi', 'neon']) {
   const page = await browser.newPage();
   page.on('pageerror', (e) => { throw e; });
   await page.addScriptTag({ path: join(here, 'ink.js') });

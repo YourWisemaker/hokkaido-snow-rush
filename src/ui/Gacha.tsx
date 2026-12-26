@@ -7,7 +7,7 @@ import { Showcase } from './Shop';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { hidesHat, isCalm, markSeen, rarity } from './meta';
-import { Cta, Dialog, fmt, Grade, useKey } from './parts';
+import { Cta, Dialog, fmt, Tier, useKey } from './parts';
 import { gachaTopic, pullTopic, streakAfter } from './yukiTalk';
 
 const RARE: Rarity[] = ['ssr', 'sr', 'r'];
@@ -32,7 +32,7 @@ export function Gacha({ covered, last, onPulled, onStart, onFit }: { covered: bo
           {ssr.map((g, i) => (
             <button key={g.id} onClick={() => onFit(g)} aria-label={`Try on ${g.nameEn}, SSR, ${p.owned.includes(g.id) ? 'owned' : 'not owned'}`} className={`feat ${p.owned.includes(g.id) ? 'have' : ''}`} style={{ '--i': i } as React.CSSProperties}>
               <Crystal /><GearArt g={g} />
-              <span className="feat-name"><Grade g={g} /><b>{g.nameEn}</b><span lang="ja">{g.nameJp}</span>{p.owned.includes(g.id) && <em className="have-tag"><Icon name="check" />Owned</em>}</span>
+              <span className="feat-name"><Tier r={g.rarity} /><b>{g.nameEn}</b><span lang="ja">{g.nameJp}</span>{p.owned.includes(g.id) && <em className="have-tag"><Icon name="check" />Owned</em>}</span>
             </button>
           ))}
         </div>
@@ -46,7 +46,7 @@ export function Gacha({ covered, last, onPulled, onStart, onFit }: { covered: bo
           const all = POOL.filter((g) => g.rarity === r);
           return (
             <div key={r}>
-              <h3><em className={`grade g-${r}`}>{r}</em>{all.filter((g) => p.owned.includes(g.id)).length} / {all.length} owned</h3>
+              <h3><Tier r={r} />{all.filter((g) => p.owned.includes(g.id)).length} / {all.length} owned</h3>
               <ul>{all.map((g) => {
                 const have = p.owned.includes(g.id);
                 return <li key={g.id}><button className={`mini r${rarity(g)}`} onClick={() => onFit(g)}><span className="sr">Try on </span><GearArt g={g} /><span>{g.nameEn}</span>{have ? <Icon name="check" /> : null}<span className="sr">{have ? ', owned' : ', not owned'}</span></button></li>;
@@ -61,7 +61,7 @@ export function Gacha({ covered, last, onPulled, onStart, onFit }: { covered: bo
         <table className="odds">
           <caption className="sr">Chances for each pull</caption>
           <thead><tr><th>Rarity</th><th>Chance per pull</th><th>Duplicate pays back</th></tr></thead>
-          <tbody>{RARE.map((r) => <tr key={r}><td><em className={`grade g-${r}`}>{r}</em><span className="sr">{NAME[r]}</span></td><td>{RATES[r]} %</td><td>¥{fmt(REFUND[r])}</td></tr>)}</tbody>
+          <tbody>{RARE.map((r) => <tr key={r}><td><Tier r={r} /><span className="sr">{NAME[r]}</span></td><td>{RATES[r]} %</td><td>¥{fmt(REFUND[r])}</td></tr>)}</tbody>
         </table>
         {closed ? <p className="closed"><b>Collection complete</b>You own every outfit, so the gacha is closed. Nicely done.</p> : (
           <>
@@ -146,7 +146,7 @@ function Haul({ pulled, onFit, onClose }: { pulled: Pulled[]; onFit(g: GearItem)
       <ul className="tiles">
         {pulled.map(({ item, isNew, refund }, i) => (
           <li key={i} className={`tile r${rarity(item)} t-${item.rarity}`} style={{ '--i': i } as React.CSSProperties}>
-            <GearArt g={item} /><Grade g={item} /><b>{item.nameEn}</b>
+            <GearArt g={item} /><Tier r={item.rarity} /><b>{item.nameEn}</b>
             {isNew ? <em className="tag">New</em> : <span className="tile-back"><Icon name="coin" />+{fmt(refund)}</span>}
             {isNew && <button className="wear" aria-disabled={worn === item.id} onClick={() => { if (worn !== item.id) { equip(item.id); onFit(item); } }} aria-label={worn === item.id ? `Wearing ${item.nameEn}` : `Wear ${item.nameEn}`}>{worn === item.id ? 'Wearing' : 'Wear'}</button>}
           </li>
@@ -167,7 +167,7 @@ export function Fitting({ g, onTry, onClose }: { g: GearItem; onTry(id?: string)
       <div className="fit-card">
         <p className="fit-state">{on ? 'Wearing' : 'Trying on'}<span lang="ja">{on ? '着用中' : '試着中'}</span></p>
         <h3>{g.nameEn}<span lang="ja">{g.nameJp}</span></h3>
-        <Grade g={g} />
+        <Tier r={g.rarity} />
         <p>{on ? 'Saved. This is your outfit now.' : owned ? 'You own this one.' : 'Not in your collection yet.'}{hidesHat(g) && ' Takes the place of your hat.'}</p>
         <div className="fit-acts">
           {owned && !on && <Cta en="Wear it now" jp="着る" onClick={() => equip(g.id)} />}

@@ -5,8 +5,8 @@ import type { LocationId } from '../contracts';
 import { createStore } from '../core/store';
 import type { Profile } from '../state/profile';
 
-/** Frame colour and stars, 2 to 5. Outfits have a fixed rarity. For the rest it follows the price, with challenge rewards at the top. */
-export const rarity = (g: GearItem): 2 | 3 | 4 | 5 => (g.rarity ? ({ r: 3, sr: 4, ssr: 5 } as const)[g.rarity] : g.challenge || g.price >= 8000 ? 5 : g.price >= 3000 ? 4 : g.price > 0 ? 3 : 2);
+/** Frame colour and place in the shop, 2 to 5. */
+export const rarity = (g: GearItem): 2 | 3 | 4 | 5 => (g.rarity ? ({ r: 3, sr: 4, ssr: 5 } as const)[g.rarity] : 2);
 
 export type Rank = 'S' | 'A' | 'B' | 'C';
 export const rankOf = (score: number): Rank => (score >= 10000 ? 'S' : score >= 5000 ? 'A' : score >= 2000 ? 'B' : 'C');

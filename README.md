@@ -53,16 +53,17 @@ Hearts, shields and boosts lie on the piste to help. Yuki rides along in the cor
 <p align="center"><img src="docs/images/yuki-tea.jpg" alt="Yuki in a warm cabin, holding a cup of hot green tea while it snows outside" width="320"><br><sub>Yuki (ユキ), your guide, on her tea break</sub></p>
 
 ## Enemies
-All of them turn up on every map, one at a time, except the Yuki-onna. She haunts Sapporo Teine alone. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
+All of them turn up on every map, one at a time, except the Yuki-onna, who haunts Sapporo Teine alone, and the hidden boss of Midnight Hokkaido. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
 
 | | Enemy | When | How to win | First win |
 |---|---|---|---|---|
 | <img src="docs/images/enemy-avalanche.jpg" alt="Boulders thrown by an avalanche" width="180"> | **Avalanche** 雪崩 | In turn, every 1,500 to 2,500 m | Stay ahead of the snow and steer round the boulders | ¥2,000. Two in one run: Ballistic goggles (SR) |
 | <img src="docs/images/enemy-yeti.jpg" alt="The Yeti on skis" width="180"> | **Yeti** イエティ | In turn | Overtake him within 20 seconds | ¥2,000 and the Snow Friends outfit |
-| <img src="docs/images/enemy-bear.jpg" alt="The bear rearing up to charge" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 |
+| <img src="docs/images/enemy-bear.jpg" alt="The bear rearing up to charge" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 and the Higuma 羆 bear hat (SR) |
 | <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | ¥5,000 and the Night Vision goggles (SSR) |
 | <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
 | <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
+| <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | Three charges, dodged like the bear's | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SR) |
 
 In a race they come every 450 to 600 m.
 
@@ -94,7 +95,11 @@ Four outfits are robes of the Ainu, the indigenous people of Hokkaido, each worn
 
 <p align="center"><img src="docs/images/ainu.jpg" alt="Four skiers in the Attus, Ruunpe, Kaparamip and Chikarkarpe robes" width="100%"></p>
 
-Five new beanies are in the shop: Matcha, Yuzu and Sumi poms, and the rare Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. As for the straw hat, somebody at Hokkaido Midnight has it.
+**Susukino Neon** すすきのネオン (SSR, gacha) has a neon sign on its back, with a mosaic king lifting a cup of hot cocoa. It lights up at night. The bear hat is the Higuma 羆, won from the bear.
+
+<p align="center"><img src="docs/images/neon.jpg" alt="The Susukino Neon jacket from behind and in front at night, with the bear hat" width="70%"></p>
+
+Five new beanies are in the shop: Matcha, Yuzu and Sumi poms, and the rare Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. The bamboo hat is the Roningasa 浪人笠, won from the Spirit Wolf.
 
 <p align="center"><img src="docs/images/hats.jpg" alt="Matcha, Yuzu and Sumi pom beanies, Snowflake Knit, Shima Enaga and the Roningasa" width="100%"></p>
 

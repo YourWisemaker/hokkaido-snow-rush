@@ -7,12 +7,12 @@ export const HAIR = 6;
 const SKIN = 5, LIT = 215;
 const SKULL = { y: 1.64, z: -0.003, rx: 0.088, ry: 0.13, rz: 0.101 }; // in front it dips under the forehead, so no edge shows
 
-/** Middle line of the knot from the back of the crown: up, over, and forward along the shaved part. y, z, half width, half height. */
+/** Middle line of the knot from the back of the crown: up, over, and forward along the shaved part. y, z, half width, half height. Half as big again as a real one: the player mostly sees it from behind and far off. */
 const SPINE = [
-  [1.7, 0.078, 0.024, 0.022], [1.716, 0.09, 0.0145, 0.0145], [1.733, 0.096, 0.0125, 0.0125], [1.75, 0.095, 0.015, 0.014], [1.764, 0.084, 0.0175, 0.0135], [1.77, 0.066, 0.018, 0.012],
-  [1.772, 0.046, 0.0175, 0.0115], [1.775, 0.026, 0.0175, 0.0115], [1.779, 0.006, 0.019, 0.0115], [1.78, -0.014, 0.0215, 0.011],
+  [1.695, 0.074, 0.034, 0.03], [1.717, 0.092, 0.023, 0.022], [1.739, 0.104, 0.02, 0.02], [1.763, 0.106, 0.026, 0.021], [1.784, 0.092, 0.032, 0.021], [1.792, 0.068, 0.031, 0.019],
+  [1.793, 0.04, 0.028, 0.018], [1.793, 0.012, 0.027, 0.018], [1.795, -0.014, 0.031, 0.018], [1.796, -0.04, 0.037, 0.017],
 ];
-const CORDS = [[0.15, 0.26], [0.62, 0.68]]; // along the spine: where it is tied up, and where the fold is held down
+const CORDS = [[0.1, 0.24], [0.6, 0.67]]; // along the spine: where it is tied up, and where the fold is held down
 
 /** Hair that lay under a hat comes out into the light and is combed smooth over the skull. As SHAVED the shader shaves it. */
 export function shave(body: THREE.BufferGeometry, as = SHAVED): void {
@@ -48,7 +48,7 @@ export function topknot(lod: number): THREE.BufferGeometry {
   for (let i = 0; i <= along; i++) {
     const t = i / along, k = t * (SPINE.length - 1), n = Math.min(SPINE.length - 2, Math.floor(k)), f = k - n, tied = CORDS.some(([a, b]) => t >= a && t <= b);
     curve.getPoint(t, at); curve.getTangent(t, way);
-    const wide = THREE.MathUtils.lerp(SPINE[n][2], SPINE[n + 1][2], f) + (tied ? 0.0016 : 0), high = THREE.MathUtils.lerp(SPINE[n][3], SPINE[n + 1][3], f) + (tied ? 0.0016 : 0);
+    const wide = THREE.MathUtils.lerp(SPINE[n][2], SPINE[n + 1][2], f) + (tied ? 0.0025 : 0), high = THREE.MathUtils.lerp(SPINE[n][3], SPINE[n + 1][3], f) + (tied ? 0.0025 : 0);
     for (let j = 0; j <= around; j++) {
       const a = (j / around) * Math.PI * 2, up = Math.sin(a) * high;
       place.push(Math.cos(a) * wide, at.y - way.z * up, at.z + way.y * up); part.push(tied ? CORD : KNOT);

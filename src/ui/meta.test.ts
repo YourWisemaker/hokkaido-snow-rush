@@ -13,7 +13,7 @@ it('levels up from saved data only', () => {
   expect(levelOf({ ...p, runs: 6 })).toMatchObject({ level: 3, into: 0, en: 'Cruiser' });
 });
 it('grades gear, scores and hills', () => {
-  expect(GEAR.filter((g) => g.slot === 'skis').map(rarity)).toEqual([2, 4, 5, 5, 5, 5, 5]);
+  expect(GEAR.filter((g) => g.slot === 'skis').map(rarity)).toEqual([2, 3, 3, 3, 4, 5, 5]);
   expect(['fit-classic', 'fit-matsuri', 'fit-ninja', 'fit-aurora'].map((id) => rarity(GEAR.find((g) => g.id === id)!))).toEqual([2, 3, 4, 5]);
   expect([0, 2000, 5000, 10000].map(rankOf)).toEqual(['C', 'B', 'A', 'S']);
   expect(LOCATION_IDS.map(difficulty)).toEqual([2, 3, 4, 4, 5]);

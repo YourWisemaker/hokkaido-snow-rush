@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, useId } from 'react';
-import type { GearItem } from '../config/gear';
+
 import { Icon } from './icons';
-import { isCalm, rarity } from './meta';
+import { isCalm } from './meta';
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
 
@@ -38,8 +38,8 @@ export const Stars = ({ n, label }: { n: number; label: string }) => (
   <span className="stars" role="img" aria-label={`${label}: ${n} of 5`}>{[1, 2, 3, 4, 5].map((i) => <i key={i} className={i <= n ? 'on' : undefined} style={{ '--i': i } as React.CSSProperties} />)}</span>
 );
 
-/** Outfits and SSR skis carry a printed rarity, everything else is graded in stars. */
-export const Grade = ({ g }: { g: GearItem }) => (g.slot !== 'outfit' && !g.rarity ? <Stars n={rarity(g)} label="Rarity" /> : <em className={`grade g-${g.rarity ?? 'basic'}`}>{g.rarity ?? 'Basic'}</em>);
+export const TIERS = { common: 'Common', r: 'Rare', sr: 'SR', ssr: 'SSR' };
+export const Tier = ({ r = 'common' }: { r?: keyof typeof TIERS }) => <em className={`grade g-${r}`}>{TIERS[r]}</em>;
 
 /** The one hot button on a screen. */
 export function Cta({ en, jp, kbd, price, className = '', ...rest }: { en: string; jp: string; kbd?: string; price?: number } & React.ButtonHTMLAttributes<HTMLButtonElement>) {

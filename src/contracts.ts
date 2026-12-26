@@ -162,27 +162,30 @@ export interface FrameCtx {
   time: number;
   dt: number; // render delta in seconds, 0 while paused
   screen: 'menu' | 'playing' | 'paused' | 'over' | 'photo';
+  compile(o: THREE.Object3D): Promise<void>; // readies the shaders of a hidden object without holding up a frame
 }
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
 /** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin, the topknot, the kasa and the headband are built in code. */
-export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'bear' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
 export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
-export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi';
+export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon';
 
 /** A visual module owns its own Three objects. It is rebuilt whenever the location or seed changes. */
 export interface VisualModule {
   update(ctx: FrameCtx): void;
   /** Puts on ctx.gear, for the module that draws the player. */
   dress?(ctx: FrameCtx): void;
+  /** Gets the shaders of an outfit ready, so that trying it on later is instant. */
+  prepare?(ctx: FrameCtx, look: GearLook): Promise<void>;
   dispose(): void;
 }
 export type VisualFactory = (ctx: FrameCtx) => VisualModule;
 
 /** Post stack. The engine calls render() once per frame instead of renderer.render(). */
-export interface PostStack { render(ctx: FrameCtx): void; resize(w: number, h: number): void; dispose(): void }
+export interface PostStack { render(ctx: FrameCtx): void; compile(o: THREE.Object3D): Promise<void>; resize(w: number, h: number): void; dispose(): void }
 
 export interface AudioEngine {
   unlock(): void; // call from a user gesture

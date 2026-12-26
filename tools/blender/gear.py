@@ -10,6 +10,7 @@ from skier import *
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../src/assets/gear.bin')
 # Paint ids of src/render/skier/gearpaint.ts. The body's own ids stay below 40.
 BASE_, CARVER, POWDER, PARK, RACE, PLATE, RIB, FOX, RETRO, MIRROR = range(40, 50)
+BEAR = 78
 NIGHT, NIGHT_LENS, BALLISTIC, HERO, HERO_LENS, WIRE, COIN = range(54, 61)  # 50 to 53 belong to the pumpkin and the repainted skis
 
 # Metres. Widths are half widths from tail (0) to tip (1). ends: share of the length that rounds off, and how square. rise: where it starts, how high, how sharply.
@@ -74,23 +75,37 @@ def cuffed(n, hi):
 brim_line = lambda p: p[..., 1] - HC[1] + .032 + .30 * (p[..., 2] - HC[2])
 
 
-def fox(p):
+def beast(p, muzzle, ear):
+    """A fleece cap with ear flaps. `muzzle` is its half size, `ear(q)` one ear on the right."""
     q = mir(p)
     cap = lambda k: ell(p, HC + V(0, .010, .004), np.array(HAT_R) * k)
     d = smax(cap(1.045), -brim_line(p), .010)
-    d = smin(d, ell(p, HC + V(0, .020, -.100), (.030, .017, .013)), .014)  # muzzle, over the goggles
+    d = smin(d, ell(p, HC + V(0, .020, -.100), muzzle), .014)  # over the goggles
     # Flaps over the ears, slim enough to pass under a goggle strap.
     y = q[..., 1] - HD[1]
     wide = np.interp(y, [-.070, -.055, -.01, .04], [.012, .022, .033, .040])
     flap = smax(np.abs(q[..., 0] - .0945 + .10 * np.maximum(-y - .02, 0)) - .0045, smax(np.abs(q[..., 2] - HD[2] - .018) - wide, np.maximum(-.068 - y, y - .045), .012), .005) * .85
     d = smin(d, flap, .010)
     d = smax(d, -cap(.955), .003)
-    # Ears: flat cones, hollow in front.
+    return smin(d, smax(ear(q), -cap(.99), .002), .010)
+
+
+def fox_ear(q):
+    """A flat cone, hollow in front."""
     s = V(1, 1, 1.2)
     a, b = HC + V(.052, .094, .008), HC + V(.086, .184, .012)
     ear = cone(q * s, a * s, b * s, .049, .009) * .62
-    ear = smax(ear, -cone((q - V(0, -.004, -.032)) * s, a * s, b * s, .040, .002) * .62, .004)
-    return smin(d, smax(ear, -cap(.99), .002), .010)
+    return smax(ear, -cone((q - V(0, -.004, -.032)) * s, a * s, b * s, .040, .002) * .62, .004)
+
+
+def bear_ear(q):
+    """A thick round disc, dished in front."""
+    at = HC + V(.074, .108, .012)
+    return smax(ell(q, at, (.041, .041, .019)), -ell(q, at + V(0, 0, -.021), (.026, .026, .013)), .005)
+
+
+fox = lambda p: beast(p, (.030, .017, .013), fox_ear)
+bear = lambda p: beast(p, (.039, .024, .021), bear_ear)
 
 
 # ---------- goggles ----------
@@ -237,6 +252,7 @@ def shapes(lod):
         out[name] = 'skis', two, ends
     out['cuff'] = 'hat', [(*cuffed([72, 18][lod], not lod), RIB, 'hat')], {}
     out['fox'] = 'hat', [(*soft(fox, (-.13, -.085, -.15), (.13, .26, .16), .0046, [.10, .012][lod]), FOX, 'hat')], {}
+    out['bear'] = 'hat', [(*soft(bear, (-.14, -.085, -.16), (.14, .22, .16), .0046, [.10, .012][lod]), BEAR, 'hat')], {}
     band = lambda h: (*strap_band([44, 12][lod], h), STRAP, 'head')
     out['mirror'] = 'goggles', [(*soft(visor_lens, (-.12, -.07, -.15), (.12, .08, .0), .0024, [.085, .010][lod]), MIRROR, 'head'),
                                 (*soft(visor_frame, (-.12, -.07, -.15), (.12, .08, .01), .0040, [.10, .015][lod]), STRAP, 'head'), band(.021)], {}

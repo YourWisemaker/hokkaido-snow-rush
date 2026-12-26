@@ -181,6 +181,17 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     put(thread, lines);
     put(thread, over(float(1).sub(length(vec2(a.div(0.0095), l.sub(0.052).div(0.0065)))).mul(0.006) as unknown as F).mul(front));
     h.addAssign(pile.mul(0.0016).add(lines.mul(0.0012))); rough.assign(1); sheen.assign(c.mul(0.9).add(0.04));
+  }).ElseIf(part.equal(78), () => { // bear fleece: pale muzzle and ears, button eyes
+    const f = p.sub(head).toVar(), a = abs(f.x), front = smoothstep(0, -0.03, f.z), l = f.y.sub(0.008).add(f.z.sub(0.014).mul(0.3));
+    const pile = mx_noise_float(p.mul(230)).mul(0.6).add(mx_noise_float(p.mul(560)).mul(0.4)).toVar(), cream = vec3(0.6, 0.42, 0.27), thread = vec3(0.018, 0.011, 0.01), fluff = pile.mul(0.004);
+    const spot = (x: number, y: number, rx: number, ry: number, soft: Node<'float'> | number = 0) => over(float(1).sub(length(vec2(a.sub(x).div(rx), l.sub(y).div(ry)))).mul(Math.min(rx, ry)).add(soft) as unknown as F);
+    c.assign(knit.mul(0.95));
+    put(cream, spot(0, 0.05, 0.04, 0.026, fluff).mul(front));
+    put(cream, over(float(0.025).sub(length(vec2(a.sub(0.074), f.y.sub(0.148)))).add(fluff) as unknown as F).mul(step(f.z, 0.016)));
+    c.mulAssign(pile.mul(0.34).add(1));
+    const face = max(max(spot(0, 0.06, 0.0135, 0.0085), spot(0.044, 0.079, 0.0066, 0.0075)), over(float(0.001).sub(a) as unknown as F).mul(step(0.036, l)).mul(step(l, 0.055))).mul(front).toVar();
+    put(thread, face); put(vec3(0.8), spot(0.042, 0.0815, 0.0018, 0.0018).mul(front));
+    h.addAssign(pile.mul(0.0018).add(face.mul(0.0014))); rough.assign(mix(float(1), float(0.3), face)); sheen.assign(c.mul(0.8).add(0.03));
   }).ElseIf(part.equal(49), () => { // mirror coating: deep above, pale ice below
     const y = p.y.sub(head.y), high = smoothstep(-0.035, 0.045, y.add(mx_noise_float(p.mul(14)).mul(0.012)));
     c.assign(mix(tint.mul(0.75).add(vec3(0.2)), tint.mul(tint).mul(0.4), high)); rough.assign(0.05); metal.assign(1); coat.assign(1);

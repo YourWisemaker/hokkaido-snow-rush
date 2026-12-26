@@ -48,6 +48,7 @@ class Figure {
   private mat: THREE.Material;
   private set: SkierUniforms;
   private gone = false;
+  readonly dressed: Promise<unknown>; // once the costume is on
   private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
@@ -62,7 +63,7 @@ class Figure {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     scene.add(this.mesh);
     // The plain outfit shows until the costume is here.
-    if (look.costume) loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = g; } }, (e) => console.warn('costume', e));
+    this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = g; } }, (e) => console.warn('costume', e));
   }
   wear(lod: number): THREE.BufferGeometry { return (this.worn[lod] ??= dress(LODS[lod], lod, this.look.shapes)); }
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
@@ -163,7 +164,10 @@ export const createSkiers: VisualFactory = (ctx) => {
   let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
   const state = createSkier(), npc = createSkier(), n = { x: 0, y: 1, z: 0 };
   const charge = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0 };
-  let lx = NaN, lz = NaN;
+  let lx = NaN, lz = NaN, turn = 0; // counts changes of outfit: only the last one asked for is put on
+
+  /** Gets a figure ready off stage: in the scene, a run that starts meanwhile would draw it and wait for it. */
+  const ready = (c: FrameCtx, f: Figure) => { scene.remove(f.mesh); return f.dressed.then(() => c.compile(f.mesh)).catch((e) => console.warn('outfit', e)); };
 
   const updatePlayer = (c: FrameCtx) => {
     Object.assign(state, c.skier);
@@ -238,7 +242,17 @@ export const createSkiers: VisualFactory = (ctx) => {
       if (warm > 0) for (const f of [yeti, bear, wolf, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;
     },
-    dress(c) { player.dispose(); ({ player, crash } = outfit(c)); lx = NaN; },
-    dispose() { player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    /** The old outfit stays on until the new one can be drawn. */
+    dress(c) {
+      const next = outfit(c), mine = ++turn;
+      ready(c, next.player).then(() => {
+        if (mine !== turn) { next.player.dispose(); return; }
+        player.dispose();
+        ({ player, crash } = next); lx = NaN;
+        scene.add(player.mesh); player.mesh.visible = true;
+      });
+    },
+    async prepare(c, look) { const f = new Figure(scene, look, c, 0); await ready(c, f); f.dispose(); },
+    dispose() { turn++; player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

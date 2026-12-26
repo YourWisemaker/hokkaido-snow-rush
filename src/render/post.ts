@@ -43,12 +43,24 @@ const develop = (light: Vec3, look: (typeof LOOK)[LocationId], uTime: Node<'floa
   return vec4(c.add(grain.mul(mix(0.026, 0.008, smoothstep(0.35, 0.9, l)))), 1);
 })();
 
+/** Gets a hidden object ready to be drawn in this pass without holding up a frame: a new shader takes the driver up to two seconds. */
+function compile({ renderer, scene, camera }: FrameCtx, view: ReturnType<typeof pass>, o: THREE.Object3D): Promise<void> {
+  const target = renderer.getRenderTarget(), outputs = renderer.getMRT();
+  renderer.setRenderTarget(view.renderTarget); renderer.setMRT(view.getMRT());
+  o.visible = true; // it is only looked at before the first wait
+  const done = renderer.compileAsync(o, camera, scene);
+  o.visible = false;
+  renderer.setRenderTarget(target); renderer.setMRT(outputs);
+  return done;
+}
+
 /** Phones: hardware anti-aliasing and the print, nothing that reads the frame twice. */
-function createBasic({ renderer, scene, camera, atmos, loc }: FrameCtx): PostStack {
+function createBasic(ctx: FrameCtx): PostStack {
+  const { renderer, scene, camera, atmos, loc } = ctx;
   const pipe = new RenderPipeline(renderer), view = pass(scene, camera, { samples: 4 });
   pipe.outputColorTransform = false;
   pipe.outputNode = develop(view.rgb, LOOK[loc.id], atmos.uTime);
-  return { render: () => { freshFrame(renderer); pipe.render(); }, resize() {}, dispose() { view.dispose(); pipe.dispose(); } };
+  return { render: () => { freshFrame(renderer); pipe.render(); }, compile: (o) => compile(ctx, view, o), resize() {}, dispose() { view.dispose(); pipe.dispose(); } };
 }
 
 export function createPost(ctx: FrameCtx): PostStack {
@@ -123,6 +135,7 @@ export function createPost(ctx: FrameCtx): PostStack {
   const v = new THREE.Vector3();
   let speed = 0;
   return {
+    compile: (o) => compile(ctx, view, o),
     resize() {}, // every pass follows the drawing buffer by itself
     render(c) {
       v.copy(camera.position).addScaledVector(atmos.uSunDir.value, 1000).project(camera);

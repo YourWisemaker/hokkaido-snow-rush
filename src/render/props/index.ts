@@ -143,7 +143,7 @@ export const createProps: VisualFactory = (ctx) => {
 
   const lanterns: THREE.Vector3[] = [], smokes: { x: number; y: number; z: number; steam: boolean }[] = [];
   const towerAt: (Landmark | undefined)[] = [];
-  let firstSpan = 0, endSpan = 0, key = NaN, anchor = 0;
+  let firstSpan = 0, endSpan = 0, key = NaN, waited = 0, anchor = 0;
 
   const ropePoint = (span: number, side: number, t: number, out: THREE.Vector3) => {
     const a = towerAt[span]!, b = towerAt[span + 1]!;
@@ -283,7 +283,8 @@ export const createProps: VisualFactory = (ctx) => {
       arch?.update(ctx);
       let lo = Infinity, hi = -Infinity;
       for (const i of sim.chunks.keys()) { if (i < lo) lo = i; if (i > hi) hi = i; }
-      if (hi * 4096 + lo !== key) { key = hi * 4096 + lo; const t0 = performance.now(); rebuild(sim.chunks, lo, hi); performance.measure('props-rebuild', { start: t0 }); }
+      // One new chunk waits four frames: the ground and the trees come first, each in a frame of its own.
+      if (hi * 4096 + lo !== key && (hi !== Math.floor(key / 4096) + 1 || ++waited > 4)) { waited = 0; key = hi * 4096 + lo; const t0 = performance.now(); rebuild(sim.chunks, lo, hi); performance.measure('props-rebuild', { start: t0 }); }
       const ox = root.position.x, oy = root.position.y, oz = root.position.z;
       const night = atmos.uNight.value;
       if (sorted.distanceToSquared(camera.position) > 9) {

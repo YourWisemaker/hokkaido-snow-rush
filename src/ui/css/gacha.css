@@ -1,9 +1,8 @@
 /* Rarity badges */
-.grade{display:inline-grid;place-items:center;min-width:50px;height:22px;padding:0 13px;font-size:14px;font-weight:900;line-height:1;text-transform:uppercase;color:#fff;clip-path:var(--slant-s);background:#4d6283}
+.grade{display:inline-grid;place-items:center;min-width:50px;height:22px;padding:0 13px;font-size:14px;font-weight:900;line-height:1;color:#fff;clip-path:var(--slant-s);background:#4d6283}
 .grade.g-r{background:#14669f}
 .grade.g-sr{background:linear-gradient(100deg,#5a33b4,#8447cf)}
 .grade.g-ssr{color:var(--ink);background:linear-gradient(100deg,#ffb7d0,#ffe28a 35%,#a9f3d5 68%,#a5d8ff)}
-.grade.g-basic{text-transform:none;font-size:12px}
 
 /* Banner */
 .sheet-gacha{width:100%;color:#fff;--focus:var(--gold);animation:fade .3s both}

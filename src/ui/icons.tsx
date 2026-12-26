@@ -183,6 +183,13 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M60 24q-16 40 0 84M60 24q16 40 0 84M34 22q-20 40-2 86M86 22q20 40 2 86" fill="none" opacity=".3" strokeWidth="2" />
     <path d="M26 46l22 14-20 4zM94 46L72 60l20 4zM60 62l6 11H54z" fill="#ffd65a" /><path d="M22 76l10 5 4-5 6 9 6-5 6 8h12l6-8 6 5 6-9 4 5 10-5q-8 24-38 24T22 76z" fill="#ffd65a" />
   </>),
+  // Round ears, a pale muzzle and ear flaps
+  bear: ([fur]) => hat(<>
+    <circle cx="28" cy="28" r="16" fill={fur} /><circle cx="92" cy="28" r="16" fill={fur} /><circle cx="28" cy="29" r="8" fill="#d9a87c" stroke="none" /><circle cx="92" cy="29" r="8" fill="#d9a87c" stroke="none" />
+    <path d="M12 84Q8 24 60 22q52 2 48 62l2 24q-12 8-22-2l-4-20H36l-4 20q-10 10-22 2z" fill={fur} />
+    <ellipse cx="60" cy="71" rx="21" ry="14" fill="#e6c39c" /><path d="M51 63q9-6 18 0-2 8-9 9-7-1-9-9z" fill="#2a1a16" stroke="none" /><path d="M60 72v5M52 78q4 3 8-1 4 4 8 1" fill="none" strokeLinecap="round" />
+    <circle cx="38" cy="54" r="4.5" fill="#2a1a16" stroke="none" /><circle cx="82" cy="54" r="4.5" fill="#2a1a16" stroke="none" />
+  </>),
   // Ears, ear flaps and a sleeping face
   fox: ([fur]) => hat(<>
     <path d="M22 50L20 4l30 24M98 50l2-46-30 24" fill={fur} /><path d="M28 34L26 15l14 12zM92 34l2-19-14 12z" fill="#fff0d8" stroke="none" />

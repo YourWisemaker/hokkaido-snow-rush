@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { WebGPURenderer } from 'three/webgpu';
 import { createAudio } from '../audio';
-import { gearById } from '../config/gear';
+import { GEAR, gearById } from '../config/gear';
 import { CHALLENGES } from '../config/challenges';
 import { LOCATIONS } from '../config/locations';
 import type { FrameCtx, GameApi, GameEvents, InputState, LocationId, PickupKind, PostStack, Quality, RivalNews, RunSetup, SkierState, VisualFactory, VisualModule } from '../contracts';
@@ -38,7 +38,7 @@ const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
   high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
 };
 let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
-let sharp = 1; // nor does what it can keep up with, so auto quality learns this once
+let sharp = 1; // share of the resolution this machine keeps up with, learned while playing
 /** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
 const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
 const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
@@ -78,13 +78,14 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   const skier = createSkier();
   const ctx = {
     renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(60, 1, 0.1, 6000), atmos: createAtmosphere(), quality: pickQuality(),
-    skier, events, gear: gearLook(profile.get()), time: 0, dt: 0, screen: 'menu',
+    skier, events, gear: gearLook(profile.get()), time: 0, dt: 0, screen: 'menu', compile: (o: THREE.Object3D) => post.compile(o),
   } as unknown as FrameCtx;
 
   let setup = ALONE; // of the run on screen, so Retry repeats it
   function build(id: LocationId, seed: number, how = ALONE): void {
     for (const [, m] of modules) m.dispose();
     ctx.quality = pickQuality();
+    if (builtFor !== profile.get().settings.quality) sharp = 1;
     builtFor = profile.get().settings.quality;
     ctx.loc = LOCATIONS[id];
     posing = false;
@@ -119,6 +120,23 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (JSON.stringify(look) === JSON.stringify(ctx.gear)) return;
     ctx.gear = look;
     for (const [, m] of modules) m.dress?.(ctx);
+  }
+
+  const known = new Set<string>(); // kinds of outfit whose shaders are ready. Colours do not matter
+  let tailoring = false;
+  /** While somebody is in the shop, gets the outfits they have not tried yet ready one by one. */
+  async function tailor(): Promise<void> {
+    if (tailoring) return;
+    tailoring = true;
+    for (const g of GEAR) {
+      if (g.slot !== 'outfit' || known.has(`${g.pattern}|${g.costume}`)) continue;
+      await new Promise((done) => setTimeout(done, 250));
+      if (!posing) break;
+      const p = profile.get(), look = gearLook({ ...p, equipped: { ...p.equipped, outfit: g.id } });
+      for (const [, m] of modules) await m.prepare?.(ctx, look);
+      known.add(`${g.pattern}|${g.costume}`);
+    }
+    tailoring = false;
   }
 
   function simulate(dt: number): void {
@@ -207,13 +225,13 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     frame(dt);
     frames++;
     if (warm > 0 && --warm === 0) game.set({ ready: true });
-    if (now - fpsAt > 1000) {
+    if (now - fpsAt > 500) {
       const fps = (frames * 1000) / (now - fpsAt);
       frames = 0; fpsAt = now;
       game.set({ fps: Math.round(fps) });
-      // On auto quality, trade resolution for frame rate after two slow seconds in a row. Later runs start from there.
-      slow = fps < 55 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
-      if (slow >= 2 && profile.get().settings.quality === 'auto' && sharp > 0.6) {
+      // Trade resolution for frame rate after one slow second: a laptop without a fan can take twice as long per frame once it is hot. Later runs start from there.
+      slow = fps < 56 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
+      if (slow >= 2 && sharp > 0.6) {
         sharp *= 0.85;
         slow = 0; resize();
       }
@@ -221,7 +239,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   }
   function resize(): void {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, pixels(ctx.quality.pixelRatio, w, h) * (profile.get().settings.quality === 'auto' ? sharp : 1)));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, pixels(ctx.quality.pixelRatio, w, h) * sharp));
     renderer.setSize(w, h, false);
     ctx.camera.aspect = w / h;
     ctx.camera.updateProjectionMatrix();
@@ -285,6 +303,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       if (posing && !id) rig.reset();
       posing = !!id;
       dress(id);
+      if (posing) void tailor();
     },
     pause: () => { if (ctx.screen === 'playing') setScreen('paused'); },
     resume: () => { if (ctx.screen === 'paused') setScreen('playing'); },

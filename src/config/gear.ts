@@ -2,7 +2,7 @@ import type { Costume, GearShape, OutfitPattern } from '../contracts';
 import type { SkiStats } from '../sim/skier';
 
 export type GearSlot = 'skis' | 'outfit' | 'goggles' | 'hat';
-/** Outfits, the finer hats, and skis and goggles nobody can buy. R is also sold in the shop, SR and SSR come from the gacha (outfits) or a challenge alone. */
+/** None is common. Common and rare are sold in the shop, SR and SSR come from the gacha (outfits) or a challenge alone. */
 export type Rarity = 'r' | 'sr' | 'ssr';
 export interface GearItem {
   id: string; slot: GearSlot; nameEn: string; nameJp: string; price: number;
@@ -15,10 +15,10 @@ export interface GearItem {
 }
 export const GEAR: GearItem[] = [
   { id: 'ski-rental', slot: 'skis', shape: 'allround', nameEn: 'Rental All-Mountain', nameJp: 'レンタル', price: 0, colors: ['#e8edf2', '#2c6fb5'], stats: { speed: 1, grip: 1, float: 1, pop: 1 } },
-  { id: 'ski-carver', slot: 'skis', shape: 'carver', nameEn: 'Kaze Carver', nameJp: '風カーバー', price: 6000, colors: ['#d8342b', '#ffffff'], stats: { speed: 1.05, grip: 1.15, float: 0.9, pop: 1 } },
-  { id: 'ski-powder', slot: 'skis', shape: 'powder', nameEn: 'Fukayuki Fat', nameJp: '深雪ファット', price: 9000, colors: ['#1d3f72', '#f3c14b'], stats: { speed: 1, grip: 0.95, float: 1.7, pop: 1.08 } },
-  { id: 'ski-park', slot: 'skis', shape: 'park', nameEn: 'Tobi Twin', nameJp: '飛びツイン', price: 12000, colors: ['#f07fa8', '#26233a'], stats: { speed: 1.02, grip: 1, float: 1.1, pop: 1.25 } },
-  { id: 'ski-race', slot: 'skis', shape: 'race', nameEn: 'Hayabusa GS', nameJp: '隼 GS', price: 0, challenge: 'speed-120', colors: ['#14161c', '#ff5a1f'], stats: { speed: 1.13, grip: 1.12, float: 0.85, pop: 1 } },
+  { id: 'ski-carver', slot: 'skis', shape: 'carver', nameEn: 'Kaze Carver', nameJp: '風カーバー', price: 6000, rarity: 'r', colors: ['#d8342b', '#ffffff'], stats: { speed: 1.05, grip: 1.15, float: 0.9, pop: 1 } },
+  { id: 'ski-powder', slot: 'skis', shape: 'powder', nameEn: 'Fukayuki Fat', nameJp: '深雪ファット', price: 9000, rarity: 'r', colors: ['#1d3f72', '#f3c14b'], stats: { speed: 1, grip: 0.95, float: 1.7, pop: 1.08 } },
+  { id: 'ski-park', slot: 'skis', shape: 'park', nameEn: 'Tobi Twin', nameJp: '飛びツイン', price: 12000, rarity: 'r', colors: ['#f07fa8', '#26233a'], stats: { speed: 1.02, grip: 1, float: 1.1, pop: 1.25 } },
+  { id: 'ski-race', slot: 'skis', shape: 'race', nameEn: 'Hayabusa GS', nameJp: '隼 GS', price: 0, challenge: 'speed-120', rarity: 'sr', colors: ['#14161c', '#ff5a1f'], stats: { speed: 1.13, grip: 1.12, float: 0.85, pop: 1 } },
   { id: 'ski-sakura', slot: 'skis', shape: 'sakura', nameEn: 'Yozakura', nameJp: '夜桜', price: 0, challenge: 'onna-1', rarity: 'ssr', colors: ['#2a1b45', '#ffb3cf'], stats: { speed: 1.11, grip: 1.14, float: 1.25, pop: 1.12 } },
   { id: 'ski-reindeer', slot: 'skis', shape: 'reindeer', nameEn: 'Red Nose', nameJp: '赤鼻のトナカイ', price: 0, challenge: 'santa-1', rarity: 'ssr', colors: ['#5b3219', '#f3e6cc'], stats: { speed: 1.09, grip: 1.05, float: 1.6, pop: 1.2 } },
   { id: 'fit-classic', slot: 'outfit', nameEn: 'Blue Bird', nameJp: '青い鳥', price: 0, colors: ['#1fa3d6', '#b9e03a', '#f2621b'] },
@@ -40,6 +40,7 @@ export const GEAR: GearItem[] = [
   { id: 'fit-kintsugi', slot: 'outfit', nameEn: 'Kintsugi', nameJp: '金継ぎ', price: 0, rarity: 'ssr', pattern: 'kintsugi', colors: ['#17181c', '#e8b84a', '#17181c'] },
   { id: 'fit-ryusei', slot: 'outfit', nameEn: 'Meteor Night', nameJp: '流星', price: 0, rarity: 'ssr', pattern: 'meteor', colors: ['#1a1f4d', '#ffe9b0', '#12142e'] },
   { id: 'fit-diamond', slot: 'outfit', nameEn: 'Diamond Dust', nameJp: '細氷', price: 0, rarity: 'ssr', pattern: 'diamond', colors: ['#dcecf7', '#8fd0ff', '#9fb6cc'] },
+  { id: 'fit-neon', slot: 'outfit', nameEn: 'Susukino Neon', nameJp: 'すすきのネオン', price: 0, rarity: 'ssr', pattern: 'neon', colors: ['#0d1030', '#ff3b4e', '#14162b'] },
   { id: 'fit-santa', slot: 'outfit', nameEn: 'Santa', nameJp: 'サンタ', price: 0, rarity: 'ssr', costume: 'santa', ownHat: true, colors: ['#b3121d', '#f4f1ea', '#9c1019'] },
   { id: 'fit-samurai', slot: 'outfit', nameEn: 'Snow Samurai', nameJp: '雪武者', price: 0, rarity: 'ssr', costume: 'samurai', ownHat: true, colors: ['#1a2233', '#e6edf4', '#8a1722'] },
   { id: 'fit-reindeer', slot: 'outfit', nameEn: 'Reindeer Mascot', nameJp: 'トナカイ', price: 0, rarity: 'ssr', costume: 'reindeer', ownHat: true, colors: ['#6b4423', '#efe2c8', '#c2202b'] },
@@ -64,10 +65,11 @@ export const GEAR: GearItem[] = [
   { id: 'hat-sumi', slot: 'hat', shape: 'pom', nameEn: 'Sumi Pom', nameJp: '墨ポンポン', price: 1200, colors: ['#2b2e36'] },
   { id: 'hat-snowflake', slot: 'hat', shape: 'snowflake', nameEn: 'Snowflake Knit', nameJp: '雪の結晶ニット', price: 4000, rarity: 'r', colors: ['#b3202c'] },
   { id: 'hat-enaga', slot: 'hat', shape: 'enaga', nameEn: 'Shima Enaga', nameJp: 'シマエナガ', price: 5000, rarity: 'r', colors: ['#f1efea'] },
-  { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', colors: ['#f08a2c'] },
-  { id: 'hat-chonmage', slot: 'hat', shape: 'chonmage', nameEn: 'Chonmage', nameJp: '丁髷', price: 0, challenge: 'salto-5', colors: ['#1b1a1f'] },
+  { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', rarity: 'sr', colors: ['#f08a2c'] },
+  { id: 'hat-bear', slot: 'hat', shape: 'bear', nameEn: 'Higuma', nameJp: '羆', price: 0, challenge: 'bear-1', rarity: 'sr', colors: ['#6e4527'] },
+  { id: 'hat-chonmage', slot: 'hat', shape: 'chonmage', nameEn: 'Chonmage', nameJp: '丁髷', price: 0, challenge: 'salto-5', rarity: 'sr', colors: ['#1b1a1f'] },
   { id: 'hat-ronin', slot: 'hat', shape: 'kasa', nameEn: 'Roningasa', nameJp: '浪人笠', price: 0, challenge: 'wolf-1', rarity: 'sr', colors: ['#c9a15a'] },
-  { id: 'hat-pumpkin', slot: 'hat', shape: 'pumpkin', nameEn: 'Pumpkin Head', nameJp: 'かぼちゃ頭', price: 0, challenge: 'teine-500', colors: ['#f0720e'] },
+  { id: 'hat-pumpkin', slot: 'hat', shape: 'pumpkin', nameEn: 'Pumpkin Head', nameJp: 'かぼちゃ頭', price: 0, challenge: 'teine-500', rarity: 'sr', colors: ['#f0720e'] },
 ];
 export const DEFAULT_EQUIPPED: Record<GearSlot, string> = { skis: 'ski-rental', outfit: 'fit-classic', goggles: 'gog-amber', hat: 'hat-pom' };
 /** In the shop at a price. Everything else is earned. */

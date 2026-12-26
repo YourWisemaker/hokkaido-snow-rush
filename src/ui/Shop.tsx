@@ -7,7 +7,7 @@ import { buy, equip, profile } from '../state/profile';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { hidesHat, markSeen, news, rarity } from './meta';
-import { Cta, Dialog, fmt, Grade, Tabs } from './parts';
+import { Cta, Dialog, fmt, Tabs, Tier, TIERS } from './parts';
 import type { Cue } from './yukiTalk';
 
 const SLOTS: { id: GearSlot; en: string; jp: string }[] = [
@@ -32,7 +32,7 @@ export function Shop({ covered, onBought, onGo, onTry }: Props) {
     if (p.equipped !== was.equipped) setCue({ topic: 'equipped' }); else if (p.owned.length > was.owned.length) setCue({ topic: 'bought' });
   }, [p]);
   const choose = (g: GearItem) => { setId(g.id); if (g.slot === 'skis') setCue({ topic: g.id as Topic }); };
-  const items = GEAR.filter((g) => g.slot === slot), sel = gearById(id)!;
+  const items = GEAR.filter((g) => g.slot === slot).sort((a, b) => rarity(a) - rarity(b) || a.price - b.price), sel = gearById(id)!;
   return (
     <div className="shop">
       {!covered && <Yuki cue={cue} place="shop" chatty />}
@@ -44,9 +44,9 @@ export function Shop({ covered, onBought, onGo, onTry }: Props) {
             const owned = p.owned.includes(g.id), on = p.equipped[slot] === g.id, gacha = !forSale(g) && !g.challenge;
             return (
               <label key={g.id} className={`card r${rarity(g)}${!owned && g.challenge ? ' locked' : ''}`} style={{ '--i': i } as React.CSSProperties}>
-                <input type="radio" name="item" checked={id === g.id} onChange={() => choose(g)} aria-label={`${g.nameEn}, ${g.rarity ? `${g.rarity.toUpperCase()}, ` : ''}${on ? 'equipped' : owned ? 'owned' : g.challenge ? 'locked' : gacha ? 'gacha only' : `${fmt(g.price)} yen`}`} />
+                <input type="radio" name="item" checked={id === g.id} onChange={() => choose(g)} aria-label={`${g.nameEn}, ${TIERS[g.rarity ?? 'common']}, ${on ? 'equipped' : owned ? 'owned' : g.challenge ? 'locked' : gacha ? 'gacha only' : `${fmt(g.price)} yen`}`} />
                 <span className="card-art"><GearArt g={g} /></span>
-                <Grade g={g} />
+                <Tier r={g.rarity} />
                 <b>{g.nameEn}</b>
                 <span className="card-foot">{on ? <em className="on"><Icon name="check" />Equipped</em> : owned ? <em>Owned</em> : g.challenge ? <><Icon name="lock" />Reward</> : gacha ? <><Icon name="gacha" />Gacha only</> : <><Icon name="coin" />{fmt(g.price)}</>}</span>
               </label>
@@ -73,7 +73,7 @@ function Detail({ g, onBought, onGo }: Omit<Props, 'onTry' | 'covered'> & { g: G
     <section className={`detail r${rarity(g)}`} aria-label={g.nameEn}>
       <div className="detail-art" key={g.id}><Crystal /><GearArt g={g} /></div>
       <h3>{g.nameEn}<span lang="ja">{g.nameJp}</span></h3>
-      <Grade g={g} />
+      <Tier r={g.rarity} />
       {g.stats ? (
         <dl className="stats">
           {STATS.map(([k, name]) => {
@@ -107,7 +107,7 @@ export function Showcase({ g, en, jp }: { g: GearItem; en: string; jp: string })
       <p className="reveal-tag"><b>{en}</b><span lang="ja">{jp}</span></p>
       <div className="reveal-card"><Crystal /><GearArt g={g} /></div>
       <h3>{g.nameEn}<span lang="ja">{g.nameJp}</span></h3>
-      <Grade g={g} />
+      <Tier r={g.rarity} />
     </div>
   );
 }
