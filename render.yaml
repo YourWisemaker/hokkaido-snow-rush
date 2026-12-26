@@ -18,3 +18,8 @@ services:
     envVars:
       - key: ORIGINS
         value: https://hokkaido-snow-rush.vercel.app
+      # Where finished races are saved. Without these two they are not.
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

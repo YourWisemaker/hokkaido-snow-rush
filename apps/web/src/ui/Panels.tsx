@@ -13,17 +13,19 @@ import { Fitting, Gacha, PullShow } from './Gacha';
 import { Places } from './Places';
 import { clockTime, ordinal } from './Race';
 import { Reveal, Shop } from './Shop';
+import { Friends } from './Friends';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
 import { Dialog, fmt, Tabs, useCoarse, useKey } from './parts';
 import type { Cue } from './yukiTalk';
 
-export type PanelId = 'places' | 'gacha' | 'shop' | 'challenges' | 'records' | 'settings' | 'help' | 'ask';
+export type PanelId = 'places' | 'friends' | 'gacha' | 'shop' | 'challenges' | 'records' | 'settings' | 'help' | 'ask';
 export const PANELS: { id: PanelId; en: string; jp: string }[] = [
   { id: 'places', en: 'Destination', jp: '行き先' },
   { id: 'gacha', en: 'Gacha', jp: 'ガチャ' },
   { id: 'shop', en: 'Shop', jp: 'ショップ' },
+  { id: 'friends', en: 'Friends', jp: 'フレンド対戦' },
   { id: 'challenges', en: 'Challenges', jp: '挑戦' },
   { id: 'records', en: 'Records', jp: '記録' },
   { id: 'settings', en: 'Settings', jp: '設定' },
@@ -31,7 +33,7 @@ export const PANELS: { id: PanelId; en: string; jp: string }[] = [
   { id: 'ask', en: 'Ask Yuki', jp: 'ユキに聞く' },
 ];
 interface Props { inRun: boolean; picked: LocationId; onPick(id: LocationId): void; covered: boolean; last: Pulled[] | null; onStart(): void; onGo(p: PanelId): void; onBought(g: GearItem): void; onPulled(p: Pulled[]): void; onFit(g: GearItem): void; onTry(id?: string): void }
-const BODY: Record<PanelId, (p: Props) => React.ReactNode> = { places: Places, gacha: Gacha, shop: Shop, challenges: Challenges, records: Records, settings: SettingsBody, help: Help, ask: Ask };
+const BODY: Record<PanelId, (p: Props) => React.ReactNode> = { places: Places, friends: Friends, gacha: Gacha, shop: Shop, challenges: Challenges, records: Records, settings: SettingsBody, help: Help, ask: Ask };
 
 export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPulled' | 'onFit' | 'last' | 'covered'> & { id: PanelId; onClose(): void }) {
   const meta = PANELS.find((p) => p.id === id)!, Body = BODY[id];
@@ -138,7 +140,7 @@ function Records() {
     </>
   );
 }
-const SHORT_JP = { hirafu: 'ヒラフ', furano: '富良野', rusutsu: 'ルスツ', midnight: '真夜中', teine: 'テイネ' };
+export const SHORT_JP = { hirafu: 'ヒラフ', furano: '富良野', rusutsu: 'ルスツ', midnight: '真夜中', teine: 'テイネ' };
 
 const QUALITY: { id: Settings['quality']; en: string; jp: string }[] = [
   { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },

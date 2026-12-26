@@ -1,0 +1,55 @@
+/* Racing friends: the sheet, the count before the start, and leaving. The menu tile is in home.css */
+.friends{display:grid;gap:16px;align-content:start}
+:is(.alias,.join label){display:block;font-size:13px;font-weight:700}
+:is(.alias,.join label)>span,.friends .lead span{margin-left:8px;font-size:12px}
+.friends input:not([type=radio]){display:block;width:100%;margin-top:4px;background:none;border:0;border-bottom:2px solid var(--ink);border-radius:0;font:900 22px var(--type);color:var(--ink);padding:4px 2px;-webkit-user-select:text;user-select:text}
+.friends .lead{font-size:15px;font-weight:700}
+.friends .lead span{display:block;margin:2px 0 0}
+.trouble{padding:10px 16px;font-size:14px;font-weight:700;color:var(--ink);background:#ffe1e7;border-left:4px solid var(--hot)}
+.own{display:grid;gap:4px}
+.own small{font-size:12px;text-align:right}
+.join{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:end}
+.join input{letter-spacing:.22em}
+.join input::placeholder{color:var(--ink-soft);opacity:.45}
+.join .cta{grid-column:1/-1}
+.join .quiet:disabled{opacity:.45;cursor:default}
+
+.waking{min-height:46vh;place-content:center;justify-items:center;text-align:center}
+.waking .crystal{width:84px;height:84px;color:var(--ice-deep);animation:spin 5s linear infinite}
+.waking b{display:block;font-size:22px}
+.waking small{display:block;margin-top:8px;font-size:13px}
+
+.ticket{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 26px 12px 24px;color:#fff;--focus:var(--gold)}
+.ticket::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,transparent 70%,rgba(245,207,115,.3) 70% 71%,rgba(143,220,255,.16) 71%),linear-gradient(110deg,#17408a,var(--deep));clip-path:var(--cut)}
+.ticket small{display:block;font-size:12px}
+.ticket b{font-size:36px;line-height:1.1;letter-spacing:.12em;-webkit-user-select:text;user-select:text}
+.seats{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.seats li{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;height:44px;padding:0 22px;font-weight:700}
+.seats li::before{content:'';position:absolute;inset:0;z-index:-1;background:#d5e3f1;clip-path:var(--slant-s)}
+.seats i{width:14px;font-style:normal;font-weight:900;color:var(--ink-soft)}
+.seats b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seats small{font-size:12px}
+.seats .you::before{background:var(--gold)}.seats .you i{color:inherit}
+.seats .free{color:var(--ink-soft)}.seats .free::before{opacity:.45}.seats .free b{font-weight:700}
+.friends .tabs{margin:0}
+.hill{font-size:17px;font-weight:900}.hill span{margin-left:10px;font-size:12px}
+
+.count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;text-shadow:0 4px 0 var(--ink),0 8px 26px rgba(var(--navy),.8)}
+.count b{font-size:min(30vh,34vw,200px);line-height:1;color:var(--gold);animation:slam .4s var(--ease) both}
+.count p{padding:14px 40px;font-size:22px;font-weight:900;text-shadow:none;background:rgba(var(--navy),.82);clip-path:var(--slant)}
+.count span{display:block;font-size:13px}
+
+.leave{--focus:var(--gold);position:fixed;z-index:3;left:50%;top:calc(24vh + var(--safe-t));width:min(420px,92vw);transform:translateX(-50%);padding:18px 26px;color:#fff;text-align:center}
+.leave::before{background:rgba(var(--navy),.92)}
+.leave h2{font-size:22px}.leave h2 span{display:block;font-size:12px}
+.leave p{margin:6px 0 10px;font-size:13px}
+.leave .acts{position:static;margin:0;padding:0;background:none;justify-content:center;gap:28px}
+.leave .stay{color:var(--gold)}
+
+/* Phone held sideways: the start button stays on screen */
+@media (max-height:500px){
+  .friends{gap:10px}
+  .friends .lead span{display:none}
+  .ticket{padding-top:6px;padding-bottom:6px}.ticket small{display:none}.ticket b{font-size:28px}
+  .seats{grid-template-columns:repeat(2,minmax(0,1fr))}.seats li{height:38px;padding:0 16px;gap:8px}
+}

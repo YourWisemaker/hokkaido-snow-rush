@@ -22,14 +22,16 @@ export interface GameState {
   santa: boolean; // his sleigh is in the sky
   toGo: number; // m to the finish line, 0 = none
   place: number; standings: Standing[]; // 0 and empty when nobody else is racing
+  count: number; // before a race against friends: seconds to the start, -1 = waiting for somebody, 0 = off you go
+  leaving: boolean; // asked whether to leave the friends
   toasts: Toast[];
   /** place is the position on the score board, -1 = not on it. race is there after a run to a finish line, with place 0 for whoever did not get there. */
-  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[] } | null; opened: boolean; won: boolean } | null; // won: farthest of all in an endless run with rivals. opened: this run unlocked Sapporo Teine
+  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[]; friends: boolean } | null; opened: boolean; won: boolean } | null; // won: farthest of all in an endless run with rivals. opened: this run unlocked Sapporo Teine
   fps: number;
 }
 export const game = createStore<GameState>({
   screen: 'menu', ready: false, covered: false, settled: true, failed: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
-  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], toasts: [], result: null, fps: 60,
+  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
 });
 let id = 0;
 export function toast(t: Omit<Toast, 'id'>): void {

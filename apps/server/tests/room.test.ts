@@ -1,64 +1,110 @@
 import { expect, test } from 'bun:test';
-import { Room, type ToPlayer } from '../src/room';
+import type { Pose, ToPlayer } from '@snow/sim/wire';
+import { Room, type Race } from '../src/room';
+
+const at = (s: number, hearts = 3): Pose => [0, 0, 0, -s, 0, 0, hearts, 0], HOME = at(99999);
 
 function hill() {
   let clock = 1000;
-  const room = new Room('ABCDEF', 'hirafu', () => clock), heard: ToPlayer[][] = [[], [], [], []];
-  const join = (i: number) => room.join(`p${i}`, (m) => heard[i]!.push(m));
+  const saved: Race[] = [], room = new Room('ABCDEF', 'hirafu', (r) => saved.push(r), () => clock), heard: ToPlayer[][] = [[], [], [], []];
+  const join = (i: number) => room.join(`p${i}`, 'skis', (m) => heard[i]!.push(m));
   const last = (i: number) => heard[i]!.at(-1)!;
-  return { room, join, last, heard, wait: (ms: number) => { clock += ms; } };
+  /** Two friends on their way down. */
+  const race = () => { const a = join(0), b = join(1); room.start(a, 5); room.ready(a); room.ready(b); clock += 3000; return [a, b] as const; };
+  return { room, join, last, heard, saved, race, wait: (ms: number) => { clock += ms; } };
 }
 
-test('only the host starts, and not alone', () => {
+test('only the host picks the mountain and starts, and not alone', () => {
   const { room, join, last } = hill(), a = join(0);
   room.start(a, 5);
   expect(last(0).t).toBe('room');
   const b = join(1);
-  room.start(b, 5);
-  expect(last(1).t).toBe('room');
+  room.start(b, 5); room.goto(b, 'teine');
+  expect(last(1)).toMatchObject({ t: 'room', loc: 'hirafu', players: [{ gear: 'skis' }, {}] });
+  room.goto(a, 'teine');
+  expect(last(1)).toMatchObject({ t: 'room', loc: 'teine' });
   room.start(a, 5);
   expect(last(1)).toMatchObject({ t: 'start', seed: 5 });
   expect(room.open).toBe(false);
 });
 
-test('the clock of the room gives time and place, and the race ends with the last one', () => {
-  const { room, join, last, heard, wait } = hill(), a = join(0), b = join(1);
+test('the signal comes when every hill is there, or after twenty seconds', () => {
+  const { room, join, last } = hill(), a = join(0), b = join(1);
   room.start(a, 5);
-  room.move(a, [0, 0, -99999, 0, 0]); // before the start signal
-  wait(3000 + 60_000);
-  room.move(b, [0, 0, -99999, 0, 0]);
-  expect(last(0)).toEqual({ t: 'finish', id: b, place: 1, time: 60_000 });
-  room.move(a, [1, 2, -500, 0, 0]);
-  room.tick();
-  expect(last(1)).toMatchObject({ t: 'at', at: { [a]: [1, 2, -500, 0, 0] } });
-  wait(5000);
-  room.move(a, [0, 0, -99999, 0, 0]);
-  expect(heard[1]!.slice(-1)[0]).toEqual({ t: 'over', results: [{ id: b, name: 'p1', time: 60_000 }, { id: a, name: 'p0', time: 65_000 }] });
-  expect(room.open).toBe(true);
+  room.ready(a); room.tick();
+  expect(last(0).t).toBe('start');
+  room.ready(b);
+  expect(last(0)).toEqual({ t: 'go', in: 3000 });
+  const slow = hill(), c = slow.join(0);
+  slow.join(1); slow.room.start(c, 5); slow.room.ready(c);
+  slow.wait(20_001); slow.room.tick();
+  expect(slow.last(0).t).toBe('go');
 });
 
-test('someone who leaves does not hold up the race, and the next one becomes host', () => {
-  const { room, join, last, heard, wait } = hill(), a = join(0), b = join(1);
-  room.start(a, 5);
+test('the clock of the room gives time and place, the race ends with the last one, and the next can start', () => {
+  const { room, last, saved, race, wait } = hill(), [a, b] = race();
+  wait(-1); room.move(a, HOME); wait(1); // before the start signal
   wait(60_000);
-  room.move(b, [0, 0, -99999, 0, 0]);
-  room.leave(a);
-  expect(heard[1]!.at(-2)).toMatchObject({ t: 'room', host: b });
-  expect(last(1)).toMatchObject({ t: 'over', results: [{ id: b }] });
-});
-
-test('a race ends after ten minutes, unfinished ones last', () => {
-  const { room, join, last, wait } = hill(), a = join(0), b = join(1);
-  room.start(a, 5);
-  wait(100_000);
-  room.move(b, [0, 0, -99999, 0, 0]);
-  wait(10 * 60_000);
+  room.move(b, HOME);
+  expect(last(0)).toEqual({ t: 'finish', id: b, place: 1, time: 60_000 });
+  room.move(a, at(500));
   room.tick();
-  expect(last(0)).toMatchObject({ t: 'over', results: [{ id: b }, { id: a, time: 0 }] });
+  expect(last(1)).toMatchObject({ t: 'at', at: { [a]: at(500) } });
+  wait(5000);
+  room.move(a, HOME);
+  const results = [{ id: b, name: 'p1', time: 60_000 }, { id: a, name: 'p0', time: 65_000 }];
+  expect(last(1)).toEqual({ t: 'over', results });
+  expect(saved).toMatchObject([{ loc: 'hirafu', seed: 5, results }]);
+  room.start(a, 6);
+  expect(last(1)).toMatchObject({ t: 'start', seed: 6 });
 });
 
-test('four seats', () => {
+test('a dead heat goes to the one who was announced first', () => {
+  const { room, last, race, wait } = hill(), [a, b] = race();
+  wait(60_000);
+  room.move(b, at(9000)); room.move(a, at(9999));
+  expect(last(0)).toMatchObject({ t: 'over', results: [{ id: b, time: 60_000 }, { id: a, time: 60_000 }] });
+});
+
+test('whoever is out of hearts or leaves does not hold up the race', () => {
+  const { room, last, race, wait } = hill(), [a, b] = race();
+  wait(60_000);
+  room.move(a, at(900, 0));
+  room.move(a, HOME); // too late
+  room.move(b, HOME);
+  expect(last(1)).toMatchObject({ t: 'over', results: [{ id: b }, { id: a, time: 0 }] });
+  const two = hill(), [c, d] = two.race();
+  two.wait(60_000);
+  two.room.move(d, HOME);
+  two.room.leave(c);
+  expect(two.heard[1]!.at(-2)).toMatchObject({ t: 'room', host: d });
+  expect(two.last(1)).toMatchObject({ t: 'over', results: [{ id: d }] });
+});
+
+test('giving up before the signal counts too', () => {
+  const { room, join, last } = hill(), a = join(0), b = join(1);
+  room.start(a, 5); room.move(b, at(8, 0)); room.ready(a);
+  expect(last(0).t).toBe('go');
+  room.move(a, at(8, 0));
+  expect(last(0).t).toBe('over');
+});
+
+test('a race ends a minute after the winner, the farthest of the others first', () => {
+  const { room, join, last, heard, wait } = hill(), ids = [0, 1, 2].map(join);
+  room.start(ids[0]!, 5); ids.forEach((id) => room.ready(id));
+  wait(3000 + 90_000);
+  room.move(ids[0]!, at(300)); room.move(ids[2]!, at(900)); room.move(ids[1]!, HOME);
+  wait(59_000); room.tick();
+  expect(last(0).t).toBe('at');
+  wait(1001); room.tick();
+  expect(heard[0]!.at(-1)).toMatchObject({ t: 'over', results: [{ id: ids[1] }, { id: ids[2], time: 0 }, { id: ids[0], time: 0 }] });
+});
+
+test('four seats, and an empty room is open again', () => {
   const { room, join } = hill();
   [0, 1, 2, 3].forEach(join);
   expect(room.open).toBe(false);
+  const two = hill(), ids = two.race();
+  ids.forEach((id) => two.room.leave(id));
+  expect(two.room.open).toBe(true);
 });

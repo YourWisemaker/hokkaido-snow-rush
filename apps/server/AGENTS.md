@@ -1,0 +1,33 @@
+# Race server: agent guide
+
+The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results in Supabase. The root `AGENTS.md` applies too. The flow is drawn in `docs/adr/0019-racing-friends.md`.
+
+## Commands
+From the root. Bun's version is in `.bun-version`.
+- `npm run dev -w server` on port 3000. The game's dev server on 5173 connects to it by itself. On another port, start it with `ORIGINS=http://localhost:<port>`.
+- `npm test -w server` (about 4 s, one race runs in real time), `npm run typecheck -w server`.
+
+## Map
+| Path | What |
+|---|---|
+| `src/room.ts` | One race: lobby, loading, racing. No network and no real clock, so tests drive it. |
+| `src/app.ts` | Routes, codes, limits, who may connect. No race rules. |
+| `src/save.ts` | Finished races to Supabase, with `fetch`. |
+| `src/index.ts` | Reads the environment and starts. Nothing else reads it. |
+| `packages/sim/src/wire.ts` | Every message between game and server. Change both sides together. |
+| `supabase/migrations/` | The database, as SQL. |
+
+## What belongs here
+The seed, the start signal, the time, the places, saving, and anything a player could cheat with. Drawing, input and physics stay in the browser: a round trip is 60 ms and a frame is 16.
+
+## Rules that bite
+- Elysia is pinned to a release candidate. Its website partly describes version 1. Read the types in `node_modules/elysia/dist`.
+- `beforeHandle` runs again for every WebSocket message, `upgrade` once. Checks of the visitor go in `upgrade`, checks of the room in `open`, with a close code.
+- Game and server are deployed apart, so for some minutes an old one talks to a new one. Add messages and optional fields, do not change what is there.
+- Nothing may wait for the database. Without `SUPABASE_URL` and `SUPABASE_SECRET_KEY` the server plays and saves nothing.
+- The secret key lives in Render's environment only. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
+- Every new table: row level security on, no grants for `anon` and `authenticated`, explicit grants for `service_role`.
+- Never store or log an IP address.
+- Validate everything a client sends in the route's schema, and give it a maximum length.
+- One instance only, because rooms are in memory. A deploy ends the races that are on.
+- `render.yaml` describes the service, but the running one was made by hand: repeat changes in the dashboard.

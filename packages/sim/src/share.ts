@@ -10,8 +10,8 @@ const WANTS = 0.25; // how likely a rival goes out of their way for a find, so s
 const REACH = 0.7; // m to a coin, half of the player's, who has to live on them
 const NEWS = 80; // m from the player where it is worth telling
 
-/** On their skis and still in it. */
-export const upright = (p: NpcState): boolean => !!p.rival && !p.rival.fell && !p.rival.time;
+/** On their skis and still in it. Friends meet their dangers on their own machine. */
+export const upright = (p: NpcState): boolean => !!p.rival && !p.rival.friend && !p.rival.fell && !p.rival.time;
 /** Whether a rival sees this danger coming. The better ones mostly do. */
 export const heeds = (p: NpcState, sim: Sim): boolean => hash(sim.dangers, 120 + p.variant, sim.terrain.seed) < 0.3 + 0.4 * p.rival!.skill;
 

@@ -31,6 +31,11 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 
 On a phone, use the on-screen controls. In the air, steer to spin, and tuck or brake to flip.
 
+## Race your friends
+Choose **Friends** on the home screen, open a room and send the link. Two to four people race to the finish line, each on their own computer or phone. The host picks the mountain and starts, and the room stays open for a rematch.
+
+The race server sleeps when nobody plays, so the first room can take up to a minute to open. Names and times of finished races are saved on the server. Everything else you earn stays in your browser, and playing alone needs no server.
+
 ## Places
 | Place | What to expect |
 |---|---|
@@ -116,14 +121,45 @@ The repository is a Turborepo with npm workspaces. `npm test` and `npm run build
 | Path | What |
 |---|---|
 | `apps/web/` | The game: graphics, sound, menus and its tools |
-| `apps/server/` | The race server: rooms of two to four friends, live positions, time and results. The game does not connect to it yet |
+| `apps/server/` | The race server: rooms of two to four friends, live positions, time and results |
 | `packages/sim/` | The rules both share: terrain, tracks, ski physics, scoring. It knows nothing about rendering, so it is tested without a browser |
+| `supabase/` | The database, as SQL |
 | `docs/` | Scope, decisions, art direction and credits |
+
+### How a race against friends runs
+```mermaid
+sequenceDiagram
+  participant H as Host's game
+  participant S as Race server
+  participant F as Friend's game
+  participant D as Supabase
+  H->>S: open a room
+  S-->>H: code
+  F->>S: join by code
+  H->>S: start
+  S-->>H: seed of the hill
+  S-->>F: seed of the hill
+  H->>S: hill is ready
+  F->>S: hill is ready
+  S-->>H: go in 3 seconds
+  S-->>F: go in 3 seconds
+  loop 15 times a second
+    H->>S: my position
+    F->>S: my position
+    S-->>H: everybody's position
+    S-->>F: everybody's position
+  end
+  S-->>H: places and times
+  S-->>F: places and times
+  S->>D: one row a player
+```
+
+Everybody skis on their own machine, so steering never waits for the network. The server picks the hill, gives the start signal, keeps the time and decides the places. Only the server can write to the database.
 
 ### Documents
 - Scope: `docs/PRD.md`
 - Decisions and why: `docs/adr/`
-- Working rules for people and coding agents: `AGENTS.md`
+- Working rules for people and coding agents: `AGENTS.md`, for the game `apps/web/AGENTS.md`, for the server `apps/server/AGENTS.md`
 
 ## Contributing
 Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
@@ -132,7 +168,8 @@ Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING
 GitHub Actions tests, type-checks and builds everything on every push and pull request.
 
 - **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
-- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect. It is replaced when its own code or the shared rules change on `main` and CI has passed.
+- **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `SERVER` in `apps/web/src/net/room.ts` to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
+- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.

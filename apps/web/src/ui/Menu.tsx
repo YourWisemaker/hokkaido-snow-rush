@@ -71,7 +71,7 @@ export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
           <span className="meter"><i style={{ transform: `scaleX(${next ? next.best / next.c.goal : 1})` }} /></span>
           {dot('challenges') && <em className="dot"><span className="sr">New</span></em>}
         </button>
-        <ul className="side">{tile('gacha')}{tile('shop')}</ul>
+        <ul className="side">{tile('gacha')}{tile('shop')}{tile('friends')}</ul>
       </nav>
 
       <section className="depart" aria-label="Next run">

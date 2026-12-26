@@ -110,6 +110,13 @@ export function gearLook(p: Pick<Profile, 'equipped'>): GearLook {
   return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume,
     shapes: (['skis', 'hat', 'goggles'] as const).map((s) => s === 'hat' ? hat : gearById(p.equipped[s])!.shape!) };
 }
+/** What somebody wears, short enough to send along, and back again. Unknown pieces turn into the plain ones. */
+export const gearIds = (p: Pick<Profile, 'equipped'>): string => Object.values(p.equipped).join('.');
+export function lookOf(ids: string): GearLook {
+  const equipped = { ...DEFAULT_EQUIPPED };
+  for (const g of ids.split('.').map(gearById)) if (g) equipped[g.slot] = g.id;
+  return gearLook({ equipped });
+}
 export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
 
 /** What a running total stood at when a run began, so that the run's own count can be added again and again. */

@@ -2,7 +2,7 @@ import type { AvalancheState, Charger, ChunkContent, GameEvents, InputState, Loc
 import { Emitter } from './events';
 import { clamp, hash, lerp } from './math';
 import { clear, glide, LAG } from './npc';
-import { CRASH_SECONDS, EDGE, finishLine, lineUp, MARKS, MAX_FALLS, PRIZE, ranked, rivalPace, stumble, type Standing, MAX_RIVALS } from './race';
+import { CRASH_SECONDS, EDGE, finishLine, friendsOf, lineUp, MARKS, MAX_FALLS, PRIZE, ranked, rivalPace, seat, stumble, tumble, type Standing, MAX_RIVALS } from './race';
 import { Ragdoll } from './ragdoll';
 import { BASE_STATS, G, createSkier, launch, stepSkier, type SimSkier, type SkierSignal, type SkiStats } from './skier';
 import { callHuri, stepHuri } from './huri';
@@ -94,9 +94,11 @@ export class Sim {
     this.finish = setup.finish ? finishLine(this.terrain) : 0;
     if (loc.wolf && !setup.finish) this.nextWolf = WOLF_EVERY;
     const k = this.skier;
-    k.x = this.terrain.center(8); k.z = -8; k.y = this.terrain.height(k.x, k.z);
+    const { friends } = setup;
+    k.x = friends ? seat(this.terrain, friends.you, friends.names.length) : this.terrain.center(8); k.z = -8; k.y = this.terrain.height(k.x, k.z);
     k.vz = -5; k.speed = 5;
     Object.assign(this.prev, k);
+    if (friends) this.npcs.push(...friendsOf(this.terrain, friends));
     if (setup.rivals) this.npcs.push(...lineUp(this.terrain, setup.rivals));
     for (let i = 0; i < Math.round(6 * loc.density.npc); i++) { // the hill stays open to everybody else, race or not
       const p: NpcState = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, variant: i % 6, phase: hash(i, 72, seed) * 6.28, laneBias: hash(i, 73, seed) * 1.4 - 0.7, active: true };
@@ -302,7 +304,7 @@ export class Sim {
     }
     if (this.passed.size > 200) this.passed.clear();
     for (const p of this.npcs) {
-      if (p.rival?.fell) continue;
+      if (p.rival?.fell || p.rival?.friend) continue; // a friend is a few metres off by the time they are drawn
       const dx = k.x - p.x, dz = k.z - p.z, d = Math.hypot(dx, dz);
       if (d >= 0.95 || Math.abs(k.y - p.y) >= 1.6 || k.invuln > 0) continue;
       // Only a real collision floors you. A brush just shoves you aside.
@@ -386,6 +388,7 @@ export class Sim {
   private stepNpcs(): void {
     const k = this.skier, t = this.terrain;
     for (const p of this.npcs) {
+      if (p.rival?.friend) { if (p.rival.fell) tumble(p, t, DT); continue; }
       if (!p.rival && p.z - k.z > 45) this.placeNpc(p, 380 + 220 * hash(Math.floor(p.z), 75, t.seed));
       if (p.rival) {
         if (stumble(p, t, DT)) continue;
@@ -424,11 +427,11 @@ export class Sim {
 
   private race(): void {
     const { time } = this.stats;
-    for (const { rival, z } of this.npcs) if (rival && !rival.time && -z >= this.finish) rival.time = time;
+    for (const { rival, z } of this.npcs) if (rival && !rival.friend && !rival.time && -z >= this.finish) rival.time = time;
     if (!this.place && this.s >= this.finish) {
       this.finishTime = time;
       this.place = this.standings().findIndex((r) => r.you) + 1;
-      const beaten = this.npcs.filter((p) => p.rival && !p.rival.time).length;
+      const beaten = this.npcs.filter((p) => p.rival && !p.rival.friend && !p.rival.time).length;
       this.prize = PRIZE[beaten];
       if (beaten === MAX_RIVALS) this.stats.sweeps++;
       this.events.emit('finish', { place: this.place, prize: this.prize });

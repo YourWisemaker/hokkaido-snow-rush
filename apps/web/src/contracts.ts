@@ -7,6 +7,8 @@ import type { Sim } from '@snow/sim/sim';
 import type { Emitter } from '@snow/sim/events';
 import type { GameEvents, LocationDef, LocationId, RunSetup, SkierState } from '@snow/sim/types';
 
+import type { Race } from './net/room';
+
 export type * from '@snow/sim/types';
 
 export interface Quality {
@@ -34,6 +36,7 @@ export interface FrameCtx {
   quality: Quality;
   events: Emitter<GameEvents>;
   gear: GearLook;
+  friends: GearLook[]; // what the friends in this race wear, in the order of sim.npcs
   time: number;
   dt: number; // render delta in seconds, 0 while paused
   screen: 'menu' | 'playing' | 'paused' | 'over' | 'photo';
@@ -74,9 +77,10 @@ export interface AudioEngine {
 /** Everything the React UI may ask the game to do. */
 export interface GameApi {
   start(loc: LocationId, setup?: RunSetup): void; // without a setup: the one chosen on the menu
+  race(race: Race): void; // against friends, see net/room.ts
   preview(loc: LocationId): void; // change the live menu backdrop
   tryOn(id?: string): void; // menu only: show an item without saving it, no id shows the saved gear again
-  pause(): void;
+  pause(): void; // a race against friends goes on, so there it asks whether to leave
   resume(): void;
   restart(): void;
   quitRun(): void; // bank the score and show results

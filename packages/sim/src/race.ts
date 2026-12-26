@@ -1,4 +1,4 @@
-import type { NpcState } from './types';
+import type { Friends, NpcState } from './types';
 import { clamp, hash, lerp } from './math';
 import { Ragdoll } from './ragdoll';
 import { createSkier } from './skier';
@@ -43,6 +43,29 @@ export function lineUp(t: Terrain, count: number): NpcState[] {
   });
 }
 
+/** x at the top of the hill for one of up to four friends. The same on every machine. */
+export const seat = (t: Terrain, i: number, of: number): number => t.center(8) + (i - (of - 1) / 2) * Math.min(2.6, (t.halfWidth(8) - 1.5) / 2);
+/** The friends who play elsewhere. They stand still until follow() moves them. */
+export function friendsOf(t: Terrain, { names, you }: Friends): NpcState[] {
+  return names.map((name, i): NpcState => {
+    const x = seat(t, i, names.length);
+    return {
+      x, z: -8, y: t.height(x, -8), yaw: 0, lean: 0, speed: 0, variant: i, phase: 0, laneBias: 0, active: true,
+      rival: { name, yeti: false, skill: 1, time: 0, hearts: MAX_FALLS, fell: 0, body: new Ragdoll(), coins: 0, shield: 0, boost: 0, invuln: 0, facing: false, friend: true },
+    };
+  }).filter((_, i) => i !== you);
+}
+export interface Seen { x: number; y: number; z: number; yaw: number; lean: number; speed: number; hearts: number; down: boolean }
+/** Puts a friend where their own machine says they are. Only the tumble is worked out here. */
+export function follow(p: NpcState, at: Seen, t: Terrain): void {
+  const r = p.rival!;
+  if (at.down && !r.fell) trip(p, t);
+  r.hearts = at.hearts;
+  if (at.down) return;
+  r.fell = 0;
+  p.x = at.x; p.y = at.y; p.z = at.z; p.yaw = at.yaw; p.lean = at.lean; p.speed = at.speed;
+}
+
 /** What a rival is aiming for right now. `lead` is metres ahead of the player, `leash` how much they wait or hurry for them. */
 export function rivalPace(p: NpcState, lead: number, leash: number, t: Terrain): number {
   const { grade, groom } = t.loc.terrain, s = -p.z;
@@ -59,6 +82,18 @@ export function trip(p: NpcState, t: Terrain): void {
   r.hearts--; r.fell = 1 / 120;
 }
 
+/** One step of somebody rolling down the hill. */
+export function tumble(p: NpcState, t: Terrain, dt: number): void {
+  const r = p.rival!;
+  r.fell += dt;
+  if (r.fell > REST_AFTER) { p.speed = 0; return; }
+  const { x, z } = p;
+  r.body.step(dt, t);
+  r.body.get('pelvis', p);
+  p.y = t.height(p.x, p.z);
+  p.speed = r.fell < 3 * dt ? p.speed : Math.hypot(p.x - x, p.z - z) / dt; // the first step jumps from the feet to the pelvis
+}
+
 /** Rivals catch an edge now and then, the weaker ones more often. True while they are on the snow. */
 export function stumble(p: NpcState, t: Terrain, dt: number): boolean {
   const r = p.rival!, s = -p.z;
@@ -67,13 +102,7 @@ export function stumble(p: NpcState, t: Terrain, dt: number): boolean {
     if (at > 0 && !r.time && !r.shield && !r.invuln && Math.floor((s - p.speed * dt) / STRETCH) < at && hash(at, 110 + p.variant, t.seed) < SLIP * (1 + 5 * (1 - r.skill))) trip(p, t);
     return r.fell > 0;
   }
-  r.fell += dt;
-  if (r.fell > REST_AFTER) { p.speed = 0; return true; }
-  const { x, z } = p;
-  r.body.step(dt, t);
-  r.body.get('pelvis', p);
-  p.y = t.height(p.x, p.z);
-  p.speed = r.fell < 3 * dt ? p.speed : Math.hypot(p.x - x, p.z - z) / dt; // the first step jumps from the feet to the pelvis
+  tumble(p, t, dt);
   if (r.fell < CRASH_SECONDS || !r.hearts) return true;
   const c = t.center(-p.z), w = t.halfWidth(-p.z) - EDGE;
   r.fell = 0; r.invuln = 3; p.x = clamp(p.x, c - w, c + w); p.y = t.height(p.x, p.z); p.yaw = p.lean = 0; p.speed = 7;

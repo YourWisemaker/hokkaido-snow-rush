@@ -2,13 +2,14 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import type { GameHandle } from '../game/engine';
+import { invited, leave, room } from '../net/room';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
 import { Hud } from './Hud';
 import { Menu } from './Menu';
 import { Panel, type PanelId } from './Panels';
 import { Photo } from './Photo';
-import { Pause, Results } from './Screens';
+import { Leave, Pause, Results } from './Screens';
 import { Boot, Title, Wipe, type Cover } from './Title';
 import { Touch } from './Touch';
 import { isCalm, ui } from './meta';
@@ -37,6 +38,8 @@ export function App() {
   const screen = useStore(game, (s) => s.screen);
   const ready = useStore(game, (s) => s.ready);
   const failed = useStore(game, (s) => s.failed) || broken;
+  const leaving = useStore(game, (s) => s.leaving);
+  const call = useStore(room, (s) => s.call);
   const calm = useStore(ui, (s) => s.calm);
   const coarse = useCoarse();
 
@@ -78,12 +81,18 @@ export function App() {
   const under = (go: () => void, loc?: LocationId) => { if (cover) return; if (isCalm()) go(); else setCover({ go, loc }); };
   const begin = (run: () => void, loc: LocationId) => under(() => { before.current = doneIds(); run(); }, loc);
   const photo = () => under(() => { api!.start(picked, { finish: false, rivals: 0 }); api!.pause(); api!.enterPhoto(); photoFromHome.current = true; }, picked);
+  // The host started. Whatever wipe is on screen finishes first.
+  useEffect(() => { if (call && api && !cover) begin(() => api.race(call), call.loc); }, [call, api, cover]);
   // The picker shows pictures. The mountain itself is built once, on the way out.
   const close = () => {
+    if (panel === 'friends') leave();
     if (!isOpen(profile.get(), picked)) { setPicked(game.get().loc); setPanel(null); return; }
     if (screen === 'menu' && picked !== game.get().loc) under(() => { api!.preview(picked); setPanel(null); }, picked);
     else setPanel(null);
   };
+  const friendly = () => !!game.get().result?.race?.friends;
+  const toPanel = (id: PanelId) => under(() => { opening.current = id; api!.toMenu(); });
+  const goHome = () => { if (!friendly()) { api!.toMenu(); return; } leave(); under(() => api!.preview(picked), picked); };
   // The engine shows the gear on the skier without saving it and films them with the photo camera, which turns slowly here.
   const turn = useRef(0);
   const tryOn = useCallback((id?: string) => {
@@ -101,12 +110,13 @@ export function App() {
     <>
       <canvas ref={canvas} className={`scene${pose}`} aria-label="Ski slope" />
       {!api && <Boot failed={failed} />}
-      {api && screen === 'menu' && !titled && <Title onDone={() => under(() => setTitled(true))} />}
+      {api && screen === 'menu' && !titled && <Title onDone={() => under(() => { setTitled(true); if (invited) setPanel('friends'); })} />}
       {api && home && <Menu picked={picked} onStart={() => begin(() => api.start(picked), picked)} onPhoto={photo} panel={panel} onPanel={setPanel} />}
       {api && screen === 'playing' && <Hud coarse={coarse} onPause={api.pause} />}
       {api && screen === 'playing' && coarse && <Touch input={api.touch} />}
       {api && screen === 'paused' && <Pause api={api} panel={panel} onPanel={setPanel} onRestart={() => begin(api.restart, game.get().loc)} />}
-      {api && screen === 'over' && <Results api={api} onGacha={() => under(() => { opening.current = 'gacha'; api.toMenu(); })} before={before.current} onRetry={() => begin(api.restart, game.get().loc)} />}
+      {api && screen === 'over' && <Results onGacha={() => toPanel('gacha')} before={before.current} onHome={goHome} onNext={() => (friendly() ? toPanel('friends') : begin(api.restart, game.get().loc))} />}
+      {api && screen === 'playing' && leaving && <Leave api={api} />}
       {api && handle && screen === 'photo' && <Photo handle={handle} />}
       {panel && (home || screen === 'paused') && (
         <Panel key={panel} id={panel} inRun={screen === 'paused'} picked={picked} onPick={setPicked} onStart={() => begin(() => api!.start(picked), picked)} onGo={setPanel} onTry={tryOn} onClose={close} />

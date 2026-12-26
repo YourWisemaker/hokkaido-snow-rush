@@ -54,6 +54,7 @@ export function Hud({ coarse, onPause }: { coarse: boolean; onPause(): void }) {
       <Avalanche />
       <Yeti />
       <Bear />
+      <Count />
       <Ranks coarse={coarse} />
       <Toasts />
       <Hint coarse={coarse} />
@@ -83,6 +84,13 @@ const Guard = ({ on }: { on: boolean }) => (
     <path className="gem" d="M12 1l10 6v14l-10 6-10-6V7z" /><path className="facet" d="M12 1v26M2 7l20 14M22 7L2 21" />
   </svg>
 );
+
+/** Before a race against friends: who is missing, then three, two, one. */
+function Count() {
+  const n = useStore(game, (s) => s.count);
+  if (!n) return null;
+  return <div className="count" role="status">{n < 0 ? <p>Waiting for friends<span lang="ja">友達を待っています</span></p> : <b key={n}>{n}</b>}</div>;
+}
 
 function Combo() {
   const combo = useStore(game, (s) => s.combo), time = useStore(game, (s) => s.comboTime);

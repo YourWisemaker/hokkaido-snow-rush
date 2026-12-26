@@ -1,8 +1,10 @@
 import { afterAll, expect, test } from 'bun:test';
+import { GONE, SHUT } from '@snow/sim/wire';
 import { createApp } from '../src/app';
+import type { Race } from '../src/room';
 
 const SITE = 'http://localhost:5173';
-const app = createApp([SITE]).listen(0), base = `localhost:${app.server!.port}`;
+const saved: Race[] = [], app = createApp([SITE], (r) => { saved.push(r); }).listen(0), base = `localhost:${app.server!.port}`;
 afterAll(async () => { await app.stop(true); });
 
 function connect(query: string, origin = SITE) {
@@ -21,7 +23,7 @@ function connect(query: string, origin = SITE) {
   };
   return { ws, hear, refused: () => heard.filter((m) => m.status), code: () => closed, say: (m: unknown) => ws.send(JSON.stringify(m)) };
 }
-const any = () => true;
+const any = () => true, at = (s: number) => [0, 1, 2, -s, 0.1, 0, 3, 0];
 
 test('two friends meet by code, race and see each other', async () => {
   const a = connect('name=Aki&loc=teine'), { code } = await a.hear(any);
@@ -31,37 +33,37 @@ test('two friends meet by code, race and see each other', async () => {
   a.say({ t: 'start' });
   const [x, y] = await Promise.all([a, b].map((p) => p.hear((m) => m.t === 'start')));
   expect(x).toEqual(y);
-  expect(await connect(`name=Late&room=${code}`).hear(any)).toBeNull(); // the race is on
-  await Bun.sleep(x.in + 50);
-  a.say({ t: 'at', at: [1, 2, -30, 0.1, 0] });
-  expect((await b.hear((m) => m.t === 'at')).at[1]).toEqual([1, 2, -30, 0.1, 0]);
-  b.say({ t: 'at', at: [0, 0, -99999, 0, 0] }); // the one who came by code is heard as well
+  const late = connect(`name=Late&room=${code}`);
+  await late.hear(any);
+  expect(late.code()).toBe(SHUT); // the race is on
+  a.say({ t: 'ready' }); b.say({ t: 'ready' });
+  await Bun.sleep((await a.hear((m) => m.t === 'go')).in + 50);
+  a.say({ t: 'at', at: at(30) });
+  expect((await b.hear((m) => m.t === 'at')).at[1]).toEqual(at(30));
+  b.say({ t: 'at', at: at(99999) }); // the one who came by code is heard as well
   expect(await a.hear((m) => m.t === 'finish')).toMatchObject({ id: 2, place: 1 });
-  a.say({ t: 'at', at: [0, 0, -99999, 0, 0] });
+  a.say({ t: 'at', at: at(99999) });
   expect((await b.hear((m) => m.t === 'over')).results).toMatchObject([{ name: 'Beni' }, { name: 'Aki' }]);
   expect(b.refused()).toEqual([]);
   a.ws.close();
   await b.hear((m) => m.t === 'room' && m.host === 2);
+  expect(saved).toMatchObject([{ loc: 'teine', results: [{ name: 'Beni' }, { name: 'Aki' }] }]);
   b.ws.close();
-  for (let i = 0; i < 50 && (await health()).rooms; i++) await Bun.sleep(10);
-  expect(await health()).toEqual({ ok: true, rooms: 0, players: 0 });
+  for (let i = 0; i < 50 && (await health()).players; i++) await Bun.sleep(10);
+  // The code still works for whoever comes back.
+  expect(await connect(`name=Beni&room=${code}`).hear(any)).toMatchObject({ code, players: [{ name: 'Beni' }] });
 }, 10_000);
 
 const health = async () => (await fetch(`http://${base}/health`)).json() as Promise<{ ok: boolean; rooms: number; players: number }>;
 
-test('refuses other sites, unknown rooms and bad names', async () => {
-  expect(await connect('name=A', 'https://example.com').hear(any)).toBeNull();
-  expect(await connect('name=A&room=NOPE22').hear(any)).toBeNull();
-  expect(await connect('name=').hear(any)).toBeNull();
-  expect(await connect('name=A&loc=moon').hear(any)).toBeNull();
-  expect(await health()).toMatchObject({ rooms: 0 });
-});
-
-test('says why with an HTTP status', async () => {
+test('refuses other sites, unknown rooms and bad names, and says why', async () => {
+  const lost = connect('name=A&room=NOPE22');
+  expect(await lost.hear(any)).toBeNull();
+  expect(lost.code()).toBe(GONE);
   const why = async (query: string, origin = SITE) => (await fetch(`http://${base}/play?${query}`, {
     headers: { origin, connection: 'Upgrade', upgrade: 'websocket', 'sec-websocket-key': 'dGhlIHNhbXBsZSBub25jZQ==', 'sec-websocket-version': '13' },
   })).status;
-  expect(await Promise.all([why('name=A', 'https://example.com'), why('name=A&room=NOPE22'), why('name=')])).toEqual([403, 404, 422]);
+  expect(await Promise.all([why('name=A', 'https://example.com'), why('name='), why('name=A&loc=moon'), why('name=A&gear=%3Cb%3E')])).toEqual([403, 422, 422, 422]);
 });
 
 test('drops who floods the room, also with rubbish', async () => {

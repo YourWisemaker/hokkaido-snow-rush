@@ -1,6 +1,12 @@
 # Hokkaido Snow Rush: agent guide
 
-3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. The game does not use the server yet. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
+3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. Single player never touches the server, races against friends do. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
+
+| Working on | Read also |
+|---|---|
+| The game, front end | `apps/web/AGENTS.md` |
+| The race server, the database, anything players could cheat with | `apps/server/AGENTS.md` |
+| Both at once (a new message, a new saved field) | both, and `packages/sim/src/wire.ts` first |
 
 ## Commands
 From the root: `npm test`, `npm run typecheck`, `npm run build` run every workspace through Turborepo and skip what has not changed. The other commands, and every `src/`, `tests/`, `scripts/` and `tools/` path in this file and in `docs/`, are relative to `apps/web`.
@@ -16,7 +22,10 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 | Path | What | 
 |---|---|
 | `packages/sim/src/` | The game with no Three and no DOM: terrain, worldgen, skier physics, ragdoll, scoring, the locations and their types. 120 Hz fixed step. Import it as `@snow/sim/<file>`. |
-| `apps/server/src/` | `room.ts` is a race without any network, `app.ts` the Elysia 2 routes. |
+| `packages/sim/src/wire.ts` | The messages between game and server. |
+| `apps/server/src/` | The Elysia 2 race server, see its own guide. |
+| `supabase/migrations/` | The database, as SQL. |
+| `src/net/` | The game's side of a race against friends. |
 | `src/contracts.ts` | All shared types, those of the simulation included. Integrator only. |
 | `src/render/<area>/index.ts` | One `VisualFactory` each: snow, sky, forest, props, skier, fx. Plus `camera.ts`, `post.ts`, `atmosphere.ts`. |
 | `src/game/engine.ts` | Loop, screens, module wiring, `window.__game` test hooks. Integrator only. |
@@ -27,7 +36,6 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 - Axes: +y up, downhill is **-z**, +x is the skier's right, `s = -z` metres down the hill. `yaw` + is right, `lean` + is right.
 - `terrain.height(x, z)` is the only ground truth. Never invent a second height function.
 - `packages/sim` must not import Three, React or the DOM. Its `tsconfig.json` knows no DOM, so most slips fail the typecheck.
-- Elysia is pinned to a release candidate of version 2, and its website partly describes version 1 or older betas. Read the types in `node_modules/elysia/dist`.
 - Nothing per-frame goes through React state. The HUD reads `src/state/game.ts`, written about 12 times a second.
 - No allocation in `update()`: reuse vectors, pool objects, use `InstancedMesh`. Free everything in `dispose()`: modules are rebuilt on every run.
 - `ctx.dt` is 0 while paused or in photo mode. `ctx.skier` is interpolated; `ctx.sim.skier` is raw.
@@ -37,7 +45,7 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 - The hill is endless and never rebased (ADR 3). Keep vertex data local to a chunk group, and wrap any world coordinate you feed to shader noise.
 - Obstacle and landmark positions come from `sim.chunks`. Draw exactly what is there: a drawn tree with no collider, or a collider with nothing drawn, is a bug.
 - Baked models a run always needs are listed in `src/render/baked.ts` and fetched before the game starts. Never inline them in the code: every update would make players download them again.
-- Never load anything from another host. Bundle it or generate it. No new dependencies.
+- Never load anything from another host, except the race server through `src/net/room.ts`. Bundle it or generate it. No new dependencies.
 - Performance budget at 1280x720 high quality on an M3: 60 FPS, under 250 draw calls, under 1.5 M triangles including shadows.
 
 ## Style

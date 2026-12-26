@@ -116,7 +116,7 @@
 .ranks button span{font-size:16px;font-weight:900}
 .ranks kbd{align-self:center;margin-left:4px;background:#fff;color:var(--ink);opacity:1}
 .ranks .icon{align-self:center;font-size:17px}
-.standings{display:grid;gap:3px;width:100%;margin:0;padding:0;list-style:none;font-size:15px}
+.standings{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;width:100%;margin:0;padding:0;list-style:none;font-size:15px}
 .standings li{position:relative;isolation:isolate;display:flex;align-items:center;gap:10px;height:32px;padding:0 16px 0 20px;font-weight:700}
 .standings li::before{content:'';position:absolute;inset:0;z-index:-1;background:rgba(var(--navy),.8);clip-path:var(--slant-s)}
 .standings i{width:14px;font-style:normal;font-weight:900;color:var(--ice)}

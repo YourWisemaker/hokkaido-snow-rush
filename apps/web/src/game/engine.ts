@@ -17,12 +17,13 @@ import { createSkiers } from '../render/skier';
 import { createSky } from '../render/sky';
 import { createSnow } from '../render/snow';
 import { autopilot } from '@snow/sim/autopilot';
-import { MAX_FALLS, outran } from '@snow/sim/race';
+import { follow, MAX_FALLS, outran, ranked, type Seen, type Standing } from '@snow/sim/race';
 import { DT, SHIELD_TIME, Sim } from '@snow/sim/sim';
 import { createSkier } from '@snow/sim/skier';
 import { YETI_TIME } from '@snow/sim/yeti';
+import { room, say, trails, type Race } from '../net/room';
 import { game, toast } from '../state/game';
-import { addPlayTime, gearLook, isOpen, LOCKED, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
+import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
 import { gpuName, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
@@ -50,6 +51,7 @@ function pickQuality(): Quality {
 }
 
 const ALONE: RunSetup = { finish: false, rivals: 0 };
+const SEND = 66; // ms between two positions sent to friends
 
 export interface GameHandle { api: GameApi; rig: CameraRig; dispose(): void }
 
@@ -79,7 +81,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   const skier = createSkier();
   const ctx = {
     renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(60, 1, 0.1, 6000), atmos: createAtmosphere(), quality: pickQuality(),
-    skier, events, gear: gearLook(profile.get()), time: 0, dt: 0, screen: 'menu', compile: (o: THREE.Object3D) => post.compile(o),
+    skier, events, gear: gearLook(profile.get()), friends: [], time: 0, dt: 0, screen: 'menu', compile: (o: THREE.Object3D) => post.compile(o),
   } as unknown as FrameCtx;
 
   let setup = ALONE; // of the run on screen, so Retry repeats it
@@ -142,9 +144,46 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     tailoring = false;
   }
 
+  let ids: number[] = []; // the friends in this race, in the order of sim.npcs
+  let me = 0, sentAt = 0, told = false, cut = false; // told: the server knows our hill is up. cut: the line broke
+  const seen: Seen = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0, hearts: MAX_FALLS, down: false };
+  const tellPose = (hearts: number) => {
+    const k = ctx.sim.skier, r = (v: number) => Math.round(v * 100) / 100;
+    say({ t: 'at', at: [Math.round(ctx.sim.stats.time * 1000), r(k.x), r(k.y), r(k.z), r(wrapAngle(k.yaw)), r(k.lean), hearts, k.mode === 'crash' ? 1 : 0] });
+  };
+  /** Everybody down the hill. The server's clock counts, also for the player. */
+  const table = (): Standing[] => {
+    const list = ctx.sim.standings(), mine = room.get().times[me];
+    if (!setup.friends || !mine) return list;
+    for (const r of list) if (r.you) r.time = mine / 1000;
+    return ranked(list);
+  };
+  /** The part of a frame that friends need: they move, and they hear where the player is. False until the start signal. */
+  function together(now: number): boolean {
+    const net = room.get(), { sim } = ctx;
+    if (!told) { told = true; say({ t: 'ready' }); }
+    if (net.stage !== 'in' && !cut) { cut = true; toast({ kind: 'info', en: 'Connection lost. Ski on alone', jp: '接続が切れました' }); }
+    ids.forEach((id, i) => {
+      const p = sim.npcs[i], r = p.rival!, time = (net.times[id] ?? 0) / 1000;
+      if (time && !r.time) { r.time = time; if (ctx.screen === 'playing') toast({ kind: 'info', en: `${r.name} is over the line`, jp: `${r.name} ゴール！` }); }
+      if (trails.get(id)?.at(now, seen)) follow(p, seen, ctx.terrain);
+      if (r.hearts && !r.time && (cut || !net.players.some((q) => q.id === id))) r.hearts = 0; // gone home
+    });
+    const go = cut || (net.goAt > 0 && now >= net.goAt), count = go ? 0 : net.goAt ? Math.ceil((net.goAt - now) / 1000) : -1;
+    if (count !== game.get().count) game.set({ count });
+    if (go && !sim.over && now - sentAt >= SEND) { sentAt = now; tellPose(Math.max(0, sim.lives - sim.stats.falls)); }
+    if (ctx.screen === 'over' && now - hudAt > 250) { // the others are still coming in
+      hudAt = now;
+      const { result } = game.get(), standings = table();
+      if (result?.race) game.set({ result: { ...result, race: { ...result.race, standings, place: result.race.place && standings.findIndex((s) => s.you) + 1 } } });
+    }
+    return go;
+  }
+
   function simulate(dt: number): void {
     const demo = ctx.screen === 'menu';
     if (!demo && game.get().covered) { acc = 0; return; } // nobody can see the hill yet
+    if (!demo && setup.friends && !together(performance.now())) { acc = 0; return; }
     if (demo || ctx.screen === 'playing') {
       acc = Math.min(acc + dt, 0.1);
       while (acc > DT - 1e-6) {
@@ -197,13 +236,13 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   function hud(): void {
     if (ctx.screen !== 'playing' || ctx.time - hudAt < 0.08 && ctx.time >= hudAt) return;
     hudAt = ctx.time;
-    const { sim } = ctx, st = sim.stats, av = sim.avalanche, y = sim.yeti, standings = setup.rivals ? sim.standings() : [];
+    const { sim } = ctx, st = sim.stats, av = sim.avalanche, y = sim.yeti, standings = setup.rivals || setup.friends ? table() : [];
     game.set({
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
       yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, charger: sim.bear.kind, onis: st.onisDodged, wolves: st.wolvesDodged, huris: st.hurisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
-      standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
+      standings, place: (!setup.friends && sim.place) || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
   }
@@ -251,7 +290,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   }
   function onEscape(): void {
     const s = game.get().screen;
-    if (s === 'playing') api.pause(); else if (s === 'paused') api.resume(); else if (s === 'photo') api.exitPhoto();
+    if (s === 'playing') { if (game.get().leaving) api.resume(); else api.pause(); } else if (s === 'paused') api.resume(); else if (s === 'photo') api.exitPhoto();
   }
 
   events.on('trick', (e) => toast({ kind: 'trick', en: e.nameEn, jp: e.nameJp, points: e.points }));
@@ -283,12 +322,15 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     checkChallenges();
     const stats = { ...ctx.sim.stats };
     const { place: at, prize, finish } = ctx.sim;
-    const standings = ctx.sim.standings(), race = finish ? { place: at, prize, standings } : null, won = !race && outran(standings, stats.distance);
+    const { friends } = setup;
+    if (friends && !at) tellPose(0);
+    const standings = table(), race = finish ? { place: at && standings.findIndex((r) => r.you) + 1, prize, standings, friends: !!friends } : null, won = !race && outran(standings, stats.distance);
     const shut = !isOpen(profile.get(), LOCKED);
-    if (race) recordRace(stats, ctx.loc.id, prize, at ? { time: standings.find((r) => r.you)!.time, place: at, of: standings.length, at: Date.now() } : null);
+    if (race) recordRace(stats, ctx.loc.id, prize, at ? { time: standings.find((r) => r.you)!.time, ...(friends ? { place: 1, of: 1 } : { place: at, of: standings.length }), at: Date.now() } : null); // wins are for beating the computer
     const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now(), won);
     checkChallenges(); // once more: this run may be the last one the tour of every track was waiting for
-    game.set({ result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED), won } });
+    hudAt = 0;
+    game.set({ leaving: false, result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED), won } });
     setScreen('over');
   });
 
@@ -296,11 +338,19 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (!game.get().ready) return;
     setup = how; banked = 0;
     build(id, seed, setup);
-    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
+    game.set({ count: setup.friends ? -1 : 0, leaving: false, result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
     setScreen('playing');
   };
   const api: GameApi = {
     start: (id, how = profile.get().setup) => { audio.unlock(); begin(id, undefined, how); },
+    race: ({ seed, loc, you, players }: Race) => {
+      audio.unlock();
+      const others = players.filter((p) => p.id !== you);
+      ids = others.map((p) => p.id); me = you; told = cut = false; sentAt = 0;
+      ctx.friends = others.map((p) => lookOf(p.gear));
+      begin(loc, seed, { finish: true, rivals: 0, friends: { names: players.map((p) => p.name), you: players.findIndex((p) => p.id === you) } });
+      room.set({ call: null });
+    },
     preview: (id) => { if (!game.get().ready) return; build(id, 7); setScreen('menu'); },
     tryOn: (id) => {
       if (ctx.screen !== 'menu' || !game.get().ready) return;
@@ -312,8 +362,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       dress(id);
       if (posing) void tailor();
     },
-    pause: () => { if (ctx.screen === 'playing') setScreen('paused'); },
-    resume: () => { if (ctx.screen === 'paused') setScreen('playing'); },
+    pause: () => { if (ctx.screen !== 'playing') return; if (setup.friends) game.set({ leaving: true }); else setScreen('paused'); },
+    resume: () => { game.set({ leaving: false }); if (ctx.screen === 'paused') setScreen('playing'); },
     restart: () => begin(ctx.loc.id),
     quitRun: () => { if (ctx.screen === 'paused' || ctx.screen === 'playing') ctx.sim.end('quit'); },
     toMenu: () => api.preview(ctx.loc.id),
@@ -339,9 +389,10 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   // Browsers only allow sound after a gesture, so the first one anywhere starts the menu music.
   const unlock = () => audio.unlock();
   addEventListener('pointerdown', unlock, { once: true }); addEventListener('keydown', unlock, { once: true });
-  const hide = () => { if (document.hidden) api.pause(); };
+  const doze = () => { if (!setup.friends) api.pause(); }; // friends do not wait
+  const hide = () => { if (document.hidden) doze(); };
   addEventListener('resize', resize);
-  addEventListener('blur', api.pause);
+  addEventListener('blur', doze);
   document.addEventListener('visibilitychange', hide);
   let gone = false;
   renderer.init().then(() => {
@@ -395,7 +446,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       gone = true;
       cancelAnimationFrame(raf);
       game.set({ ready: false });
-      removeEventListener('resize', resize); removeEventListener('blur', api.pause); document.removeEventListener('visibilitychange', hide);
+      removeEventListener('resize', resize); removeEventListener('blur', doze); document.removeEventListener('visibilitychange', hide);
       removeEventListener('pointerdown', unlock); removeEventListener('keydown', unlock);
       offProfile(); input.dispose(); audio.dispose();
       for (const [, m] of modules) m.dispose();

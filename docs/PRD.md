@@ -95,9 +95,14 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R76 | No stutter comes before sharpness: when frames fall behind for a second and a half and the graphics chip is the cause, the picture softens a step in the middle of the run (15% a step, two at most), on every quality setting. It sharpens again only between runs. A frame that is nearly on time moves the hill by whole steps | engine | `tests/pace.test.ts`, frame traces with and without extra graphics load |
 | R77 | The engine, the libraries and the baked models are files of their own, fetched beside each other behind the loading screen. An update of the UI leaves every other file in the player's cache | build | two builds with one line changed, a first visit at 20 Mbit/s |
 | R78 | One repository for the game, the race server and the rules they share. A change in the rules re-runs the checks of both | build | CI, `turbo.json` |
-| R79 | Race server: rooms of two to four friends by code. It passes positions on 15 times a second, keeps the time and says who won. The game does not connect to it yet | server | `apps/server/tests` |
+| R79 | Race server: rooms of two to four friends by code. It passes positions on 15 times a second, keeps the time and says who won | server | `apps/server/tests` |
+| R80 | Friends: open a room from the home screen, pass on its code or link, and race two to four to the finish line, each on their own screen with their own name and outfit. Rematch in the same room | net, ui, server | two browsers, `apps/server/tests` |
+| R81 | Everybody starts together: the signal comes when every hill is built, at the latest after 20 seconds, then three, two, one | server, engine | `room.test.ts`, two browsers |
+| R82 | Friends move evenly and are no obstacle. Falls, hearts, leaving and a lost connection show on the leaderboard | sim, net | `friends.test.ts`, `trail.test.ts` |
+| R83 | Single player stays as it is: same home screen, pause, retry and prizes, and it needs no server. A race against friends asks before leaving instead of pausing, and pays the prize of a race alone | ui, engine | screenshots at 1280x720, 844x390 and 390x844 |
+| R84 | Finished races are saved in Supabase by the server, never by the browser. Without the database everything still plays | server | `save.test.ts` |
 
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.
 
 ## Not in scope
-Playing together from the menu (the server comes first), accounts, online leaderboard, level editor, gamepad.
+Accounts, online leaderboard, races against strangers, voice or text chat, level editor, gamepad.

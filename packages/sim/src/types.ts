@@ -80,12 +80,14 @@ export interface SkierState {
 }
 
 export interface NpcState { x: number; y: number; z: number; yaw: number; lean: number; speed: number; variant: number; phase: number; laneBias: number; active: boolean; rival?: Rival }
-/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. shield, boost and invuln are seconds left, facing says they are in the danger of the moment. yeti: looks like one, skis like the rest. */
-export interface Rival { name: string; yeti: boolean; skill: number; time: number; hearts: number; fell: number; body: Ragdoll; coins: number; shield: number; boost: number; invuln: number; facing: boolean }
+/** Somebody the player races. Skill 1 is a clean run. time is when they crossed the line, 0 = still skiing. fell is seconds since they went down, 0 = on their skis. Without hearts they stay down. shield, boost and invuln are seconds left, facing says they are in the danger of the moment. yeti: looks like one, skis like the rest. friend: a person on another machine, who is only shown here. */
+export interface Rival { name: string; yeti: boolean; skill: number; time: number; hearts: number; fell: number; body: Ragdoll; coins: number; shield: number; boost: number; invuln: number; facing: boolean; friend?: boolean }
 /** What the player hears about a rival nearby: something taken, knocked down by a danger, or a race against the Yeti (or the Yuki-onna). */
 export type RivalNews = PickupKind | 'coin' | 'down' | 'yeti' | 'onna' | 'won' | 'lost';
 /** Chosen before a run: down to a finish line or without end, alone or against up to five. */
-export interface RunSetup { finish: boolean; rivals: number }
+export interface RunSetup { finish: boolean; rivals: number; friends?: Friends }
+/** Everybody in a race over the network, in the order of the room, and which of them plays here. */
+export interface Friends { names: string[]; you: number }
 /** He storms past, has to be overtaken before `left` runs out, and then drops back or gets away. */
 /** Rides along for a few seconds, through trees and all. fade is 0..1 how much of them is there. */
 export interface GhostState extends NpcState { time: number; fade: number }

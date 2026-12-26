@@ -175,7 +175,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const { scene, sim } = ctx;
   const outfit = (c: FrameCtx) => ({ player: new Figure(scene, c.gear, c, 0), crash: new Crash(skiSize(c.gear.shapes), TIED.has(c.gear.costume)) });
   let { player, crash } = outfit(ctx);
-  const looks = sim.npcs.map((p) => (p.rival && rivalLook(p.variant, sim.terrain.seed)) || CROWD[p.variant % CROWD.length]);
+  const looks = sim.npcs.map((p, i) => (p.rival?.friend ? ctx.friends[i] : p.rival && rivalLook(p.variant, sim.terrain.seed)) || CROWD[p.variant % CROWD.length]);
   // Everybody starts in plain clothes of the right colours, which share one shader. See changeRivals.
   const others = sim.npcs.map((p, i) => (p.rival?.yeti ? new YetiFigure(ctx, YETI_RIVAL) : new Figure(scene, { ...looks[i], pattern: undefined, costume: undefined }, ctx, 1, p.rival ? 'man' : BODIES[p.variant % BODIES.length])));
   const falls = looks.map((l) => new Crash(skiSize(l.shapes), TIED.has(l.costume)));
