@@ -201,6 +201,7 @@ function Help({ inRun, onGo }: Props) {
         <li>Every 10,000 m of an endless run Santa's sleigh crosses the sky. Pause, open Photo and get him in the picture to win reindeer skis.</li>
         <li>On the main screen, choose an endless run or a finish line, alone or with up to five rivals. Rivals take coins and finds too, and most dangers can get them as well as you. With a finish line your boost fills by itself, and dangers come more often.</li>
       </ul>
+      <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>
   );
 }

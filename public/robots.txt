@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hokkaido-snow-rush.vercel.app/sitemap.xml

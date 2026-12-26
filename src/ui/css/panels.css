@@ -108,6 +108,7 @@ input[role=switch]:checked{background-color:var(--hot);background-position:29px 
 .tips{margin-top:18px;display:grid;gap:9px}
 .tips li{padding-left:24px;position:relative}
 .tips li::before{content:'';position:absolute;left:0;top:5px;width:12px;height:12px;background:var(--hot);clip-path:var(--gem)}
+.guide{margin-top:18px;font-weight:700}
 
 /* Destination carousel */
 .sheet-places{width:100%;color:#fff;--focus:var(--gold);animation:fade .3s both}
