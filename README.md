@@ -8,7 +8,7 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="Play the trailer" width="98%"></a><br>
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ Watch the 45 second trailer with sound</a>
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ Watch the 49 second trailer with sound</a>
 </p>
 
 <p align="center">

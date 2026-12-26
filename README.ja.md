@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 45秒のトレーラーを見る(音声あり)</a>
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 49秒のトレーラーを見る(音声あり)</a>
 </p>
 
 <p align="center">

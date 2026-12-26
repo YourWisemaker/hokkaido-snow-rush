@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="播放預告片" width="98%"></a><br>
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 觀看 45 秒預告片（有聲音）</a>
+  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 觀看 49 秒預告片（有聲音）</a>
 </p>
 
 <p align="center">
