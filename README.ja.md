@@ -127,6 +127,8 @@ npm run build    # 本番ビルド（apps/web/dist/ に出力）
 npm run dev -w server   # レースサーバー http://localhost:3000
 ```
 
+レースサーバーは設定なしで動きます。結果を保存するには `apps/server/.env.example` を `apps/server/.env` にコピーし、Supabase の情報を入れてください。`.env` は Git の対象外なので、キーは手元にだけ残ります。
+
 ### 技術スタック
 | 部分 | 使っているもの |
 |---|---|

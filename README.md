@@ -127,6 +127,8 @@ npm run build    # output in apps/web/dist/
 npm run dev -w server   # race server on http://localhost:3000
 ```
 
+The race server runs without any settings. To save results, copy `apps/server/.env.example` to `apps/server/.env` and fill in your Supabase project. Git ignores `.env`, so keys stay on your machine.
+
 ### Stack
 | Part | Built with |
 |---|---|

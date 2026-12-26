@@ -30,7 +30,7 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - `beforeHandle` runs again for every WebSocket message, `upgrade` once. Checks of the visitor go in `upgrade`, checks of the room in `open`, with a close code.
 - Game and server are deployed apart, so for some minutes an old one talks to a new one. Add messages and optional fields, do not change what is there.
 - Nothing may wait for the database. Without `SUPABASE_URL` and `SUPABASE_SECRET_KEY` the server plays and saves nothing.
-- The secret key lives in Render's environment only. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
+- The secret key lives in Render's environment, and for local work in `apps/server/.env`, which git ignores. A new setting goes into `.env.example` too, without its value. Never in the repository, the browser, a log or a chat. It goes in the `apikey` header, not in `Authorization`.
 - Every new table: row level security on, no grants for `anon` and `authenticated`, explicit grants for `service_role`.
 - Render's proxy does not pass on a close code, the browser only sees the line break 20 s later. Whatever a player must know goes out as a message first.
 - The proxy also passes a player's leaving on ten seconds late, so the game says `bye` first.

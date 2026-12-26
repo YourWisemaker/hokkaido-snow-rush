@@ -8,3 +8,6 @@ shots
 __pycache__/
 .vitest
 .turbo
+.env
+.env.*
+!.env.example
