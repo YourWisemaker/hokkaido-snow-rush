@@ -54,7 +54,7 @@ From the root: `npm test`, `npm run typecheck`, `npm run build` run every worksp
 ## Style
 Plain, short code. No unused options. Comments say why, one line. No em dashes anywhere. A new branchy piece of logic gets one small test in `tests/`.
 
-Documentation is in English, Japanese, Simplified and Traditional Chinese (Taiwan wording). Change all four together: below the English in `docs/`, in files of their own for the READMEs, `CONTRIBUTING.md` and the `AGENTS.md` guides. The English counts.
+Documentation is in English, Japanese, Simplified and Traditional Chinese. Change all four together: below the English in `docs/`, in files of their own for the READMEs, `CONTRIBUTING.md` and the `AGENTS.md` guides. The English counts.
 
 ## Working in parallel
 Edit only the paths you own. Work in your own worktree (run `npm ci` in it: a linked `node_modules` would bring the other checkout's `@snow/sim`), commit there, and report what you need from someone else's area instead of editing it.
