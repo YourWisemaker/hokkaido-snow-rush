@@ -37,6 +37,7 @@ export const Crystal = ({ className = '' }: { className?: string }) => (
 );
 
 const JACKET = 'M44 10l16 6 16-6 20 12 14 46-15 5-9-24v36H34V49l-9 24-15-5 14-46z';
+const TROUSERS = 'M35 78h50l5 36H65l-5-22-5 22H30z';
 /** A hint of each print, drawn inside the jacket outline: [tile width, tile height, drawing in the accent colour]. */
 const PATTERNS: Partial<Record<OutfitPattern, [number, number, (accent: string) => React.ReactNode]>> = {
   stripes: [120, 120, (c) => <><path fill={c} d="M0 62l60 14 60-14v58H0z" /><path fill="none" stroke="#a5400f" strokeWidth="7" d="M0 55l60 14 60-14" /><path fill="none" stroke="#efe0bd" strokeWidth="7" d="M0 46l60 14 60-14" /></>],
@@ -50,11 +51,10 @@ const PATTERNS: Partial<Record<OutfitPattern, [number, number, (accent: string) 
   check: [16, 16, (c) => <path fill={c} d="M0 0h8v8H0zM8 8h8v8H8z" />],
   arrow: [14, 20, (c) => <path fill={c} d="M0 5l3.5-5v10L0 15zM7 5L3.5 0v10L7 15zM7 15l3.5-5v10L7 25zM14 15l-3.5-5v10l3.5 5z" />],
   koi: [120, 120, (c) => <><path fill={c} d="M30 26q16-9 24 4t-8 20-22-6zM70 52q15-4 19 9t-9 19-19-10zM12 52q10-5 13 5t-8 12zM92 30q10 0 12 12t-11 8zM42 70q9 0 8 9t-13 4z" /><path fill="#22252c" d="M62 34q7-3 8 4t-8 5zM52 62q5-1 5 5t-7 2z" /></>],
-  aurora: [120, 120, (c) => <g fill="none" strokeLinecap="round"><path stroke={c} strokeWidth="9" opacity=".85" d="M6 70q26-34 50-14t58-26" /><path stroke="#a77bff" strokeWidth="7" opacity=".8" d="M8 84q30-28 54-12t52-20" /><path stroke="#e9fff6" strokeWidth="2.5" d="M6 66q26-34 50-14t58-26" /></g>],
-  circuit: [120, 120, (c) => <><g fill="none" stroke={c} strokeWidth="2.4" strokeLinejoin="round"><path d="M14 40h12l8 8v22M106 40H94l-8 8v22M44 26v14l6 6M76 26v14l-6 6M24 64l8 10" /><circle cx="60" cy="66" r="16" strokeDasharray="22 6" /></g><path d="M60 55v22M50.5 60.5l19 11M69.5 60.5l-19 11" stroke="#ff2a7a" strokeWidth="3" strokeLinecap="round" /></>],
-  kintsugi: [120, 120, (c) => <path fill="none" stroke={c} strokeWidth="2.8" strokeLinejoin="round" d="M24 30l16 12 6 18 14 6 10-14 22-6 12 14M46 60l-6 24M60 66l4 20M70 52l-6-16 8-14M40 42l-22 22" />],
-  meteor: [120, 120, (c) => <><g stroke={c} strokeLinecap="round"><path strokeWidth="3" d="M52 60l24-26" /><path strokeWidth="2" d="M20 58l12-14M84 66l14-16M66 82l12-13" /></g><path fill="#fff" d="M52 54l2 4 4 2-4 2-2 4-2-4-4-2 4-2zM36 28h2v2h-2zM46 40h2v2h-2zM78 56h2v2h-2zM90 34h2v2h-2zM42 76h2v2h-2zM30 62h2v2h-2z" /></>],
-  diamond: [30, 30, (c) => <path fill="#fff" stroke={c} strokeWidth=".8" d="M8 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM23 15l1.5 4.5L29 21l-4.5 1.5L23 27l-1.5-4.5L17 21l4.5-1.5z" />],
+  aurora: [120, 120, (c) => <><path fill="#0a1230" d="M0 0h120v120H0z" /><g fill="none" strokeLinecap="butt"><path stroke="#ff4d8d" strokeWidth="2" d="M4 63q24-24 48-9t64-20" /><path stroke={c} strokeWidth="11" d="M4 56q24-24 48-9t64-20" /><path stroke="#8b5cff" strokeWidth="9" d="M4 46q24-24 48-9t64-20" /><path stroke="#e9fff6" strokeWidth="13" strokeDasharray="1.2 5" opacity=".55" d="M4 54q24-24 48-9t64-20" /></g><path fill="#1b4a5c" d="M8 76l14-12 9 8 13-13 10 9 9-10 14 13 9-8 14 11v30H8z" /><path fill="#dff8ff" d="M44 59l-6 6 4-1 3 3 3-3 3 1zM63 58l-5 6 4-1 3 3 3-3 3 1z" /><path fill="#04101a" d="M30 90V79l4-6 4 6 4-7 4 7 5-8 4 8 5-7 5 7 4-8 5 8 4-6 4 6 6-6v18z" /></>],
+  kintsugi: [120, 120, (c) => <><path fill="#6d0f16" d="M30 58q30 14 60 0v32H30z" /><circle cx="73" cy="47" r="13" fill={c} /><path fill="none" stroke="#6d0f16" strokeWidth="1.8" d="M62 41l10 6 3 12M72 47l12-5" /><path fill="none" stroke={c} strokeWidth="2.8" strokeLinejoin="round" d="M22 28l14 13 7 19 14 6 7 21M43 60l-9 14M57 66l9-6M36 41l8-18M36 41L16 62M100 26l-8 14 12 18M86 60l-10 8 4 18" /><path fill="none" stroke={c} strokeWidth="1.2" d="M34 84q5-7 10 0 5-7 10 0 5-7 10 0 5-7 10 0 5-7 10 0" /></>],
+  meteor: [120, 120, (c) => <><path fill="#5a2a9c" d="M10 52q18-26 40-14t60-22v28Q84 40 66 60T24 90z" opacity=".75" /><path fill="#1f4fc4" d="M50 78q18-20 50-22v34H46z" opacity=".7" /><path fill="#7fb2ff" opacity=".55" d="M80 36L36 82l-2-14z" /><path fill={c} d="M82 34L42 72l3-10z" /><path fill="#fff" d="M80 24l3 8.5 8.5 3-8.5 3-3 8.5-3-8.5-8.5-3 8.5-3z" /><path fill="none" stroke={c} strokeWidth="1" d="M64 70l7 1 6 4 1 7 8 0 0-6-9-1" /><path fill="#fff" d="M30 32h2.5v2.5H30zM46 30h2v2h-2zM52 50h2v2h-2zM94 44h2.5v2.5H94zM100 60h2v2h-2zM22 56h2v2h-2zM44 80h2v2h-2zM63 69h2.5v2.5H63zM70 70h2.5v2.5H70zM76 74h2.5v2.5H76zM77 81h2.5v2.5H77zM85 81h2.5v2.5H85zM85 74h2.5v2.5H85z" /></>],
+  diamond: [120, 120, (c) => <><g stroke="#fff" strokeWidth="1">{Array.from({ length: 48 }, (_, i) => { const x = 8 + (i % 8) * 14 + (Math.floor(i / 8) % 2) * 7, y = 14 + Math.floor(i / 8) * 13; return <g key={i}><path fill={['#bfe9ff', '#c9b8ff', '#ffd0ee', '#d4f7ee', '#8fd0ff'][(i * 7) % 5]} d={`M${x} ${y}h14l-7 13z`} /><path fill={['#e9f6ff', '#aee0ff', '#e3d8ff'][(i * 5) % 3]} d={`M${x} ${y}l7 13h-14z`} /></g>; })}</g><circle cx="74" cy="50" r="14" fill="#123a78" stroke="#eafaff" strokeWidth="2" />{[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`translate(74 50) rotate(${a})`} fill="none" stroke={c} strokeWidth="1.8" strokeLinecap="round" d="M0 0v-11M0-6l-3-3M0-6l3-3" />)}<path fill="#fff" d="M43 40l1.8 5.2L50 47l-5.2 1.8L43 54l-1.8-5.2L36 47l5.2-1.8zM46 68l1.3 3.7L51 73l-3.7 1.3L46 78l-1.3-3.7L41 73l3.7-1.3z" /></>],
 };
 
 type Draw = (colors: string[], id: string) => React.ReactNode;
@@ -96,8 +96,9 @@ const CHONMAGE = <>
 const AINU = (cloth: string, strip: string, thread: string, marks: React.ReactNode) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
   <path d="M38 8h44l22 10 14 48-20 8-10-22 6 62H26l6-62-10 22-20-8 14-48z" fill={cloth} /><path d="M50 8h20l-4 106H54z" fill="#1d2029" />
   <path d="M38 8h12l4 106H42zM82 8H70l-4 106h12zM2 66l20 8 4-9-21-9zM118 66l-20 8-4-9 21-9zM27 102h27v12H26zM93 102H66v12h28z" fill={strip} />
-  <g fill="none" stroke={strip} strokeWidth="5" strokeLinecap="round">{marks}</g>
-  <path d="M46 10l3 102M74 10l-3 102M28 108h24M92 108H68" fill="none" stroke={thread} strokeWidth="1.8" strokeDasharray="4 2" /><path d="M33 66h54v9H33z" fill="#8a6a3c" />
+  <g fill="none" strokeLinecap="round"><g stroke={INK} strokeWidth="8">{CURLS}</g><g stroke={strip} strokeWidth="5">{marks}</g><g stroke={thread} strokeWidth="1.3">{CURLS}</g></g>
+  <path d="M46 10l3 102M74 10l-3 102M28 108h24M92 108H68" fill="none" stroke={thread} strokeWidth="1.8" strokeDasharray="4 2" /><g stroke="none"><path d="M60 8h22l22 10 14 48-20 8-10-22 6 62H60z" fill={INK} opacity=".16" /><path d="M21 23l15-8 3 4-14 8-10 33-4-1z" fill="#fff" opacity=".25" /></g>
+  <path d="M33 66h54v9H33z" fill="#8a6a3c" /><path d="M37 70.5h46" stroke="#e8d6a4" strokeWidth="2" strokeDasharray="3 3" /><path d="M54 75l-6 20 7 1 5-17 5 17 7-1-6-20z" fill="#8a6a3c" /><path d="M53 64h14v13H53z" fill="#a9854f" />
 </g>;
 const CURLS = <><path d="M26 52q-4-22 8-20 7 4 1 10M94 52q4-22-8-20-7 4-1 10" /><path d="M32 97q-2-16 6-13M88 97q2-16-6-13" /></>;
 
@@ -244,20 +245,80 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M30 60q8-9 16 0M74 60q8-9 16 0M22 72l12 1M98 72l-12 1" fill="none" strokeWidth="3" strokeLinecap="round" /><path d="M54 69h12l-6 7z" fill="#2a1a16" />
   </>),
 };
-const OUTFIT = ([jacket, accent, pants]: string[], print: React.ReactNode) => (
+/** A jacket with a hood, cuffs and pockets over ski trousers. `print` lies on the cloth, `legs` on the trousers. */
+const OUTFIT = ([jacket, accent, pants]: string[], print: React.ReactNode, legs?: React.ReactNode, seams = true) => (
   <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
-    <path d="M35 74h50l5 42H65l-5-24-5 24H30z" fill={pants} />
+    <path d={TROUSERS} fill={pants} />{legs}
+    <g stroke="none"><path d="M60 88l4 25h24l-4-31H60z" fill={INK} opacity=".2" /><path d="M38 92l12 1-1 8-12-1zM70 93l12-1 1 8-12 1z" fill="#fff" opacity=".14" /><path d="M32 107h24l-.6 6H31.5zM64 107h24l.5 6H64.6z" fill={INK} opacity=".45" /></g>
+    <path d={TROUSERS} fill="none" />
+    <path d="M44 12q0-9 16-9t16 9l-6 14H50z" fill={accent} /><path d="M49 13q1-5 11-5t11 5l-11 13z" fill={INK} opacity=".55" stroke="none" />
     <path d={JACKET} fill={jacket} />{print}
-    <path d="M44 10l16 6 16-6 18 11-34 22-34-22z" fill={accent} />
-    <g stroke="none"><path d="M60 43l26-17v59H60z" fill={INK} opacity=".17" /><path d="M58.5 18h3v67h-3z" fill={INK} /><path d="M39 60l13-4v6l-13 4zM68 56l13 4v6l-13-4z" fill="#fff" opacity=".55" /><path d="M60 92l5 24h25l-5-29H60z" fill={INK} opacity=".18" /></g>
+    <g stroke="none">
+      <path d="M60 24l16-14 20 12 14 46-7.5 2.5L88 34l-2 14v37H60z" fill={INK} opacity=".16" /><path d="M25 25l17-11 3 3-17 11-10 35-3-1z" fill="#fff" opacity=".3" />
+      <path d="M10.5 66l15 5-1.5 4-15-5zM109.5 66l-15 5 1.5 4 15-5z" fill={INK} opacity=".55" /><path d="M34 79h52v6H34z" fill={INK} opacity=".3" />
+    </g>
+    {seams && <><path d="M44 10l16 14 16-14 7 4.2L60 36 37 14.2z" fill={accent} /><path d="M39 66l10-6M81 66l-10-6" fill="none" stroke={INK} strokeWidth="4" strokeLinecap="round" /><path d="M39 66l10-6M81 66l-10-6" fill="none" stroke={accent} strokeWidth="1.6" strokeLinecap="round" /></>}
+    <path d="M34 48l-2-9M86 48l2-9" fill="none" strokeWidth="1.8" /><path d="M60 26v59" strokeWidth="3" /><path d="M60 38v45" stroke="#dfe7f1" strokeWidth="1.4" strokeDasharray="1.6 1.6" /><path d="M58.2 34h3.6v7h-3.6z" fill="#dfe7f1" strokeWidth="1.2" />
+    <path d={JACKET} fill="none" />
   </g>
 );
+/** What goes on down the trousers of the richest prints. */
+const LEGS: Partial<Record<OutfitPattern, React.ReactNode>> = {
+  aurora: <g fill="none" strokeLinecap="round"><path stroke="#5cf0b8" strokeWidth="6" d="M30 102q9-8 18-2t20-5 24 4" /><path stroke="#8b5cff" strokeWidth="6" d="M32 94q9-8 18-2t18-5 22 4" /></g>,
+  kintsugi: <path fill="none" stroke="#e8b84a" strokeWidth="2.4" d="M36 84l7 12-4 18M43 96l12 4M84 84l-8 13 6 17M76 97l-12 3" />,
+  meteor: <><path fill="#5a2a9c" opacity=".8" d="M32 98q12-10 24 2v14H31zM66 90q12-6 20 6l2 10-22-4z" /><path fill="#ffe9b0" d="M40 88h2v2h-2zM48 96h2v2h-2zM38 104h2v2h-2zM72 90h2v2h-2zM80 100h2v2h-2zM70 106h2v2h-2z" /></>,
+  diamond: <g stroke="#fff" strokeWidth="1"><path fill="#c9b8ff" d="M36 84l12 0-6 11z" /><path fill="#9fe6ff" d="M42 95l12 0-6 11z" /><path fill="#ffc9ec" d="M84 84l-12 0 6 11z" /><path fill="#9fe6ff" d="M78 95l-12 0 6 11z" /></g>,
+  neon: <><path fill="none" stroke="#ff3b6e" strokeWidth="2.6" d="M37 82l-3 16M83 82l3 16M33 98h24M63 98h24" /><path fill="none" stroke="#35d6ff" strokeWidth="2" d="M41 82l-3 13M79 82l3 13" /><path fill="#ffc44d" d="M35 102h3v3h-3zM41 101h3v3h-3zM48 103h3v3h-3zM67 102h3v3h-3zM74 101h3v3h-3zM81 103h3v3h-3z" /></>,
+  huri: <g stroke="#f0a030" strokeWidth="1.4">{[[84, '#d8431c'], [92, '#a8231a'], [100, '#3a1a22'], [108, '#1b1a22']].flatMap(([y, c], r) => Array.from({ length: 6 }, (_, i) => <path key={`${y} ${i}`} fill={c as string} d={`M${28 + i * 11 + (r % 2) * 5.5} ${+y - 6}q0 9 5.5 12 5.5-3 5.5-12z`} />))}</g>,
+};
 /** Outfits that are more than a dyed jacket, by item id. */
 const DRESSED: Record<string, Draw> = {
+  // A hood and a mask that leave only the eyes, a wrapped coat, a red sash and scarf
+  'fit-ninja': ([black, red]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M84 56q18-10 28-2-10 3-9 10-10-5-21 0z" fill={red} /><path d="M12 118q2-34 34-42h28q32 8 34 42z" fill={black} /><path d="M46 76l22 42h12L58 76zM74 76L62 97l5 10 15-29z" fill="#343849" />
+    <path d="M30 46q0-38 30-38t30 38v18q-4 18-30 20-26-2-30-20z" fill={black} /><path d="M35 44q25-10 50 0v13q-25 8-50 0z" fill="#e9b48e" /><path d="M41 45l14 5M79 45l-14 5" strokeWidth="4" strokeLinecap="round" /><path d="M46 53h6M68 53h6" strokeWidth="4" strokeLinecap="round" />
+    <path d="M31 60q29 12 58 0v6q-4 16-29 18-25-2-29-18z" fill="#2a2e3d" /><path d="M60 8q30 0 30 38v18q-4 18-30 20z" fill="#000" opacity=".2" stroke="none" /><path d="M33 34q27-12 54 0l1 7q-28-10-56 0z" fill={red} /><path d="M52 27h16l2 9H50z" fill="#c9d2de" /><path d="M57 31.5l6 0" />
+    <path d="M36 78q24 14 48 0l4 9q-28 16-56 0z" fill={red} /><path d="M20 110h80v8H20z" fill={red} />
+  </g>,
+  // A fur-trimmed hood, the white beard, a black belt with a gold buckle
+  'fit-santa': ([red, fur]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M10 118q2-34 34-40h32q32 6 34 40z" fill={red} /><path d="M10 118q1-10 4-16l16 6-1 10zM110 118q-1-10-4-16l-16 6 1 10z" fill={fur} /><path d="M52 82h16v36H52z" fill={fur} />
+    <path d="M30 42Q32 8 62 6q24 0 36 28l-6 6-12-10 8 14z" fill={red} /><circle cx="99" cy="40" r="8" fill={fur} /><path d="M36 46h48v14q-4 16-24 18-20-2-24-18z" fill="#f3c3a2" />
+    <path d="M34 54q4 6 12 5 7-1 14 3 7-4 14-3 8 1 12-5 4 32-26 46-30-14-26-46z" fill="#fff" /><path d="M46 60q8-5 14 1 6-6 14-1-4 8-14 5-10 3-14-5z" fill={fur} /><path d="M54 69q6 5 12 0" fill="none" strokeWidth="2" strokeLinecap="round" />
+    <circle cx="60" cy="57" r="4.5" fill="#e88a78" /><path d="M46 51q3-4 6 0M68 51q3-4 6 0" fill="none" strokeLinecap="round" /><path d="M28 38q4-7 10-3 5-7 11-3 5-6 11-2 6-4 11 2 6-4 11 3 6-4 10 3 3 8-4 10-28-6-56 0-7-2-4-10z" fill={fur} />
+    <path d="M28 106h64v10H28z" fill="#1d1a1c" /><path d="M52 104h16v14H52z" fill="#f0b93a" /><path d="M57 109h6v5h-6z" fill="#1d1a1c" />
+  </g>,
+  // A horned helmet with a neck guard, the iron mask, and laced shoulder plates
+  'fit-samurai': ([iron, lace, red]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M26 118q2-32 22-40h24q20 8 22 40z" fill={red} /><path d="M40 86h40l3 32H37z" fill={iron} /><path d="M39 96h42M38 107h44" stroke={lace} strokeWidth="3" />
+    {[0, 1, 2].map((n) => <g key={n}><path d={`M${8 - n} ${82 + n * 12}l24-6 3 11-26 7z`} fill={lace} /><path d={`M${112 + n} ${82 + n * 12}l-24-6-3 11 26 7z`} fill={lace} /><path d={`M${12 - n} ${87 + n * 12}l20-5M${108 + n} ${87 + n * 12}l-20-5`} stroke="#3d6fae" strokeWidth="2.4" strokeDasharray="2.5 2.5" /></g>)}
+    <path d="M26 44l-10 32 22 6 4-28zM94 44l10 32-22 6-4-28z" fill={iron} /><path d="M22 58l18 5M19 68l20 5M98 58l-18 5M101 68l-20 5" stroke={lace} strokeWidth="2.4" />
+    <path d="M38 46h44v18q-4 16-22 18-18-2-22-18z" fill="#e9b48e" /><path d="M38 62q12-4 22 0 10-4 22 0-1 18-22 20-21-2-22-20z" fill={red} /><path d="M52 72q8-5 16 0M46 66l7 2M74 66l-7 2" fill="none" strokeWidth="2" strokeLinecap="round" /><path d="M43 50l12 4M77 50l-12 4" strokeWidth="4" strokeLinecap="round" /><path d="M48 58h6M66 58h6" strokeLinecap="round" />
+    <path d="M26 46q0-32 34-32t34 32q-34-10-68 0z" fill="#33415e" /><path d="M60 14v24M46 17l-6 23M74 17l6 23" fill="none" strokeWidth="1.6" opacity=".7" /><path d="M24 47q36-14 72 0l-2 7q-34-11-68 0z" fill={iron} />
+    <path d="M56 34Q30 28 34 2q4 18 26 24Q82 20 86 2q4 26-22 32z" fill="#f0b93a" /><circle cx="60" cy="34" r="5.5" fill={red} />
+  </g>,
+  // The mascot suit: antlers, a red nose, a pale muzzle and a bell on a red collar
+  'fit-reindeer': ([fur, pale, red]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <g fill="none" strokeLinecap="round"><path strokeWidth="9.5" d="M42 24Q32 16 32 4M33 14L20 9M78 24q10-8 10-20M87 14l13-5" /><path stroke="#d9b27c" strokeWidth="5" d="M42 24Q32 16 32 4M33 14L20 9M78 24q10-8 10-20M87 14l13-5" /></g>
+    <path d="M14 118q2-30 32-36h28q30 6 32 36z" fill={fur} /><path d="M40 118q2-22 20-26 18 4 20 26z" fill={pale} /><path d="M34 40Q16 28 8 40q6 14 26 12zM86 40q18-12 26 0-6 14-26 12z" fill={fur} /><path d="M30 42q-10-6-16-1 6 7 16 6zM90 42q10-6 16-1-6 7-16 6z" fill="#e8a5a0" stroke="none" />
+    <path d="M30 50q0-32 30-32t30 32v12q-4 24-30 26-26-2-30-26z" fill={fur} /><ellipse cx="60" cy="68" rx="21" ry="17" fill={pale} /><path d="M52 18q8 12 16 0-3-4-8-4t-8 4z" fill="#53331a" /><ellipse cx="60" cy="59" rx="9" ry="7.5" fill="#e3174c" /><ellipse cx="57" cy="56.5" rx="2.6" ry="1.8" fill="#fff" stroke="none" />
+    <circle cx="43" cy="47" r="4" fill={INK} /><circle cx="77" cy="47" r="4" fill={INK} /><circle cx="44.5" cy="45.5" r="1.3" fill="#fff" stroke="none" /><circle cx="78.5" cy="45.5" r="1.3" fill="#fff" stroke="none" /><path d="M52 74q8 7 16 0" fill="none" strokeLinecap="round" /><circle cx="36" cy="59" r="4" fill="#e8a5a0" stroke="none" /><circle cx="84" cy="59" r="4" fill="#e8a5a0" stroke="none" />
+    <path d="M34 82q26 14 52 0l3 8q-29 15-58 0z" fill={red} /><circle cx="60" cy="96" r="8" fill="#f0b93a" /><path d="M53 96h14M60 97v6" fill="none" strokeWidth="1.8" />
+  </g>,
+  // A long open coat with snow crests, wide sleeves and a knotted white cord, over striped hakama
+  'fit-haori': ([coat, snow, silk]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M36 74h48l8 42H28z" fill={silk} /><path d="M44 78l-5 38M52 78l-2 38M68 78l2 38M76 78l5 38" stroke="#9aa3b2" strokeWidth="2" /><path d="M60 78v38" />
+    <path d="M46 10h28L64 62h-8z" fill="#dfe5ee" /><path d="M48 12l16 26M72 12L56 38" fill="none" strokeWidth="2" /><path d="M44 58h32v10H44z" fill="#b9c4d6" />
+    <path d="M46 8q-14 2-22 8L4 74l24 12 6-16-5 36 22-2 3-56zM74 8q14 2 22 8l20 58-24 12-6-16 5 36-22-2-3-56z" fill={coat} />
+    <path d="M46 8l12 42-2 54-8 .5 1-56-9-39zM74 8L62 50l2 54 8 .5-1-56 9-39z" fill="#33467c" /><path d="M8 63l24 11M112 63L88 74M30 97l20-2M90 97l-20-2" stroke={snow} strokeWidth="3" />
+    {[[24, 40, 1], [96, 40, 1], [39, 84, .8], [81, 84, .8]].map(([x, y, z]) => <g key={`${x} ${y}`} transform={`translate(${x} ${y}) scale(${z})`} fill="none" stroke={snow} strokeWidth="2.2" strokeLinecap="round">{[0, 60, 120].map((a) => <path key={a} transform={`rotate(${a})`} d="M0-8.5v17M-2.5-7L0-4.5 2.5-7M-2.5 7L0 4.5 2.5 7" />)}</g>)}
+    <path d="M52 60q8 7 16 0M60 64l-4 11M60 64l4 11" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" /><circle cx="60" cy="63" r="4" fill="#fff" />
+  </g>,
   // A stand collar and five gold buttons on black wool
   'fit-gakuran': ([wool, gold]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
   <path d="M36 74h48l4 42H65l-5-24-5 24H32z" fill={wool} /><path d={JACKET} fill={wool} /><path d="M47 20l3-14h20l3 14-13 5z" fill={wool} /><path d="M52 8h16l-8 6z" fill="#fff" />
   <g stroke="none"><path d="M60 26l26-4v66H60z" fill="#fff" opacity=".07" /><path d="M41 46h13v3H41zM39 72h14v4H39zM67 72h14v4H67z" fill="#fff" opacity=".28" /></g>
+  <path d="M25 25l17-10 3 3-17 11-10 35-3-1z" fill="#fff" opacity=".2" stroke="none" /><path d="M47 80l-4 33M73 80l4 33" stroke="#fff" opacity=".25" strokeWidth="1.5" /><path d="M17 62l13 4M103 62l-13 4M16 67l13 4M104 67l-13 4" stroke={gold} strokeWidth="1.8" /><path d="M50 14l3 4M70 14l-3 4" stroke={gold} strokeWidth="3" strokeLinecap="round" /><path d="M71 45l5 2-1 6-4 2-4-2-1-6z" fill={gold} strokeWidth="1.5" />
   <path d="M60 25v63" stroke="#fff" opacity=".3" strokeWidth="1.5" />{[32, 44, 56, 68, 80].map((y) => <circle key={y} cx="60" cy={y} r="3.6" fill={gold} strokeWidth="1.5" />)}
 </g>,
   'fit-attus': ([cloth, strip]) => AINU(cloth, strip, '#efe6cc', CURLS),
@@ -304,7 +365,8 @@ export function GearArt({ g }: { g: GearItem }) {
       {draw && <pattern id={id} width={w} height={h} patternUnits="userSpaceOnUse">{draw(g.colors[1])}</pattern>}
       {DRESSED[g.id] ? DRESSED[g.id](g.colors, id) : g.shape ? SHAPES[g.shape](g.colors, id) : OUTFIT(g.colors, draw ? <path d={JACKET} fill={`url(#${id})`} /> : picture && (
         <g clipPath={`url(#${id})`}><svg x="33" y="10" width="54" height="78.5" viewBox={`0 0 ${PRINT_BACK} 1`} preserveAspectRatio="none"><image href={picture} width="1" height="1" /></svg></g>
-      ))}
+      ), g.pattern && LEGS[g.pattern] && <g clipPath={`url(#${id}-legs)`}>{LEGS[g.pattern]}</g>, !picture)}
+      {g.pattern && LEGS[g.pattern] && <clipPath id={`${id}-legs`}><path d={TROUSERS} /></clipPath>}
     </svg>
   );
 }

@@ -64,3 +64,8 @@ it('every Rare outfit has a print of its own', () => {
   expect(prints).not.toContain(undefined);
   expect(new Set(prints).size).toBe(prints.length);
 });
+it('no skis grip better than Yozakura', () => {
+  const grip = (g: (typeof GEAR)[number]) => g.stats?.grip ?? 0, best = Math.max(...GEAR.map(grip));
+  expect(best).toBe(1.25);
+  expect(GEAR.filter((g) => grip(g) === best).map((g) => g.id)).toEqual(['ski-sakura']);
+});

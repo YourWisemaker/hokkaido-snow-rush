@@ -12,7 +12,7 @@ import { Hair, LENGTHS, LINKS } from './hair';
 import { CLIP, LOCKS } from './yukihair';
 import { COSTUMES } from './costumes';
 import { lettering, paintGear, type GearCanvas } from './gearpaint';
-import { PATTERNS } from './patterns';
+import { PATTERNS, WHOLE } from './patterns';
 import { loadPrint } from './print';
 
 type F = Node<'float'>;
@@ -178,18 +178,20 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
       if (made?.glow) glow.assign(made.glow.mul(open.mul(0.6).add(0.4)).mul(over(float(0.176).sub(s2)))); // not on the dark cuff
     }).ElseIf(part.equal(1), () => { // trousers: matte twill
       if (costume?.trousers) { costume.trousers(brush()); return; }
-      c.assign(trousers);
+      const night = smoothstep(0.35, 0.1, dot((a.uSkyZenith as unknown as V3).add(a.uSkyHorizon as unknown as V3), vec3(0.33))) as unknown as F;
+      const legs = look.pattern && WHOLE.includes(look.pattern) ? print!({ p, flat: vec2(thread.x, p.y) as unknown as V2, art: trousers, px, clock: clock as unknown as F, night, jacket: trousers, accent, trousers, light, atmos: a, legs: true }) : null;
+      c.assign(legs?.c ?? trousers);
       const outer = smoothstep(0, 0.02, q.x.sub(0.115)), front = step(p.z, -0.03), back = step(0.06, p.z);
       const sideSeam = p.z.sub(mix(float(-0.03), float(0.055), smoothstep(0.55, 0.97, p.y)).add(smoothstep(0.55, 0.15, p.y).mul(0.07)));
       let line: F = seam(sideSeam).mul(outer) as unknown as F;
       const knee = abs(p.y.sub(0.565)).sub(0.1);
       const panel = front.mul(over(knee.negate())).mul(over(float(0.06).sub(abs(q.x.sub(0.13)))));
-      c.assign(mix(c, trousers.mul(0.62), panel));
+      c.assign(mix(c, c.mul(0.62), panel));
       line = max(line, seam(knee).mul(front), seam(p.x).mul(smoothstep(0.8, 0.84, p.y))) as unknown as F;
       // Seat yoke and back pockets with flaps.
       line = max(line, seam(p.y.sub(1.0).add(q.x.mul(0.12))).mul(back)) as unknown as F;
       const pk = max(abs(q.x.sub(0.085)).sub(0.045), abs(p.y.sub(0.925).add(q.x.sub(0.085).mul(0.15))).sub(0.012)).toVar();
-      c.assign(mix(c, trousers.mul(0.7), back.mul(over(pk.negate()))));
+      c.assign(mix(c, c.mul(0.7), back.mul(over(pk.negate()))));
       line = max(line, smoothstep(0.004, 0, abs(pk)).mul(back).mul(0.4)) as unknown as F;
       // Thigh vent zip and cuff guard.
       const vent = outer.mul(over(float(0.1).sub(abs(p.y.sub(0.8)))));
@@ -200,6 +202,7 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
       c.mulAssign(twill.mul(0.12).add(wear.mul(0.16)).add(1));
       h.addAssign(twill.mul(0.0001));
       rough.assign(0.86); sheen.assign(c.mul(0.35).add(0.015));
+      if (legs) { rough.assign(legs.rough!); sheen.assign(c.mul(0.1)); glow.assign(legs.glow!.mul(open.mul(0.6).add(0.4)).mul(over(p.y.sub(0.24)))); if (legs.metal) metal.assign(legs.metal); if (legs.h) h.addAssign(legs.h); }
     }).ElseIf(part.equal(2), () => { // boot shell
       const shell = vec3(0.62, 0.64, 0.67), low = p.y.sub(0.088).add(p.z.sub(0.04).mul(0.02));
       c.assign(mix(dark, shell, over(low)));

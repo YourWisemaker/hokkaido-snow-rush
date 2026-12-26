@@ -90,6 +90,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R71 | Oni Kanabo: SSR skis tuned for long runs, won by collecting ¥60,000 in one run. They glow at night | config, skier, ui | `tests/profile.test.ts`, `tests/gear.test.ts`, screenshots |
 | R72 | Lake Toya's mirror is only worked out where there is water | sky | GPU time, screenshots on both backends |
 | R73 | A race pays ¥3,000 to ¥50,000 by place | sim | `tests/race.test.ts` |
+| R74 | The six richest prints (Aurora Veil, Kintsugi, Meteor Night, Diamond Dust, Susukino Neon, Red Giant Bird) go on down the trousers and glow at night. The first four also carry one large motif on the back | skier | screenshots by day and night, on both backends |
+| R75 | Every outfit's shop icon shows what is special about it: costumes have a drawing of their own, jackets a hood, zip, pockets and cuffs | ui | screenshots |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.
