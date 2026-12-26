@@ -176,7 +176,7 @@
 .tb-boost .tb-fill{opacity:1}
 .tb-boost.full{color:var(--gold);animation:ready 1.3s ease-in-out infinite}
 @keyframes ready{50%{filter:drop-shadow(0 0 9px var(--gold))}}
-.tb-boost.empty .tb-face{opacity:.5}
+.tb-boost.empty .tb-face{opacity:.72}.tb-boost.empty .tb-fill{opacity:0}
 .tb.on{transform:scale(.9)}
 .tb.on::before{background:radial-gradient(circle at 50% 40%,#fff,var(--glow) 78%)}
 .tb.on .tb-face{color:var(--ink);text-shadow:none}
@@ -206,7 +206,13 @@
 .coarse .combo{top:118px;width:124px;padding:4px 16px 7px 24px}
 .coarse .combo b{font-size:32px}
 .coarse .combo>span{font-size:12px;margin-bottom:3px}
-.coarse .calls{left:calc(14px + var(--safe-l));top:calc(128px + var(--safe-t));gap:3px}
+/* Under the speedometer: banners first, tricks below them. In the middle they would lie on the names. */
+.coarse .news{position:absolute;left:calc(10px + var(--safe-l));top:calc(130px + var(--safe-t));width:min(320px,42vw);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.coarse :is(.calls,.banners){position:static;transform:none}.coarse .calls{order:1;gap:3px}
+.coarse .banners{align-items:flex-start;gap:5px}
+.coarse .banners li{gap:10px;padding:6px 18px 7px 12px;transform-origin:left}
+.coarse .banners li::before{clip-path:var(--cut-s)}
+.coarse .banners b{font-size:15px}.coarse .banners .avalanche b{font-size:17px}.coarse .banners .avalanche{margin-block:5px}
 .coarse .calls b{font-size:23px}.coarse .calls em{font-size:19px}.coarse .calls span{font-size:12px}
 .coarse .calls li:not(:last-child){display:none}
 .coarse .aval-meter{bottom:calc(10px + var(--safe-b));width:240px;padding:6px 18px;font-size:12px}
@@ -221,15 +227,14 @@
 
 .coarse .ranks{right:calc(10px + var(--safe-r));top:calc(82px + var(--safe-t));width:190px}
 .coarse .ranks button{height:44px;padding:0 14px 0 26px}.coarse .ranks button b{font-size:26px}
-.coarse .standings{font-size:13px}.coarse .standings li{height:25px}
+.coarse .standings{font-size:13px}.coarse .standings li{height:25px;gap:6px;padding:0 10px 0 16px}
 .coarse:has(.ranks) .combo{top:132px}
 @media (orientation:landscape) and (max-height:500px){.coarse .standings{position:absolute;top:0;right:132px;width:184px;gap:1px;font-size:12px}.coarse .standings li{height:22px}.hud.coarse:has(.ranks.open) .combo{top:132px}} /* clear of the buttons */
 
 @media (min-width:1700px) and (min-height:950px){.speed,.tally,.course,.combo,.calls,.banners,.aval-meter,.hint,.pause-btn,.buddy,.ranks{zoom:1.35}}
 @media (max-height:500px){
-  .coarse .banners{top:calc(96px + var(--safe-t))}
-  .coarse .banners li{padding:6px 24px}.coarse .banners b{font-size:15px}.coarse .banners .avalanche b{font-size:18px}
   .coarse .hint{top:calc(96px + var(--safe-t))}
+  .coarse:has(.ranks.open) .hint{left:calc(10px + var(--safe-l));top:calc(130px + var(--safe-t));transform:none}
 }
 @media (max-aspect-ratio:4/5){
   .coarse .tally{left:calc(112px + var(--safe-l))}
@@ -237,18 +242,24 @@
   .coarse .course::before{clip-path:polygon(0 0,100% 0,100% 100%,14px 100%)}
   .coarse .combo{top:calc(180px + var(--safe-t))}
   .coarse .ranks{right:var(--safe-r);top:calc(156px + var(--safe-t))}.coarse:has(.ranks) .combo{top:calc(206px + var(--safe-t))}.hud.coarse:has(.ranks.open) .combo{top:calc(376px + var(--safe-t))}
-  .coarse .calls{top:calc(134px + var(--safe-t))}
-  .hud:has(.aval) .calls{top:calc(172px + var(--safe-t))}
+  .coarse .news{top:calc(136px + var(--safe-t));width:calc(100vw - 216px - var(--safe-l) - var(--safe-r))}
+  .coarse .ranks:has(small){width:200px}.coarse .standings small{font-size:11px}.coarse .standings em{letter-spacing:0;font-size:11px}
+  .coarse:has(.ranks.open) .hint{top:calc(384px + var(--safe-t))}
+  .coarse:has(.aval) .news{top:calc(174px + var(--safe-t))}
   .coarse .calls b{font-size:19px}.coarse .calls em{font-size:17px}
   .coarse .calls li{grid-template-columns:auto}
-  .coarse .banners{top:calc(256px + var(--safe-t))}
-  .coarse .banners li{display:grid;justify-items:center;gap:2px;padding:8px 28px;white-space:normal;width:max-content;max-width:88vw;text-align:center}
-  .coarse .banners b{font-size:16px}.coarse .banners .avalanche b{font-size:20px}
-  .coarse .aval-meter{left:var(--safe-l);transform:none;bottom:auto;top:calc(132px + var(--safe-t));width:206px;padding:6px 14px}
+  .coarse .banners li{display:grid;justify-items:start;gap:2px;white-space:normal;line-height:1.25}
+  .coarse .banners span{font-size:12px}
+  .coarse .aval-meter{left:var(--safe-l);transform:none;bottom:auto;top:calc(132px + var(--safe-t));width:calc(100vw - 196px - var(--safe-l) - var(--safe-r));max-width:206px;padding:6px 14px}
   .coarse .aval-meter span span{display:none}
   .coarse .hint{top:24%;flex-direction:column;align-items:center}
   .pad{height:44%}
-  .coarse .buddy .bubble{bottom:calc(100% + 54px)} /* over the thumb stick */
+  .coarse .buddy .bubble{right:-30px;bottom:calc(100% + 66px);max-width:calc(100vw - 180px - var(--safe-l) - var(--safe-r))} /* over the thumb stick, between the edge and the buttons */
   .stick{width:112px;height:112px}.stick i{width:50px;height:50px;font-size:32px}.stick.rest{left:calc(12px + var(--safe-l))}
   .coarse .buddy{right:calc(200px + var(--safe-r));width:56px}
+}
+@media (max-width:374px) and (max-aspect-ratio:4/5){
+  .stick{width:100px;height:100px}.stick.rest{left:calc(6px + var(--safe-l))}
+  .coarse .buddy{right:calc(193px + var(--safe-r));width:44px}.coarse .buddy .bubble{right:-22px}
+  .coarse .banners b{font-size:13px}.coarse .banners .avalanche b{font-size:14px}.coarse .calls b{font-size:15px}.coarse .banners li{padding:5px 10px 6px 8px}
 }

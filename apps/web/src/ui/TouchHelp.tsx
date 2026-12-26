@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActIcon, type Act } from './acts';
 import { Tabs } from './parts';
 import { BUTTONS, Face, Stick } from './Touch';
@@ -25,6 +25,11 @@ const STEPS: Record<Where, Step[]> = {
 /** The buttons of the run, drawn by the same parts. Tapping one shows what it does. */
 export function TouchHelp() {
   const [where, setWhere] = useState<Where>('snow'), [act, setAct] = useState<Act>('steer');
+  const list = useRef<HTMLUListElement>(null), shown = useRef(where + act);
+  useEffect(() => {
+    if (shown.current !== where + act) list.current?.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
+    shown.current = where + act;
+  }, [act, where]);
   const pick = (a: Act) => setAct(STEPS[where].some(([x]) => x === a) ? a : 'crystal'); // Jump does nothing in the air but land
   return (
     <div className="touch-help">
@@ -35,7 +40,7 @@ export function TouchHelp() {
           {BUTTONS.map((b) => { const icon = b[where]; return <button key={b.key} className={`tb tb-${b.key}${act === icon ? ' on' : ''}`} aria-label={where === 'air' ? b.airEn : b.en} onClick={() => pick(icon)}><Face icon={icon} label={where === 'air' ? b.airEn : b.en} fill={b.key === 'boost' ? 0.6 : undefined} /></button>; })}
         </div>
       </div>
-      <ul className="steps">{STEPS[where].map(([a, en, jp, how, howJp]) => (
+      <ul className="steps" ref={list}>{STEPS[where].map(([a, en, jp, how, howJp]) => (
         <li key={a}><button aria-pressed={act === a} onClick={() => setAct(a)}><ActIcon act={a} /><span><b>{en}<i lang="ja">{jp}</i></b>{how}<small lang="ja">{howJp}</small></span></button></li>
       ))}</ul>
       <p className="note">Pause is in the top corner. Tap your place to see everybody in the race.<span lang="ja"> 一時停止は右上。順位をタップすると全員の順位が見えます。</span></p>

@@ -141,12 +141,12 @@ function Bear() {
   );
 }
 
-/** Tricks fly in at the side in big type. News (challenges, avalanches) gets a banner along the top edge. */
+/** Tricks fly in at the side in big type. News (challenges, avalanches) gets a banner along the top edge, on a phone in the free corner under the speedometer. */
 function Toasts() {
   const toasts = useStore(game, (s) => s.toasts);
   const big = (t: Toast) => t.kind === 'challenge' || t.kind === 'avalanche' || t.kind === 'info';
   return (
-    <div aria-live="polite">
+    <div className="news" aria-live="polite">
       <ul className="calls">
         {toasts.filter((t) => !big(t)).slice(-3).map((t) => (
           <li key={t.id} className={t.kind}><span lang="ja">{t.jp}</span><b>{t.en}</b>{t.points ? <em>+{fmt(t.points)}</em> : null}</li>

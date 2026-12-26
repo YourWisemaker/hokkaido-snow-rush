@@ -162,12 +162,14 @@ const QUALITY: { id: Settings['quality']; en: string; jp: string }[] = [
   { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },
 ];
 
+const TIP: Cue = { topic: 'tips' };
 function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): void }) {
   const back = useStore(online, (o) => !!o.token) && waiting(); // linked for a friend's room
   const s = useStore(profile, (p) => p.settings), calm = useStore(ui, (x) => x.calm);
   const set = (patch: Partial<Settings>) => profile.set({ settings: { ...profile.get().settings, ...patch } });
   return (
     <>
+      <Yuki cue={TIP} place="help" />
       {([['music', 'Music', '音楽'], ['sfx', 'Sound', '効果音']] as const).map(([key, en, jp]) => (
         <label key={key} className="slider">
           <span>{en}<span lang="ja">{jp}</span></span>
@@ -200,12 +202,11 @@ const CONTROLS = [
   ['Jump', 'ジャンプ', 'Space (hold to load)'], ['Boost', 'ブースト', 'Shift'], ['Leaderboard', '順位表', 'Tab'], ['Pause', '一時停止', 'Esc'],
 ];
 
-const TIP: Cue = { topic: 'tips' };
 function Help({ inRun, onGo }: Props) {
   const coarse = useCoarse();
   return (
     <>
-      {!inRun && <Yuki cue={TIP} place="help"><button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button></Yuki>}
+      <Yuki cue={TIP} place="help">{!inRun && <button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button>}</Yuki>
       {coarse ? <TouchHelp /> : <dl className="keys">{CONTROLS.map(([what, jp, keys]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{keys}</dd></div>)}</dl>}
       <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>
