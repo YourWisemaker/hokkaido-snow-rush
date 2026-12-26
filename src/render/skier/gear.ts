@@ -7,6 +7,7 @@ import { HAIR, SHAVED, shave, tighten, topknot } from './chonmage';
 import { drifter } from './drifter';
 import { CHART } from './gearpaint';
 import { headband, kasa } from './kasa';
+import { mecha, undersuit } from './mecha';
 import { BONES, PIVOT } from './model';
 import { pumpkin } from './pumpkin';
 import { visor } from './visor';
@@ -28,7 +29,7 @@ const REPAINT: Partial<Record<GearShape, { mould: GearShape; paint: Record<numbe
   ...Object.fromEntries(KNIT_NAMES.map((name, i) => [name, { mould: 'cuff', paint: { 46: CHART + i } }])) };
 for (const [shape, { mould }] of Object.entries(REPAINT)) baked[shape] = baked[mould];
 /** Hats built in code. */
-const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband, yuki: yukihair, yaregasa: drifter };
+const BUILT: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { pumpkin, chonmage: topknot, kasa, matanpushi: headband, yuki: yukihair, yaregasa: drifter, mecha };
 /** Goggles built in code. */
 const VISORS: Partial<Record<GearShape, (lod: number) => THREE.BufferGeometry>> = { cyber: visor };
 /** Shapes the body comes with. */
@@ -59,19 +60,20 @@ function unpack({ at, v, i, lo, hi }: Lod, repaint?: Record<number, number>): TH
   return g;
 }
 
-const METAL = 3;
+const made: Record<string, THREE.BufferGeometry> = {}; // headgear built in code, kept: it takes up to 20 ms, and is only copied from
+const METAL = 3, PASS = 17;
 /** Which of the body's own parts each slot takes off. The bindings stay: every ski carries them. */
 const OFF: Record<Slot, number[]> = { skis: [12, 13], hat: [7, 8], goggles: [9, 10] };
 
 /** These leave skin and hat bare that the first goggles, or the hat, covered when the shade in their folds was baked. */
-const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi', 'yaregasa'];
+const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi', 'yaregasa', 'mecha'];
 const SKIN = 5, HAT = 7, LIT = 215;
 
 /** The body wearing these shapes, as one geometry of its own. The caller disposes it. */
 export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape[]): THREE.BufferGeometry {
   const head = shapes.includes('pumpkin'), built = shapes.find((s) => s in BUILT), bare = !!built && !head && built !== 'yuki', shades = head ? undefined : shapes.find((s) => s in VISORS);
   const worn = shapes.flatMap((s) => (baked[s] && !(head && baked[s].slot === 'goggles') ? { ...baked[s], repaint: REPAINT[s]?.paint } : [])), // the pumpkin hides the body's own goggles, longer ones would stick out
-    off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(built ? OFF.hat : []), ...(shades ? OFF.goggles : [])]);
+    off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(built ? OFF.hat : []), ...(built === 'mecha' ? [PASS] : []), ...(shades ? OFF.goggles : [])]);
   const base = body.clone(), meta = base.getAttribute('aMeta').array, skin = base.getAttribute('skinIndex').array, pos = base.getAttribute('position');
   base.setIndex(new THREE.BufferAttribute(body.index!.array.filter((_, k, all) => !off.has(meta[all[k - (k % 3)] * 4])), 1));
   if (shapes.some((s) => OPEN.includes(s))) for (let k = 0; k < pos.count; k++) {
@@ -88,8 +90,9 @@ export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape
   const extra = worn.map((e) => { const g = unpack(e.lods[lod], e.repaint); if (bare && e.slot === 'goggles') tighten(g, () => true); return g; });
   if (bare) { shave(base, built === 'chonmage' ? SHAVED : HAIR); tighten(base, (n) => OFF.goggles.includes(n)); }
   if (shades) { const v = VISORS[shades]!(lod); if (bare) tighten(v, () => true); extra.push(v); }
+  if (built === 'mecha') undersuit(base);
   if (built === 'yuki') { const uv = base.getAttribute('uv') as THREE.BufferAttribute; for (let k = 0; k < pos.count; k++) if (meta[k * 4] === HAIR) { meta[k * 4] = LOCKS; uv.setXY(k, 0, 0); } } // uv says how loose a lock is: these are not
-  const g = mergeGeometries([base, ...extra, ...(built ? [BUILT[built]!(lod)] : [])])!;
+  const g = mergeGeometries([base, ...extra, ...(built ? [(made[`${built}${lod}`] ??= BUILT[built]!(lod))] : [])])!;
   g.boundingSphere = body.boundingSphere;
   return g;
 }

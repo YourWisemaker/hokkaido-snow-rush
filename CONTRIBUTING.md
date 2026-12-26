@@ -1,5 +1,7 @@
 # Contributing
 
+[日本語](CONTRIBUTING.ja.md)
+
 Thanks for wanting to help. English and Japanese are both fine.
 
 ## Where to go
@@ -50,4 +52,4 @@ The maintainer reviews, may ask for changes, and squashes the pull request when 
 Talk about the work, never the person. Harassment, insults and discrimination are not accepted, and the maintainer can remove comments or block accounts for it.
 
 ## Licence
-What you contribute is published under the [MIT licence](LICENSE) of this project.
+What you contribute is published under the [MIT licence](LICENSE) ([Japanese translation](docs/LICENSE.ja.md)) of this project.

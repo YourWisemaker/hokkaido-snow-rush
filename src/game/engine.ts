@@ -125,15 +125,16 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   }
 
   const known = new Set<string>(); // kinds of outfit whose shaders are ready. Colours do not matter
-  let tailoring = false;
+  let tailoring = false, fitted = 0; // fitted: when somebody last put something on
   /** While somebody is in the shop, gets the outfits they have not tried yet ready one by one. */
   async function tailor(): Promise<void> {
     if (tailoring) return;
     tailoring = true;
     for (const g of GEAR) {
       if (g.slot !== 'outfit' || known.has(`${g.pattern}|${g.costume}`)) continue;
-      await new Promise((done) => setTimeout(done, 250));
+      do await new Promise((done) => setTimeout(done, 250)); while (posing && performance.now() - fitted < 2500); // what they picked comes first
       if (!posing) break;
+      if (known.has(`${g.pattern}|${g.costume}`)) continue; // they tried it on meanwhile
       const p = profile.get(), look = gearLook({ ...p, equipped: { ...p.equipped, outfit: g.id } });
       for (const [, m] of modules) await m.prepare?.(ctx, look);
       known.add(`${g.pattern}|${g.costume}`);
@@ -299,6 +300,9 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       if (ctx.screen !== 'menu' || !game.get().ready) return;
       if (posing && !id) rig.reset();
       posing = !!id;
+      fitted = performance.now();
+      const worn = id ? gearById(id) : undefined;
+      if (worn?.slot === 'outfit') known.add(`${worn.pattern}|${worn.costume}`);
       dress(id);
       if (posing) void tailor();
     },

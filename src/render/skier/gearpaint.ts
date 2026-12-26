@@ -8,6 +8,7 @@ import { CORD, KNOT, SHAVED } from './chonmage';
 import { GRIP, SAYA, STRAW, TORN } from './drifter';
 import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
+import { CORE, LAMP, PLATE, SHELL_WHITE } from './mecha';
 import { GLASS, SHELL, TUBE } from './visor';
 import { CLIP, LOCKS, SCARF } from './yukihair';
 
@@ -323,6 +324,12 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     c.mulAssign(mix(float(0.5), float(1), smoothstep(-0.004, 0.004, y.sub(float(BRIM.high).mul(r.div(BRIM.r).pow(1.25).oneMinus())).add(0.0045)))); // shade underneath
     h.addAssign(over_.mul(0.0005).sub(strip.mul(0.0006)).mul(near)); rough.assign(0.55); coat.assign(0.15);
   }).ElseIf(part.equal(TIE), () => { c.assign(vec3(0.34, 0.025, 0.02).mul(sin(p.y.mul(1500).add(p.x.mul(1900))).mul(fine(0.003)).mul(0.2).add(0.95))); rough.assign(0.7); })
+  .ElseIf(part.equal(PLATE).or(part.equal(SHELL_WHITE)), () => { // lacquered plates with fine joints cut into them
+    const pale = part.equal(SHELL_WHITE).select(float(1), float(0)), joint = max(line(abs(fract(p.y.mul(17)).sub(0.5)).div(17) as unknown as F, 0.0011), line(q.x.sub(0.03) as unknown as F, 0.0009).mul(step(1.1, p.y))).mul(fine(0.006)).mul(0.75);
+    c.assign(mix(vec3(0.03, 0.034, 0.05), vec3(0.6, 0.64, 0.72), pale).mul(wear.mul(0.14).add(1)).mul(joint.oneMinus()));
+    h.addAssign(joint.mul(-0.0006)); rough.assign(mix(float(0.3), float(0.34), pale)); metal.assign(mix(float(0.65), float(0.2), pale)); coat.assign(0.9);
+  }).ElseIf(part.equal(LAMP), () => { const beat = sin(clock.mul(Math.PI * 0.8).add(p.y.mul(7))).mul(0.25).add(1); c.assign(vec3(0.05, 0.5, 0.6)); glow.assign(vec3(0.05, 1.5, 2.1).mul(beat)); rough.assign(0.3); })
+  .ElseIf(part.equal(CORE), () => { const beat = sin(clock.mul(Math.PI * 1.2)).mul(0.2).add(1); c.assign(vec3(0.6, 0.05, 0.25)); glow.assign(vec3(2.6, 0.1, 0.95).mul(beat)); rough.assign(0.2); })
   .ElseIf(part.equal(TORN), () => { // bamboo gone grey and brown, strip by strip
     const r = length(vec2(p.x, p.z)), a = p.x.atan(p.z), n = floor(r.mul(190)), k = floor(a.mul(44 / (Math.PI * 2))), tone = fract(sin(n.mul(12.9).add(k.mul(3.7))).mul(4375.5)), old = mx_noise_float(p.mul(17)).mul(0.5).add(0.5), grain = mx_noise_float(vec3(a.mul(9), r.mul(900), 1)).mul(fine(0.004));
     const strip = abs(fract(r.mul(190)).sub(0.5)).mul(2);

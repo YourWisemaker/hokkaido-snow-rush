@@ -78,7 +78,7 @@ Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause,
 ## Outfits
 Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back.
 
-<p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit and Susukino Neon glowing at night, Red Giant Bird, Snow Samurai, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Snow Guide Yuki" width="100%"></p>
+<p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit armour and Susukino Neon glowing at night, Kogarashi Ronin, Snow Guide Yuki, Snow Samurai, Red Giant Bird, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Santa" width="100%"></p>
 <p align="center"><img src="docs/images/gear.jpg" alt="Eight pairs of hats and goggles, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>
 
 The best gear is won. The enemies above give some of it, and these missions give the rest:
@@ -86,7 +86,7 @@ The best gear is won. The enemies above give some of it, and these missions give
 | Reward | Mission |
 |---|---|
 | **Snow Guide Yuki** 雪の案内人ユキ (SSR outfit, with her hair and scarf) | Beat all eight enemies: Avalanche, Yeti, Bear, Jumping snowmen, Blue oni, Yuki-onna, Spirit Wolf and Huri |
-| **Night Circuit** 電脳夜行 (SSR jacket, glows in the dark) | Beat five rivals to the finish line, 3 times |
+| **Night Circuit** 電脳夜行 (SSR armour from helmet to boots, glows in the dark) | Beat five rivals to the finish line, 3 times |
 | **Neo Susukino** ネオ・ススキノ (SSR glasses) | Beat five rivals to the finish line |
 | **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | On every track, reach the finish line and ski 1,000 m unlimited |
 | **Topknot Ronin** 丁髷浪人 (SSR outfit) | Land 5 flips in one run, in 5 different runs |
@@ -113,7 +113,7 @@ Built with React, TypeScript, Vite and Three.js, on WebGPU with a WebGL2 fallbac
 - Working rules for people and coding agents: `AGENTS.md`
 
 ## Contributing
-Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
+Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
 
 ## Deploy
 Import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
@@ -122,4 +122,4 @@ Import the repo at vercel.com/new. `vercel.json` already holds the settings and 
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.
 
 ## Licence
-[MIT](LICENSE). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.
+[MIT](LICENSE) ([日本語参考訳](docs/LICENSE.ja.md)). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.

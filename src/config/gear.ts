@@ -51,7 +51,7 @@ export const GEAR: GearItem[] = [
   { id: 'fit-diamond', slot: 'outfit', nameEn: 'Diamond Dust', nameJp: '細氷', price: 0, rarity: 'ssr', pattern: 'diamond', colors: ['#dcecf7', '#8fd0ff', '#9fb6cc'] },
   { id: 'fit-neon', slot: 'outfit', nameEn: 'Susukino Neon', nameJp: 'すすきのネオン', price: 0, rarity: 'ssr', pattern: 'neon', colors: ['#0d1030', '#ff3b4e', '#14162b'] },
   { id: 'fit-huri', slot: 'outfit', nameEn: 'Red Giant Bird', nameJp: '赤い巨鳥フリ', price: 0, challenge: 'huri-1', rarity: 'ssr', pattern: 'huri', colors: ['#1b1a22', '#e2412b', '#17161d'] },
-  { id: 'fit-cyber', slot: 'outfit', nameEn: 'Night Circuit', nameJp: '電脳夜行', price: 0, challenge: 'sweep-5x3', rarity: 'ssr', pattern: 'circuit', colors: ['#0c0d14', '#19e6ff', '#11121b'] },
+  { id: 'fit-cyber', slot: 'outfit', shape: 'mecha', ownHat: true, nameEn: 'Night Circuit', nameJp: '電脳夜行', price: 0, challenge: 'sweep-5x3', rarity: 'ssr', pattern: 'circuit', colors: ['#0c0d14', '#19e6ff', '#11121b'] },
   { id: 'fit-santa', slot: 'outfit', nameEn: 'Santa', nameJp: 'サンタ', price: 0, rarity: 'ssr', costume: 'santa', ownHat: true, colors: ['#b3121d', '#f4f1ea', '#9c1019'] },
   { id: 'fit-samurai', slot: 'outfit', nameEn: 'Snow Samurai', nameJp: '雪武者', price: 0, rarity: 'ssr', costume: 'samurai', ownHat: true, colors: ['#1a2233', '#e6edf4', '#8a1722'] },
   { id: 'fit-reindeer', slot: 'outfit', nameEn: 'Reindeer Mascot', nameJp: 'トナカイ', price: 0, rarity: 'ssr', costume: 'reindeer', ownHat: true, colors: ['#6b4423', '#efe2c8', '#c2202b'] },

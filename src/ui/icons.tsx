@@ -208,6 +208,7 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M60 14Q36 42 28 75M60 14Q52 44 50 79M60 14q8 30 10 65M60 14q24 28 32 61M44 23q16 5 32 0M31 36q29 10 58 0M18 51q42 16 84 0" fill="none" opacity=".4" strokeWidth="1.8" /><path d="M54 17l6-7 6 7-6 3z" fill="#6b4a22" />
   </>),
   matanpushi: ([cloth, strip]) => AINU(cloth, strip, '#fff', CURLS),
+  mecha: () => null,
   yaregasa: () => null,
   yuki: () => null, // only worn with her robe, drawn under DRESSED
   // A shaved crown with the topknot folded over it, tied in white cord
@@ -263,6 +264,13 @@ const DRESSED: Record<string, Draw> = {
     <path d="M88 52q9 6 3 14 8 6 2 14 7 6 1 14 4 6-2 14-8-7-3-14-7-7-1-14-7-7-1-14-6-8 1-14z" fill="#a3baf4" />
     <path d="M47 60q4-5 8 0M66 60q4-5 8 0" fill="none" strokeLinecap="round" /><path d="M57 69q3 3 6 0" fill="none" strokeWidth="2" strokeLinecap="round" />
     <path d="M30 96v10M25.5 98.5l9 5M34.5 98.5l-9 5M92 108v8" stroke={trim} strokeWidth="2.2" strokeLinecap="round" />
+  </g>,
+  // Powered armour: helmet with a visor of light, pale plates and a glowing core
+  'fit-cyber': ([dark, light]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M38 62h44l4 54H34z" fill={dark} /><path d="M8 68l26-14 8 10-4 28-26 6zM112 68L86 54l-8 10 4 28 26 6z" fill="#dfe5f0" /><path d="M42 68h14l2 22-12 4zM78 68H64l-2 22 12 4z" fill="#dfe5f0" />
+    <path d="M12 104l24-6-2 18H12zM108 104l-24-6 2 18h22z" fill={dark} /><path d="M31 6l12 28-8 10zM89 6L77 34l8 10z" fill="#dfe5f0" />
+    <path d="M40 22l12-12h16l12 12 4 26-10 16H46L36 48z" fill="#2b3146" /><path d="M52 10h16l-3 18H55z" fill="#dfe5f0" /><path d="M40 34h40l-4 14H64l-4-4-4 4H44z" fill={light} /><path d="M44 50l8 14M76 50l-8 14" fill="none" />
+    <path d="M11 95l26-6M109 95l-26-6M46 104h28" stroke={light} strokeWidth="4" /><path d="M60 80l8 5v9l-8 5-8-5v-9z" fill="#ff2a7f" /><path d="M58 15h4l1 6h-6z" fill="#ff2a7f" stroke="none" />
   </g>,
   // A torn bamboo hat pulled down over the eyes, and straw on the shoulders
   'fit-kogarashi': ([robe, straw, stripe]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">

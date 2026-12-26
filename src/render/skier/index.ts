@@ -161,6 +161,8 @@ class Crash {
   }
 }
 
+const RACK = 5;
+
 /** Player and other skiers. One skinned mesh, one draw call each. */
 export const createSkiers: VisualFactory = (ctx) => {
   const { scene, sim } = ctx;
@@ -184,8 +186,18 @@ export const createSkiers: VisualFactory = (ctx) => {
   /** Gets a figure ready off stage: in the scene, a run that starts meanwhile would draw it and wait for it. */
   const ready = (c: FrameCtx, f: Figure) => { scene.remove(f.mesh); return f.dressed.then(() => c.compile(f.mesh)).catch((e) => console.warn('outfit', e)); };
 
-  /** Rivals put on their prints and costumes one by one, each as soon as it can be drawn without holding up a frame. */
   let gone = false;
+  /** The last few outfits tried on, ready to wear again. */
+  const rack = new Map<string, ReturnType<typeof outfit>>();
+  let worn = JSON.stringify(ctx.gear);
+  const hang = (key: string, o: ReturnType<typeof outfit>) => {
+    rack.get(key)?.player.dispose();
+    if (gone) { o.player.dispose(); return; }
+    rack.set(key, o);
+    if (rack.size > RACK) { const [oldest, { player: p }] = rack.entries().next().value!; p.dispose(); rack.delete(oldest); }
+  };
+
+  /** Rivals put on their prints and costumes one by one, each as soon as it can be drawn without holding up a frame. */
   const changeRivals = async () => {
     for (const [i, look] of looks.entries()) {
       const old = others[i];
@@ -286,15 +298,15 @@ export const createSkiers: VisualFactory = (ctx) => {
     },
     /** The old outfit stays on until the new one can be drawn. */
     dress(c) {
-      const next = outfit(c), mine = ++turn;
-      ready(c, next.player).then(() => {
-        if (mine !== turn) { next.player.dispose(); return; }
-        player.dispose();
-        ({ player, crash } = next); lx = NaN;
+      const key = JSON.stringify(c.gear), next = rack.get(key) ?? outfit(c), mine = ++turn, tried = rack.delete(key);
+      (tried ? Promise.resolve() : ready(c, next.player)).then(() => {
+        if (mine !== turn) { hang(key, next); return; }
+        scene.remove(player.mesh); hang(worn, { player, crash });
+        ({ player, crash } = next); worn = key; lx = NaN;
         scene.add(player.mesh); player.mesh.visible = true;
       });
     },
-    async prepare(c, look) { const f = new Figure(scene, look, c, 0); await ready(c, f); f.dispose(); },
-    dispose() { gone = true; turn++; player.dispose(); yeti.dispose(); oni?.dispose(); huri?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    async prepare(c, look) { const f = new Figure(scene, look, c, 1); /* the shaders are the same as up close */ await ready(c, f); f.dispose(); },
+    dispose() { gone = true; turn++; player.dispose(); for (const { player: p } of rack.values()) p.dispose(); rack.clear(); yeti.dispose(); oni?.dispose(); huri?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

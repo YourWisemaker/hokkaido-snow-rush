@@ -82,6 +82,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R63 | Long hair hangs, trails in the wind, swings in turns and lies on the back | skier | `tests/hair.test.ts`, screenshots |
 | R64 | A rival's name on the leaderboard has the colour of the arrow over their head | race, ui | screenshots |
 | R65 | How to play lists the controls in English and Japanese; the rest is in the full guide | ui | screenshots |
+| R66 | Night Circuit is a full suit of powered armour, helmet to boots, with light in its seams that shows by day and glows at night | config, skier | screenshots by day and night, both backends |
+| R67 | Trying outfits on in the shop: the one picked is made ready before any other, and the last five tried go back on at once | engine, skier | real clicks in the shop with a cold shader cache |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.
