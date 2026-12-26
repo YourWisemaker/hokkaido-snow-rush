@@ -77,7 +77,14 @@ class Figure {
     this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
   wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
-  private cut(lod: number): THREE.BufferGeometry { const g = dress(LODS[lod], lod, this.look.shapes); return this.body === 'man' ? g : shapeBody(g, this.body, lod); }
+  /** Whether this level of detail is there already. Putting one together takes up to 10 ms. */
+  sewn(lod: number): boolean { return !!(this.costume ?? this.worn[lod]); }
+  private cut(lod: number): THREE.BufferGeometry {
+    const g = dress(LODS[lod], lod, this.look.shapes), own = this.body === 'man' ? g : shapeBody(g, this.body, lod);
+    // Three widens these to 32 bits at upload. If it has to, the next change of mesh looks like a new layout and it writes the whole shader again, 35 ms in the middle of a run.
+    own.setAttribute('skinIndex', new THREE.BufferAttribute(Uint32Array.from(own.getAttribute('skinIndex').array), 4));
+    return own;
+  }
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
     this.shape.limp = false;
     this.poser.update(k, terrain, dt, this.shape);
@@ -178,6 +185,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const beasts: [BearFigure, Charger][] = wolf ? [[bear, 'bear'], [wolf, 'wolf']] : [[bear, 'bear']];
   const men = new Snowmen(ctx, MEN), pack: Snowman[] = [];
   if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
+  let tick = 0;
   let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
   const state = createSkier(), npc = createSkier(), n = { x: 0, y: 1, z: 0 };
   const charge = { x: 0, y: 0, z: 0, yaw: 0, lean: 0, speed: 0 };
@@ -233,7 +241,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   };
 
   const updateNpcs = (c: FrameCtx) => {
-    let fine = 0;
+    let fine = 0, sewing = !(tick++ & 1); // one skier every other frame gets their fine clothes ready: all in one frame would hold it up
     c.sim.npcs.forEach((p, i) => {
       const f = others[i], ahead = c.camera.position.z - p.z, far = Math.hypot(p.x - c.camera.position.x, ahead);
       const seen = p.active && far < Math.min(NPC_RANGE, c.quality.viewDistance) && (ahead > -4 || c.screen === 'photo');
@@ -246,9 +254,9 @@ export const createSkiers: VisualFactory = (ctx) => {
       }
       if ((seen && !f.mesh.visible) || (!down && falls[i].running)) { f.poser.reset(); falls[i].stop(); }
       f.mesh.visible = seen;
-      if (warm > 0) f.mesh.geometry = f.wear(warm & 1); // both levels of detail go to the GPU early
+      if (sewing && !f.sewn(0)) { f.wear(0); sewing = false; }
       if (!seen) return;
-      f.mesh.geometry = f.wear(far < NPC_NEAR && fine++ < NPC_FINE ? 0 : 1);
+      f.mesh.geometry = f.wear(far < NPC_NEAR && f.sewn(0) && fine++ < NPC_FINE ? 0 : 1);
       f.mesh.castShadow = far < 60;
       const k = pose(c, p);
       if (down) falls[i].update(f, k, k, p.rival!.body, c);

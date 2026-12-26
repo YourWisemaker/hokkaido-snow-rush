@@ -39,6 +39,12 @@ export const Crystal = ({ className = '' }: { className?: string }) => (
 const JACKET = 'M44 10l16 6 16-6 20 12 14 46-15 5-9-24v36H34V49l-9 24-15-5 14-46z';
 /** A hint of each print, drawn inside the jacket outline: [tile width, tile height, drawing in the accent colour]. */
 const PATTERNS: Partial<Record<OutfitPattern, [number, number, (accent: string) => React.ReactNode]>> = {
+  stripes: [120, 120, (c) => <><path fill={c} d="M0 62l60 14 60-14v58H0z" /><path fill="none" stroke="#a5400f" strokeWidth="7" d="M0 55l60 14 60-14" /><path fill="none" stroke="#efe0bd" strokeWidth="7" d="M0 46l60 14 60-14" /></>],
+  petals: [30, 30, (c) => <g><path fill="#d9527f" opacity=".35" d="M0 0h30v30H0z" />{[[9, 9], [23, 22]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}>{[0, 72, 144, 216, 288].map((a) => <ellipse key={a} transform={`rotate(${a})`} cy="-3.6" rx="2.6" ry="3.6" fill={c} />)}<circle r="1.6" fill="#d9527f" /></g>)}</g>],
+  happi: [120, 120, (c) => <><path fill="#f4f1ea" d="M48 10h7v90h-7zM65 10h7v90h-7zM30 84l5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7v20H30z" /><path fill={c} d="M30 91h60v10H30z" /><circle cx="60" cy="50" r="14" fill={c} stroke="#f4f1ea" strokeWidth="2.5" /></>],
+  fizz: [32, 32, (c) => <g fill={c} fillOpacity=".3" stroke={c} strokeWidth="1.5"><circle cx="9" cy="10" r="6" /><circle cx="24" cy="21" r="4" /><circle cx="22" cy="5" r="2" /><circle cx="8" cy="26" r="2.6" /></g>],
+  beans: [22, 22, (c) => <g><ellipse cx="6" cy="6" rx="5" ry="3.4" transform="rotate(30 6 6)" fill="#c24a60" /><ellipse cx="17" cy="16" rx="5" ry="3.4" transform="rotate(-40 17 16)" fill={c} /></g>],
+  furrows: [120, 14, (c) => <path fill="none" stroke={c} strokeOpacity=".6" strokeWidth="3" d="M0 7q30-8 60 0t60 0" />],
   waves: [18, 9, (c) => <g fill="none" stroke={c} strokeWidth="1.3"><circle cx="9" cy="9" r="8" /><circle cx="9" cy="9" r="4.5" /><circle cx="0" cy="4.5" r="8" /><circle cx="18" cy="4.5" r="8" /></g>],
   leaf: [20, 23, (c) => <path fill="none" stroke={c} strokeWidth="1.2" d="M10 0v23M0 6l20 11M20 6L0 17M10 0L5 8.7 0 6M10 0l5 8.7 5-2.7M10 23l-5-8.7-5 2.7M10 23l5-8.7 5 2.7M5 8.7v5.6M15 8.7v5.6" />],
   check: [16, 16, (c) => <path fill={c} d="M0 0h8v8H0zM8 8h8v8H8z" />],

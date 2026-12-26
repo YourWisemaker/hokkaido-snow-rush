@@ -28,6 +28,59 @@ function triangle(flat: V2, a: number) {
 
 /** Outfit pattern to paint. Chosen when the material is built: a plain jacket has none of this in its shader. */
 export const PATTERNS: Record<OutfitPattern, (k: Cloth) => Finish> = {
+  // Karashi: an old school ski jacket, bands pointing down across the chest and round the sleeves.
+  stripes: (k) => {
+    const y = k.p.y.sub(abs(k.p.x).mul(0.4)).toVar(), band = (lo: number, hi: number) => cover(k, min(y.sub(lo), float(hi).sub(y)) as unknown as F);
+    const c = mix(mix(k.jacket, vec3(0.82, 0.74, 0.56), band(1.215, 1.255)), vec3(0.62, 0.17, 0.035), band(1.165, 1.205));
+    return { c: mix(c, k.accent, cover(k, float(1.155).sub(y) as unknown as F)) as unknown as V3 };
+  },
+  // Winter Sakura: blossoms blown over cloth that gets pinker towards the hem.
+  petals: (k) => {
+    const s = 0.074, id = floor(k.flat.div(s)).toVar(), pick = hash(id as unknown as V2).toVar(), more = hash(id.add(17.3) as unknown as V2), size = pick.mul(0.012).add(0.019).toVar();
+    const at = fract(k.flat.div(s)).sub(0.5).mul(s).sub(vec2(pick.sub(0.5), more.sub(0.5)).mul(0.02)).toVar(), r = length(at).toVar(), a = at.y.atan(at.x).add(more.mul(6.28)).toVar();
+    const lobe = abs(cos(a.mul(2.5))).toVar(), edge = size.mul(lobe.pow(0.55).mul(0.55).add(0.45)).sub(smoothstep(0.93, 1, lobe).mul(size).mul(0.16)), there = step(0.3, more);
+    const flower = cover(k, edge.sub(r) as unknown as F).mul(there), heart = cover(k, size.mul(0.24).sub(r) as unknown as F).mul(there);
+    const ground = mix(k.jacket, vec3(0.72, 0.13, 0.27), smoothstep(1.38, 0.88, k.p.y).mul(0.8)).toVar();
+    return { c: mix(mix(ground, k.accent, 0.3), mix(mix(ground, k.accent, flower), vec3(0.75, 0.1, 0.24), heart), fine(k, 0.05)) as unknown as V3 };
+  },
+  // Matsuri Happi: a festival coat with pale lapels, a toothed hem and a round crest on the back.
+  happi: (k) => {
+    const white = k.trousers, behind = step(0.03, k.p.z), body = step(abs(k.p.x), 0.2), saw = abs(fract(k.flat.x.div(0.06)).sub(0.5)).mul(0.07);
+    const hem = cover(k, float(0.985).sub(k.p.y).add(saw) as unknown as F).mul(body), foot = cover(k, float(0.93).sub(k.p.y) as unknown as F).mul(body);
+    const lapel = cover(k, float(0.014).sub(abs(abs(k.p.x).sub(0.052))) as unknown as F).mul(behind.oneMinus());
+    const at = vec2(k.p.x, k.p.y.sub(1.21)).toVar(), r = length(at).toVar(), a = at.y.atan(at.x);
+    const disc = cover(k, float(0.105).sub(r) as unknown as F).mul(behind), ring = cover(k, float(0.005).sub(abs(r.sub(0.09))) as unknown as F).mul(behind);
+    const fan = cover(k, abs(cos(a.mul(3))).mul(0.045).add(0.024).sub(r) as unknown as F).mul(behind), middle = cover(k, float(0.014).sub(r) as unknown as F).mul(behind);
+    const c = mix(mix(mix(k.jacket, white, max(hem, lapel)), k.accent, max(foot, disc)), white, max(ring, fan));
+    return { c: mix(c, k.accent, middle) as unknown as V3 };
+  },
+  // Ramune: soda water, pale at the shoulders and deep at the hem, with bubbles going up.
+  fizz: (k) => {
+    const bubbles = (s: number, seed: number) => {
+      const id = floor(k.flat.div(s)).add(seed).toVar(), pick = hash(id as unknown as V2).toVar(), more = hash(id.add(5.1) as unknown as V2), size = pick.mul(0.2).add(0.12).mul(s).toVar();
+      const at = fract(k.flat.div(s)).sub(0.5).mul(s).sub(vec2(pick.sub(0.5), more.sub(0.5)).mul(s * 0.3)).toVar(), r = length(at).toVar();
+      const shine = cover(k, size.mul(0.24).sub(length(at.add(vec2(size.mul(0.4), size.mul(-0.4))))) as unknown as F);
+      return max(max(cover(k, size.mul(0.13).sub(abs(r.sub(size))) as unknown as F), shine), cover(k, size.sub(r) as unknown as F).mul(0.28)).mul(step(0.35, more)).mul(fine(k, s * 0.5));
+    };
+    const ground = mix(k.jacket, k.trousers, smoothstep(1.36, 0.92, k.p.y));
+    return { c: mix(ground, k.accent, max(bubbles(0.088, 0), bubbles(0.041, 40)).mul(0.92)) as unknown as V3, rough: float(0.45) as unknown as F };
+  },
+  // Azuki: beans scattered over the cloth, each with its pale eye.
+  beans: (k) => {
+    const s = 0.046, row = floor(k.flat.y.div(s)).toVar(), u = k.flat.x.div(s).add(odd(row as unknown as F).mul(0.5)).toVar(), id = vec2(floor(u), row).toVar(), turn = hash(id as unknown as V2).mul(6.28).toVar();
+    const at = vec2(fract(u).sub(0.5), fract(k.flat.y.div(s)).sub(0.5)).mul(s).toVar(), x = at.x.mul(cos(turn)).add(at.y.mul(sin(turn))).toVar(), y = at.y.mul(cos(turn)).sub(at.x.mul(sin(turn))).toVar();
+    const bean = cover(k, float(0.0125).sub(length(vec2(x.mul(0.72), y))) as unknown as F), eye = cover(k, float(0.0016).sub(length(vec2(max(abs(x).sub(0.005), 0), y.sub(0.006)))) as unknown as F);
+    const pale = step(0.72, hash(id.add(9.7) as unknown as V2)), red = k.jacket.mul(1.9);
+    const c = mix(k.jacket.mul(0.72), mix(mix(red, k.accent, pale), mix(k.accent, k.jacket, pale), eye), bean);
+    return { c: mix(k.jacket.mul(1.15), c, fine(k, 0.034)) as unknown as V3 };
+  },
+  // Matcha: rows of tea bushes along a hillside, and foam on the shoulders.
+  furrows: (k) => {
+    const y = k.p.y.add(sin(k.p.x.mul(11).add(0.6)).mul(0.028)).toVar(), row = 0.05, f = abs(fract(y.div(row)).sub(0.5)).mul(2).toVar();
+    const leaf = mx_noise_float(k.p.mul(150)).mul(fine(k, 0.006)).mul(0.22), bush = mix(k.jacket.mul(1.35), k.jacket.mul(0.42), smoothstep(0.45, 0.95, f)).mul(leaf.add(1));
+    const foam = cover(k, y.add(sin(k.p.x.mul(38)).mul(0.008)).sub(1.335) as unknown as F);
+    return { c: mix(mix(k.jacket, bush, fine(k, 0.04)), k.accent, foam) as unknown as V3 };
+  },
   // Seigaiha: rows of fans, each lower row lying on the one above.
   waves: (k) => {
     const R = 0.062, row = floor(k.flat.y.div(R / 2)).toVar();

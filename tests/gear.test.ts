@@ -58,3 +58,9 @@ it('rivals wear every rarity, and never the same outfit twice in a run', () => {
   expect(names.size).toBe(GEAR.filter((g) => g.slot === 'outfit' && g.rarity).length);
   expect(plain / 1500).toBeGreaterThan(0.2); expect(plain / 1500).toBeLessThan(0.3);
 });
+
+it('every Rare outfit has a print of its own', () => {
+  const prints = GEAR.filter((g) => g.slot === 'outfit' && g.rarity === 'r').map((g) => g.pattern);
+  expect(prints).not.toContain(undefined);
+  expect(new Set(prints).size).toBe(prints.length);
+});

@@ -84,6 +84,8 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R65 | How to play lists the controls in English and Japanese; the rest is in the full guide | ui | screenshots |
 | R66 | Night Circuit is a full suit of powered armour, helmet to boots, with light in its seams that shows by day and glows at night | config, skier | screenshots by day and night, both backends |
 | R67 | Trying outfits on in the shop: the one picked is made ready before any other, and the last five tried go back on at once | engine, skier | real clicks in the shop with a cold shader cache |
+| R68 | No late frame after the start of a run on any map, with five rivals and every danger: a skier who comes close no longer has their shader written again | skier | frame times of 42 s runs, WebGPU |
+| R69 | Every Rare outfit has a print of its own, so it never looks like a Common one in other colours | config, skier, ui | `tests/gear.test.ts`, screenshots |
 
 ## Not in scope
 Multiplayer, accounts, online leaderboard, level editor, gamepad.

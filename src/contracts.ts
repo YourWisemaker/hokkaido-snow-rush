@@ -171,7 +171,7 @@ export type GearShape = 'mecha' | 'yaregasa' | 'allround' | 'carver' | 'sakura' 
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
 export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe' | 'yuki' | 'drifter';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
-export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon' | 'huri' | 'circuit';
+export type OutfitPattern = 'stripes' | 'petals' | 'happi' | 'fizz' | 'beans' | 'furrows' | 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi' | 'neon' | 'huri' | 'circuit';
 
 /** A visual module owns its own Three objects. It is rebuilt whenever the location or seed changes. */
 export interface VisualModule {
