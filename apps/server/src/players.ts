@@ -4,13 +4,16 @@ import type { BoardRow, Card, Claimed, Friend } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import type { Me } from './chat';
 import { address, hash, seen, type Rpc } from './db';
+import { pace } from './flood';
 import type { Whose } from './google';
+import { clean } from './words';
 
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 const CODE = 12; // letters, 59 bits: nobody guesses one
 const FASTEST = 33_000; // ms, two kilometres at 60 m/s
 const HIGHEST = 10_000_000;
 const NEW_A_MINUTE = 60; // players, from everybody together: keeps a script from filling the database
+const NEW_FROM_ONE = 10; // of them from one address, so that one script does not keep everybody else out
 
 const secret = () => randomBytes(32).toString('base64url');
 export const newCode = () => Array.from({ length: CODE }, () => LETTERS[randomInt(LETTERS.length)]).join('');
@@ -18,6 +21,9 @@ export const newCode = () => Array.from({ length: CODE }, () => LETTERS[randomIn
 /** The online board and moving progress to another device. origins: the sites whose pages may call. whose: reads a Google login. online: is the game of this UID open. */
 export function players(origins: string[], db: Rpc, whose: Whose, now: () => number = Date.now, online: (uid: number) => boolean = () => false) {
   let minute = 0, made = 0;
+  const joins = pace(NEW_FROM_ONE, now);
+  /** Names as others may see them. */
+  const tidy = <T extends { name: string }>(rows: T[]): T[] => rows.map((r) => ({ ...r, name: clean(r.name) ?? 'Skier' }));
   const loc = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), kind = t.Union([t.Literal('score'), t.Literal('time')]);
   const name = t.String({ minLength: 1, maxLength: 16 }), country = t.Nullable(t.String({ pattern: '^[A-Z]{2}$' }));
   const uid = t.Integer({ minimum: 1, maximum: 999_999_999 });
@@ -44,10 +50,10 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
     })
     .options('/online/*', ({ set }) => { set.status = 204; })
     .get('/online/board', { query: t.Object({ loc, kind, country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })) }) }, async ({ query: q, headers }) => ({
-      rows: await db<BoardRow[]>('board', { p_loc: q.loc, p_kind: q.kind, p_country: q.country ?? null, p_token: token(headers) }),
+      rows: tidy(await db<BoardRow[]>('board', { p_loc: q.loc, p_kind: q.kind, p_country: q.country ?? null, p_token: token(headers) })),
     }))
     .get('/online/ranks', { query: t.Object({ country: t.Optional(t.String({ pattern: '^[A-Z]{2}$' })) }) }, async ({ query: q, headers }) => ({
-      rows: await db<BoardRow[]>('ladder', { p_country: q.country ?? null, p_token: token(headers) }),
+      rows: tidy(await db<BoardRow[]>('ladder', { p_country: q.country ?? null, p_token: token(headers) })),
     }))
     .get('/online/me', async ({ headers }): Promise<Card> => {
       const [me] = await db<Me[]>('player_me', { p_token: token(headers) });
@@ -55,7 +61,7 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       const { uid, btc, exp, wins, losses, google, code } = me;
       return { uid, btc, exp, wins, losses, google, code };
     })
-    .get('/online/friends', async ({ headers }) => ({ friends: (await db<Friend[]>('friend_list', { p_token: token(headers) })).map((f) => (f.state === 'friend' ? { ...f, online: online(f.uid) } : f)) }))
+    .get('/online/friends', async ({ headers }) => ({ friends: tidy(await db<Friend[]>('friend_list', { p_token: token(headers) })).map((f) => (f.state === 'friend' ? { ...f, online: online(f.uid) } : f)) }))
     .post('/online/friends', { body: t.Object({ uid }) }, async ({ body, headers }) => {
       const said = await db<string>('friend_add', { p_token: token(headers), p_uid: body.uid });
       if (said === 'moved') throw status(401, said);
@@ -65,6 +71,7 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
     })
     .delete('/online/friends/:uid', { params: t.Object({ uid }) }, ({ params, headers }) => mine(db('friend_drop', { p_token: token(headers), p_uid: params.uid })))
     .post('/online/me', { body: t.Object({ name, country }) }, async ({ body, headers }) => {
+      if (!joins(address(headers))) throw status(429, 'busy');
       const m = Math.floor(now() / 60_000);
       if (m !== minute) { minute = m; made = 0; }
       if (++made > NEW_A_MINUTE) throw status(429, 'busy');

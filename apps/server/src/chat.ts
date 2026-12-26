@@ -1,10 +1,14 @@
 import type { ChatLine, Hall, Here, Invite, Talk, Tally, ToChat } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { address, hash, seen, type Rpc } from './db';
+import { lines, NAME_IT } from './flood';
 import { clean } from './words';
 
 const PAUSE = 1500; // ms between two lines of one player
 const MAX_GUESTS = 500;
+const MAX_TABS = 8; // lines of one account. A phone leaves dead ones behind for a while
+const MAX_LINES = 50; // from one address
+const MAX_MESSAGES = 20; // a second on one line, each may cost a call to the database
 const FRESH = 20_000; // ms a list of friends is believed
 
 export interface Me extends Tally { id: string; uid: number; name: string; country: string | null; btc: number; muted: boolean; google: boolean; code: boolean }
@@ -12,7 +16,8 @@ interface Guest { friends: number[]; asked: number; me: Me; token: string; last:
 
 /** World and region chat, private lines and invitations between friends. A line is saved first and heard after. Linked players only. roomOf: the code of the room an account is in. silenced: hears who loses their voice here. racers: who is in a room, and of which kind. */
 export function chat(origins: string[], db: Rpc, roomOf: (account: string) => string | undefined, now: () => number = Date.now, silenced: (account: string) => void = () => {}, racers: () => { account?: string; ranked: boolean }[] = () => []) {
-  const guests = new Map<string, Guest>(), asked = new Set<string>();
+  const guests = new Map<string, Guest>(), asked = new Set<string>(), open = lines(MAX_LINES, MAX_MESSAGES);
+  const busy = (ws: { send(m: ToChat): unknown; close(): unknown }) => { ws.send({ t: 'no', why: 'busy' }); ws.close(); };
   const key = (to: Hall, me: Me) => (to === 'world' ? 'world' : me.country && `region ${me.country}`);
   const tidy = (lines: ChatLine[]) => lines.map((l) => ({ ...l, name: clean(l.name) ?? 'Skier' }));
   const past = async (of: Talk, me: Me, before: number | null = null): Promise<ChatLine[]> => {
@@ -96,17 +101,24 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     upgrade({ request }) {
       if (!origins.includes(request.headers.get('origin') ?? '')) throw status(403, 'origin');
     },
+    open(ws) {
+      if (!open.open(ws.id, address(ws.headers))) return busy(ws);
+      setTimeout(() => { if (!guests.has(ws.id) && !asked.has(ws.id)) ws.close(); }, NAME_IT);
+    },
+    // Counted before validation, so that rubbish counts too.
+    parse(ws) { if (!open.says(ws.id)) ws.close(1008, 'too many messages'); },
     async message(ws, m) {
       const g = guests.get(ws.id);
       try {
         if (m.t === 'me') {
           if (g || asked.has(ws.id)) return;
-          if (guests.size + asked.size >= MAX_GUESTS) { ws.send({ t: 'no', why: 'busy' } satisfies ToChat); ws.close(); return; }
+          if (guests.size + asked.size >= MAX_GUESTS) return busy(ws);
           asked.add(ws.id);
           const [[me], visit] = await Promise.all([db<Me[]>('player_me', { p_token: hash(m.token) }), seen(db)(m.token, address(ws.headers))]).catch((e) => { asked.delete(ws.id); throw e; });
           if (!asked.delete(ws.id)) return; // gone meanwhile
           if (!me) { ws.send({ t: 'no', why: 'moved' } satisfies ToChat); ws.close(); return; }
           if (visit?.banned) { ws.send({ t: 'no', why: 'banned' } satisfies ToChat); ws.close(); return; }
+          if ([...guests.values()].filter((o) => o.me.id === me.id).length >= MAX_TABS) return busy(ws);
           const early: ToChat[] = []; // said while the saved lines are on their way
           let ready = false;
           const guest: Guest = { me, token: m.token, last: 0, invited: 0, asked: -Infinity, friends: [], reported: new Set(), ranked: null, send: (x) => { if (ready) ws.send(x); else early.push(x); } };
@@ -125,6 +137,7 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
       } catch { ws.send({ t: 'no', why: 'broken' } satisfies ToChat); } // the database did not answer, db.ts has logged it
     },
     close(ws) {
+      open.close(ws.id);
       asked.delete(ws.id);
       const g = guests.get(ws.id);
       guests.delete(ws.id);

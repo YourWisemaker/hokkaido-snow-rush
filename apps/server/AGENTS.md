@@ -15,6 +15,7 @@ From the root. Bun's version is in `.bun-version`.
 | `src/players.ts` | Online boards, saved progress, transfer codes, Google linking. |
 | `src/chat.ts` | World and region chat, reports, invitations. Linked players only. A line is saved before anybody hears it. |
 | `src/words.ts` | What a line of chat may hold. |
+| `src/flood.ts` | How much one address and one line may ask for. |
 | `src/google.ts` | Checks that Google signed a login for this game. |
 | `src/db.ts` | Calls a database function, and finds the account behind a token. |
 | `src/save.ts` | Finished races to Supabase, with `fetch`. |
@@ -37,11 +38,12 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - Every text a player writes goes through `clean()` before anybody else sees it.
 - A match is a `Room` with `match`: no host, no code opens it, one race. `home` in a seat is the room of the party, and `done` in `app.ts` brings everybody back there. Why: `docs/adr/0025-matchmaking-and-parties.md`.
 - Wins, losses and EXP are written by `race_ranked` only, Bitcoin by it and, after a casual race, by `race_paid`. The save in `players.save` comes from the browser and is worth nothing.
-- An IP address goes into `players.register_ip` and `ip_ban_list` and nowhere else, never into a log. It comes from `address()`: `x-forwarded-for` can be forged.
+- An IP address goes into `players.register_ip` and `ip_ban_list` and nowhere else, never into a log. `flood.ts` counts by address in memory and forgets. It comes from `address()`: `x-forwarded-for` can be forged.
 - To ban somebody by UID, in the SQL editor: `insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` To lift it, delete the row. Phones on one mobile network often share an address, so look first who else has it: `select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.
 - In Elysia 2 the schema comes before the handler: `.get(path, schema, handler)`.
-- Validate everything a client sends in the route's schema, and give it a maximum length.
+- Validate everything a client sends in the route's schema, and give it a maximum length, a number its limits.
+- A new WebSocket route counts its lines and messages with `lines()` from `flood.ts`, like `/play` and `/chat`. Why these limits: `docs/adr/0028-security.md`.
 - One instance only, because rooms are in memory. What we do when that is too small, and why there is no queue: `docs/adr/0022-scaling-plan.md`. A deploy ends the races that are on.
 - `render.yaml` describes the service, but the running one was made by hand: repeat changes in the dashboard.

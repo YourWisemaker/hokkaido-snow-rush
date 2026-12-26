@@ -5,6 +5,7 @@ import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TITLE, TWICE, type Ta
 import { Elysia, status, t } from 'elysia';
 import { websocket } from 'elysia/websocket';
 import { address, type Owner } from './db';
+import { lines, NAME_IT, pace } from './flood';
 import { MAX_PLAYERS, newSeed, Room, type Race, type Score } from './room';
 import { clean } from './words';
 
@@ -13,11 +14,13 @@ const KEEP = 5 * 60_000; // ms an empty room waits: a phone drops the connection
 const TICK = 66; // ms, 15 times a second
 const TALK = 700; // ms between two lines of one player
 const MAX_MESSAGES = 40; // a second, from one player
+const MAX_LINES = 50, MAX_REQUESTS = 600; // from one address: open at once, and in a minute
+const MAX_BODY = 512 * 1024; // bytes. The largest is a save of 60,000 characters
 const LISTED = 30; // open rooms in one answer
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // none that look alike
 
 /** home: the room of their party, while they are in a match. account: whose seat it is, for a linked player. token: tells their devices apart. */
-interface Seat { room: Room; home?: Room; id: number; second: number; count: number; said: number; muted: boolean; reported: Set<string>; account?: string; token?: string; send(m: ToPlayer): void; close(code: number, why: string): void }
+interface Seat { room: Room; home?: Room; id: number; said: number; muted: boolean; reported: Set<string>; account?: string; token?: string; send(m: ToPlayer): void; close(code: number, why: string): void }
 
 const REPORTS = 20; // by one player in one room
 
@@ -82,7 +85,7 @@ export function createApp(origins: string[], { save, owner, pay, rank, report }:
     if (!room.open || room.match || away(room)) return close(SHUT, 'full or racing');
     rooms.set(code, room);
     const send = (m: ToPlayer) => void ws.send(m);
-    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country, who && { exp: who.exp, wins: who.wins, losses: who.losses }), second: 0, count: 0, said: 0, muted: !!who?.muted, reported: new Set(), account, token, send, close });
+    seats.set(ws.id, { room, id: room.join(clean(name) ?? 'Skier', gear ?? '', send, account, country, who && { exp: who.exp, wins: who.wins, losses: who.losses }), said: 0, muted: !!who?.muted, reported: new Set(), account, token, send, close });
     if (match && !wanted) find(room);
   };
   const silence = (account: string) => { for (const s of seats.values()) if (s.account === account) s.muted = true; };
@@ -96,9 +99,12 @@ export function createApp(origins: string[], { save, owner, pay, rank, report }:
     }
     seat.send({ t: 'report', ok: true });
   };
-  const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number();
+  const where = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), n = t.Number({ minimum: -1e7, maximum: 1e7 }); // the others draw what is in here
+  const asks = pace(MAX_REQUESTS), open = lines(MAX_LINES, MAX_MESSAGES);
 
-  const app = new Elysia()
+  const app = new Elysia({ serve: { maxRequestBodySize: MAX_BODY } })
+    // First of all, for every route of the server.
+    .onRequest(({ request }) => { if (!asks(address({ 'cf-connecting-ip': request.headers.get('cf-connecting-ip') ?? undefined }))) return new Response('too many requests', { status: 429, headers: { 'retry-after': '60', 'access-control-allow-origin': '*' } }); })
     .use(websocket({ maxPayloadLength: 512, idleTimeout: 60, backpressureLimit: 65_536, closeOnBackpressureLimit: true }))
     .onStop(() => clearInterval(timer))
     // Any page may read this one: the game asks it whether the server is awake.
@@ -138,15 +144,13 @@ export function createApp(origins: string[], { save, owner, pay, rank, report }:
         if (!origins.includes(request.headers.get('origin') ?? '')) throw status(403, 'origin');
       },
       open(ws) {
-        if (ws.query.linked) return; // says first who they are
+        if (!open.open(ws.id, address(ws.headers))) return refuse(ws, BUSY, 'busy');
+        if (ws.query.linked) { setTimeout(() => { if (!seats.has(ws.id) && !asked.has(ws.id)) ws.close(); }, NAME_IT); return; } // says first who they are
         if (owner) refuse(ws, ACCOUNT, 'no account'); else enter(ws);
       },
       // Counted before validation, so that rubbish counts too.
       parse(ws) {
-        const seat = seats.get(ws.id), second = Math.floor(Date.now() / 1000);
-        if (!seat) return;
-        if (seat.second !== second) { seat.second = second; seat.count = 0; }
-        if (++seat.count > MAX_MESSAGES) ws.close(1008, 'too many messages');
+        if (!open.says(ws.id)) ws.close(1008, 'too many messages');
       },
       async message(ws, m) {
         if (m.t === 'me') {
@@ -178,6 +182,7 @@ export function createApp(origins: string[], { save, owner, pay, rank, report }:
         else room.move(id, m.at);
       },
       close(ws) {
+        open.close(ws.id);
         asked.delete(ws.id);
         out(ws.id);
       },
