@@ -1,13 +1,14 @@
 import { expect, it } from 'vitest';
 import { GEAR } from '../src/config/gear';
+import type { GearShape } from '../src/contracts';
 import { dress, hasShape } from '../src/render/skier/gear';
 import { LODS } from '../src/render/skier/model';
 import { PUMPKIN } from '../src/render/skier/pumpkin';
 
 const items = GEAR.filter((g) => g.slot !== 'outfit');
-it.each(items)('$id has a 3D shape of its own', ({ shape }) => {
+it.each(items)('$id has a 3D shape or a colour of its own', ({ shape, colors }) => {
   expect(shape && hasShape(shape)).toBeTruthy();
-  expect(items.filter((g) => g.shape === shape)).toHaveLength(1);
+  expect(items.filter((g) => g.shape === shape && g.colors[0] === colors[0])).toHaveLength(1);
 });
 it('the heaviest kit stays inside the 60k triangle budget', () => {
   const size = (lod: number) => dress(LODS[lod], lod, ['race', 'fox', 'retro']).index!.count / 3;
@@ -25,10 +26,18 @@ it('the pumpkin covers the head and whatever goggles are on it', () => {
   }
 });
 
+it('no two shapes share a paint number, or one is drawn in the colours of the other', () => {
+  const owner = new Map<number, GearShape>();
+  for (const shape of new Set<GearShape>([...items.map((g) => g.shape!), 'matanpushi'])) {
+    const parts = dress(LODS[1], 1, [shape]).getAttribute('aMeta').array.filter((n, i) => i % 4 === 0 && n >= 50); // below 50 the skis share a base
+    for (const n of new Set(parts)) { expect(owner.get(n), `${shape}, number ${n}`).toBeUndefined(); owner.set(n, shape); }
+  }
+});
+
 it('the topknot sits on a shaved head at both levels of detail, with the hat off', () => {
   for (const lod of [0, 1]) {
     const g = dress(LODS[lod], lod, ['allround', 'chonmage', 'classic']), part = g.getAttribute('aMeta').array, seen = new Set(Array.from(g.index!.array, (i) => part[i * 4]));
-    expect([54, 55, 56].every((n) => seen.has(n))).toBe(true);
+    expect([70, 71, 72].every((n) => seen.has(n))).toBe(true);
     expect([6, 7, 8].some((n) => seen.has(n))).toBe(false); // hair as it was, hat, pom
   }
 });

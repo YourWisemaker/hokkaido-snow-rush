@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { BONES } from './model';
 
-/** Part numbers, painted by gearpaint.ts: the skier's own hair with a shaved crown, the topknot, the paper cord round it. */
-export const SHAVED = 54, KNOT = 55, CORD = 56;
-const SKIN = 5, HAIR = 6, LIT = 215;
+/** Part numbers, painted by gearpaint.ts, clear of the ones tools/blender/gear.py gives out: the skier's own hair with a shaved crown, the topknot, the paper cord round it. */
+export const SHAVED = 70, KNOT = 71, CORD = 72;
+export const HAIR = 6;
+const SKIN = 5, LIT = 215;
 const SKULL = { y: 1.64, z: -0.003, rx: 0.088, ry: 0.13, rz: 0.101 }; // in front it dips under the forehead, so no edge shows
 
 /** Middle line of the knot from the back of the crown: up, over, and forward along the shaved part. y, z, half width, half height. */
@@ -13,14 +14,14 @@ const SPINE = [
 ];
 const CORDS = [[0.15, 0.26], [0.62, 0.68]]; // along the spine: where it is tied up, and where the fold is held down
 
-/** Hair that lay under a hat comes out into the light and is combed smooth over the skull. The shader shaves it. */
-export function shave(body: THREE.BufferGeometry): void {
+/** Hair that lay under a hat comes out into the light and is combed smooth over the skull. As SHAVED the shader shaves it. */
+export function shave(body: THREE.BufferGeometry, as = SHAVED): void {
   const meta = body.getAttribute('aMeta').array, pos = body.getAttribute('position'), nor = body.getAttribute('normal'), p = new THREE.Vector3(), n = new THREE.Vector3(), { y, z, rx, ry, rz } = SKULL;
   for (let i = 0; i < pos.count; i++) {
     if (meta[i * 4] !== HAIR && (meta[i * 4] !== SKIN || pos.getY(i) < 1.66)) continue;
     for (const k of [1, 2]) meta[i * 4 + k] = Math.max(meta[i * 4 + k], LIT);
     if (meta[i * 4] === SKIN) continue;
-    meta[i * 4] = SHAVED;
+    meta[i * 4] = as;
     p.fromBufferAttribute(pos, i); n.fromBufferAttribute(nor, i);
     const k = THREE.MathUtils.smoothstep(p.y, 1.635, 1.665), r = Math.hypot(p.x / rx, (p.y - y) / ry, (p.z - z) / rz);
     if (!k || r < 0.85) continue; // the inside of the cap stays inside
@@ -57,8 +58,13 @@ export function topknot(lod: number): THREE.BufferGeometry {
   const last = along * row, tip = place.length / 3; // the cut end, a flat brush
   place.push(0, at.y, at.z); part.push(KNOT);
   for (let j = 0; j < around; j++) index.push(last + j, last + j + 1, tip);
-  const all = tip + 1, meta = new Uint8Array(all * 4), skin = new Uint8Array(all * 4), weight = new Uint8Array(all * 4), tangent = new Float32Array(all * 4), bone = BONES.indexOf('head');
-  for (let i = 0; i < all; i++) { meta.set([part[i], LIT, LIT, 0], i * 4); skin[i * 4] = bone; weight[i * 4] = 255; tangent[i * 4] = tangent[i * 4 + 3] = 1; }
+  return pack(place, part, index, 'head', LIT);
+}
+
+/** Bare points and triangles in the same layout as the baked gear, all on one bone. `open` is how much light reaches them, 0 to 255. */
+export function pack(place: number[], part: number[], index: number[], on: string, open: number): THREE.BufferGeometry {
+  const all = part.length, meta = new Uint8Array(all * 4), skin = new Uint8Array(all * 4), weight = new Uint8Array(all * 4), tangent = new Float32Array(all * 4), bone = BONES.indexOf(on);
+  for (let i = 0; i < all; i++) { meta.set([part[i], open, open, 0], i * 4); skin[i * 4] = bone; weight[i * 4] = 255; tangent[i * 4] = tangent[i * 4 + 3] = 1; }
   const g = new THREE.BufferGeometry();
   g.setIndex(new THREE.BufferAttribute(Uint16Array.from(index), 1));
   g.setAttribute('position', new THREE.BufferAttribute(Float32Array.from(place), 3));

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { FrameCtx, NpcState, SkierState, Snowman, VisualFactory } from '../../contracts';
+import type { Charger, FrameCtx, NpcState, SkierState, Snowman, VisualFactory } from '../../contracts';
 import { clamp, smoothstep, wrapAngle } from '../../core/math';
 import { JOINTS, REST, type Joint, type Ragdoll } from '../../sim/ragdoll';
 import { createSkier } from '../../sim/skier';
@@ -18,6 +18,7 @@ import { OnnaFigure } from './onna';
 import { Snowmen } from './snowmen';
 import { YetiFigure } from './yeti';
 import { ghostly } from './ghost';
+import { WOLF } from './wolf';
 
 /** Other people on the hill. None of them dresses like the player's starting outfit. */
 const CROWD: Outfit[] = [
@@ -149,12 +150,14 @@ class Crash {
 /** Player and other skiers. One skinned mesh, one draw call each. */
 export const createSkiers: VisualFactory = (ctx) => {
   const { scene, sim } = ctx;
-  const player = new Figure(scene, ctx.gear, ctx, 0), crash = new Crash(skiSize(ctx.gear.shapes), TIED.has(ctx.gear.costume));
+  const outfit = (c: FrameCtx) => ({ player: new Figure(scene, c.gear, c, 0), crash: new Crash(skiSize(c.gear.shapes), TIED.has(c.gear.costume)) });
+  let { player, crash } = outfit(ctx);
   const others = sim.npcs.map((p) => new Figure(scene, CROWD[p.variant % CROWD.length], ctx, 1));
   const falls = sim.npcs.map((p) => new Crash(skiSize(CROWD[p.variant % CROWD.length].shapes), false));
-  const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx);
+  const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx), wolf = ctx.loc.wolf && !sim.finish ? new BearFigure(ctx, WOLF) : null;
   const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
   const oni = sim.finish ? null : new OniFigure(ctx); // he only comes to endless runs
+  const beasts: [BearFigure, Charger][] = wolf ? [[bear, 'bear'], [wolf, 'wolf']] : [[bear, 'bear']];
   const men = new Snowmen(ctx, MEN), pack: Snowman[] = [];
   if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
   let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
@@ -213,13 +216,15 @@ export const createSkiers: VisualFactory = (ctx) => {
       if (wild) race(c, wild.onna, y.active && y.onna);
       const b = c.sim.bear;
       if (oni) {
-        const out = (b.mode !== 'off' && b.oni) || warm > 0;
+        const out = (b.mode !== 'off' && b.kind === 'oni') || warm > 0;
         oni.visible = out;
         if (out) { oni.aim(b); oni.ski(pose(c, Object.assign(charge, { x: b.x, y: b.y, z: b.z, yaw: b.yaw, lean: clamp(b.yaw * 0.5, -0.4, 0.4), speed: b.speed })), c.terrain, c.dt, c.time); }
       }
-      const prowls = (b.mode !== 'off' && !b.oni) || warm > 0;
-      bear.visible = prowls;
-      if (prowls) bear.update(b, c.terrain, c.dt, c.time);
+      for (const [beast, kind] of beasts) {
+        const prowls = (b.mode !== 'off' && b.kind === kind) || warm > 0;
+        beast.visible = prowls;
+        if (prowls) beast.update(b, c.terrain, c.dt, c.time);
+      }
       if (wild) {
         const g = c.sim.phantom, near = g.active || warm > 0;
         if (near && !wild.ghost.mesh.visible) wild.ghost.poser.reset();
@@ -230,9 +235,10 @@ export const createSkiers: VisualFactory = (ctx) => {
       pack.length = 0;
       for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
       men.update(pack, c.time);
-      if (warm > 0) for (const f of [yeti, bear, oni, wild?.onna]) f?.wear(warm & 1);
+      if (warm > 0) for (const f of [yeti, bear, wolf, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;
     },
-    dispose() { player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
+    dress(c) { player.dispose(); ({ player, crash } = outfit(c)); lx = NaN; },
+    dispose() { player.dispose(); yeti.dispose(); oni?.dispose(); bear.dispose(); wolf?.dispose(); men.dispose(); wild?.onna.dispose(); wild?.ghost.dispose(); wild?.veil.mat.dispose(); for (const f of others) f.dispose(); },
   };
 };

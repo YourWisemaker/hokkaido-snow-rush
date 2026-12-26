@@ -1,4 +1,4 @@
-import type { AvalancheState, ChunkContent, GameEvents, InputState, LocationDef, NpcState, Obstacle, RunSetup, SkierState, SnowBlock } from '../contracts';
+import type { AvalancheState, Charger, ChunkContent, GameEvents, InputState, LocationDef, NpcState, Obstacle, RunSetup, SkierState, SnowBlock } from '../contracts';
 import { Emitter } from '../core/events';
 import { clamp, hash, lerp } from '../core/math';
 import { clear, glide, LAG } from './npc';
@@ -23,6 +23,8 @@ export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
 const BLOCKS = 6, FLIGHT = 1.5; // snow blocks in play, and seconds one is in the air
 const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where no coins fill the bar
+const DODGED = { bear: 'bearsDodged', oni: 'onisDodged', wolf: 'wolvesDodged' } as const;
+const WOLF_EVERY = 8000; // m between two visits of the wolf spirit, on the one hill he haunts
 const ONI_EVERY = 5000, ONI_ROOM = 600; // m between two visits of the oni in an endless run, and before one where nothing else turns up
 const RACE_LAST = 350; // m before the line where nothing new turns up
 const GATE = 1.6; // m from the edge of the piste to a post of the finish arch
@@ -32,7 +34,7 @@ const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, bo
 
 export interface RunStats {
   time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; flips: number; bestTrick: number;
-  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
+  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
 /** The whole game without a renderer: fixed step, no Three, no DOM. Tests and autopilot run this directly. */
@@ -46,7 +48,7 @@ export class Sim {
   readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
     time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
+    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
   readonly bear = createBear();
@@ -67,6 +69,7 @@ export class Sim {
   private stat: SkiStats;
   private nextEvent: number;
   private nextOni = ONI_EVERY;
+  private nextWolf = Infinity;
   private nextSanta = SANTA_EVERY;
   private turn: number; // whose it is among the dangers
   private packEnd = 0; // s where the snowmen end
@@ -88,6 +91,7 @@ export class Sim {
     this.nextDuel = this.nextEvent + 300;
     this.turn = Math.floor(hash(2, 71, seed) * 12);
     this.finish = setup.finish ? finishLine(this.terrain) : 0;
+    if (loc.wolf && !setup.finish) this.nextWolf = WOLF_EVERY;
     const k = this.skier;
     k.x = this.terrain.center(8); k.z = -8; k.y = this.terrain.height(k.x, k.z);
     k.vz = -5; k.speed = 5;
@@ -442,7 +446,13 @@ export class Sim {
       this.nextEvent = Math.max(this.nextEvent, this.s + 1000);
       return;
     }
-    if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > this.nextOni - ONI_ROOM)) return;
+    if (this.s >= this.nextWolf) {
+      this.startWolf();
+      this.nextWolf += WOLF_EVERY;
+      this.nextEvent = Math.max(this.nextEvent, this.s + 1000);
+      return;
+    }
+    if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > Math.min(this.nextOni, this.nextWolf) - ONI_ROOM)) return;
     const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : [])];
     const start = kinds[this.turn % kinds.length];
     if (this.yeti.active && (start === this.startYeti || start === this.startOnna)) return; // he is busy with a rival
@@ -496,13 +506,14 @@ export class Sim {
     if (y.mode === 'chase' && !this.shield && !who) this.crash(kind); else k.x += Math.sign(k.x - y.x || 1) * 3 * DT;
   }
 
-  startBear(): void { this.startCharges(false); }
-  startOni(): void { this.startCharges(true); }
-  private startCharges(oni: boolean): void {
+  startBear(): void { this.startCharges('bear'); }
+  startOni(): void { this.startCharges('oni'); }
+  startWolf(): void { this.startCharges('wolf'); }
+  private startCharges(kind: Charger): void {
     if (this.hunted) return;
-    callBear(this, oni);
+    callBear(this, kind);
     this.dangers++; face(this, this.s - 60);
-    this.events.emit('bearStart', { oni });
+    this.events.emit('bearStart', { kind });
   }
 
   startSnowmen(): void {
@@ -517,7 +528,7 @@ export class Sim {
   private stepWild(): void {
     const k = this.skier, up = k.mode !== 'crash' && k.invuln <= 0;
     if (stepBear(this, DT)) { if (k.mode !== 'crash') this.endBear(true); }
-    else if (up && bearHits(this)) this.crash(this.bear.oni ? 'oni' : 'bear');
+    else if (up && bearHits(this)) this.crash(this.bear.kind);
     if (this.terrain.loc.wild) stepGhost(this, DT);
     if (this.packEnd && this.s >= this.packEnd && k.mode !== 'crash') this.endSnowmen();
     for (const c of this.chunks.values()) for (const m of c.snowmen) {
@@ -546,11 +557,11 @@ export class Sim {
     this.bear.mode = 'leaving'; this.bear.time = 0; this.bear.left = 0;
     outlast(this);
     if (escaped) {
-      if (this.bear.oni) this.stats.onisDodged++; else this.stats.bearsDodged++;
+      this.stats[DODGED[this.bear.kind]]++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
       this.skier.boost = 1;
     }
-    this.events.emit('bearEnd', { escaped, oni: this.bear.oni });
+    this.events.emit('bearEnd', { escaped, kind: this.bear.kind });
   }
 
   private endYeti(passed: boolean): void {

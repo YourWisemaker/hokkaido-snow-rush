@@ -3,9 +3,10 @@ export interface Bands { near: [number, number]; mid: [number, number]; end: [nu
 /** Slack for how far the camera may move before trees are bucketed again. */
 export const MARGIN = 4;
 
-export function bands(tier: 'low' | 'medium' | 'high', view: number): Bands {
-  const k = tier === 'high' ? 1 : tier === 'medium' ? 0.85 : 0.65;
-  return { near: [36 * k, 43 * k], mid: [165 * k, 190 * k], end: [view - 120, view - 20] };
+/** `trees` is how thick the forest is, 1.1 on an ordinary hill. A thicker one turns into pictures sooner, so that every map draws about as much. */
+export function bands(tier: 'low' | 'medium' | 'high', view: number, trees = 1.1): Bands {
+  const k = tier === 'high' ? 1 : tier === 'medium' ? 0.85 : 0.65, far = k * Math.min(1, 1.1 / trees);
+  return { near: [36 * k, 43 * k], mid: [165 * far, 190 * far], end: [view - 120, view - 20] };
 }
 
 /** Which levels need this tree: bit 1 near, bit 2 mid, bit 4 far. Both bits are set across a crossfade. */

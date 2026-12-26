@@ -10,7 +10,7 @@ export const PITY = 50;
 /** Yen back for an outfit that is already owned. */
 export const REFUND: Record<Rarity, number> = { r: 6000, sr: 18000, ssr: 100000 };
 
-export const POOL = GEAR.filter((g): g is GearItem & { rarity: Rarity } => !!g.rarity && !g.challenge);
+export const POOL = GEAR.filter((g): g is GearItem & { rarity: Rarity } => g.slot === 'outfit' && !!g.rarity && !g.challenge);
 
 export interface Pulled { item: GearItem & { rarity: Rarity }; isNew: boolean; refund: number }
 

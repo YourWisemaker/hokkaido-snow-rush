@@ -69,6 +69,21 @@ const goggle = (strap: string, front: React.ReactNode) => (
 );
 const hat = (body: React.ReactNode) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">{body}</g>;
 
+const CHONMAGE = <>
+    <path d="M36 44q0-24 24-24t24 24v14q0 24-24 26-24-2-24-26z" fill="#e8b795" /><path d="M36 58q-7-38 14-40-8 10-7 26zM84 58q7-38-14-40 8 10 7 26z" fill="#1b1a1f" />
+    <path d="M50 21q-4-14 6-17h9q9 4 5 17-10 5-20 0z" fill="#1b1a1f" /><path d="M49 14h22v5H49z" fill="#fff" />
+    <path d="M44 48l12 3M76 48l-12 3" strokeWidth="4" strokeLinecap="round" /><path d="M47 57h7M66 57h7M54 72h12" fill="none" strokeLinecap="round" /><path d="M60 18q24 2 24 26v14q0 24-24 26z" fill={INK} opacity=".12" stroke="none" />
+</>;
+
+/** The brow, the embroidered band and the open robe of the Ainu outfits. `marks` is what lies on the cloth. */
+const AINU = (cloth: string, strip: string, thread: string, marks: React.ReactNode) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+  <path d="M38 8h44l22 10 14 48-20 8-10-22 6 62H26l6-62-10 22-20-8 14-48z" fill={cloth} /><path d="M50 8h20l-4 106H54z" fill="#1d2029" />
+  <path d="M38 8h12l4 106H42zM82 8H70l-4 106h12zM2 66l20 8 4-9-21-9zM118 66l-20 8-4-9 21-9zM27 102h27v12H26zM93 102H66v12h28z" fill={strip} />
+  <g fill="none" stroke={strip} strokeWidth="5" strokeLinecap="round">{marks}</g>
+  <path d="M46 10l3 102M74 10l-3 102M28 108h24M92 108H68" fill="none" stroke={thread} strokeWidth="1.8" strokeDasharray="4 2" /><path d="M33 66h54v9H33z" fill="#8a6a3c" />
+</g>;
+const CURLS = <><path d="M26 52q-4-22 8-20 7 4 1 10M94 52q4-22-8-20-7 4-1 10" /><path d="M32 97q-2-16 6-13M88 97q2-16-6-13" /></>;
+
 /** One drawing per 3D shape in the item's own colours, with flat cel shading on top. */
 const SHAPES: Record<GearShape, Draw> = {
   allround: skis('M-9 112V24Q-9 6 0 0q9 6 9 24v88q-9 6-18 0z', 15, (_, accent) => <path fill={accent} d="M-10 34L10 18v14L-10 48zM-10 54L10 38v5L-10 59zM-10 98L10 82v14l-20 16z" />),
@@ -104,8 +119,8 @@ const SHAPES: Record<GearShape, Draw> = {
   </>),
   // Two eyepieces with green light in them
   night: ([lens]) => goggle('M0 50l18-6v30L0 70zM120 50l-18-6v30l18-4z', <>
-    <path d="M12 42h96v26H12z" fill="#4c5638" stroke={INK} strokeWidth="2.5" /><path d="M46 24h28v26H46z" fill="#38402a" stroke={INK} strokeWidth="2.5" />
-    {[34, 86].map((x) => <g key={x}><circle cx={x} cy="61" r="25" fill="#23271c" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="61" r="17" fill="#0d3a18" stroke={INK} strokeWidth="2" /><circle cx={x} cy="61" r="13" fill={lens} /><circle cx={x} cy="61" r="6" fill="#eafff0" /><path d={`M${x} 37v5`} stroke="#fff" strokeWidth="2.5" /></g>)}
+    <path d="M12 42h96v26H12z" fill="#24262c" stroke={INK} strokeWidth="2.5" /><path d="M46 24h28v26H46z" fill="#1a1c21" stroke={INK} strokeWidth="2.5" />
+    {[34, 86].map((x) => <g key={x}><circle cx={x} cy="61" r="25" fill="#101114" stroke={INK} strokeWidth="2.5" /><circle cx={x} cy="61" r="17" fill="#0d3a18" stroke={INK} strokeWidth="2" /><circle cx={x} cy="61" r="13" fill={lens} /><circle cx={x} cy="61" r="6" fill="#eafff0" /><path d={`M${x} 37v5`} stroke="#fff" strokeWidth="2.5" /></g>)}
   </>),
   // One smoky lens in a deep vented frame
   ballistic: ([lens]) => goggle('M0 42l18-4v42L0 76zM120 42l-18-4v42l18-4z', <>
@@ -139,14 +154,28 @@ const SHAPES: Record<GearShape, Draw> = {
     <path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={knit} /><path d="M10 62q50-8 100 0v38q-50 8-100 0z" fill={INK} opacity=".28" />
     <path d="M22 62v38M34 60v42M47 59v44M60 59v44M73 59v44M86 60v42M98 62v38" stroke="#8fb2d8" opacity=".55" strokeWidth="2.5" />
   </>),
-  // A shaved crown, the topknot folded over it, and a crested black haori
-  chonmage: ([coat, crest, silk]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
-    <path d="M10 118q2-34 34-40h32q32 6 34 40z" fill={coat} /><path d="M46 76l14 24 14-24v42H46z" fill={silk} /><path d="M44 78l16 26 16-26-6-4-10 16-10-16z" fill={crest} />
-    <circle cx="27" cy="101" r="5" fill={crest} /><circle cx="93" cy="101" r="5" fill={crest} />
-    <path d="M36 44q0-24 24-24t24 24v14q0 24-24 26-24-2-24-26z" fill="#e8b795" /><path d="M36 58q-7-38 14-40-8 10-7 26zM84 58q7-38-14-40 8 10 7 26z" fill="#1b1a1f" />
-    <path d="M50 21q-4-14 6-17h9q9 4 5 17-10 5-20 0z" fill="#1b1a1f" /><path d="M49 14h22v5H49z" fill="#fff" />
-    <path d="M44 48l12 3M76 48l-12 3" strokeWidth="4" strokeLinecap="round" /><path d="M47 57h7M66 57h7M54 72h12" fill="none" strokeLinecap="round" /><path d="M60 18q24 2 24 26v14q0 24-24 26z" fill={INK} opacity=".12" stroke="none" />
-  </g>,
+  // A white band of crystals round red wool
+  snowflake: ([knit]) => hat(<>
+    <path d="M16 74Q14 16 60 14q46 2 44 60z" fill={knit} /><path d="M60 14q46 2 44 60H82Q84 32 60 14z" fill={INK} opacity=".18" stroke="none" />
+    {[34, 60, 86].map((x) => <path key={x} d={`M${x} 34v24M${x - 10} 40l20 12M${x + 10} 40l-20 12`} stroke="#fff" strokeWidth="3.5" strokeLinecap="round" />)}
+    <path d="M24 28l6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5 6-5 6 5" fill="none" stroke="#fff" strokeWidth="2.5" /><path d="M10 64q50-8 100 0v36q-50 8-100 0z" fill="#fff" /><path d="M10 78q50-8 100 0v9q-50-8-100 0z" fill={knit} stroke="none" />
+  </>),
+  // The bird is all face: two dots, a beak, dark wings
+  enaga: ([down]) => hat(<>
+    <path d="M14 76Q12 14 60 12q48 2 46 64z" fill={down} /><path d="M14 74Q14 30 32 20q-4 28 0 52zM106 74q0-44-18-54 4 28 0 52z" fill="#2a2523" />
+    <circle cx="46" cy="48" r="5.5" fill={INK} stroke="none" /><circle cx="74" cy="48" r="5.5" fill={INK} stroke="none" /><circle cx="44.5" cy="46" r="1.7" fill="#fff" stroke="none" /><circle cx="72.5" cy="46" r="1.7" fill="#fff" stroke="none" />
+    <path d="M56 51h8l-4 7z" fill={INK} strokeWidth="1" /><ellipse cx="38" cy="58" rx="6" ry="3.5" fill="#f0a3a3" stroke="none" /><ellipse cx="82" cy="58" rx="6" ry="3.5" fill="#f0a3a3" stroke="none" />
+    <path d="M10 66q50-8 100 0v34q-50 8-100 0z" fill={down} /><path d="M24 66v35M42 63v41M60 62v43M78 63v41M96 66v35" opacity=".2" strokeWidth="2" />
+  </>),
+  // Woven bamboo with a red cord
+  kasa: ([bamboo]) => hat(<>
+    <path d="M26 66q6 40 34 46 28-6 34-46" fill="none" stroke={INK} strokeWidth="7" /><path d="M26 66q6 40 34 46 28-6 34-46" fill="none" stroke="#b3202c" strokeWidth="3.5" />
+    <path d="M4 68Q30 24 60 14q30 10 56 54-56 22-112 0z" fill={bamboo} /><path d="M60 14q30 10 56 54-20 8-42 10Q80 40 60 14z" fill={INK} opacity=".18" stroke="none" />
+    <path d="M60 14Q36 42 28 75M60 14Q52 44 50 79M60 14q8 30 10 65M60 14q24 28 32 61M44 23q16 5 32 0M31 36q29 10 58 0M18 51q42 16 84 0" fill="none" opacity=".4" strokeWidth="1.8" /><path d="M54 17l6-7 6 7-6 3z" fill="#6b4a22" />
+  </>),
+  matanpushi: ([cloth, strip]) => AINU(cloth, strip, '#fff', CURLS),
+  // A shaved crown with the topknot folded over it, tied in white cord
+  chonmage: () => <g transform="translate(-18 6) scale(1.3)" stroke={INK} strokeWidth="2.5" strokeLinejoin="round">{CHONMAGE}</g>,
   // A carved grin with a candle behind it
   pumpkin: ([rind]) => hat(<>
     <path d="M56 24q-2-14 8-20l9 5q-8 5-5 16z" fill="#6f7a34" />
@@ -171,13 +200,32 @@ const OUTFIT = ([jacket, accent, pants]: string[], print: React.ReactNode) => (
     <g stroke="none"><path d="M60 43l26-17v59H60z" fill={INK} opacity=".17" /><path d="M58.5 18h3v67h-3z" fill={INK} /><path d="M39 60l13-4v6l-13 4zM68 56l13 4v6l-13-4z" fill="#fff" opacity=".55" /><path d="M60 92l5 24h25l-5-29H60z" fill={INK} opacity=".18" /></g>
   </g>
 );
+/** Outfits that are more than a dyed jacket, by item id. */
+const DRESSED: Record<string, Draw> = {
+  // A stand collar and five gold buttons on black wool
+  'fit-gakuran': ([wool, gold]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+  <path d="M36 74h48l4 42H65l-5-24-5 24H32z" fill={wool} /><path d={JACKET} fill={wool} /><path d="M47 20l3-14h20l3 14-13 5z" fill={wool} /><path d="M52 8h16l-8 6z" fill="#fff" />
+  <g stroke="none"><path d="M60 26l26-4v66H60z" fill="#fff" opacity=".07" /><path d="M41 46h13v3H41zM39 72h14v4H39zM67 72h14v4H67z" fill="#fff" opacity=".28" /></g>
+  <path d="M60 25v63" stroke="#fff" opacity=".3" strokeWidth="1.5" />{[32, 44, 56, 68, 80].map((y) => <circle key={y} cx="60" cy={y} r="3.6" fill={gold} strokeWidth="1.5" />)}
+</g>,
+  'fit-attus': ([cloth, strip]) => AINU(cloth, strip, '#efe6cc', CURLS),
+  'fit-ruunpe': ([cloth, strip]) => AINU(cloth, strip, '#efe6cc', <>{CURLS}<path d="M26 40l1 8M93 40l1 8M33 97l1-7M87 97l-1-7" stroke="#e9e3d2" /></>),
+  'fit-kaparamip': ([cloth, strip]) => AINU(cloth, strip, '#27407e', <g strokeWidth="8">{CURLS}</g>),
+  'fit-chikarkarpe': ([cloth, strip]) => AINU(cloth, strip, '#e0ae3e', <>{CURLS}<g stroke="#e0ae3e" strokeWidth="1.8">{CURLS}</g></>),
+  // The topknot over a crested black haori
+  'fit-ronin': ([coat, crest, silk]) => <g stroke={INK} strokeWidth="2.5" strokeLinejoin="round">
+    <path d="M10 118q2-34 34-40h32q32 6 34 40z" fill={coat} /><path d="M46 76l14 24 14-24v42H46z" fill={silk} /><path d="M44 78l16 26 16-26-6-4-10 16-10-16z" fill={crest} />
+    <circle cx="27" cy="101" r="5" fill={crest} /><circle cx="93" cy="101" r="5" fill={crest} />
+    {CHONMAGE}
+  </g>,
+};
 export function GearArt({ g }: { g: GearItem }) {
   const id = useId(), [w, h, draw] = (g.pattern && PATTERNS[g.pattern]) ?? [0, 0, null], picture = g.pattern && PRINTS[g.pattern];
   return (
     <svg className="gear-art" viewBox="0 0 120 120" aria-hidden="true">
       {picture && <clipPath id={id}><path d={JACKET} /></clipPath>}
       {draw && <pattern id={id} width={w} height={h} patternUnits="userSpaceOnUse">{draw(g.colors[1])}</pattern>}
-      {g.shape ? SHAPES[g.shape](g.colors, id) : OUTFIT(g.colors, draw ? <path d={JACKET} fill={`url(#${id})`} /> : picture && (
+      {DRESSED[g.id] ? DRESSED[g.id](g.colors, id) : g.shape ? SHAPES[g.shape](g.colors, id) : OUTFIT(g.colors, draw ? <path d={JACKET} fill={`url(#${id})`} /> : picture && (
         <g clipPath={`url(#${id})`}><svg x="33" y="10" width="54" height="78.5" viewBox={`0 0 ${PRINT_BACK} 1`} preserveAspectRatio="none"><image href={picture} width="1" height="1" /></svg></g>
       ))}
     </svg>

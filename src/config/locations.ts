@@ -35,7 +35,7 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     weather: { snow: 0.45, fog: 0.3, wind: 0.15 },
     terrain: { grade: 0.27, rollerAmp: 4, rollerLen: 230, halfWidth: 15, widthVar: 3, meander: 42, meanderLen: 460, bump: 1, groom: 0.9 },
     density: { pine: 0.8, birch: 0.5, rock: 0.35, bank: 0.4, npc: 0.5, coin: 1.2, kicker: 0.45, courseTree: 0.12 },
-    lanterns: true, scoreMul: 1.3,
+    lanterns: true, wolf: true, scoreMul: 1.3,
   },
   // Steepest pitch 36 degrees, as on the real course.
   teine: {

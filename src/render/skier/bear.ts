@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Fn, attribute, float, floor, mix, mx_noise_float, normalWorldGeometry, property, smoothstep, step, uniform, varying, vec3, vec4 } from 'three/tsl';
 import { MeshStandardNodeMaterial } from 'three/webgpu';
 import data from '../../assets/bear.bin?url&inline';
-import type { FrameCtx } from '../../contracts';
+import type { BearState, FrameCtx } from '../../contracts';
 import { clamp, lerp, smoothstep as ease } from '../../core/math';
 import type { Terrain } from '../../sim/terrain';
 import { bounce, createCoat, furred, grow, loadHides, type F, type V3, type V4 } from './fur';
@@ -20,6 +20,12 @@ const LEGS = ([['fore', 'L', 0.5], ['fore', 'R', 0.62], ['hind', 'L', 0], ['hind
 });
 const STANCE = 0.3; // share of the stride a foot is on the snow
 const REAR = v(0, 0.8, 0.45), FRONT = v(0, 0.82, -0.1), NECK = v(0, 0.95, -0.58), HEAD = v(0, 0.97, -0.91), JAW = v(0, 0.89, -0.96), HEELS = v(0, 0.1, 0.62);
+
+/** What stands on these bones: near and far geometry, and what they are drawn with. `fade` is there for one who comes and goes. */
+export interface Pelt {
+  model(): { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] };
+  materials(ctx: FrameCtx, sway: V3): { hide: THREE.Material; coat: THREE.Material; fade?: { value: number } };
+}
 
 let shared: { hide: THREE.BufferGeometry[]; coat: THREE.BufferGeometry[] } | undefined;
 function model() {
@@ -59,6 +65,8 @@ function createMaterials({ atmos: a }: FrameCtx, sway: V3) {
   return { hide, coat };
 }
 
+const BEAR: Pelt = { model, materials: createMaterials };
+
 const q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), m = new THREE.Matrix4(), up = v(0, 1, 0), right = v(1, 0, 0), X = v(1, 0, 0), n = { x: 0, y: 1, z: 0 };
 const hip = v(0, 0, 0), foot = v(0, 0, 0), knee = v(0, 0, 0), dir = v(0, 0, 0), side = v(0, 0, 0), off = v(0, 0, 0);
 
@@ -73,10 +81,13 @@ export class BearFigure {
   private tilt = v(0, 1, 0);
   private fresh = true;
 
-  constructor(private ctx: FrameCtx) {
-    const { hide, coat } = createMaterials(ctx, this.sway as unknown as V3), set = model();
+  private fade?: { value: number };
+
+  constructor(private ctx: FrameCtx, private pelt = BEAR) {
+    const { hide, coat, fade } = pelt.materials(ctx, this.sway as unknown as V3), set = pelt.model();
+    this.fade = fade;
     this.skins = [furred(set.hide[0], hide, this.skeleton), furred(set.coat[0], coat, this.skeleton)];
-    this.skins[0].castShadow = true; // the hide alone, as with the Yeti
+    this.skins[0].castShadow = !fade; // the hide alone, as with the Yeti
     this.meshes = this.skins;
     ctx.scene.add(...this.meshes);
   }
@@ -100,10 +111,11 @@ export class BearFigure {
   }
 
   /** 0 near, 1 far. */
-  wear(lod: number): void { const set = model(); this.skins[0].geometry = set.hide[lod]; this.skins[1].geometry = set.coat[lod]; }
-  update(b: { x: number; y: number; z: number; yaw: number; speed: number; lunge: number }, terrain: Terrain, dt: number, time: number): void {
+  wear(lod: number): void { const set = this.pelt.model(); this.skins[0].geometry = set.hide[lod]; this.skins[1].geometry = set.coat[lod]; }
+  update(b: { mode: BearState['mode']; x: number; y: number; z: number; yaw: number; speed: number; lunge: number }, terrain: Terrain, dt: number, time: number): void {
     const { skins, stride: t } = this, run = ease(0.5, 5, b.speed), up2 = ease(0, 1, b.lunge), long = 1.5 + 0.13 * b.speed; // metres a stride covers
     this.stride = (this.stride + (Math.min(3.2, b.speed / long) * dt)) % 1;
+    if (this.fade) this.fade.value = clamp(this.fade.value + dt * (b.mode === 'leaving' ? -0.7 : 1), 0, b.mode === 'off' ? 0 : 1);
     terrain.normal(b.x, b.z, n);
     this.tilt.lerp(up.set(n.x, n.y, n.z), this.fresh ? 1 : 1 - Math.exp(-10 * dt)).normalize();
     this.fresh = false;

@@ -74,7 +74,7 @@ function Challenges() {
       <div className="sum">
         <p><b>{cleared}</b> / {CHALLENGES.length} cleared</p>
         <span className="pips" aria-hidden="true">{CHALLENGES.map((c, i) => <i key={c.id} className={i < cleared ? 'on' : undefined} />)}</span>
-        <small>Best single run counts. Rewards arrive the moment you finish one.</small>
+        <small>The best single run counts, or every run where it says in total. Rewards arrive the moment you finish one.</small>
       </div>
       <ul className="missions">
         {rows.map((c, i) => {

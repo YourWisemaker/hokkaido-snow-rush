@@ -106,20 +106,28 @@ export function gearLook(p: Profile): GearLook {
   const c = (s: GearSlot) => gearById(p.equipped[s])!.colors;
   const outfit = gearById(p.equipped.outfit)!;
   const [jacket, jacketAccent, pants] = c('outfit'), [skis, skisAccent] = c('skis');
+  const hat = outfit.shape ?? (outfit.ownHat ? 'pom' : gearById(p.equipped.hat)!.shape!); // under a costume's own headgear only the plain hat comes off cleanly
   return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume,
-    shapes: (['skis', 'hat', 'goggles'] as const).map((s) => (s === 'hat' && outfit.shape) || gearById(p.equipped[s])!.shape!) };
+    shapes: (['skis', 'hat', 'goggles'] as const).map((s) => s === 'hat' ? hat : gearById(p.equipped[s])!.shape!) };
 }
 export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
+
+/** What a running total stood at when a run began, so that the run's own count can be added again and again. */
+const before = new WeakMap<RunStats, Profile['challenges']>();
+
+/** Courses done, once for the finish line and once for a real run without one. The boards never lose a course, so they are the record. */
+const toured = (p: Profile) => new Set(p.races.map((r) => r.loc)).size + new Set(p.leaderboard.filter((r) => r.distance >= 1000).map((r) => r.loc)).size;
 
 /** Challenges this run has just completed. Pays out and unlocks gear at once, so quitting never loses them. */
 export function updateChallenges(stats: RunStats, loc: LocationId): string[] {
   const p = profile.get();
-  const next = { ...p.challenges };
+  if (!before.has(stats)) before.set(stats, p.challenges);
+  const next = { ...p.challenges }, start = before.get(stats)!;
   const done: string[] = [];
   let coins = p.coins, owned = p.owned, changed = false;
   for (const c of CHALLENGES) {
     if (c.loc && c.loc !== loc) continue;
-    const value = Math.floor(c.value(stats)), had = next[c.id];
+    const value = c.tour ? toured(p) : Math.floor(c.value(stats)) + (c.total ? start[c.id]?.best ?? 0 : 0), had = next[c.id];
     if (had?.done || value <= (had?.best ?? 0)) continue;
     const finished = value >= c.goal;
     next[c.id] = { best: Math.min(value, c.goal), done: finished };

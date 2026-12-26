@@ -66,7 +66,8 @@ export class Spray {
         0.35 + rnd() * lerp(0.6, 0.9, deep), lerp(0.005 + 0.014 * rnd() ** 3, 0.004 + 0.009 * rnd() ** 4, deep), ago);
     }
     // Deep snow billows up and hangs. A hard edge on corduroy throws a low, fast fan instead.
-    this.owedPuffs += (edge * (300 - 50 * deep) * wall + deep * spd * 130) * q * dt;
+    // Each deep puff grows to metres across, and many see-through layers cost more than the whole forest: half as many still fill the plume.
+    this.owedPuffs += (edge * (300 - 175 * deep) * wall + deep * spd * 65) * q * dt;
     for (; this.owedPuffs >= 1; this.owedPuffs--) {
       const side = rnd() < bias ? out : -out, ago = rnd() * dt, along = rnd() * 1.5 - 1 - rnd() * spd * deep; // deep snow keeps boiling up a little way behind the tails
       const throwOut = (lerp(0.9, lerp(7, 3.8, deep), edge) + stop * 2) * (0.3 + rnd() * 0.85);

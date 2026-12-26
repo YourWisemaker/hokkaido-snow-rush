@@ -2,7 +2,7 @@ import type { Costume, GearShape, OutfitPattern } from '../contracts';
 import type { SkiStats } from '../sim/skier';
 
 export type GearSlot = 'skis' | 'outfit' | 'goggles' | 'hat';
-/** Outfits, and skis and goggles nobody can buy. R is also sold in the shop, SR and SSR come from the gacha (or a challenge) alone. */
+/** Outfits, the finer hats, and skis and goggles nobody can buy. R is also sold in the shop, SR and SSR come from the gacha (outfits) or a challenge alone. */
 export type Rarity = 'r' | 'sr' | 'ssr';
 export interface GearItem {
   id: string; slot: GearSlot; nameEn: string; nameJp: string; price: number;
@@ -44,7 +44,12 @@ export const GEAR: GearItem[] = [
   { id: 'fit-samurai', slot: 'outfit', nameEn: 'Snow Samurai', nameJp: '雪武者', price: 0, rarity: 'ssr', costume: 'samurai', ownHat: true, colors: ['#1a2233', '#e6edf4', '#8a1722'] },
   { id: 'fit-reindeer', slot: 'outfit', nameEn: 'Reindeer Mascot', nameJp: 'トナカイ', price: 0, rarity: 'ssr', costume: 'reindeer', ownHat: true, colors: ['#6b4423', '#efe2c8', '#c2202b'] },
   { id: 'fit-haori', slot: 'outfit', nameEn: 'Snow Haori', nameJp: '雪羽織', price: 0, rarity: 'ssr', costume: 'haori', colors: ['#1c2a52', '#e4ecf4', '#4a505c'] },
-  { id: 'fit-ronin', slot: 'outfit', shape: 'chonmage', nameEn: 'Topknot Ronin', nameJp: '丁髷浪人', price: 0, challenge: 'salto-5', rarity: 'ssr', costume: 'haori', ownHat: true, colors: ['#15161b', '#e9e4d8', '#474b55'] },
+  { id: 'fit-ronin', slot: 'outfit', shape: 'chonmage', nameEn: 'Topknot Ronin', nameJp: '丁髷浪人', price: 0, challenge: 'salto-5x5', rarity: 'ssr', costume: 'haori', ownHat: true, colors: ['#15161b', '#e9e4d8', '#474b55'] },
+  { id: 'fit-gakuran', slot: 'outfit', nameEn: 'Gakuran', nameJp: '学ラン', price: 0, challenge: 'bear-5', rarity: 'ssr', costume: 'gakuran', colors: ['#23252f', '#e0ae3e', '#23252f'] },
+  { id: 'fit-attus', slot: 'outfit', shape: 'matanpushi', nameEn: 'Attus', nameJp: 'アットゥㇱ', price: 0, rarity: 'ssr', costume: 'attus', ownHat: true, colors: ['#a88355', '#1d2433', '#2b2a30'] },
+  { id: 'fit-ruunpe', slot: 'outfit', shape: 'matanpushi', nameEn: 'Ruunpe', nameJp: 'ルウンペ', price: 0, rarity: 'ssr', costume: 'ruunpe', ownHat: true, colors: ['#2a3f63', '#a8292c', '#23252e'] },
+  { id: 'fit-kaparamip', slot: 'outfit', shape: 'matanpushi', nameEn: 'Kaparamip', nameJp: 'カパラミㇷ゚', price: 0, rarity: 'ssr', costume: 'kaparamip', ownHat: true, colors: ['#1f2f5c', '#eeeae0', '#22242c'] },
+  { id: 'fit-chikarkarpe', slot: 'outfit', shape: 'matanpushi', nameEn: 'Chikarkarpe', nameJp: 'チカㇻカㇻペ', price: 0, challenge: 'grand-tour', rarity: 'ssr', costume: 'chikarkarpe', ownHat: true, colors: ['#6d1f2b', '#15161f', '#1c1d24'] },
   { id: 'gog-amber', slot: 'goggles', shape: 'classic', nameEn: 'Amber', nameJp: '琥珀', price: 0, colors: ['#ff9a2e'] },
   { id: 'gog-ice', slot: 'goggles', shape: 'mirror', nameEn: 'Ice Mirror', nameJp: '氷鏡', price: 1500, colors: ['#5fd4ff'] },
   { id: 'gog-rose', slot: 'goggles', shape: 'retro', nameEn: 'Rose', nameJp: '薔薇', price: 1500, colors: ['#ff5f8f'] },
@@ -54,7 +59,14 @@ export const GEAR: GearItem[] = [
   { id: 'gog-night', slot: 'goggles', shape: 'night', nameEn: 'Night Vision', nameJp: '暗視ゴーグル', price: 0, challenge: 'snowmen-1', rarity: 'ssr', colors: ['#4dff6a'] },
   { id: 'hat-pom', slot: 'hat', shape: 'pom', nameEn: 'Pom Beanie', nameJp: 'ポンポン帽', price: 0, colors: ['#e0405a'] },
   { id: 'hat-indigo', slot: 'hat', shape: 'cuff', nameEn: 'Indigo Beanie', nameJp: '藍染め', price: 1200, colors: ['#27407e'] },
+  { id: 'hat-matcha', slot: 'hat', shape: 'pom', nameEn: 'Matcha Pom', nameJp: '抹茶ポンポン', price: 1000, colors: ['#6f8f3a'] },
+  { id: 'hat-yuzu', slot: 'hat', shape: 'pom', nameEn: 'Yuzu Pom', nameJp: '柚子ポンポン', price: 1000, colors: ['#e3b51e'] },
+  { id: 'hat-sumi', slot: 'hat', shape: 'pom', nameEn: 'Sumi Pom', nameJp: '墨ポンポン', price: 1200, colors: ['#2b2e36'] },
+  { id: 'hat-snowflake', slot: 'hat', shape: 'snowflake', nameEn: 'Snowflake Knit', nameJp: '雪の結晶ニット', price: 4000, rarity: 'r', colors: ['#b3202c'] },
+  { id: 'hat-enaga', slot: 'hat', shape: 'enaga', nameEn: 'Shima Enaga', nameJp: 'シマエナガ', price: 5000, rarity: 'r', colors: ['#f1efea'] },
   { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', colors: ['#f08a2c'] },
+  { id: 'hat-chonmage', slot: 'hat', shape: 'chonmage', nameEn: 'Chonmage', nameJp: '丁髷', price: 0, challenge: 'salto-5', colors: ['#1b1a1f'] },
+  { id: 'hat-ronin', slot: 'hat', shape: 'kasa', nameEn: 'Roningasa', nameJp: '浪人笠', price: 0, challenge: 'wolf-1', rarity: 'sr', colors: ['#c9a15a'] },
   { id: 'hat-pumpkin', slot: 'hat', shape: 'pumpkin', nameEn: 'Pumpkin Head', nameJp: 'かぼちゃ頭', price: 0, challenge: 'teine-500', colors: ['#f0720e'] },
 ];
 export const DEFAULT_EQUIPPED: Record<GearSlot, string> = { skis: 'ski-rental', outfit: 'fit-classic', goggles: 'gog-amber', hat: 'hat-pom' };

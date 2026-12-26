@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 import santa from '../src/assets/costume-santa.bin?url&inline';
 import samurai from '../src/assets/costume-samurai.bin?url&inline';
 import reindeer from '../src/assets/costume-reindeer.bin?url&inline';
+import gakuran from '../src/assets/costume-gakuran.bin?url&inline';
+import ainu from '../src/assets/costume-ainu.bin?url&inline';
 import haori from '../src/assets/costume-haori.bin?url&inline';
 import { mergeCostume } from '../src/render/skier/costume';
 import { LODS } from '../src/render/skier/model';
@@ -56,6 +58,14 @@ const COSTUMES: Record<string, Layers> = {
     'sleeve over glove': [(p, _c, x) => p === 18 && Math.abs(x) > 0.3, glove, forearm],
     'hakama over boot': [(p, _c, _x, y) => p === 19 && y < 0.5, LAYERS['trousers over boot'][1], (x, y) => [Math.sign(x) * 0.13, y, 0.03]],
   },
+  ainu: {
+    'robe over jacket': [(p, _c, x, y) => p === 18 && y > 1.1 && Math.abs(x) < 0.24, (p, c, x, y) => p === 0 && c && y > 1.08 && y < 1.42 && Math.abs(x) < 0.2 && Math.abs(x) > 0.09, (_x, y) => [0, y, 0.03]],
+    // Not in front: it stands open there.
+    'robe over trousers': [(p, _c, x, y) => p === 18 && y < 1.12 && Math.abs(x) < 0.3, (p, c, _x, y, z) => p === 1 && c && y > 0.86 && y < 1.05 && z > -0.03, (_x, y) => [0, y, 0.03]],
+    'sleeve over glove': [(p, _c, x) => p === 18 && Math.abs(x) > 0.3, glove, forearm],
+    'trousers over boot': LAYERS['trousers over boot'],
+  },
+  gakuran: LAYERS, // the skier's own clothes in other colours
 };
 
 /** Everything the check needs of one mesh: the plain skier or a costume. */
@@ -132,7 +142,7 @@ function figure(g: BufferGeometry, table: Layers) {
   return { layers, skinned, poke, name };
 }
 
-const FILES: Record<string, string> = { santa, samurai, reindeer, haori };
+const FILES: Record<string, string> = { santa, samurai, reindeer, haori, gakuran, ainu };
 const file = (name: string) => mergeCostume(Uint8Array.from(atob(FILES[name].slice(FILES[name].indexOf(',') + 1)), (c) => c.charCodeAt(0)), LODS[0]).geometry;
 const WARDROBE: [string, BufferGeometry, Layers][] = [['outfit', LODS[0], LAYERS], ...Object.entries(COSTUMES).map(([n, l]): [string, BufferGeometry, Layers] => [n, file(n), l])];
 

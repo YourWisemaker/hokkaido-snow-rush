@@ -3,11 +3,13 @@ import santa from '../../assets/costume-santa.bin?url';
 import samurai from '../../assets/costume-samurai.bin?url';
 import reindeer from '../../assets/costume-reindeer.bin?url';
 import haori from '../../assets/costume-haori.bin?url';
+import gakuran from '../../assets/costume-gakuran.bin?url';
+import ainu from '../../assets/costume-ainu.bin?url';
 import type { Costume } from '../../contracts';
 import { BONES, decode } from './model';
 import { PUMPKIN_PART } from './pumpkin';
 
-const FILES: Record<Costume, string> = { santa, samurai, reindeer, haori };
+const FILES: Record<Costume, string> = { santa, samurai, reindeer, haori, gakuran, attus: ainu, ruunpe: ainu, kaparamip: ainu, chikarkarpe: ainu };
 /** Costumes whose headgear stays on in a fall. */
 export const TIED = new Set<Costume | undefined>(['samurai', 'reindeer']);
 /** Fur is drawn as a stack of thin sheets, each with fewer hairs left in it. */

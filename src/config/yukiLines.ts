@@ -361,6 +361,13 @@ export const LINES = {
   oniGone: [
     l('excited', 'Oni out, luck in! You did it!', '鬼は外、福は内！やったね！'),
   ],
+  wolfComing: [
+    l('surprised', 'A wolf... I can see right through it! When it rears up, turn!', '狼…体が透けてる！立ち上がったら曲がって！'),
+    l('worried', 'The old stories are true! Do not go straight!', '言い伝えは本当だった！まっすぐはだめ！'),
+  ],
+  wolfGone: [
+    l('excited', 'It bowed to you! And look, it left a hat!', '狼がおじぎした！見て、笠を置いていったよ！'),
+  ],
   santaComing: [
     l('excited', "Sleigh bells! Santa! Pause and take his photo!", '鈴の音！サンタさん！一時停止して写真を！'),
     l('surprised', "Look up! Santa's sleigh! Quick, a photo!", '空を見て！サンタのソリ！早く写真を！'),

@@ -123,11 +123,11 @@ function Yeti() {
 
 /** One mark for each charge still to come. */
 function Bear() {
-  const left = useStore(game, (s) => s.bear), oni = useStore(game, (s) => s.oni);
+  const left = useStore(game, (s) => s.bear), who = useStore(game, (s) => s.charger);
   if (!left) return null;
   return (
     <div className="aval">
-      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge the {oni ? 'oni' : 'bear'}<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
+      <div className="aval-meter bear" role="img" aria-label={`${left} charges to dodge`}><span>Dodge the {who}<span lang="ja">かわせ</span></span>{Array.from({ length: LUNGES }, (_, i) => <em key={i} className={i < left ? 'on' : undefined} />)}</div>
     </div>
   );
 }

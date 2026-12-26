@@ -38,6 +38,9 @@ const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
   high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
 };
 let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
+let sharp = 1; // nor does what it can keep up with, so auto quality learns this once
+/** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
+const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
 const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
 function pickQuality(): Quality {
   const want = profile.get().settings.quality;
@@ -109,15 +112,13 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     ctx.screen = screen; input.clear(); game.set({ screen });
   };
 
-  /** Redress the menu skier. Only that module is rebuilt, the mountain stays. */
+  /** Redress the menu skier. Nobody else is rebuilt. */
   function dress(id?: string): void {
     const p = profile.get(), g = id ? gearById(id) : undefined;
     const look = gearLook(g ? { ...p, equipped: { ...p.equipped, [g.slot]: g.id } } : p);
     if (JSON.stringify(look) === JSON.stringify(ctx.gear)) return;
     ctx.gear = look;
-    const entry = modules.find(([name]) => name === 'skiers')!;
-    entry[1].dispose();
-    entry[1] = MODULES.skiers(ctx);
+    for (const [, m] of modules) m.dress?.(ctx);
   }
 
   function simulate(dt: number): void {
@@ -179,7 +180,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
       airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
-      yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, oni: sim.bear.oni, onis: st.onisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
+      yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, charger: sim.bear.kind, onis: st.onisDodged, wolves: st.wolvesDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: sim.place || standings.findIndex((r) => r.you) + 1,
     });
     if (ctx.time - challengeAt > 0.5 || ctx.time < challengeAt) { challengeAt = ctx.time; checkChallenges(); }
@@ -210,17 +211,17 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       const fps = (frames * 1000) / (now - fpsAt);
       frames = 0; fpsAt = now;
       game.set({ fps: Math.round(fps) });
-      // On auto quality, trade resolution for frame rate after three slow seconds in a row.
+      // On auto quality, trade resolution for frame rate after two slow seconds in a row. Later runs start from there.
       slow = fps < 55 && ctx.screen === 'playing' && !document.hidden ? slow + 1 : 0;
-      if (slow >= 3 && profile.get().settings.quality === 'auto' && ctx.quality.pixelRatio > 0.75) {
-        ctx.quality.pixelRatio = Math.max(0.75, ctx.quality.pixelRatio * 0.85);
+      if (slow >= 2 && profile.get().settings.quality === 'auto' && sharp > 0.6) {
+        sharp *= 0.85;
         slow = 0; resize();
       }
     }
   }
   function resize(): void {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
-    renderer.setPixelRatio(Math.min(devicePixelRatio, ctx.quality.pixelRatio));
+    renderer.setPixelRatio(Math.min(devicePixelRatio, pixels(ctx.quality.pixelRatio, w, h) * (profile.get().settings.quality === 'auto' ? sharp : 1)));
     renderer.setSize(w, h, false);
     ctx.camera.aspect = w / h;
     ctx.camera.updateProjectionMatrix();
@@ -247,12 +248,12 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   events.on('yetiStart', ({ onna }) => toast({ kind: 'avalanche', ...(onna ? { en: 'Yuki-onna! Overtake her', jp: '雪女だ！追い抜け！' } : { en: 'Yeti challenge! Overtake him', jp: 'イエティ勝負！追い抜け！' }) }));
   const RACED = { yeti: { won: { en: 'You beat the Yeti!', jp: 'イエティに勝った！' }, lost: { en: 'The Yeti got away', jp: 'イエティの勝ち' } }, onna: { won: { en: 'You beat the Yuki-onna!', jp: '雪女に勝った！' }, lost: { en: 'She vanished into the snow', jp: '雪女は雪に消えた' } } };
   events.on('yetiEnd', (e) => { const say = RACED[e.onna ? 'onna' : 'yeti']; toast(e.passed ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
-  events.on('bearStart', ({ oni }) => toast({ kind: 'avalanche', ...(oni ? { en: 'An oni! Dodge his charges', jp: '鬼だ！突進をかわせ！' } : { en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }) }));
+  events.on('bearStart', ({ kind }) => toast({ kind: 'avalanche', ...CHARGERS[kind].comes }));
   events.on('santaStart', () => toast({ kind: 'info', en: 'Santa! Pause and take his photo', jp: 'サンタだ！一時停止して撮影しよう' }));
   events.on('snowmenStart', () => toast({ kind: 'avalanche', en: 'Snowmen! They jump at you', jp: '雪だるまだ！飛んでくるぞ！' }));
   events.on('snowmenEnd', (e) => { if (e.dodged) toast({ kind: 'avalanche', en: 'You dodged the snowmen!', jp: '雪だるまをかわした！' }); });
-  const LEFT = { bear: { won: { en: 'You shook off the bear!', jp: '熊をまいた！' }, lost: { en: 'The bear lost interest', jp: '熊は去った' } }, oni: { won: { en: 'You escaped the oni!', jp: '鬼から逃げ切った！' }, lost: { en: 'The oni goes home, laughing', jp: '鬼は笑って去った' } } };
-  events.on('bearEnd', (e) => { const say = LEFT[e.oni ? 'oni' : 'bear']; toast(e.escaped ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
+  const CHARGERS = { wolf: { comes: { en: 'A wolf spirit! Dodge its charges', jp: '狼の霊だ！突進をかわせ！' }, won: { en: 'The wolf spirit bows to you', jp: '狼の霊に認められた！' }, lost: { en: 'The wolf spirit fades away', jp: '狼の霊は闇に消えた' } }, bear: { comes: { en: 'Bear! Dodge its charges', jp: '熊だ！突進をかわせ！' }, won: { en: 'You shook off the bear!', jp: '熊をまいた！' }, lost: { en: 'The bear lost interest', jp: '熊は去った' } }, oni: { comes: { en: 'An oni! Dodge his charges', jp: '鬼だ！突進をかわせ！' }, won: { en: 'You escaped the oni!', jp: '鬼から逃げ切った！' }, lost: { en: 'The oni goes home, laughing', jp: '鬼は笑って去った' } } };
+  events.on('bearEnd', (e) => { const say = CHARGERS[e.kind]; toast(e.escaped ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
   events.on('land', (e) => rig.kick(Math.min(0.6, e.impact / 18)));
   events.on('crash', () => rig.kick(1));
   events.on('runEnd', ({ reason }) => {
@@ -264,6 +265,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     const shut = !isOpen(profile.get(), LOCKED);
     if (race) recordRace(stats, ctx.loc.id, prize, at ? { time: standings.find((r) => r.you)!.time, place: at, of: standings.length, at: Date.now() } : null);
     const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now(), won);
+    checkChallenges(); // once more: this run may be the last one the tour of every track was waiting for
     game.set({ result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED), won } });
     setScreen('over');
   });
@@ -272,7 +274,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (!game.get().ready) return;
     setup = how; banked = 0;
     build(id, seed, setup);
-    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, oni: false, onis: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
+    game.set({ result: null, toasts: [], kmh: 0, distance: 0, score: 0, coins: 0, fallsLeft: MAX_FALLS, shield: 0, combo: 1, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, santa: false, toGo: ctx.sim.finish, place: 0, standings: [] });
     setScreen('playing');
   };
   const api: GameApi = {
@@ -347,6 +349,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       onna: () => ctx.sim.startOnna(),
       bear: () => ctx.sim.startBear(),
       oni: () => ctx.sim.startOni(),
+      wolf: () => ctx.sim.startWolf(),
       santa: () => ctx.sim.startSanta(),
       snowmen: () => ctx.sim.startSnowmen(),
       /** Puts a find on the skier's line, some metres ahead. */

@@ -2,12 +2,12 @@ import { beforeEach, expect, it } from 'vitest';
 import { CHALLENGES } from '../src/config/challenges';
 import { GEAR } from '../src/config/gear';
 import { LOCATION_IDS } from '../src/config/locations';
-import { addPlayTime, buy, equip, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
+import { addPlayTime, buy, equip, gearLook, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
 import type { RunStats } from '../src/sim/sim';
 
 const stats = (p: Partial<RunStats> = {}): RunStats => ({
   time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-  avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
+  avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
 });
 beforeEach(() => profile.set(parseProfile(null)));
 
@@ -38,13 +38,47 @@ it('buys and equips only what the rules allow', () => {
   expect(profile.get().coins).toBe(1000);
 });
 
+it('adds up the bears of every run, and counts none of them twice', () => {
+  const first = stats({ bearsDodged: 2 }), second = stats();
+  updateChallenges(first, 'hirafu'); updateChallenges(first, 'hirafu');
+  expect(profile.get().challenges['bear-5']).toEqual({ best: 2, done: false });
+  updateChallenges(second, 'hirafu');
+  for (const n of [1, 2]) { second.bearsDodged = n; updateChallenges(second, 'hirafu'); }
+  expect(profile.get().challenges['bear-5'].best).toBe(4);
+  second.bearsDodged = 3;
+  expect(updateChallenges(second, 'hirafu')).toEqual(['bear-5']);
+  expect(profile.get().owned).toContain('fit-gakuran');
+});
+it('the ronin takes five runs of five flips, the chonmage only one', () => {
+  profile.set({ owned: [], challenges: {} });
+  const run = (flips: number) => { const s = stats(); for (let n = 1; n <= flips; n++) { s.flips = n; updateChallenges(s, 'hirafu'); } };
+  run(4); expect(profile.get().owned).toEqual([]);
+  run(12); expect(profile.get().owned).toEqual(['hat-chonmage']); // more flips in a run do not count as more runs
+  for (let n = 0; n < 3; n++) run(5);
+  expect(profile.get().owned).toEqual(['hat-chonmage']);
+  run(5); expect(profile.get().owned).toEqual(['hat-chonmage', 'fit-ronin']);
+});
+it('no topknot under a costume that brings its own headgear', () => {
+  const p = parseProfile(null), worn = (outfit: string) => gearLook({ ...p, equipped: { ...p.equipped, hat: 'hat-chonmage', outfit } }).shapes[1];
+  expect(['fit-santa', 'fit-gakuran', 'fit-ronin'].map(worn)).toEqual(['pom', 'chonmage', 'chonmage']);
+});
+const tour = () => { for (const loc of LOCATION_IDS) { recordRun(stats({ distance: 1000 }), loc, 1); recordRace(stats(), loc, 0, { time: 90, place: 3, of: 4, at: 1 }); } };
+it('the tour counts every track once each way, and only runs that got somewhere', () => {
+  const done = () => { updateChallenges(stats(), 'hirafu'); return profile.get().challenges['grand-tour']?.best ?? 0; };
+  recordRun(stats({ distance: 900 }), 'hirafu', 1); recordRace(stats(), 'hirafu', 0, null); expect(done()).toBe(0); // too short, and never reached the line
+  for (let n = 0; n < 3; n++) recordRun(stats({ distance: 1200 }), 'hirafu', 1); expect(done()).toBe(1);
+  tour(); expect(done()).toBe(2 * LOCATION_IDS.length);
+  expect(profile.get().owned).toContain('fit-chikarkarpe');
+});
 it('pays every challenge exactly once', () => {
-  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, flips: 5, combo: 8, onisDodged: 1, snowmenDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 1, santaPhotos: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
+  const full = stats({ distance: 5000, topSpeed: 40, tricks: 9, flips: 5, combo: 8, onisDodged: 1, snowmenDodged: 1, shortcuts: 4, avalanchesSurvived: 2, yetisBeaten: 1, bearsDodged: 5, santaPhotos: 1, coins: 9000, nearMisses: 20, cleanDistance: 5000 });
   expect(updateChallenges(stats(), 'hirafu')).toEqual([]);
-  expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc).map((c) => c.id).sort());
-  expect(updateChallenges(full, 'midnight')).toEqual(['midnight-2000']);
+  expect(updateChallenges(full, 'hirafu').sort()).toEqual(CHALLENGES.filter((c) => !c.loc && !['salto-5x5', 'grand-tour'].includes(c.id)).map((c) => c.id).sort()); // those take many runs
+  expect(updateChallenges({ ...full, wolvesDodged: 1 }, 'midnight')).toEqual(['wolf-1', 'midnight-2000']);
   expect(updateChallenges(full, 'midnight')).toEqual([]);
   expect(updateChallenges(stats({ onnasBeaten: 1, distance: 500 }), 'teine').sort()).toEqual(['onna-1', 'teine-500']);
+  for (let n = 0; n < 4; n++) updateChallenges(stats({ flips: 5 }), 'hirafu');
+  tour(); updateChallenges(stats(), 'hirafu');
   expect(profile.get().coins).toBe(CHALLENGES.reduce((n, c) => n + c.coins, 0));
   for (const g of GEAR.filter((x) => x.challenge)) expect(profile.get().owned).toContain(g.id);
 });

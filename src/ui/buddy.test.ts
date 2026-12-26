@@ -17,7 +17,8 @@ test('she speaks up when something happens in a run', () => {
   expect(runTopic(at({}), at({ yeti: 1, onna: true }))).toBe('onnaComing');
   expect(runTopic(at({ yeti: 0.4, onna: true }), at({ onna: true, onnas: 1 }))).toBe('onnaGone');
   expect(runTopic(at({}), at({ bear: 3 }))).toBe('bearComing');
-  expect(runTopic(at({}), at({ bear: 3, oni: true }))).toBe('oniComing');
+  expect(runTopic(at({}), at({ bear: 3, charger: 'oni' }))).toBe('oniComing');
+  expect(runTopic(at({}), at({ bear: 3, charger: 'wolf' }))).toBe('wolfComing');
   expect(runTopic(at({ place: 2 }), at({ place: 1 }))).toBe('runLead');
   expect(runTopic(at({ fallsLeft: 3 }), at({ fallsLeft: 4 }))).toBe('runHeart');
   expect(runTopic(at({ shield: 1 }), at({ shield: 0 }))).toBe('runShieldGone');

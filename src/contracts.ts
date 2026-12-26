@@ -37,6 +37,7 @@ export interface LocationDef {
   terrain: TerrainParams;
   density: { pine: number; birch: number; rock: number; bank: number; npc: number; coin: number; kicker: number; courseTree: number };
   lanterns: boolean;
+  wolf?: boolean; // the wolf spirit haunts this hill
   wild?: boolean; // the ghost, the Yuki-onna and the shrine are here
   scoreMul: number;
 }
@@ -53,7 +54,9 @@ export interface ChunkContent { index: number; obstacles: Obstacle[]; coins: Coi
 /** Stands on the piste, wakes and hops into the way. hop is 0..1 height off the ground, beat counts its hops. */
 export interface Snowman { active: boolean; x: number; y: number; z: number; yaw: number; wake: number; hop: number; r: number; beat: number; home: number }
 /** Runs beside his prey (null = the player) and charges at the player `left` more times. lunge 0..1 is how far he has reared up. */
-export interface BearState { prey: NpcState | null; oni: boolean; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
+/** They all charge by the same rules. The wolf is a spirit one can see through. */
+export type Charger = 'bear' | 'oni' | 'wolf';
+export interface BearState { prey: NpcState | null; kind: Charger; mode: 'off' | 'beside' | 'rear' | 'dash' | 'leaving'; left: number; side: number; time: number; x: number; y: number; z: number; yaw: number; speed: number; lunge: number; toX: number; toZ: number }
 
 export interface InputState { steer: number; accel: boolean; brake: boolean; jump: boolean; boost: boolean }
 
@@ -118,12 +121,12 @@ export interface GameEvents {
   avalancheEnd: { survived: boolean };
   yetiStart: { onna: boolean }; // the Yuki-onna races just like the Yeti
   yetiEnd: { passed: boolean; onna: boolean };
-  bearStart: { oni: boolean }; // the oni charges just like the bear
+  bearStart: { kind: Charger };
   snowmenStart: Record<string, never>;
   snowmenEnd: { dodged: boolean };
   thunder: { near: number }; // 0..1, sent by the sky: it is the only one who knows
-  bearRoar: { oni: boolean };
-  bearEnd: { escaped: boolean; oni: boolean };
+  bearRoar: { kind: Charger };
+  bearEnd: { escaped: boolean; kind: Charger };
   santaStart: Record<string, never>;
   finish: { place: number; prize: number };
   boost: { on: boolean };
@@ -162,16 +165,18 @@ export interface FrameCtx {
 }
 
 export interface GearLook { jacket: string; jacketAccent: string; pants: string; hat: string; skis: string; skisAccent: string; goggles: string; pattern?: OutfitPattern; shapes: GearShape[]; costume?: Costume }
-/** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin is built in pumpkin.ts. */
-export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'chonmage' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
+/** 3D shapes of skis, hats and goggles. The first of each kind is baked with the body, the rest are in gear.bin, and the pumpkin, the topknot, the kasa and the headband are built in code. */
+export type GearShape = 'allround' | 'carver' | 'sakura' | 'reindeer' | 'powder' | 'park' | 'race' | 'pom' | 'cuff' | 'fox' | 'pumpkin' | 'chonmage' | 'kasa' | 'snowflake' | 'enaga' | 'matanpushi' | 'classic' | 'mirror' | 'retro' | 'night' | 'ballistic' | 'hero' | 'coin';
 /** A full costume replaces the clothes, and mostly the hat, on the skier's own body. Loaded when worn: src/render/skier/costume.ts. */
-export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori';
+export type Costume = 'santa' | 'samurai' | 'reindeer' | 'haori' | 'gakuran' | 'attus' | 'ruunpe' | 'kaparamip' | 'chikarkarpe';
 /** Print or effect on the jacket: accent colour over jacket colour. The last four are the SSR ones and may glow. */
 export type OutfitPattern = 'waves' | 'leaf' | 'check' | 'arrow' | 'koi' | 'aurora' | 'kintsugi' | 'meteor' | 'diamond' | 'manga' | 'chibi';
 
 /** A visual module owns its own Three objects. It is rebuilt whenever the location or seed changes. */
 export interface VisualModule {
   update(ctx: FrameCtx): void;
+  /** Puts on ctx.gear, for the module that draws the player. */
+  dress?(ctx: FrameCtx): void;
   dispose(): void;
 }
 export type VisualFactory = (ctx: FrameCtx) => VisualModule;

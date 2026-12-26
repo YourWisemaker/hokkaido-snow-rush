@@ -3,6 +3,7 @@ import {
 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
 import { CORD, KNOT, SHAVED } from './chonmage';
+import { BAND, BRIM, KASA, TIE } from './kasa';
 import { PUMPKIN } from './pumpkin';
 
 type F = Node<'float'>;
@@ -183,9 +184,9 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
   }).ElseIf(part.equal(49), () => { // mirror coating: deep above, pale ice below
     const y = p.y.sub(head.y), high = smoothstep(-0.035, 0.045, y.add(mx_noise_float(p.mul(14)).mul(0.012)));
     c.assign(mix(tint.mul(0.75).add(vec3(0.2)), tint.mul(tint).mul(0.4), high)); rough.assign(0.05); metal.assign(1); coat.assign(1);
-  }).ElseIf(part.equal(54), () => { // night vision housing: matte olive, rubber focus rings, a white mark on each
+  }).ElseIf(part.equal(54), () => { // night vision housing: matte black, rubber focus rings, a white mark on each
     const f = q.sub(head), rubber = step(f.z, -0.128);
-    c.assign(mix(vec3(0.055, 0.062, 0.04), vec3(0.016), rubber).mul(mx_noise_float(p.mul(170)).mul(0.14).add(1))); rough.assign(0.62);
+    c.assign(mix(vec3(0.02, 0.02, 0.022), vec3(0.012), rubber).mul(mx_noise_float(p.mul(170)).mul(0.14).add(1))); rough.assign(0.62);
     put(paper.mul(0.8), over(float(0.0011).sub(abs(f.x.sub(0.0345))) as unknown as F).mul(rubber).mul(step(0.024, f.y)));
     h.addAssign(sin(f.x.sub(0.0345).atan(f.y.sub(0.006)).mul(40)).mul(0.0003).mul(rubber).mul(fine(0.004)));
   }).ElseIf(part.equal(55), () => { // its lenses, lit from inside
@@ -215,6 +216,42 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     c.assign(tint.mul(0.6)); rough.assign(0.12); coat.assign(1);
     const arc = over(float(0.0021).sub(abs(length(f).sub(0.0195))) as unknown as F).mul(smoothstep(0.0135, 0.0155, far));
     put(paper, arc); glow.assign(vec3(0.12).mul(arc));
+  }).ElseIf(part.equal(73).or(part.equal(74)), () => { // two knitted caps with a folded edge: snow crystals, and the long-tailed tit of Hokkaido
+    const f = p.sub(head).sub(vec3(0, 0.04, 0.014)).toVar(), l = f.y.add(0.032).add(f.z.mul(0.3)).toVar(), angle = f.x.atan(f.z.negate()).toVar(), cuff = over(float(0.0675).sub(l) as unknown as F);
+    const v = abs(fract(l.mul(170).add(abs(sin(angle.mul(38))).mul(0.45))).sub(0.5)).mul(2).mul(fine(0.006)), rib = abs(sin(angle.mul(30))).mul(cuff);
+    If(part.equal(73), () => {
+      const u = angle.mul(0.1), wool = vec3(0.8, 0.79, 0.75), across = abs(fract(u.div(0.0524)).sub(0.5)).mul(0.0524).toVar(), y = l.sub(0.098).toVar(), r = length(vec2(across, y)).toVar();
+      const diagonal = abs(across.sub(abs(y).mul(1.73))).mul(0.5), arm = min(across, min(abs(y), diagonal)), twig = abs(r.sub(0.0125)).add(arm.mul(0.55));
+      const crystal = max(float(0.0017).sub(arm), float(0.0024).sub(twig)).min(float(0.0195).sub(r));
+      const teeth = float(0.0035).sub(abs(l.sub(0.125).sub(abs(fract(u.div(0.0131)).sub(0.5)).mul(0.009)))), rows = max(float(0.0014).sub(abs(l.sub(0.0735))), float(0.0014).sub(abs(l.sub(0.138))));
+      const dots = float(0.0028).sub(length(vec2(abs(fract(u.div(0.0175)).sub(0.5)).mul(0.0175), l.sub(0.15))));
+      c.assign(mix(knit, wool, over(max(max(crystal, teeth), max(rows, dots)) as unknown as F)));
+      c.assign(mix(c, mix(wool, knit, over(abs(l.sub(0.035)).sub(0.005).negate() as unknown as F)), cuff));
+    }).Else(() => { // a round white face with a tiny beak, dark wings drawn over the sides
+      const a = abs(f.x), front = smoothstep(0, -0.03, f.z), y = l.sub(0.098), wing = over(a.sub(0.05).sub(y.mul(0.25)).add(smoothstep(0, 0.06, f.z).mul(0.03)).mul(0.6) as unknown as F).mul(smoothstep(0.075, 0.085, l));
+      c.assign(knit);
+      put(vec3(0.05, 0.045, 0.045), wing); put(vec3(0.5, 0.27, 0.22), wing.mul(over(float(0.006).sub(abs(l.sub(0.115))) as unknown as F)));
+      const eye = length(vec2(a.sub(0.0265), y)), beak = max(a.mul(1.1).add(y.add(0.004).mul(-0.6)), y.add(0.004)).sub(0.0045).max(y.add(0.0135).negate());
+      put(ink.mul(0.6), over(float(0.0066).sub(eye) as unknown as F).mul(front)); put(paper, over(float(0.0019).sub(length(vec2(a.sub(0.0248), y.sub(0.0024)))) as unknown as F).mul(front));
+      put(ink, over(beak.negate() as unknown as F).mul(front));
+      put(vec3(0.85, 0.42, 0.42), smoothstep(0.012, 0.004, length(vec2(a.sub(0.042), y.add(0.012).mul(1.4)))).mul(front).mul(0.55));
+    });
+    c.mulAssign(v.mul(0.18).add(rib.mul(0.22)).add(0.76)); c.mulAssign(mix(float(0.55), float(1), smoothstep(0, 0.009, abs(l.sub(0.0695)))));
+    h.addAssign(rib.mul(0.0028).add(v.mul(0.0006)).add(mx_noise_float(p.mul(520)).mul(0.0003))); rough.assign(0.97); sheen.assign(c.mul(0.9).add(0.03));
+  }).ElseIf(part.equal(KASA), () => { // split bamboo: ribs from the peak to the brim, strips woven round them
+    const f = p.sub(vec3(0, BRIM.y, BRIM.z)).toVar(), y = f.y.mul(Math.cos(BRIM.dip)).sub(f.z.mul(Math.sin(BRIM.dip))), z = f.z.mul(Math.cos(BRIM.dip)).add(f.y.mul(Math.sin(BRIM.dip))), r = length(vec2(f.x, z)).toVar(), a = f.x.atan(z);
+    const ring = r.mul(150).toVar(), n = floor(ring), rib = a.mul(48 / (Math.PI * 2)).toVar(), over_ = step(0.5, fract(floor(rib).add(n).mul(0.5))), strip = abs(fract(ring).sub(0.5)).mul(2);
+    const tone = fract(sin(n.mul(12.9).add(floor(rib).mul(3.7))).mul(4375.5)), grain = mx_noise_float(vec3(a.mul(9), r.mul(900), 1)).mul(fine(0.004)), near = fine(0.006);
+    c.assign(mix(knit.mul(0.62), knit, over_.mul(near).add(near.oneMinus().mul(0.55))).mul(tone.mul(0.3).add(0.82)).mul(grain.mul(0.2).add(1)).mul(strip.mul(strip).mul(near).mul(-0.55).add(1)));
+    c.assign(mix(c, knit.mul(vec3(0.3, 0.2, 0.13)), max(over(float(0.02).sub(r) as unknown as F), over(r.sub(BRIM.r - 0.009) as unknown as F)).mul(0.85))); // bound at the peak and round the edge
+    c.mulAssign(mix(float(0.5), float(1), smoothstep(-0.004, 0.004, y.sub(float(BRIM.high).mul(r.div(BRIM.r).pow(1.25).oneMinus())).add(0.0045)))); // shade underneath
+    h.addAssign(over_.mul(0.0005).sub(strip.mul(0.0006)).mul(near)); rough.assign(0.55); coat.assign(0.15);
+  }).ElseIf(part.equal(TIE), () => { c.assign(vec3(0.34, 0.025, 0.02).mul(sin(p.y.mul(1500).add(p.x.mul(1900))).mul(fine(0.003)).mul(0.2).add(0.95))); rough.assign(0.7); })
+  .ElseIf(part.equal(BAND), () => { // dark cotton under two rows of curls in white thread
+    const f = p.sub(head), a = f.x.atan(f.z.negate()), y = p.y.sub(1.713), u = fract(a.mul(0.095).div(0.034)).sub(0.5).mul(0.034), side_ = step(0, u).mul(2).sub(1);
+    const o = vec2(abs(u).sub(0.0085), y.mul(side_)), r = length(o), turn = fract(o.y.atan(o.x).div(Math.PI * 2).add(0.5)), curl = min(abs(r.sub(turn.div(1.7).oneMinus().mul(0.0085))), abs(r.sub(turn.add(1).div(1.7).oneMinus().mul(0.0085))));
+    c.assign(vec3(0.018, 0.022, 0.042)); put(vec3(0.78, 0.75, 0.66), max(over(float(0.0011).sub(curl) as unknown as F), over(float(0.0010).sub(abs(abs(y).sub(0.0145))) as unknown as F)));
+    rough.assign(0.9);
   }).ElseIf(part.equal(51), () => { // pumpkin, with a candle inside.
     const f = p.sub(vec3(PUMPKIN.x, PUMPKIN.y, PUMPKIN.z)).toVar(), a = abs(f.x), y = f.y.add(0.006), crease = abs(cos(f.x.atan(f.z).mul(5))).pow(0.55);
     const skin = mx_noise_float(p.mul(vec3(46, 11, 46))).mul(0.16).add(mx_noise_float(p.mul(190)).mul(0.07)).add(1);

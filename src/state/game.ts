@@ -1,4 +1,4 @@
-import type { FrameCtx, LocationId } from '../contracts';
+import type { Charger, FrameCtx, LocationId } from '../contracts';
 import { createStore } from '../core/store';
 import type { Standing } from '../sim/race';
 import type { RunStats } from '../sim/sim';
@@ -17,7 +17,7 @@ export interface GameState {
   onna: boolean; onnas: number; // it is the Yuki-onna who races, and how many were beaten
   bear: number; // charges still to come, 0 = he is not here
   bears: number; // shaken off so far
-  oni: boolean; onis: number; // it is the oni who charges, and how many were shaken off
+  charger: Charger; onis: number; wolves: number; // who charges, and how many onis and wolves were shaken off
   santa: boolean; // his sleigh is in the sky
   toGo: number; // m to the finish line, 0 = none
   place: number; standings: Standing[]; // 0 and empty when nobody else is racing
@@ -28,7 +28,7 @@ export interface GameState {
 }
 export const game = createStore<GameState>({
   screen: 'menu', ready: false, failed: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
-  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, oni: false, onis: 0, santa: false, toGo: 0, place: 0, standings: [], toasts: [], result: null, fps: 60,
+  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, santa: false, toGo: 0, place: 0, standings: [], toasts: [], result: null, fps: 60,
 });
 let id = 0;
 export function toast(t: Omit<Toast, 'id'>): void {

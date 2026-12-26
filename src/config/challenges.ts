@@ -1,8 +1,9 @@
 import type { LocationId } from '../contracts';
 import type { RunStats } from '../sim/sim';
+import { LOCATION_IDS } from './locations';
 
-export interface Challenge { id: string; nameEn: string; nameJp: string; goal: number; coins: number; loc?: LocationId; value: (s: RunStats) => number }
-/** Progress is the best single run. Each pays coins once; some also unlock gear (see gear.ts). */
+export interface Challenge { id: string; nameEn: string; nameJp: string; goal: number; coins: number; loc?: LocationId; total?: boolean; tour?: boolean; value: (s: RunStats) => number }
+/** Progress is the best single run, with `total` the sum of every run, with `tour` how many of the courses are done, each one both ways. Each pays coins once; some also unlock gear (see gear.ts). */
 export const CHALLENGES: Challenge[] = [
   { id: 'first-1000', nameEn: 'Ski 1,000 m in one run', nameJp: '1,000m滑走', goal: 1000, coins: 1000, value: (s) => s.distance },
   { id: 'speed-120', nameEn: 'Reach 120 km/h', nameJp: '時速120km到達', goal: 120, coins: 1500, value: (s) => s.topSpeed * 3.6 },
@@ -21,7 +22,11 @@ export const CHALLENGES: Challenge[] = [
   { id: 'onna-1', nameEn: 'Overtake the Yuki-onna at Sapporo Teine', nameJp: 'テイネの雪女を追い抜く', goal: 1, coins: 5000, loc: 'teine', value: (s) => s.onnasBeaten },
   { id: 'santa-1', nameEn: "Photograph Santa's sleigh", nameJp: 'サンタのソリを撮影', goal: 1, coins: 5000, value: (s) => s.santaPhotos },
   { id: 'bear-1', nameEn: 'Shake off the bear', nameJp: '熊をかわす', goal: 1, coins: 4000, value: (s) => s.bearsDodged },
+  { id: 'salto-5x5', nameEn: 'Land 5 flips in one run, in 5 runs', nameJp: '一滑走で宙返り5回を5度達成', goal: 5, coins: 10000, total: true, value: (s) => Math.min(1, s.flips / 5) },
+  { id: 'bear-5', nameEn: 'Shake off 5 bears in total', nameJp: '熊を通算5回かわす', goal: 5, coins: 5000, total: true, value: (s) => s.bearsDodged },
   { id: 'snowmen-1', nameEn: 'Dodge the jumping snowmen', nameJp: '飛びかかる雪だるまをかわす', goal: 1, coins: 5000, value: (s) => s.snowmenDodged },
   { id: 'oni-1', nameEn: 'Shake off the blue oni', nameJp: '青鬼をかわす', goal: 1, coins: 5000, value: (s) => s.onisDodged },
+  { id: 'wolf-1', nameEn: 'Face what haunts Hokkaido Midnight', nameJp: '真夜中に棲むものと向き合う', goal: 1, coins: 8000, loc: 'midnight', value: (s) => s.wolvesDodged },
+  { id: 'grand-tour', nameEn: 'On every track: reach the finish line, and ski 1,000 m unlimited', nameJp: '全コースでゴール＆無制限1,000m滑走', goal: 2 * LOCATION_IDS.length, coins: 10000, tour: true, value: () => 0 },
   { id: 'midnight-2000', nameEn: 'Ski 2,000 m at Hokkaido Midnight', nameJp: '真夜中に2,000m', goal: 2000, coins: 2500, loc: 'midnight', value: (s) => s.distance },
 ];

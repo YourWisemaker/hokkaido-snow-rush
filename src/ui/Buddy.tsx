@@ -8,7 +8,7 @@ import { pick, quietTopic, runTopic } from './yukiTalk';
 
 const FACES = { smile, cheer, worry };
 const FACE: Record<Mood, keyof typeof FACES> = { hello: 'smile', happy: 'smile', sleepy: 'smile', excited: 'cheer', proud: 'cheer', surprised: 'worry', worried: 'worry' };
-const URGENT = new Set<Topic>(['runFell', 'runLastFall', 'runHeart', 'runShield', 'runShieldGone', 'slideComing', 'slideGone', 'yetiComing', 'yetiGone', 'bearComing', 'bearGone', 'oniComing', 'oniGone', 'onnaComing', 'onnaGone', 'santaComing', 'runComboMax']); // these cut in on whatever she is saying
+const URGENT = new Set<Topic>(['runFell', 'runLastFall', 'runHeart', 'runShield', 'runShieldGone', 'slideComing', 'slideGone', 'yetiComing', 'yetiGone', 'bearComing', 'bearGone', 'oniComing', 'oniGone', 'wolfComing', 'wolfGone', 'onnaComing', 'onnaGone', 'santaComing', 'runComboMax']); // these cut in on whatever she is saying
 const REST = 2500, QUIET = 8000; // ms of silence after a line, and before she fills a long one
 
 /** Chibi Yuki stands by during a run, a still drawing whose face fits her words, and says a few words when something happens. */

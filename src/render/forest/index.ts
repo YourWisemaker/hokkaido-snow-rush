@@ -50,7 +50,7 @@ function items(ctx: FrameCtx, chunk: ChunkContent): Float64Array {
 
 export const createForest: VisualFactory = (ctx) => {
   const { scene, atmos, quality, loc } = ctx;
-  const b = bands(quality.tier, quality.viewDistance), always: [number, number] = [-2, -1];
+  const b = bands(quality.tier, quality.viewDistance, loc.density.pine + loc.density.birch), always: [number, number] = [-2, -1];
   const shared: Shared = { atmos, u: createUniforms() }, { u } = shared;
   const group = new THREE.Group();
   scene.add(group);

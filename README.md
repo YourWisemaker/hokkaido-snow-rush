@@ -74,9 +74,29 @@ Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause,
 ## Outfits
 Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head.
 
-**Topknot Ronin** 丁髷浪人 (SSR): land 5 flips in one run to win this outfit and ¥3,000. A double flip counts as two.
+Three more are earned on the piste:
 
-<p align="center"><img src="docs/images/ronin.jpg" alt="The Topknot Ronin outfit: shaved crown, topknot, black haori and striped hakama on skis" width="320"></p>
+- **Chonmage** 丁髷 (hat): land 5 flips in one run. ¥3,000. A double flip counts as two.
+- **Topknot Ronin** 丁髷浪人 (SSR outfit): land 5 flips in one run, in 5 different runs. ¥10,000.
+- **Gakuran** 学ラン (SSR outfit): shake off 5 bears, over as many runs as you like. ¥5,000.
+
+<p align="center">
+  <img src="docs/images/ronin.jpg" alt="The Topknot Ronin outfit: shaved crown, topknot, black haori and striped hakama on skis" width="320">
+  <img src="docs/images/gakuran.jpg" alt="The Gakuran: a black school uniform with a stand collar and gold buttons" width="320">
+</p>
+
+Four outfits are robes of the Ainu, the indigenous people of Hokkaido, each worn by men and tied with an embroidered headband (matanpushi). The patterns are our own drawings in the traditional manner.
+
+- **Attus** アットゥㇱ (SSR, gacha): woven from the bark of the elm.
+- **Ruunpe** ルウンペ (SSR, gacha): bands pieced from many scraps of cloth.
+- **Kaparamip** カパラミㇷ゚ (SSR, gacha): broad white cloth on indigo.
+- **Chikarkarpe** チカㇻカㇻペ (SSR): reach the finish line on every track, and ski 1,000 m of an unlimited run on every track. ¥10,000.
+
+<p align="center"><img src="docs/images/ainu.jpg" alt="Four skiers in the Attus, Ruunpe, Kaparamip and Chikarkarpe robes" width="100%"></p>
+
+Five new beanies are in the shop: Matcha, Yuzu and Sumi poms, and the rare Snowflake Knit and Shima Enaga シマエナガ, Hokkaido's little white bird. As for the straw hat, somebody at Hokkaido Midnight has it.
+
+<p align="center"><img src="docs/images/hats.jpg" alt="Matcha, Yuzu and Sumi pom beanies, Snowflake Knit, Shima Enaga and the Roningasa" width="100%"></p>
 
 Four pairs of goggles are won that way too:
 

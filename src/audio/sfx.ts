@@ -112,8 +112,12 @@ export class Sfx {
       for (let i = 0; i < 3; i++) this.kit.thud(this.out, t + 0.9 + i * 0.28, 0.35 + i * 0.12, 0, 0.5);
     },
     yetiEnd: ({ passed, onna }) => { if (passed || onna) this.on.shortcut!({ points: 0 }); else this.kit.burst(this.out, 'brown', 'bandpass', 150, 2.5, this.now, 0.9, 0.1, 0.8); },
-    bearRoar: ({ oni }) => {
-      if (oni) { // deeper, over two beats of a big drum
+    bearRoar: ({ kind }) => {
+      if (kind === 'wolf') { // a long howl that climbs, holds and falls, and its echo from across the valley
+        for (const [late, loud] of [[0, 0.8], [0.45, 0.25]]) for (const [f, q] of [[430, 16], [860, 20]]) this.kit.burst(this.out, 'pink', 'bandpass', f, q, this.now + late, loud * (f > 500 ? 0.5 : 1), 0.35, 1.5, -0.4, 0.4);
+        return;
+      }
+      if (kind === 'oni') { // deeper, over two beats of a big drum
         this.kit.burst(this.out, 'brown', 'bandpass', 150, 3, this.now, 1, 0.12, 0.9);
         this.kit.burst(this.out, 'pink', 'bandpass', 380, 4, this.now + 0.05, 0.6, 0.1, 0.6);
         for (const at of [0, 0.32]) this.kit.thud(this.out, this.now + at, 0.8, 0, 0.5);

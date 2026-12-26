@@ -1,5 +1,6 @@
 import { Discard, If, abs, attribute, cos, dot, float, floor, fract, length, max, min, mix, mx_noise_float, sin, smoothstep, step, uv, varying, vec2, vec3 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
+import { AINU } from './ainu';
 
 type F = Node<'float'>;
 type V3 = Node<'vec3'>;
@@ -218,9 +219,37 @@ const haori = (b: Brush) => {
   } };
 };
 
+const gakuran = (b: Brush) => {
+  const { p, part, c, rough, metal, coat, sheen, h, wear, over, fine, thread, jacket, accent, trousers } = b;
+  /** Milled wool: matt, a faint twill, lint that catches the light at the edges. */
+  const wool = (dye: V3) => {
+    const twill = sin(thread.x.add(thread.y).mul(3000)).mul(fine(0.0021)), felt = mx_noise_float(p.mul(620)).mul(fine(0.003));
+    c.assign(dye.mul(twill.mul(0.1).add(felt.mul(0.18)).add(wear.mul(0.12)).add(1)));
+    h.addAssign(twill.mul(0.00006).add(felt.mul(0.00008))); rough.assign(0.9); sheen.assign(dye.mul(0.8).add(0.012));
+  };
+  const stitch = (d: F, on: Node<'float'>) => { const k = smoothstep(0.0022, 0.0006, abs(d)).mul(on); c.mulAssign(k.mul(0.6).oneMinus()); h.subAssign(k.mul(0.0008)); };
+  return { trousers: () => { // pressed, with a crease down the front
+    wool(trousers);
+    stitch(abs(p.x).sub(0.125) as unknown as F, step(p.z, -0.02).mul(smoothstep(0.94, 0.86, p.y)));
+  }, jacket: () => {
+    wool(jacket);
+    const front = step(p.z, 0).mul(step(abs(p.x), 0.2));
+    stitch(p.x.sub(0.021) as unknown as F, front); // the wearer's left side closes over the right
+    const flap = max(abs(abs(p.x).sub(0.105)).sub(0.048), abs(p.y.sub(0.985)).sub(0.02)) as unknown as F, welt = max(abs(p.x.add(0.088)).sub(0.042), abs(p.y.sub(1.315).sub(p.x.add(0.088).mul(0.12))).sub(0.009)) as unknown as F;
+    for (const edge of [flap, welt]) { stitch(edge, front); c.mulAssign(over(edge.negate() as unknown as F).mul(front).mul(0.25).add(1)); }
+    stitch(p.x as unknown as F, step(0.03, p.z)); // centre back
+  }, own: () => {
+    If(part.equal(18), () => wool(jacket))
+      .ElseIf(part.equal(19), () => { c.assign(vec3(0.82)); rough.assign(0.35); coat.assign(0.4); }) // white celluloid inside the collar
+      .ElseIf(part.equal(20), () => { c.assign(mix(vec3(0.95, 0.68, 0.26), accent, 0.25)); metal.assign(1); rough.assign(wear.mul(0.08).add(0.2)); coat.assign(0.4); });
+  } };
+};
+
 /** Paint of each costume for its own part numbers, 18 and up, as given out in tools/blender/skier_<name>.py, and for the skier's jacket and trousers where they show as something else. */
 export const COSTUMES: Record<string, Coat> = {
   santa: { own: santa }, reindeer: { own: reindeer },
   samurai: { hard: true, own: (b) => samurai(b).own(), jacket: (b) => samurai(b).robe(), trousers: (b) => samurai(b).robe() },
   haori: { own: (b) => haori(b).own(), jacket: (b) => haori(b).kimono() },
+  gakuran: { own: (b) => gakuran(b).own(), jacket: (b) => gakuran(b).jacket(), trousers: (b) => gakuran(b).trousers() },
+  ...AINU,
 };

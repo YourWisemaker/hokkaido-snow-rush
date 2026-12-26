@@ -96,7 +96,7 @@ test('every danger comes as often as the others', () => {
   const everywhere = ['avalanche', 'bear', 'snowmen', 'yeti'];
   for (const [id, kinds] of [['hirafu', everywhere], ['midnight', everywhere], ['teine', ['avalanche', 'bear', 'onna', 'snowmen', 'yeti']]] as const) {
     const events = new Emitter<GameEvents>(), sim = new Sim(LOCATIONS[id], 4, events), seen: Record<string, number> = {}, input = idle();
-    for (const e of ['yetiStart', 'avalancheStart', 'bearStart', 'snowmenStart'] as const) events.on(e, (x) => { const kind = 'onna' in x && x.onna ? 'onnaStart' : e; if (!('oni' in x && x.oni)) seen[kind] = (seen[kind] ?? 0) + 1; });
+    for (const e of ['yetiStart', 'avalancheStart', 'bearStart', 'snowmenStart'] as const) events.on(e, (x) => { const kind = 'onna' in x && x.onna ? 'onnaStart' : e; if (!('kind' in x && x.kind !== 'bear')) seen[kind] = (seen[kind] ?? 0) + 1; });
     for (let i = 0; i < 1500 / DT && sim.s < 13000; i++) { autopilot(sim, input); sim.stats.falls = 0; sim.shield = 9; sim.step(input); }
     const n = Object.values(seen);
     expect(Object.keys(seen).sort()).toEqual(kinds.map((k) => `${k}Start`)); expect(Math.max(...n) - Math.min(...n)).toBeLessThanOrEqual(1);
@@ -133,13 +133,13 @@ test('getting through the snowmen pays and says so, being hit does not', () => {
   }
 });
 
-test('the oni comes every 5,000 m of an endless run, on every map, and never in a race', () => {
+test('the oni comes every 5,000 m of an endless run on every map, the wolf spirit every 8,000 m at midnight, and neither in a race', () => {
   const idle = { steer: 0, accel: false, brake: false, jump: false, boost: false };
-  for (const [id, finish] of [['hirafu', false], ['teine', false], ['hirafu', true]] as const) {
-    const sim = new Sim(LOCATIONS[id], 5, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }), k = sim.skier, at: number[] = [];
-    sim.events.on('bearStart', ({ oni }) => { if (oni) at.push(sim.s); });
+  for (const [id, finish] of [['hirafu', false], ['teine', false], ['midnight', false], ['midnight', true]] as const) {
+    const sim = new Sim(LOCATIONS[id], 5, new Emitter<GameEvents>(), undefined, { finish, rivals: 0 }), k = sim.skier, at: number[] = [], wolf: number[] = [];
+    sim.events.on('bearStart', ({ kind }) => { if (kind === 'oni') at.push(sim.s); if (kind === 'wolf') wolf.push(sim.s); });
     if (finish) Object.assign(sim, { finish: 20000 });
-    for (let s = 100; s < 15400; s += 50) { // carried down by hand, with whatever turned up sent away
+    for (let s = 100; s < 16400; s += 50) { // carried down by hand, with whatever turned up sent away
       Object.assign(k, { mode: 'ground', invuln: 0, x: sim.terrain.center(s), z: -s, vx: 0, vz: -10 });
       sim.step(idle);
       sim.avalanche.active = sim.yeti.active = false; sim.yeti.mode = sim.bear.mode = 'off'; sim.stats.falls = 0;
@@ -147,6 +147,7 @@ test('the oni comes every 5,000 m of an endless run, on every map, and never in 
     }
     expect(at.map((s) => Math.round(s / 1000))).toEqual(finish ? [] : [5, 10, 15]);
     for (const s of at) expect(s % 5000).toBeLessThan(60);
+    expect(wolf.map((s) => Math.round(s / 1000))).toEqual(id === 'midnight' && !finish ? [8, 16] : []);
   }
 });
 
