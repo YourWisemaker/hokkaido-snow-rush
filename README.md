@@ -13,7 +13,7 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 
 <p align="center">
   <img src="docs/images/menu.jpg" alt="Main menu with Yuki" width="49%">
-  <img src="docs/images/teine.jpg" alt="Aurora and lightning over Sapporo Teine" width="49%">
+  <img src="docs/images/teine.jpg" alt="Aurora over Sapporo Teine" width="49%">
   <img src="docs/images/yeti.jpg" alt="A Yeti on skis to overtake" width="49%">
   <img src="docs/images/avalanche.jpg" alt="Boulders from an avalanche" width="49%">
 </p>
@@ -43,7 +43,8 @@ On a phone, use the on-screen controls. In the air, steer to spin, and tuck or b
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥2,000 to ¥30,000. Boost fills by itself, and dangers come more often.
-- **A green arrow marks every rival,** so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
+- **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
+- **The hill stays open:** men, women, boys and girls ski there too, race or not. They have no arrow, and rivals ski around them.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too, and Huri knocks down whoever is in her way. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
 
@@ -64,7 +65,7 @@ All of them turn up on every map, one at a time, except the Yuki-onna, who haunt
 | <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | ¥5,000 and the Night Vision goggles (SSR) |
 | <img src="docs/images/enemy-oni.jpg" alt="The blue oni with his iron club" width="180"> | **Blue oni** 青鬼 | Every 5,000 m, Unlimited only | Three charges with an iron club, dodged like the bear's | ¥5,000 and the Boss glasses (SR) |
 | <img src="docs/images/enemy-onna.jpg" alt="The Yuki-onna, a ghost in a white kimono" width="180"> | **Yuki-onna** 雪女 | In turn, Sapporo Teine only | Overtake her within 20 seconds | ¥5,000 and the Yozakura sakura skis (SSR) |
-| <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | Three charges, dodged like the bear's | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SR) |
+| <img src="docs/images/enemy-wolf.jpg" alt="The Spirit Wolf, a see-through ghost of a wolf" width="180"> | **Spirit Wolf** 狼の霊 | Hidden Boss, Midnight Hokkaido only | Three charges, dodged like the bear's | ¥8,000 and the Roningasa 浪人笠, a bamboo hat (SSR) |
 | <img src="docs/images/enemy-huri.jpg" alt="Huri, a giant red bird, diving with her claws out" width="180"> | **Huri** フリ | Hidden Boss, Finish Line only | The red giant bird of Ainu folklore dives from the sky three times. Get out of her shadow each time | ¥8,000 and the Red Giant Bird jacket (SSR) |
 
 In a race they come every 450 to 600 m.
@@ -75,7 +76,7 @@ In a race they come every 450 to 600 m.
 Every 10,000 m of an Unlimited run Santa crosses the sky. He is no enemy. Pause, open the photo mode and catch his sleigh in the picture: the first photo pays ¥5,000 and the Red Nose reindeer skis (SSR).
 
 ## Outfits
-Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head.
+Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There is no real money in the game. The chances are always shown, and duplicates pay yen back. Some gear is only won by a challenge, such as the pumpkin head (SSR).
 
 Three more are earned on the piste:
 

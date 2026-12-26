@@ -84,8 +84,8 @@ export const GEAR: GearItem[] = [
   { id: 'hat-fox', slot: 'hat', shape: 'fox', nameEn: 'Kitsune', nameJp: '狐', price: 0, challenge: 'shortcut-3', rarity: 'sr', colors: ['#f08a2c'] },
   { id: 'hat-bear', slot: 'hat', shape: 'bear', nameEn: 'Higuma', nameJp: '羆', price: 0, challenge: 'bear-1', rarity: 'sr', colors: ['#6e4527'] },
   { id: 'hat-chonmage', slot: 'hat', shape: 'chonmage', nameEn: 'Chonmage', nameJp: '丁髷', price: 0, challenge: 'salto-5', rarity: 'sr', colors: ['#1b1a1f'] },
-  { id: 'hat-ronin', slot: 'hat', shape: 'kasa', nameEn: 'Roningasa', nameJp: '浪人笠', price: 0, challenge: 'wolf-1', rarity: 'sr', colors: ['#c9a15a'] },
-  { id: 'hat-pumpkin', slot: 'hat', shape: 'pumpkin', nameEn: 'Pumpkin Head', nameJp: 'かぼちゃ頭', price: 0, challenge: 'teine-500', rarity: 'sr', colors: ['#f0720e'] },
+  { id: 'hat-ronin', slot: 'hat', shape: 'kasa', nameEn: 'Roningasa', nameJp: '浪人笠', price: 0, challenge: 'wolf-1', rarity: 'ssr', colors: ['#c9a15a'] },
+  { id: 'hat-pumpkin', slot: 'hat', shape: 'pumpkin', nameEn: 'Pumpkin Head', nameJp: 'かぼちゃ頭', price: 0, challenge: 'teine-500', rarity: 'ssr', colors: ['#f0720e'] },
 ];
 export const DEFAULT_EQUIPPED: Record<GearSlot, string> = { skis: 'ski-rental', outfit: 'fit-classic', goggles: 'gog-amber', hat: 'hat-pom' };
 /** In the shop at a price. Everything else is earned. */

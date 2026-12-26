@@ -36,7 +36,8 @@ function bolt(): THREE.Shape {
 const LOOK = { heart: { shape: heart, color: '#ff2f5e' }, shield: { shape: crest, color: '#49b8ff' }, boost: { shape: bolt, color: '#ffae00' } } satisfies Record<PickupKind, { shape(): THREE.Shape; color: string }>;
 const KINDS = Object.keys(LOOK) as PickupKind[];
 
-/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, the red arrow over the Yeti, the bear or the oni, and a green one over every rival. */
+/** Hearts, shields and boosts on the hill, each under a beam of light, the bubble around a shielded skier, the red arrow over the Yeti, the bear or the oni, and one over every rival, each in a colour of their own. */
+const MARKS = ['#12d66b', '#2f7bff', '#ffd21f', '#a24bff', '#12d8ec']; // no red: that one means danger
 export class Rescue {
   readonly meshes: THREE.Mesh[] = [];
   private kinds = KINDS.map((kind) => {
@@ -69,8 +70,8 @@ export class Rescue {
     const steady = veiled();
     steady.colorNode = vec4(vec3(0.42, 0.82, 1.25), rim.pow(2.6).mul(0.85).add(0.05));
     this.others = Array.from({ length: MAX_RIVALS }, () => { const m = new THREE.Mesh(this.bubble.geometry, steady); m.renderOrder = 18; return m; });
-    const cone = new THREE.ConeGeometry(0.24, 0.42, 4).rotateX(Math.PI), green = new THREE.MeshStandardMaterial({ color: '#12d66b', emissive: '#12d66b', emissiveIntensity: 0.9, roughness: 0.4, flatShading: true });
-    this.marks = Array.from({ length: MAX_RIVALS }, () => new THREE.Mesh(cone, green));
+    const cone = new THREE.ConeGeometry(0.24, 0.42, 4).rotateX(Math.PI);
+    this.marks = Array.from({ length: MAX_RIVALS }, (_, i) => new THREE.Mesh(cone, new THREE.MeshStandardMaterial({ color: MARKS[i], emissive: MARKS[i], emissiveIntensity: 0.9, roughness: 0.4, flatShading: true })));
     this.meshes.push(this.bubble, this.arrow, ...this.others, ...this.marks);
     for (const m of this.meshes) m.visible = false;
   }

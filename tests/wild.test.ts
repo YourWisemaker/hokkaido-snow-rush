@@ -79,6 +79,17 @@ test('the ghost skier is a common sight, only on Sapporo Teine, and passes throu
   expect(sim.phantom.active).toBe(false);
 });
 
+test('rivals do not keep the ghost skier away', () => {
+  for (const finish of [true, false]) {
+    let seen = false;
+    for (let seed = 1; seed <= 3 && !seen; seed++) {
+      const sim = new Sim(LOCATIONS.teine, seed, new Emitter<GameEvents>(), undefined, { finish, rivals: 5 }), input = idle();
+      for (let i = 0; i < 120 * 60 && !seen; i++) { autopilot(sim, input); sim.step(input); sim.stats.falls = 0; seen = sim.phantom.active; }
+    }
+    expect(seen).toBe(true);
+  }
+});
+
 test('only Sapporo Teine has gates, on some of its hidden trails, and one can ski through', () => {
   const marks = (id: 'teine' | 'midnight', kind: string) => [1, 2, 3, 4, 5].flatMap((seed) => { const t = new Terrain(LOCATIONS[id], seed); return Array.from({ length: 160 }, (_, i) => generateChunk(t, i)).flatMap((c) => c.landmarks.filter((l) => l.kind === kind).map((l) => ({ l, c, t }))); });
   expect(marks('midnight', 'torii')).toEqual([]);

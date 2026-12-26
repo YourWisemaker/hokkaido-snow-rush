@@ -4,6 +4,7 @@ import { clamp, smoothstep, wrapAngle } from '../../core/math';
 import { JOINTS, REST, type Joint, type Ragdoll } from '../../sim/ragdoll';
 import { createSkier } from '../../sim/skier';
 import type { Terrain } from '../../sim/terrain';
+import { shapeBody, TALL, type Body } from './body';
 import { loadCostume, TIED } from './costume';
 import { dress, skiSize, type SkiSize } from './gear';
 import { Loose } from './loose';
@@ -31,6 +32,8 @@ const CROWD: Outfit[] = [
   { jacket: '#eceff3', jacketAccent: '#2f62b3', pants: '#2f62b3', hat: '#d64545', skis: '#2f62b3', skisAccent: '#eceff3', goggles: '#ff7d6a', shapes: ['race', 'cuff', 'mirror'] },
   { jacket: '#e97a9c', jacketAccent: '#fff4f0', pants: '#8b95ad', hat: '#5a6b92', skis: '#fff4f0', skisAccent: '#e97a9c', goggles: '#ffd36b', shapes: ['allround', 'pom', 'retro'] },
 ];
+/** Who wears them. In this order, so that the quiet maps, which only use the first few, get everybody too. */
+const BODIES: Body[] = ['woman', 'boy', 'girl', 'man', 'woman', 'man'];
 const MEN = 24; // more than the chunks alive at once
 const YETI_RIVAL = 1.15; // a rival in a Yeti's skin is hardly bigger than the others, so nobody takes them for the real one
 const NPC_RANGE = 340, NPC_NEAR = 30, NPC_FINE = 2; // no more than this many in full detail
@@ -56,7 +59,7 @@ class Figure {
   private costume?: THREE.BufferGeometry; // has one level of detail
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
-  constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number) {
+  constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number, private body: Body = 'man') {
     ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos));
     this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
     this.poser.half = skiSize(look.shapes).half + 0.004;
@@ -64,12 +67,14 @@ class Figure {
     this.mesh.bindMode = THREE.DetachedBindMode;
     this.mesh.bind(this.rig.skeleton, new THREE.Matrix4());
     this.mesh.frustumCulled = false;
+    this.mesh.scale.setScalar(TALL[body]); // from the feet up, so they stay on the snow
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     scene.add(this.mesh);
     // The plain outfit shows until the costume is here.
     this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
-  wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= dress(LODS[lod], lod, this.look.shapes)); }
+  wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
+  private cut(lod: number): THREE.BufferGeometry { const g = dress(LODS[lod], lod, this.look.shapes); return this.body === 'man' ? g : shapeBody(g, this.body, lod); }
   ski(k: SkierState, terrain: Terrain, dt: number, time: number): void {
     this.shape.limp = false;
     this.poser.update(k, terrain, dt, this.shape);
@@ -159,7 +164,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   let { player, crash } = outfit(ctx);
   const looks = sim.npcs.map((p) => (p.rival && rivalLook(p.variant, sim.terrain.seed)) || CROWD[p.variant % CROWD.length]);
   // Everybody starts in plain clothes of the right colours, which share one shader. See changeRivals.
-  const others = sim.npcs.map((p, i) => (p.rival?.yeti ? new YetiFigure(ctx, YETI_RIVAL) : new Figure(scene, { ...looks[i], pattern: undefined, costume: undefined }, ctx, 1)));
+  const others = sim.npcs.map((p, i) => (p.rival?.yeti ? new YetiFigure(ctx, YETI_RIVAL) : new Figure(scene, { ...looks[i], pattern: undefined, costume: undefined }, ctx, 1, p.rival ? 'man' : BODIES[p.variant % BODIES.length])));
   const falls = looks.map((l) => new Crash(skiSize(l.shapes), TIED.has(l.costume)));
   const yeti = new YetiFigure(ctx), bear = new BearFigure(ctx), wolf = ctx.loc.wolf && !sim.finish ? new BearFigure(ctx, WOLF) : null;
   const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
