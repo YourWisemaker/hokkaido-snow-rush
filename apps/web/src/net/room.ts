@@ -1,6 +1,6 @@
 import './google'; // first: back from Google it puts the invitation into the address again
 import type { LocationId } from '../contracts';
-import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
+import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlayer, type Guest, type Here, type OpenRoom, type ToPlayer } from '@snow/sim/wire';
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
 import { online } from './online';
@@ -61,6 +61,13 @@ export async function openRooms(ranked: boolean): Promise<OpenRoom[]> {
   const r = await fetch(`${SERVER}/rooms?ranked=${Number(ranked)}`, { signal: AbortSignal.timeout(15_000) });
   if (!r.ok) throw new Error(`rooms ${r.status}`);
   return r.json() as Promise<OpenRoom[]>;
+}
+
+/** How many players are in casual and ranked. */
+export async function here(): Promise<Here> {
+  const r = await fetch(`${SERVER}/here`, { signal: AbortSignal.timeout(15_000) });
+  if (!r.ok) throw new Error(`here ${r.status}`);
+  return r.json() as Promise<Here>;
 }
 
 /** A server without a database knows no accounts and lets everybody in. */

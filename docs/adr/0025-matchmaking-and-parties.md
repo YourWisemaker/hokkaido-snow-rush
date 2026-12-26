@@ -13,6 +13,19 @@ Decided 2026-12-27.
 - **One match is one race.** Then everybody is back in the room of their party, with the same host and code, and can look again with one tap. While a party is away its room stays reserved and nobody can join.
 - **Rank and Bitcoin** as in any other room, see ADR 23 and 24. Leaving a ranked match after its start is a loss.
 
+```mermaid
+flowchart TD
+  F[Find a match, alone] -->|"a private room is opened for them"| P[Party: everybody in the room]
+  R[Host of a room taps Find a match] --> P
+  P --> Q{A waiting match of the same kind with room for all?}
+  Q -->|"casual: the fullest, ranked: the closest level"| M[Match]
+  Q -->|"none"| N[New match] --> M
+  M -->|"somebody taps Back to my room"| H[The party in its own room]
+  M -->|"20 s after two, 4 s after six"| X[Race]
+  X -->|"over"| H
+  H --> R
+```
+
 **No worker and no queue.** Every room lives in the memory of one race server, so looking for a match is one pass over at most a few hundred rooms when somebody taps the button, and the clock that already runs 15 times a second starts it. A queue outside, in Redis or Postgres, and a worker that empties it are needed once there is more than one race server (step 4 in [ADR 22](0022-scaling-plan.md)): then two players can be on different machines.
 
 **Rejected.**

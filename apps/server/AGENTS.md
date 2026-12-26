@@ -1,6 +1,6 @@
 # Race server: agent guide
 
-The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results and players in Supabase. The root `AGENTS.md` applies too. The flow is drawn in `docs/adr/0019-racing-friends.md` and `0020-accounts-and-online-boards.md`.
+The backend of Hokkaido Snow Rush. Elysia 2 on Bun, one process, rooms in memory, results and players in Supabase. The root `AGENTS.md` applies too. The flows are drawn in `docs/adr/`: `0019` a race with friends, `0020` accounts, `0025` matchmaking, `0026` who is online.
 
 ## Commands
 From the root. Bun's version is in `.bun-version`.

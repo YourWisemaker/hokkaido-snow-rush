@@ -6,6 +6,7 @@ import { useStore } from '../core/store';
 import { barred, connect, guestsWelcome, invited, leave, openRooms, room, type Trouble } from '../net/room';
 import { online } from '../net/online';
 import { profile } from '../state/profile';
+import { Count, useHere } from './Presence';
 import { Crystal } from './icons';
 import { MODES, type Mode } from './Modes';
 import { LinkFirst } from './LinkFirst';
@@ -38,7 +39,7 @@ export function Rooms(choice: Choice) {
 
 /** Outside: the public rooms, a room of your own, or a friend's code. */
 function Door({ picked, mode, onMode, trouble, onSettings }: Choice & { trouble: Trouble | null }) {
-  const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState(''), ranked = mode === 'ranked';
+  const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState(''), ranked = mode === 'ranked', n = useHere();
   const guest = !used && !!invited, linked = useStore(online, (o) => !!o.token), [open, setOpen] = useState(false), off = !linked && !open;
   useEffect(() => { if (!linked) guestsWelcome().then(setOpen, () => {}); }, [linked]);
   const go = (to: Parameters<typeof connect>[0]) => {
@@ -59,7 +60,7 @@ function Door({ picked, mode, onMode, trouble, onSettings }: Choice & { trouble:
       {off && <LinkFirst what={guest ? 'join your friends' : 'race in multiplayer'} onSettings={onSettings} />}
       {guest && join}
       <Tabs label="Kind of race" value={mode} onChange={onMode} items={[{ id: 'casual', en: 'Casual', jp: 'カジュアル' }, { id: 'ranked', en: 'Ranked', jp: 'ランク戦' }]} />
-      <p className="note">{MODES[mode].en}<span lang="ja">{MODES[mode].jp}</span></p>
+      <p className="note"><Count n={n?.[mode]} /> {MODES[mode].en}<span lang="ja">{MODES[mode].jp}</span></p>
       <section className="own" aria-label="Quick match">
         <Cta en="Find a match" jp="対戦相手を探す" disabled={off} className={off ? 'off' : guest ? 'alt' : ''} onClick={() => go({ loc: picked, open: false, title: '', ranked, find: true })} />
         <small>With friends? Create a room first, then look for a match together.</small>

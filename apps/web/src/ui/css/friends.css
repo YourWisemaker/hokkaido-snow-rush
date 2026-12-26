@@ -24,6 +24,9 @@
 .ticket b{font-size:36px;line-height:1.1;letter-spacing:.12em;-webkit-user-select:text;user-select:text}
 .out{justify-self:center}.out span{margin-left:8px;font-size:12px}
 .friends .tabs{margin:0}
+.presence{font-style:normal}.presence::before{content:'';display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:50%;background:#8fa3bd}
+.presence.on{font-weight:700;color:#0c6b3f}.presence.on::before{background:#1fae69}
+.modes b .presence{margin-left:12px;font-size:13px;font-weight:700;white-space:nowrap}.note .presence{margin-right:6px;white-space:nowrap}
 
 .count{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;text-shadow:0 4px 0 var(--ink),0 8px 26px rgba(var(--navy),.8)}
 .count b{font-size:min(30vh,34vw,200px);line-height:1;color:var(--gold);animation:slam .4s var(--ease) both}

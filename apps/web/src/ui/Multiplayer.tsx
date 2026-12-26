@@ -3,7 +3,7 @@ import type { ChatLine, Friend, Hall, Note } from '@snow/sim/wire';
 import type { Topic } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { block, chat, tell, unblockAll } from '../net/chat';
+import { block, chat, look, tell, unblockAll } from '../net/chat';
 import { addFriend, dropFriend, friends, me, online, Refused, regionName } from '../net/online';
 import { askNotify, mayAsk } from '../net/notify';
 import { room, waiting } from '../net/room';
@@ -13,6 +13,8 @@ import { LinkFirst } from './LinkFirst';
 import { OnlineBoard } from './Online';
 import { Tabs } from './parts';
 import { Ladder } from './Rank';
+import { byPresence } from './lastSeen';
+import { Presence, useAgain } from './Presence';
 import { Rooms } from './Rooms';
 import { Yuki } from './Yuki';
 import type { Cue } from './yukiTalk';
@@ -28,6 +30,8 @@ export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'set
   useEffect(() => { if (kind) setMode(kind); }, [kind]); // out of a room, back to rooms like it
   useEffect(() => { if (token) void me(); }, [token]);
   useEffect(() => { if (inside) setPage('race'); }, [inside]);
+  const joined = useStore(chat, (c) => c.stage === 'in');
+  useEffect(() => { if (joined && mode && !inside) look(mode === 'ranked'); return () => look(null); }, [joined, mode, inside]); // counts as online in this kind
   const choosing = !mode && !trouble && !waiting(); // an invitation goes first, and so does what went wrong with it
   const cue = useMemo<Cue>(() => ({ topic: choosing ? 'multiMode' : TALK[page] }), [page, choosing]);
   const rooms = <Rooms picked={picked} mode={mode ?? 'casual'} onMode={setMode} onSettings={settings} />;
@@ -94,7 +98,7 @@ function Friends({ onSettings, onChat }: { onSettings(): void; onChat(f: Mate): 
   const { token, uid } = useStore(online, (o) => o), { note, blocked, unread } = useStore(chat, (c) => c);
   const [list, setList] = useState<Friend[] | null>(null), [typed, setTyped] = useState(''), [said, setSaid] = useState(''), [sure, setSure] = useState(0), [ask, setAsk] = useState(mayAsk);
   const load = () => friends().then(setList, () => setSaid(ADD[0]));
-  useEffect(() => { if (token) void load(); }, [token]);
+  useAgain(() => void load(), !!token);
   if (!token) return <LinkFirst what="add friends" onSettings={onSettings} />;
   const run = (job: Promise<unknown>, ok = '') => { setSaid(''); job.then(() => { setSaid(ok); void load(); }, (e: unknown) => setSaid((e instanceof Refused && ADD[e.status]) || 'That did not work. Try again in a minute.')); };
   return (
@@ -107,15 +111,15 @@ function Friends({ onSettings, onChat }: { onSettings(): void; onChat(f: Mate): 
       {(said || (note && NOTES[note])) && <p className="note" role="status">{said || NOTES[note!]}</p>}
       {!list ? <p className="empty" role="status"><Crystal />Loading your friends.</p> : !list.length ? <p className="empty">No friends yet. Give somebody your UID.</p> : (
         <ul className="mates">
-          {[...list].sort((a, b) => Number(b.state === 'asks') - Number(a.state === 'asks') || Number(b.state === 'friend') - Number(a.state === 'friend')).map((f) => (
-            <li key={f.uid}><p><b>{f.name}</b><small>{f.state === 'asks' ? 'wants to be your friend' : f.state === 'asked' ? 'has not answered yet' : f.uid}</small></p>
+          {[...list].sort((a, b) => Number(b.state === 'asks') - Number(a.state === 'asks') || Number(b.state === 'friend') - Number(a.state === 'friend') || byPresence(a, b)).map((f) => (
+            <li key={f.uid}><p><b>{f.name}</b>{f.state === 'friend' ? <Presence of={f} /> : <small>{f.state === 'asks' ? 'wants to be your friend' : 'has not answered yet'}</small>}</p>
               {f.state === 'asks' && <button className="quiet" onClick={() => run(addFriend(f.uid))}>Accept</button>}
               {f.state === 'friend' && <button className="quiet" onClick={() => onChat(f)}>Chat{unread.includes(f.uid) && <i className="dot"><span className="sr">, new</span></i>}</button>}
               {f.state !== 'friend' || sure === f.uid ? <button className="quiet" onClick={() => { setSure(0); run(dropFriend(f.uid)); }}>{f.state === 'asks' ? 'No' : f.state === 'asked' ? 'Cancel' : 'Really remove'}</button> : <button className="quiet" onClick={() => setSure(f.uid)}>Remove</button>}</li>
           ))}
         </ul>
       )}
-      <p className="note">To race a friend, open a room and tap Invite friends. They see it wherever they are in the game.</p>
+      <p className="note">To race a friend, open a room and tap Invite friends. They see it wherever they are in the game. Friends also see when you are online, and when you last were.</p>
       {ask && <button className="quiet" onClick={() => void askNotify().then(() => setAsk(mayAsk()))}>Also tell me while the game is in another tab</button>}
       {blocked.length > 0 && <button className="quiet" onClick={unblockAll}>Unblock {blocked.length === 1 ? 'one player' : `${blocked.length} players`}</button>}
     </div>

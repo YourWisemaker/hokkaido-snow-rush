@@ -182,6 +182,6 @@ export function createApp(origins: string[], { save, owner, pay, rank, report }:
         out(ws.id);
       },
     });
-  /** roomOf: the code of the room an account is in, in a match that of their party. silence: takes away their voice in every room. */
-  return Object.assign(app, { silence, roomOf: (account: string) => [...seats.values()].flatMap((s) => (s.account === account ? (s.home ?? s.room).code : []))[0] });
+  /** racers: who is in a room, and of which kind. roomOf: the code of the room an account is in, in a match that of their party. silence: takes away their voice in every room. */
+  return Object.assign(app, { silence, racers: () => [...seats.values()].map((s) => ({ account: s.account, ranked: s.room.ranked })), roomOf: (account: string) => [...seats.values()].flatMap((s) => (s.account === account ? (s.home ?? s.room).code : []))[0] });
 }

@@ -1,4 +1,4 @@
-import type { ChatLine, Hall, Invite, ToChat, Tally } from '@snow/sim/wire';
+import type { ChatLine, Hall, Here, Invite, ToChat, Tally } from '@snow/sim/wire';
 import { Elysia, status, t } from 'elysia';
 import { address, hash, seen, type Rpc } from './db';
 import { clean } from './words';
@@ -12,10 +12,10 @@ const HALLS = 100; // lines are kept for this many regions, the quietest one goe
 
 export interface Me extends Tally { id: string; uid: number; name: string; country: string | null; btc: number; muted: boolean; google: boolean; code: boolean }
 interface Pair { ids: string[]; uids: number[]; lines: (ChatLine & { by: string })[] }
-interface Guest { friends: number[]; asked: number; me: Me; token: string; last: number; invited: number; reported: Set<number>; send(m: ToChat): void }
+interface Guest { friends: number[]; asked: number; me: Me; token: string; last: number; invited: number; reported: Set<number>; ranked: boolean | null; send(m: ToChat): void }
 
-/** World and region chat, private lines and invitations between friends. Linked players only. roomOf: the code of the room an account is in. silenced: hears who loses their voice here. */
-export function chat(origins: string[], db: Rpc, roomOf: (account: string) => string | undefined, now: () => number = Date.now, silenced: (account: string) => void = () => {}) {
+/** World and region chat, private lines and invitations between friends. Linked players only. roomOf: the code of the room an account is in. silenced: hears who loses their voice here. racers: who is in a room, and of which kind. */
+export function chat(origins: string[], db: Rpc, roomOf: (account: string) => string | undefined, now: () => number = Date.now, silenced: (account: string) => void = () => {}, racers: () => { account?: string; ranked: boolean }[] = () => []) {
   const guests = new Map<string, Guest>(), asked = new Set<string>(), halls = new Map<string, (ChatLine & { by: string })[]>();
   const pairs = new Map<string, Pair>(); // private lines, by both accounts
   let next = 1;
@@ -62,6 +62,8 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     if (halls.size > HALLS) halls.delete([...halls.keys()].find((h) => h !== 'world')!);
     for (const o of guests.values()) if (key(to, o.me) === hall) o.send({ t: 'line', to, line: said });
   };
+  /** The game of every linked player keeps this line open, so whoever has one is there. */
+  const online = (uid: number) => [...guests.values()].some((g) => g.me.uid === uid);
   const silence = (account: string) => { for (const o of guests.values()) if (o.me.id === account) o.me.muted = true; };
   const report = async (g: Guest, id: number) => {
     const line = [key('world', g.me), key('region', g.me)].flatMap((h) => halls.get(h ?? '') ?? []).concat([...pairs.values()].filter((p) => p.ids.includes(g.me.id)).flatMap((p) => p.lines)).find((l) => l.id === id);
@@ -69,6 +71,14 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     g.reported.add(id);
     if (await db<boolean>('chat_report', { p_by: g.me.id, p_about: line.by, p_text: line.text })) { silence(line.by); silenced(line.by); }
     g.send({ t: 'no', why: 'reported' });
+  };
+  /** Everybody once, also with two tabs open. The room somebody is in counts, not the list they looked at before. */
+  const here = (): Here => {
+    const kinds = new Map<unknown, boolean>();
+    for (const g of guests.values()) if (g.ranked !== null) kinds.set(g.me.id, g.ranked);
+    for (const r of racers()) kinds.set(r.account ?? r, r.ranked);
+    const ranked = [...kinds.values()].filter(Boolean).length;
+    return { casual: kinds.size - ranked, ranked };
   };
   const invite = async (g: Guest, uid: number) => {
     const code = roomOf(g.me.id);
@@ -80,12 +90,13 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
     if (there.length) g.send({ t: 'no', why: 'invited' });
   };
 
-  return Object.assign(new Elysia().ws('/chat', {
+  return Object.assign(new Elysia().get('/here', ({ set }) => { set.headers['access-control-allow-origin'] = '*'; return here(); }).ws('/chat', {
     body: t.Union([
       t.Object({ t: t.Literal('me'), token: t.String({ minLength: 1, maxLength: 100 }) }),
       t.Object({ t: t.Literal('say'), to: t.Union([t.Literal('world'), t.Literal('region')]), text: t.String({ minLength: 1, maxLength: 120 }) }),
       t.Object({ t: t.Literal('mate'), uid: t.Integer({ minimum: 1, maximum: 999_999_999 }), text: t.String({ minLength: 1, maxLength: 120 }) }),
       t.Object({ t: t.Literal('report'), id: t.Integer({ minimum: 1 }) }),
+      t.Object({ t: t.Literal('look'), ranked: t.Nullable(t.Boolean()) }),
       t.Object({ t: t.Literal('invite'), uid: t.Integer({ minimum: 1, maximum: 999_999_999 }) }),
     ]),
     upgrade({ request }) {
@@ -102,15 +113,21 @@ export function chat(origins: string[], db: Rpc, roomOf: (account: string) => st
           if (!asked.delete(ws.id)) return; // gone meanwhile
           if (!me) { ws.send({ t: 'no', why: 'moved' } satisfies ToChat); ws.close(); return; }
           if (visit?.banned) { ws.send({ t: 'no', why: 'banned' } satisfies ToChat); ws.close(); return; }
-          guests.set(ws.id, { me, token: m.token, last: 0, invited: 0, asked: -Infinity, friends: [], reported: new Set(), send: (x) => void ws.send(x) });
+          guests.set(ws.id, { me, token: m.token, last: 0, invited: 0, asked: -Infinity, friends: [], reported: new Set(), ranked: null, send: (x) => void ws.send(x) });
           ws.send({ t: 'in', world: past('world', me), region: past('region', me), mates: mates(me) } satisfies ToChat);
         } else if (!g) return;
+        else if (m.t === 'look') g.ranked = m.ranked;
         else if (m.t === 'say') talk(g, m.to, m.text);
         else if (m.t === 'mate') await whisper(g, m.uid, m.text);
         else if (m.t === 'report') await report(g, m.id);
         else await invite(g, m.uid);
       } catch { ws.send({ t: 'no', why: 'broken' } satisfies ToChat); } // the database did not answer, db.ts has logged it
     },
-    close(ws) { asked.delete(ws.id); guests.delete(ws.id); },
-  }), { silence });
+    close(ws) {
+      asked.delete(ws.id);
+      const g = guests.get(ws.id);
+      guests.delete(ws.id);
+      if (g && !online(g.me.uid)) void db('player_left', { p_id: g.me.id }).catch(() => {}); // db.ts has logged it
+    },
+  }), { silence, online });
 }

@@ -40,7 +40,8 @@ Choose **Multiplayer** on the home screen. Two to six people race to the finish 
 - **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.
 - **Private rooms** are not in the list. They open with their code, their link or an invitation.
 - **The lobby** shows everybody side by side in their own gear, with the flag of their region. Inside a room there is only the room: its chat, inviting friends, the mountain and the start. The host picks and starts, and the room stays open for a rematch.
-- **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game.
+- **Friends** are added by UID, a number of nine digits. An invitation reaches them on any screen of the game. The list shows who is online, and when the others last were: "Recently online", "Last online 2 hours ago", "Last online 3 days ago". Only friends see that.
+- **How many are there:** Casual and Ranked each show how many players are online in it, in rooms and matches or looking for one.
 - **Bitcoin** is play money of this game. Finishing a room race pays 30, 60, 120, 200, 320 or 500, by how many players you beat: a hundredth of the yen prize against rivals.
 - **Chat** with the room, your region, the world or one friend. Links and phone numbers are refused. Anybody can be hidden or reported, and three reports silence somebody for a day, in every chat and room. The host can remove a player from the room.
 
@@ -197,6 +198,7 @@ flowchart LR
   G -->|"/play: rooms, matchmaking, room chat, race"| S[Race server on Render]
   G -->|"/chat: world, region, friends, invitations"| S
   G -->|"/rooms: list of public rooms"| S
+  G -->|"/here: how many are in casual and ranked"| S
   G -->|"/online: boards, progress, friends"| S
   S -->|"results, players, ranks"| D[(Supabase)]
 ```

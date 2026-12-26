@@ -15,8 +15,8 @@ const NEW_A_MINUTE = 60; // players, from everybody together: keeps a script fro
 const secret = () => randomBytes(32).toString('base64url');
 export const newCode = () => Array.from({ length: CODE }, () => LETTERS[randomInt(LETTERS.length)]).join('');
 
-/** The online board and moving progress to another device. origins: the sites whose pages may call. whose: reads a Google login. */
-export function players(origins: string[], db: Rpc, whose: Whose, now: () => number = Date.now) {
+/** The online board and moving progress to another device. origins: the sites whose pages may call. whose: reads a Google login. online: is the game of this UID open. */
+export function players(origins: string[], db: Rpc, whose: Whose, now: () => number = Date.now, online: (uid: number) => boolean = () => false) {
   let minute = 0, made = 0;
   const loc = t.Union(LOCATION_IDS.map((id) => t.Literal(id))), kind = t.Union([t.Literal('score'), t.Literal('time')]);
   const name = t.String({ minLength: 1, maxLength: 16 }), country = t.Nullable(t.String({ pattern: '^[A-Z]{2}$' }));
@@ -55,7 +55,7 @@ export function players(origins: string[], db: Rpc, whose: Whose, now: () => num
       const { uid, btc, exp, wins, losses, google, code } = me;
       return { uid, btc, exp, wins, losses, google, code };
     })
-    .get('/online/friends', async ({ headers }) => ({ friends: await db<Friend[]>('friend_list', { p_token: token(headers) }) }))
+    .get('/online/friends', async ({ headers }) => ({ friends: (await db<Friend[]>('friend_list', { p_token: token(headers) })).map((f) => (f.state === 'friend' ? { ...f, online: online(f.uid) } : f)) }))
     .post('/online/friends', { body: t.Object({ uid }) }, async ({ body, headers }) => {
       const said = await db<string>('friend_add', { p_token: token(headers), p_uid: body.uid });
       if (said === 'moved') throw status(401, said);

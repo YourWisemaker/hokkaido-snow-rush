@@ -3,6 +3,7 @@ import { createApp } from '../src/app';
 import { chat, type Me } from '../src/chat';
 import type { Rpc } from '../src/db';
 import { address, hash, seen } from '../src/db';
+import { players } from '../src/players';
 import { clean } from '../src/words';
 
 const SITE = 'http://localhost:5173';
@@ -104,4 +105,26 @@ test('a banned address gets no chat, and only the header of Cloudflare counts', 
   expect(new Set(visits)).toEqual(new Set(['1.2.3.4', '6.6.6.6']));
   expect([address({ 'x-forwarded-for': '1.1.1.1' }), address({ 'cf-connecting-ip': 'x; drop' }), address({ 'cf-connecting-ip': '2001:db8::1' })]).toEqual([null, null, '2001:db8::1']);
   expect([await seen(async () => [] as never)('t', null), await seen(async () => { throw new Error('down'); })('t', null)]).toEqual([null, undefined]); // moved, and nobody knows
+});
+
+test('friends see who is there, the time somebody leaves is kept, and each kind of race knows how many are in it', async () => {
+  const left: unknown[] = [], own: Rpc = async (name, a) => { if (name === 'player_left') { left.push(a.p_id); return true as never; } return db(name, a); };
+  const one = createApp([SITE], { owner: async (id) => ({ id, muted: false, banned: false, exp: 0, wins: 0, losses: 0 }) }), talk = chat([SITE], own, one.roomOf, undefined, undefined, one.racers);
+  one.use(players([SITE], own, async () => null, undefined, talk.online)).use(talk).listen(0);
+  const base = `localhost:${one.server!.port}`, here = async () => (await fetch(`http://${base}/here`)).json(), open = async (path: string, token: string) => { const ws = new WebSocket(`ws://${base}/${path}`, { headers: { origin: SITE } } as any); await new Promise<void>((r) => { ws.onmessage = () => r(); ws.onopen = () => ws.send(JSON.stringify({ t: 'me', token })); }); return ws; };
+  const list = async () => (await (await fetch(`http://${base}/online/friends`, { headers: { authorization: 'Bearer aki' } })).json() as { friends: any[] }).friends.map((f) => [f.name, f.online]);
+  expect(await list()).toEqual([['beni', false], ['chika', undefined]]); // chika has not said yes, so aki learns nothing
+  const beni = await open('chat', 'beni'), tab = await open('chat', 'beni'), chika = await open('chat', 'chika');
+  expect(await list()).toEqual([['beni', true], ['chika', undefined]]);
+  expect(await here()).toEqual({ casual: 0, ranked: 0 });
+  for (const ws of [beni, tab]) ws.send(JSON.stringify({ t: 'look', ranked: true }));
+  chika.send(JSON.stringify({ t: 'look', ranked: true })); await Bun.sleep(30);
+  expect(await here()).toEqual({ casual: 0, ranked: 2 }); // two tabs are one player
+  const race = await open('play?name=chika&linked=1', 'chika');
+  expect(await here()).toEqual({ casual: 1, ranked: 1 });
+  chika.send(JSON.stringify({ t: 'look', ranked: null })); race.close(); tab.close(); await Bun.sleep(50);
+  expect([left, await here()]).toEqual([[], { casual: 0, ranked: 1 }]); // the other tab is still open
+  beni.close(); await Bun.sleep(50);
+  expect([left, await list()]).toEqual([['beni'], [['beni', false], ['chika', undefined]]]);
+  await one.stop(true);
 });

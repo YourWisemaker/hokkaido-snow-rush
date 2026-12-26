@@ -55,9 +55,12 @@ export type Note = 'muted' | 'fast' | 'link' | 'reported' | 'away' | 'invited' |
 export type ToChat = { t: 'in'; world: ChatLine[]; region: ChatLine[]; mates: Record<number, ChatLine[]> } | { t: 'line'; to: Hall; line: ChatLine }
   // mate: a private line. uid: the friend at the other end
   | { t: 'mate'; uid: number; line: ChatLine } | ({ t: 'invite' } & Invite) | { t: 'no'; why: Note };
-export type FromChat = { t: 'me'; token: string } | { t: 'say'; to: Hall; text: string } | { t: 'mate'; uid: number; text: string } | { t: 'report'; id: number } | { t: 'invite'; uid: number };
-/** state: friend, asks (waits for the player's yes), asked (waits for theirs). */
-export type Friend = { uid: number; name: string; state: 'friend' | 'asks' | 'asked' };
+export type FromChat = { t: 'me'; token: string } | { t: 'say'; to: Hall; text: string } | { t: 'mate'; uid: number; text: string } | { t: 'report'; id: number } | { t: 'invite'; uid: number }
+  | { t: 'look'; ranked: boolean | null }; // which kind of race they look at in Multiplayer, null: none
+/** state: friend, asks (waits for the player's yes), asked (waits for theirs). online, ago: only of friends. ago: seconds since they were last there. */
+export type Friend = { uid: number; name: string; state: 'friend' | 'asks' | 'asked'; online?: boolean; ago?: number | null };
+/** How many players are in each kind of race: in its rooms and matches, or looking for one. */
+export type Here = { casual: number; ranked: number };
 /** google, code: what leads back to the account when this device is lost. */
 export type Card = Tally & { uid: number; btc: number; google: boolean; code: boolean };
 

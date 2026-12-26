@@ -13,6 +13,8 @@ import { Card } from './Card';
 import { SHORT_JP } from './Panels';
 import { Cta, Flag, Tabs, useCoarse } from './parts';
 import { PlayerCard } from './PlayerCard';
+import { byPresence } from './lastSeen';
+import { Presence } from './Presence';
 import { Badge } from './Rank';
 import { RoomTalk } from './RoomTalk';
 
@@ -82,7 +84,7 @@ function useBubbles(): Record<number, string> {
 function Invite({ code, onClose }: { code: string; onClose(): void }) {
   const token = useStore(online, (o) => o.token), note = useStore(chat, (c) => c.note), coarse = useCoarse();
   const [list, setList] = useState<Friend[] | null>(null), [failed, setFailed] = useState(false), [asked, setAsked] = useState<number | null>(null), [rest, setRest] = useState(false), [sent, setSent] = useState(false);
-  useEffect(() => { chat.set({ note: null }); if (token) friends().then((f) => setList(f.filter((x) => x.state === 'friend')), () => setFailed(true)); }, [token]);
+  useEffect(() => { chat.set({ note: null }); if (token) friends().then((f) => setList(f.filter((x) => x.state === 'friend').sort(byPresence)), () => setFailed(true)); }, [token]);
   useEffect(() => { if (!rest) return; const t = setTimeout(() => setRest(false), PAUSE); return () => clearTimeout(t); }, [rest]);
   const share = async () => {
     const url = inviteLink(code);
@@ -99,7 +101,7 @@ function Invite({ code, onClose }: { code: string; onClose(): void }) {
           : failed ? <p className="note" role="alert">Your friends could not be loaded. The link still works.</p>
           : !list ? <p className="note" role="status">Loading your friends.</p>
           : !list.length ? <p className="note">No friends yet. Send the link, or add friends by their UID under Multiplayer, Friends.</p>
-          : <ul className="mates" aria-live="polite">{list.map((f) => <li key={f.uid}><p><b>{f.name}</b><small>{f.uid}</small></p><button className="quiet" disabled={rest} onClick={() => { setAsked(f.uid); setRest(true); tell({ t: 'invite', uid: f.uid }); }}>{answer(f.uid)}</button></li>)}</ul>}
+          : <ul className="mates" aria-live="polite">{list.map((f) => <li key={f.uid}><p><b>{f.name}</b><Presence of={f} /></p><button className="quiet" disabled={rest} onClick={() => { setAsked(f.uid); setRest(true); tell({ t: 'invite', uid: f.uid }); }}>{answer(f.uid)}</button></li>)}</ul>}
         {token && !!list?.length && <p className="note">Friends get it wherever they are in the game. If they are not online, send the link.</p>}
     </Card>
   );
