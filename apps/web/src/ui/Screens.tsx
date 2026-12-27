@@ -82,9 +82,9 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
   ];
   return (
     <Dialog label="Run results" className="results">
-      <div className={`rank rank-${rank}`}>
+      <div className={`rank rank-${race && !race.place ? 'out' : rank}`}>
         <Crystal />
-        <small>{race ? 'Place' : 'Rank'}</small><b>{race ? race.place || '–' : rank}</b>
+        <small>{!race ? 'Rank' : race.place > 0 && 'Place'}</small><b>{race ? race.place || 'DNF' : rank}</b>
         <p>{word}<span lang="ja">{wordJp}</span></p>
         <Yuki cue={cue} place="results" />
       </div>
@@ -94,14 +94,15 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
           <h2>{LOCATIONS[loc].nameEn}<span lang="ja">{reason === 'falls' ? '滑走終了' : reason === 'finish' ? 'ゴール！' : 'おつかれさま！'}</span></h2>
           {record && <p className="record">New record<span lang="ja">新記録</span></p>}
         </header>
-        {race ? <p className="final"><small>Time</small><b>{race.place ? clockTime(race.standings.find((r) => r.you)!.time) : '–'}</b></p>
+        {race?.place ? <p className="final"><small>Time</small><b>{clockTime(race.standings.find((r) => r.you)!.time)}</b></p>
+          : race ? <p className="final"><small>Distance</small><b>{fmt(stats.distance)} m</b></p>
           : <p className="final"><small>Score</small><b><CountUp to={stats.score} delay={250} /></b></p>}
         <p className="spot">{race ? (race.place ? `${ordinal(race.place)} of ${race.standings.length}` : 'Reach the line to win the prize')
           : (place >= 0 && place < 10 ? `Number ${place + 1} on this mountain's board` : 'Not on the board this time') + (rivals.length ? `, ${ordinal(rivals.findIndex((r) => r.you) + 1)} of ${rivals.length} on the hill${won ? '. You won!' : ''}` : '')}</p>
         {race?.friends && <p className="spot" role="status">{waiting ? 'Friends are still on the hill' : 'Everybody is down'}{casual && '. Casual race, your rank stays the same'}</p>}
-        {race ? <StandingList list={race.standings} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
+        {race ? <StandingList list={race.standings} skied={stats.distance} /> : <dl>{rows.map(([k, v, unit], i) => <div key={k} style={{ '--i': i } as React.CSSProperties}><dt>{k}</dt><dd>{k === 'Air time' ? v.toFixed(1) : <CountUp to={v} delay={450 + i * 60} />}{unit}</dd></div>)}</dl>}
         <ul className="haul">
-          <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>
+          {(!race || race.prize > 0) && <li><Icon name="coin" /><span>{race ? 'Prize' : 'Yen collected'}</span><b>+<CountUp to={race ? race.prize : stats.coins} delay={900} /></b></li>}
           {race?.friends && paid > 0 && <li className="won"><Icon name="bitcoin" /><span>Bitcoin</span><b>+{fmt(paid)}</b></li>}
           {race?.friends && gain !== null && <RankGain gain={gain} exp={exp} />}
           {!poolComplete(p) && (

@@ -20,19 +20,21 @@
 .so-far dd{font-size:18px;font-weight:900}
 
 /* Results: rank on the left, slip on the right */
-.results{position:fixed;inset:0;overflow:hidden;isolation:isolate}
-.results::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(var(--navy),.93) 28%,rgba(var(--navy),.5) 28% 31%,var(--gold) 31% 31.3%,rgba(var(--navy),.12) 31.3%);animation:from-l .4s var(--ease) both}
-.rank{position:absolute;left:0;top:0;bottom:0;width:29vw;display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;color:#fff;text-align:center}
-.rank .crystal{position:absolute;z-index:-1;width:min(31vw,58vh);height:min(31vw,58vh);top:calc(50% - min(17vw,32vh));color:var(--ice);opacity:.55;animation:open .9s .3s var(--ease) backwards}
+/* --side: what an ultra wide window has left over on each side. The panels reach the edge, what is in them stays together. */
+.results{--side:0px;position:fixed;inset:0;overflow:hidden;isolation:isolate}
+.results::before{content:'';position:absolute;inset:0 var(--side);box-shadow:calc(var(--side)*-1) 0 rgba(var(--navy),.93);z-index:-1;background:linear-gradient(100deg,rgba(var(--navy),.93) 28%,rgba(var(--navy),.5) 28% 31%,var(--gold) 31% 31.3%,rgba(var(--navy),.12) 31.3%);animation:from-l .4s var(--ease) both}
+.rank{position:absolute;left:var(--side);top:0;bottom:0;width:calc((100vw - 2*var(--side))*.29);display:flex;flex-direction:column;align-items:center;justify-content:center;isolation:isolate;color:#fff;text-align:center}
+.rank .crystal{position:absolute;z-index:-1;width:min(31vw,58vh);height:min(31vw,58vh);top:calc(50% - min(17vw,32vh));color:var(--ice);opacity:.4;animation:open .9s .3s var(--ease) backwards}
 @keyframes open{from{opacity:0;transform:rotate(-120deg) scale(.3)}}
 .rank :is(small,p){text-shadow:0 0 6px rgb(var(--navy)),0 0 12px rgb(var(--navy))}
 .rank small{font-size:15px;font-weight:900}
 .rank>b{font-size:min(20vw,38vh);line-height:.95;animation:slam .5s .75s var(--ease) backwards;text-shadow:0 5px 0 var(--ink),0 10px 30px rgba(var(--navy),.8);padding:0 .08em}
 .rank-S>b{color:var(--gold)}.rank-A>b{color:#ff8fa9}.rank-B>b{color:var(--ice)}.rank-C>b{color:#dfe8f4}
+.results .rank-out.rank>b{font-size:min(8vw,15vh);line-height:1.2;color:#dfe8f4}
 .rank-S .crystal{color:var(--gold)}
 .rank p{font-size:24px;font-weight:900;animation:rise .4s 1.1s var(--ease) backwards}
 .rank p span{display:block;font-size:14px;font-weight:700}
-.slip{--focus:var(--hot);position:absolute;isolation:isolate;top:0;bottom:0;right:0;width:min(520px,46vw);overflow-y:auto;touch-action:pan-y;display:flex;flex-direction:column;padding:calc(24px + var(--safe-t)) calc(28px + var(--safe-r)) 0 54px;animation:from-r .45s .12s var(--ease) both;
+.slip{--focus:var(--hot);position:absolute;isolation:isolate;top:0;bottom:0;right:0;width:calc(min(520px,46vw) + var(--side));overflow:hidden auto;touch-action:pan-y;display:flex;flex-direction:column;padding:calc(24px + var(--safe-t)) calc(28px + var(--safe-r) + var(--side)) 0 54px;animation:from-r .45s .12s var(--ease) backwards;
   background:linear-gradient(95.5deg,transparent 0,transparent 16px,var(--gold) 16px,var(--gold) 20px,#fff 20px,var(--frost) 70%)}
 .slip>*{flex:none}
 .slip .mark{position:fixed}
@@ -44,7 +46,7 @@
 .record span{display:block;font-size:12px}
 .final{display:flex;justify-content:space-between;align-items:baseline;margin-top:8px;border-bottom:3px solid var(--ink)}
 .final small{font-size:15px;font-weight:900}
-.final b{font-size:clamp(44px,9vh,72px);line-height:1.1;font-variant-numeric:tabular-nums;transform:skewX(-8deg);transform-origin:right bottom;letter-spacing:-.02em}
+.final b{font-size:clamp(44px,9vh,72px);line-height:1.1;font-variant-numeric:tabular-nums;transform:skewX(-8deg);transform-origin:right bottom;padding-right:.13em;letter-spacing:-.02em}
 .spot{text-align:right;font-size:13px;color:var(--ink-soft);margin:4px 0 8px}
 .slip dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px}
 .slip dl div{display:flex;justify-content:space-between;align-items:baseline;padding:6px 16px;background:#e1ecf7;clip-path:var(--slant-s);animation:from-r .35s calc(.35s + var(--i)*50ms) var(--ease) backwards}
@@ -93,9 +95,10 @@
 .shot .cta{width:250px;min-height:54px}
 .shot .cta b{font-size:20px}
 
+@media (min-aspect-ratio:2/1) and (min-height:501px){.results{--side:calc((100vw - 200vh)/2)}.record{margin-right:0}}
 @media (min-width:1700px) and (min-height:950px){
   .pause-box,.photo-bar{zoom:1.3}
-  .slip{width:46vw}.slip>*{zoom:1.3}
+  .slip{width:calc(min(46vw,70vh) + var(--side))}.slip>*{zoom:1.3}
   .rank small,.rank p{zoom:1.4}
 }
 @media (max-height:500px){
@@ -105,7 +108,8 @@
   .pause h2{font-size:28px}
   .so-far{margin-top:10px;padding-top:8px}
   .slip{width:58vw;padding-top:10px}
-  .slip h2{font-size:17px}.slip h2 span{font-size:12px;margin:0}
+  .slip h2{font-size:17px}.slip h2 span{display:inline;font-size:12px;margin:0 0 0 8px}
+  .slip .standings{gap:3px}.slip .standings li{height:27px}
   .record{padding-block:3px;font-size:14px}
   .final{margin-top:0}.final b{font-size:34px}
   .spot{margin:2px 0;font-size:12px}
@@ -124,7 +128,7 @@
   .results::before{background:linear-gradient(0deg,transparent 40%,rgba(var(--navy),.75) 76%)}
   .rank{width:100%;bottom:auto;top:calc(8px + var(--safe-t));height:22vh}
   .rank .crystal{width:26vh;height:26vh;top:-2vh}
-  .rank>b{font-size:15vh;line-height:.9}
+  .rank>b{font-size:15vh;line-height:.9}.results .rank-out.rank>b{font-size:min(6vh,13vw);line-height:1.7}
   .rank small{display:none}
   .rank p{font-size:17px;line-height:1.2;white-space:nowrap}
   .slip{left:0;width:100%;top:calc(24vh + var(--safe-t));padding:18px 18px 0;background:linear-gradient(var(--gold),var(--gold)) 0 0/100% 4px no-repeat,linear-gradient(#fff,var(--frost))}

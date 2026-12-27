@@ -152,7 +152,7 @@
 .standings .you{color:var(--ink)}.standings .you::before,.ranks .standings .you::before{background:linear-gradient(270deg,#fffaf0,#efdfba)}
 .ranks .standings li{border-right:3px solid var(--mark,#e0a93c)}
 .ranks .standings .you em{color:var(--hot)}
-.slip .standings{gap:4px;margin-bottom:4px}.slip .standings .you::before{background:linear-gradient(270deg,#f8dd9c,#efd08a)}
+.slip .standings{gap:4px;margin-bottom:4px}.slip .standings em{color:var(--hot-deep)}.slip .standings .you::before{background:linear-gradient(270deg,#f8dd9c,#efd08a)}
 .slip .standings li{height:36px}.slip .standings li:not(.you)::before{background:#e1ecf7}
 .hud:has(.ranks) .combo{top:190px}.hud:has(.ranks.open) .combo{top:400px}
 .aval-meter em{width:16px;height:18px;background:rgba(255,255,255,.28);clip-path:var(--gem)}.aval-meter em.on{background:#ff4d78}

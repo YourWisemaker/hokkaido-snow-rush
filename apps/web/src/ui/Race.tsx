@@ -11,13 +11,14 @@ export const ordinal = (n: number) => ORDINAL[n];
 export const clockTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, '0')}`;
 
 /** Names in order, with the time over the line, or how far each is from the player. */
-export function StandingList({ list }: { list: Standing[] }) {
+/** skied: the player's metres once the run is over. The list then says how far everybody came, not the gap to the player. */
+export function StandingList({ list, skied }: { list: Standing[]; skied?: number }) {
   const name = useStore(profile, (p) => p.name), me = list.find((r) => r.you)!, coins = list.some((r) => r.coins > 0);
   return (
     <ol className="standings">
       {list.map((r, i) => {
         const gap = Math.round(r.s - me.s);
-        return <li key={r.mark || 'you'} className={r.you ? 'you' : undefined} style={r.you ? undefined : ({ '--mark': r.mark } as React.CSSProperties)}><i>{i + 1}</i><b><Flag of={r.country} />{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em>{coins && <small>¥{fmt(r.coins)}</small>}<span>{r.time ? clockTime(r.time) : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
+        return <li key={r.mark || 'you'} className={r.you ? 'you' : undefined} style={r.you ? undefined : ({ '--mark': r.mark } as React.CSSProperties)}><i>{i + 1}</i><b><Flag of={r.country} />{r.you ? name : r.name}</b><em role="img" aria-label={r.hearts ? `Hearts: ${r.hearts}` : 'Out'}>{r.hearts ? '♥'.repeat(r.hearts) : 'Out'}</em>{coins && <small>¥{fmt(r.coins)}</small>}<span>{r.time ? clockTime(r.time) : skied !== undefined ? `${fmt(Math.max(0, skied + gap))} m` : r.you ? '' : `${gap > 0 ? '+' : ''}${gap} m`}</span></li>;
       })}
     </ol>
   );
