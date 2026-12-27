@@ -90,6 +90,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
       </div>
       <div className="slip">
         <Crystal className="mark" />
+        <div className="slip-body">
         <header>
           <h2>{LOCATIONS[loc].nameEn}<span lang="ja">{reason === 'falls' ? '滑走終了' : reason === 'finish' ? 'ゴール！' : 'おつかれさま！'}</span></h2>
           {record && <p className="record">New record<span lang="ja">新記録</span></p>}
@@ -117,6 +118,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
           {done.map((c, i) => <li key={c.id} className="won" style={{ '--i': i } as React.CSSProperties}><em lang="ja">達成</em><span>{c.nameEn}</span><b>+<CountUp to={c.coins} delay={1000 + i * 120} /></b></li>)}
         </ul>
         {race?.friends && <RoomTalk />}
+        </div>
         <div className="acts">
           <button className="quiet" onClick={onHome}>Main menu</button>
           {race?.friends ? <Cta en="Back to room" jp="ルームへ" onClick={onNext} /> : <Cta en="Retry" jp="もう一本" kbd="Enter" onClick={onNext} />}
