@@ -83,6 +83,8 @@ export function OnlineBoard({ loc, kind, country }: { loc: LocationId; kind: 'sc
 const sum = (p: Parameters<typeof levelOf>[0] & { coins: number }) => `Level ${levelOf(p).level}, ¥${fmt(p.coins)}, ${p.owned.length} items`;
 const pretty = (code: string) => code.replace(/(.{4})(?=.)/g, '$1 ');
 
+/** A question nobody sees looks like a login that failed. */
+const show = (el: HTMLElement | null) => el?.scrollIntoView({ block: 'center' });
 const NOTHING = 'No progress has this code. A code works once.';
 
 /** In the settings: region, and the account that keeps the progress: Google, or a code for another device. */
@@ -97,8 +99,8 @@ export function Account() {
   });
   useEffect(() => { if (token) void me(); }, [token]);
   const here = useRef<HTMLElement>(null);
-  // Just back from Google: progress is there already, or this one goes there.
-  useEffect(() => { const login = takeLogin(); if (login === undefined) return; here.current?.scrollIntoView(); if (login) void find({ google: login }); else setLost(true); }, []);
+  // Just back from Google: progress is there already, or this one goes there. The scroll waits until the panel has taken the focus, which puts it back to the top.
+  useEffect(() => { const login = takeLogin(); if (login === undefined) return; requestAnimationFrame(() => here.current?.scrollIntoView()); if (login) void find({ google: login }); else setLost(true); }, []);
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
@@ -108,18 +110,19 @@ export function Account() {
       {token && uid && !hasCode && !code && <p className="trouble">{google ? 'Get a transfer code too. If you ever lose your Google account, it is the way back to your progress.' : 'If you lose this device, your progress is gone. Link Google or get a transfer code.'}</p>}
       {moved && <p className="trouble">Your progress has moved to another device. What is on this one stays, but no longer counts online.</p>}
       {found ? (
-        <div className="join-board">
+        <div className="join-board" ref={show}>
           <p><b>Replace the progress on this device?</b><span lang="ja">この端末のデータを上書きしますか？</span></p>
           <dl><dt>{'google' in found.way ? 'From your Google account' : 'From the code'}</dt><dd>{found.got.name}: {sum(parseProfile(found.got.save))}</dd><dt>On this device, will be lost</dt><dd>{p.name}: {sum(p)}</dd></dl>
           {'google' in found.way && <p className="note">A Google account keeps one progress. To link this one instead, unlink the other on its device first.</p>}
           {say}
-          <p className="pair"><button className="quiet" disabled={busy} onClick={() => setFound(null)}>Keep this one</button><button className="quiet" disabled={busy} onClick={() => ask(async () => { await take(found.way); location.reload(); })}>Replace</button></p>
+          <Cta en="Replace" jp="上書きする" disabled={busy} className={busy ? 'off' : ''} onClick={() => ask(async () => { await take(found.way); location.reload(); })} />
+          <button className="quiet" disabled={busy} onClick={() => setFound(null)}>Keep this one</button>
         </div>
       ) : <>
         {hasGoogle && (google ? <div className="linked"><p><b>Google account linked</b><span lang="ja">連携済み</span></p>{code
           ? <><p className="note">Write down the transfer code below first. Without Google it is the only way back to your progress if you lose this device.</p><button className="quiet" disabled={busy} onClick={() => ask(unlinkGoogle)}>I saved the code, unlink Google</button></>
           : <><button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Unlink Google</button><p className="note">You get a transfer code first, so your progress cannot get lost. After that you can link another Google account.</p></>}</div> : <Cta en={moved ? 'Log in with Google' : 'Link with Google'} jp={moved ? 'Google でログイン' : 'Google で連携'} disabled={busy} className={busy ? 'off' : ''} onClick={askGoogle} />)}
-        {lost && <p className="trouble" role="alert">The Google login did not arrive. Open the game in Chrome or Safari, not inside another app, and try again. A transfer code works too.</p>}
+        {lost && <p className="trouble" role="alert" ref={show}>The Google login did not arrive. Open the game in Chrome or Safari, not inside another app, and try again. A transfer code works too.</p>}
         {code ? <div className="ticket"><p><small>Transfer code, works once</small><b>{pretty(code)}</b></p><button className="quiet" onClick={() => void navigator.clipboard?.writeText(code)}>Copy</button></div>
           : !moved && <button className="quiet" disabled={busy} onClick={() => ask(async () => setCode(await transferCode()))}>Get a transfer code</button>}
         <p className="note">{moved ? 'Without Google: get a transfer code on the other device and type it in here.' : code ? 'Type it in on the other device. Whoever has it can take your progress, so keep it to yourself. A new code replaces this one.' : 'A transfer code moves everything to another device, without an account.'}</p>
