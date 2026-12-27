@@ -3,6 +3,7 @@ import type { Charger, FrameCtx, NpcState, SkierState, Snowman, VisualFactory } 
 import { clamp, smoothstep, wrapAngle } from '@snow/sim/math';
 import { JOINTS, REST, type Joint, type Ragdoll } from '@snow/sim/ragdoll';
 import { createSkier } from '@snow/sim/skier';
+import { SNOWMEN } from '@snow/sim/worldgen';
 import type { Terrain } from '@snow/sim/terrain';
 import { shapeBody, TALL, type Body } from './body';
 import { Hair } from './hair';
@@ -36,7 +37,7 @@ const CROWD: Outfit[] = [
 ];
 /** Who wears them. In this order, so that the quiet maps, which only use the first few, get everybody too. */
 const BODIES: Body[] = ['woman', 'boy', 'girl', 'man', 'woman', 'man'];
-const MEN = 24; // more than the chunks alive at once
+const CHUNKS = 24; // more than are alive at once
 const YETI_RIVAL = 1.15; // a rival in a Yeti's skin is hardly bigger than the others, so nobody takes them for the real one
 const NPC_RANGE = 340, NPC_NEAR = 30, NPC_FINE = 2; // no more than this many in full detail
 const v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -184,7 +185,7 @@ export const createSkiers: VisualFactory = (ctx) => {
   const wild = ctx.loc.wild ? { onna: new OnnaFigure(ctx), ghost: new Figure(scene, CROWD[4], ctx, 0), veil: ghostly() } : null;
   const oni = sim.finish ? null : new OniFigure(ctx), huri = sim.finish ? new HuriFigure(ctx) : null; // he only comes to endless runs, she only to races
   const beasts: [BearFigure, Charger][] = wolf ? [[bear, 'bear'], [wolf, 'wolf']] : [[bear, 'bear']];
-  const men = new Snowmen(ctx, MEN), pack: Snowman[] = [];
+  const men = new Snowmen(ctx, CHUNKS * SNOWMEN), pack: Snowman[] = [];
   if (wild) { wild.ghost.mesh.material = wild.veil.mat; wild.ghost.mesh.castShadow = false; }
   let tick = 0;
   let warm = 3; // frames they are drawn before they are needed, so their shaders are ready
@@ -304,7 +305,7 @@ export const createSkiers: VisualFactory = (ctx) => {
         if (near) wild.ghost.ski(pose(c, g), c.terrain, c.dt, c.time);
       }
       pack.length = 0;
-      for (const [i, chunk] of c.sim.chunks) if (chunk.snowmen[0]) pack[i % MEN] = chunk.snowmen[0]; // at most one to a chunk, and each keeps his slot
+      for (const [i, chunk] of c.sim.chunks) for (let n = 0; n < SNOWMEN; n++) pack[(i % CHUNKS) * SNOWMEN + n] = chunk.snowmen[n]; // each keeps his slot
       men.update(pack, c.time);
       if (warm > 0) for (const f of [yeti, bear, wolf, oni, wild?.onna]) f?.wear(warm & 1);
       if (warm > 0) warm--;

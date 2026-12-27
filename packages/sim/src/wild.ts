@@ -6,8 +6,8 @@ import { upright } from './share';
 import type { Sim } from './sim';
 
 export const LUNGES = 3;
-export const DASH = 0.75;
-const WARN = 1, BETWEEN = 3.2; // seconds: rearing up, crossing over, running beside the skier
+export const DASH = 0.95;
+const WARN = 1.25, BETWEEN = 3.2; // seconds: rearing up, crossing over, running beside the skier
 const BESIDE = 4.5, AHEAD = 9; // m from the skier, where the camera sees him
 export const SNOWMAN_H = 1.9;
 

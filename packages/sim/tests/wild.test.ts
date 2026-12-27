@@ -42,7 +42,7 @@ test('the bear charges three times, misses whoever turns away, and hits whoever 
 
 test('snowmen live on every map, wake up near somebody, and floor whoever hits one', () => {
   const on = (id: LocationId) => { const t = new Terrain(LOCATIONS[id], 1); return Array.from({ length: 80 }, (_, i) => generateChunk(t, i).snowmen).flat(); };
-  for (const id of LOCATION_IDS) expect(on(id).length, id).toBeGreaterThan(30);
+  for (const id of LOCATION_IDS) expect(on(id).length, id).toBeGreaterThan(150); // a dense pack: about one every 20 m
   const all = on('teine');
   expect(all.some((m) => m.active)).toBe(false); // asleep until it is their turn
   const sim = make(1), k = sim.skier, m = { ...all[0], active: true, x: k.x + 3, z: k.z - 30, home: k.x + 3 };

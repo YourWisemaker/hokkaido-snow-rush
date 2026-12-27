@@ -4,7 +4,8 @@ import { clear, glide, runner } from './npc';
 import { heeds } from './share';
 import type { Sim } from './sim';
 
-export const YETI_TIME = 20; // seconds to get past him
+export const YETI_TIME = 30; // seconds to get past him
+const RIVAL_TIME = 20; // shorter for a rival: the player's next danger may be waiting for him
 export const YETI_R = 1.1;
 const LEAD = 17; // m ahead of the skier when the clock starts
 
@@ -14,7 +15,7 @@ export const createYeti = (): YetiState => ({ ...body(), who: null, onna: false,
 /** He starts out of sight behind whoever he races, on the roomier side. The Yuki-onna plays by the same rules. */
 export function callYeti(sim: Sim, onna: boolean, who: NpcState | null): void {
   const y = sim.yeti, t = sim.terrain, k = runner(sim, who), s = -k.z - 32, side = k.x > t.center(-k.z) ? -1 : 1;
-  Object.assign(y, body(), { who, onna, mode: 'coming', active: true, left: YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
+  Object.assign(y, body(), { who, onna, mode: 'coming', active: true, left: who ? RIVAL_TIME : YETI_TIME, laneBias: side, x: t.center(s) + side * t.halfWidth(s) * 0.6, z: -s });
   y.y = t.height(y.x, y.z);
 }
 
@@ -23,8 +24,8 @@ export function stepYeti(sim: Sim, dt: number): 'passed' | 'late' | null {
   const y = sim.yeti, k = runner(sim, y.who), t = sim.terrain;
   if (y.mode === 'off') return null;
   const s = -y.z, lead = s + k.z, w = t.halfWidth(s), c = t.center(s);
-  // Against a rival their skill decides. Against the player he tires.
-  const chase = y.who ? k.speed + (heeds(y.who, sim) ? -3.5 : 1) : 12.8 + 4 * t.loc.terrain.groom - (y.left < 8 ? 1 : 0);
+  // Against a rival their skill decides. Against the player he tires, so one fall is not the end of it.
+  const chase = y.who ? k.speed + (heeds(y.who, sim) ? -3.5 : 1) : 16 + 5 * t.loc.terrain.groom - (y.left < 15 ? 4 : 0);
   const want = { coming: k.speed + 10, chase, won: 30, beaten: 8 }[y.mode];
   y.speed = lerp(y.speed || want, want, dt * 1.5);
   y.phase += dt * 0.8;

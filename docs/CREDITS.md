@@ -26,9 +26,9 @@ Her painting was made with an OpenAI image model and split into layers with [See
 
 Her short words in the game (`apps/web/src/audio/music/yuki.m4a`) and her lines in the trailer were made with [Voicebox](https://github.com/jamiepine/voicebox) (MIT) and Qwen3-TTS VoiceDesign (Apache 2.0). The voice is an original design, not a copy of a real person. `apps/web/tools/voice/build.py` packs the words into one file.
 
-## Trailer font
+## Lettering
 
-The big letters in the trailer are [Dela Gothic One](https://github.com/syakuzen/DelaGothic) by The Dela Gothic Project Authors (SIL Open Font License 1.1).
+The logo and the big letters in the trailer are drawn from [Dela Gothic One](https://github.com/syakuzen/DelaGothic) by The Dela Gothic Project Authors (SIL Open Font License 1.1).
 
 ---
 
@@ -60,9 +60,9 @@ The big letters in the trailer are [Dela Gothic One](https://github.com/syakuzen
 
 ゲーム内の短い言葉（`apps/web/src/audio/music/yuki.m4a`）とトレーラーのセリフは、[Voicebox](https://github.com/jamiepine/voicebox)（MIT）とQwen3-TTS VoiceDesign（Apache 2.0）で作った。声はオリジナルのデザインで、実在の人物をまねたものではない。`apps/web/tools/voice/build.py` が言葉を1つのファイルにまとめる。
 
-## トレーラーのフォント
+## 文字
 
-トレーラーの大きな文字は、The Dela Gothic Project Authorsの[Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）です。
+ロゴとトレーラーの大きな文字は、The Dela Gothic Project Authorsの[Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）です。
 
 ---
 
@@ -94,9 +94,9 @@ The big letters in the trailer are [Dela Gothic One](https://github.com/syakuzen
 
 她在游戏中的短句（`apps/web/src/audio/music/yuki.m4a`）和宣传片中的台词，由 [Voicebox](https://github.com/jamiepine/voicebox)（MIT）和 Qwen3-TTS VoiceDesign（Apache 2.0）制作。这个声音是原创设计，不是对真人的模仿。`apps/web/tools/voice/build.py` 把这些短句打包成一个文件。
 
-## 宣传片字体
+## 字体
 
-宣传片中的大字使用 The Dela Gothic Project Authors 的 [Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）。
+标志和宣传片中的大字使用 The Dela Gothic Project Authors 的 [Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）。
 
 ---
 
@@ -128,6 +128,6 @@ The big letters in the trailer are [Dela Gothic One](https://github.com/syakuzen
 
 她在遊戲中的短句（`apps/web/src/audio/music/yuki.m4a`）和預告片中的台詞，以 [Voicebox](https://github.com/jamiepine/voicebox)（MIT）和 Qwen3-TTS VoiceDesign（Apache 2.0）製作。這個聲音是原創設計，不是複製真人的聲音。`apps/web/tools/voice/build.py` 會把這些短句打包成一個檔案。
 
-## 預告片字型
+## 字型
 
-預告片中的大字使用 The Dela Gothic Project Authors 的 [Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）。
+標誌和預告片中的大字使用 The Dela Gothic Project Authors 的 [Dela Gothic One](https://github.com/syakuzen/DelaGothic)（SIL Open Font License 1.1）。

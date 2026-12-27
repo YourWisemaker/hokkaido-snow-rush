@@ -5,6 +5,7 @@ import type { Terrain } from './terrain';
 export const CHUNK = 64; // metres of descent per chunk
 const FOREST = 95; // metres of forest generated either side of the course
 const VILLAGE_EVERY = 14; // chunks
+export const SNOWMEN = 6; // places for one in every chunk, about 27 in a pack
 const HEART = 0.065, SHIELD = 0.075, BOOST = 0.08, PICKUPS_FROM = 4; // chance per chunk: a find about every 300 m
 const TORII = 0.4, TORII_POST = 4.5; // share of the hidden trails on the wild mountain with a gate, and how far its posts stand from the middle
 
@@ -173,11 +174,12 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
     if (x !== undefined) pickups.push({ kind: luck < HEART ? 'heart' : luck < HEART + SHIELD ? 'shield' : 'boost', x, y: y(x, -s) + 1.2, z: -s, taken: false });
   }
 
-  // One to a chunk, out of sight until it is their turn among the dangers.
+  // One to each stretch of the chunk, so there is always a way through. Out of sight until it is their turn among the dangers.
   const snowmen: Snowman[] = [];
-  if (index > 3) {
-    const s = s0 + 12 + 40 * hash(index, 99, seed), x = terrain.center(s) + (hash(index, 100, seed) * 2 - 1) * (terrain.halfWidth(s) - 2);
-    if (free(x, -s, 2) && !terrain.kickersIn(s - 60, s + 15).length) snowmen.push({ active: false, x, y: y(x, -s), z: -s, yaw: 0, wake: 0, hop: 0, r: 0.7 + 0.15 * hash(index, 101, seed), beat: 0, home: x });
+  for (let i = 0; index > 3 && i < SNOWMEN; i++) {
+    const luck = (n: number) => hash(index * SNOWMEN + i, n, seed), step = CHUNK / SNOWMEN;
+    const s = s0 + step * (i + 0.2 + 0.6 * luck(99)), x = terrain.center(s) + (luck(100) * 2 - 1) * (terrain.halfWidth(s) - 2);
+    if (free(x, -s, 2) && !terrain.kickersIn(s - 60, s + 15).length) snowmen.push({ active: false, x, y: y(x, -s), z: -s, yaw: 0, wake: 0, hop: 0, r: 0.7 + 0.15 * luck(101), beat: 0, home: x });
   }
 
   obstacles.sort((a, b) => a.z - b.z); // Sim.near binary searches this

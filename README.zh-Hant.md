@@ -129,11 +129,11 @@
 | | 敵人 | 出現時機 | 獲勝方法 | 首次獲勝獎勵 |
 |---|---|---|---|---|
 | <img src="docs/images/enemy-avalanche.jpg" alt="雪崩拋出的巨石" width="180"> | **雪崩** | 每 1,500 到 2,500 m 輪流出現 | 保持在雪浪前方，繞開巨石 | ¥2,000。一次滑行中兩次：防彈護目鏡（SR） |
-| <img src="docs/images/enemy-yeti.jpg" alt="踩著滑雪板的雪怪" width="180"> | **雪怪** イエティ | 輪流出現 | 20 秒內超過他 | ¥2,000 和 Snow Friends 服裝 |
+| <img src="docs/images/enemy-yeti.jpg" alt="踩著滑雪板的雪怪" width="180"> | **雪怪** イエティ | 輪流出現 | 30 秒內超過他 | ¥2,000 和 Snow Friends 服裝 |
 | <img src="docs/images/enemy-bear.jpg" alt="向你撲來的棕熊" width="180"> | **棕熊** 熊 | 輪流出現 | 他先直立起來，然後衝三次。每次都要轉向躲開 | ¥4,000 和 Higuma 羆熊帽（SR） |
 | <img src="docs/images/enemy-snowmen.jpg" alt="眼睛發光的雪人" width="180"> | **跳跳雪人** 雪だるま | 輪流出現 | 穿過雪人群，一個也不碰到 | ¥5,000 和夜視護目鏡（SSR） |
 | <img src="docs/images/enemy-oni.jpg" alt="拿著鐵棒的藍鬼" width="180"> | **藍鬼** 青鬼 | 每 5,000 m，僅限無限模式 | 拿著鐵棒衝三次，躲法和棕熊一樣 | ¥5,000 和 Boss 眼鏡（SR） |
-| <img src="docs/images/enemy-onna.jpg" alt="身穿白色和服的幽靈雪女" width="180"> | **雪女** | 輪流出現，僅限札幌手稻 | 20 秒內超過她 | ¥5,000 和夜櫻滑雪板 Yozakura（SSR） |
+| <img src="docs/images/enemy-onna.jpg" alt="身穿白色和服的幽靈雪女" width="180"> | **雪女** | 輪流出現，僅限札幌手稻 | 30 秒內超過她 | ¥5,000 和夜櫻滑雪板 Yozakura（SSR） |
 | <img src="docs/images/enemy-wolf.jpg" alt="半透明的狼靈" width="180"> | **狼靈** 狼の霊 | 隱藏頭目，僅限北海道午夜 | 他先壓低身體，然後撲三次。每次都要轉向躲開 | ¥8,000 和竹笠「浪人笠」（SSR） |
 | <img src="docs/images/enemy-huri.jpg" alt="伸出利爪俯衝的紅色巨鳥 Huri" width="180"> | **Huri** フリ | 隱藏頭目，僅限終點模式 | 愛努傳說中的紅色巨鳥會從空中俯衝三次。每次都要離開她的影子 | ¥8,000 和紅色巨鳥外套（SSR） |
 

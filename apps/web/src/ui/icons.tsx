@@ -1,3 +1,4 @@
+import logo from './logo.svg';
 import { useId } from 'react';
 import type { GearItem } from '../config/gear';
 import { type Knit, KNITS } from '../config/knits';
@@ -373,12 +374,5 @@ export function GearArt({ g }: { g: GearItem }) {
   );
 }
 
-/** Title lockup: heavy slanted type over a ridge line cut. */
-export const Logo = () => (
-  <div className="logo">
-    <Crystal />
-    <h1><small>Hokkaido</small> <span className="logo-main"><b>Snow</b> <b>Rush</b></span></h1>
-    <svg className="logo-cut" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34L210 26 236 4l16 13 12-9 26 16L600 10 292 34l-30-15-10 8-14-11-20 20z" /></svg>
-    <p lang="ja">北海道スノーラッシュ</p>
-  </div>
-);
+/** The title, drawn as shapes: the O is Mount Yotei with a ski track down its slope. */
+export const Logo = () => <h1 className="logo"><img src={logo} width={1592} height={1122} alt="Hokkaido Snow Rush 北海道スノーラッシュ" /></h1>;
