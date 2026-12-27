@@ -19,7 +19,9 @@ import { Multiplayer } from './Multiplayer';
 import { LinkFirst } from './LinkFirst';
 import { Account, OnlineBoard } from './Online';
 import { Badges, Ladder, MultiStatus } from './Rank';
+import { PadHelp } from './PadHelp';
 import { TouchHelp } from './TouchHelp';
+import { findPad } from '../game/pad';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
 import { levelOf, markSeen, news, ui } from './meta';
@@ -196,18 +198,20 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
   );
 }
 
-/** What it does in both languages, then the key. A touch screen has TouchHelp. */
+/** What it does in both languages, then the key. A touch screen has TouchHelp, a gamepad PadHelp. */
 const CONTROLS = [
   ['Steer', '曲がる', 'A D or arrows'], ['Tuck for speed', '加速姿勢', 'W or up'], ['Brake', 'ブレーキ', 'S or down'],
   ['Jump', 'ジャンプ', 'Space (hold to load)'], ['Boost', 'ブースト', 'Shift'], ['Leaderboard', '順位表', 'Tab'], ['Pause', '一時停止', 'Esc'],
 ];
 
 function Help({ inRun, onGo }: Props) {
-  const coarse = useCoarse();
+  const coarse = useCoarse(), [by, setBy] = useState<'main' | 'pad'>(() => (findPad() ? 'pad' : 'main'));
+  const main = coarse ? { en: 'Touch', jp: 'タッチ' } : { en: 'Keyboard', jp: 'キーボード' };
   return (
     <>
       <Yuki cue={TIP} place="help">{!inRun && <button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button>}</Yuki>
-      {coarse ? <TouchHelp /> : <dl className="keys">{CONTROLS.map(([what, jp, keys]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{keys}</dd></div>)}</dl>}
+      <Tabs label="Play with" items={[{ id: 'main', ...main }, { id: 'pad', en: 'Gamepad', jp: 'ゲームパッド' }]} value={by} onChange={setBy} />
+      {by === 'pad' ? <PadHelp /> : coarse ? <TouchHelp /> : <dl className="keys">{CONTROLS.map(([what, jp, keys]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{keys}</dd></div>)}</dl>}
       <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
     </>
   );

@@ -31,6 +31,21 @@ A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mounta
 
 In the air, A and D spin, W and S flip.
 
+### With a gamepad
+<p align="center"><img src="docs/images/gamepad.jpg" alt="The gamepad drawing in How to play" width="60%"></p>
+
+| Button | On the snow | In the air |
+|---|---|---|
+| Left stick or D-pad ← → | Steer | Spin |
+| RT / R2 or D-pad ↑ | Tuck, go faster | Front flip |
+| LT / L2 or D-pad ↓ | Brake | Backflip |
+| A / ✕ | Hold and release to jump |  |
+| X / □ or RB / R1 | Boost | Grab |
+| Start / Options | Pause |  |
+| Back / Create | Hide or show the leaderboard |  |
+
+Connect it by cable or Bluetooth and press any button. In the menus the stick or D-pad moves, A chooses and B goes back.
+
 ### On a phone
 <p align="center"><img src="docs/images/touch.jpg" alt="The touch controls: a stick on the left, Jump with Tuck, Boost and Brake around it on the right" width="80%"></p>
 

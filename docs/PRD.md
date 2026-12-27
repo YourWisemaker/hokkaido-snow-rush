@@ -133,6 +133,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R115 | Casual and ranked each say how many players are online in it: in rooms and matches, or looking at its list. One account counts once | server, ui | `social.test.ts`, two browsers |
 | R116 | World, region and private chat are saved, the newest 1,000 lines of each, and earlier ones can be loaded. A line that could not be saved is heard by nobody | server, SQL, ui | `social.test.ts`, `chat_lines` on a real Postgres |
 | R117 | A friend who is away gets private lines later, with an unread mark that is the same on every device | server, SQL, ui | two browsers |
+| R118 | A gamepad plays the whole game: the run and the menus, with its own page in How to play | game/pad, ui | `pad.test.ts`, a simulated pad |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -140,7 +141,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 Tests named here are in the `tests/` folder of `packages/sim` or `apps/web`.
 
 ## Not in scope
-Checked results on the boards, voice chat, private messages from strangers, things to buy for Bitcoin, level editor, gamepad.
+Checked results on the boards, voice chat, private messages from strangers, things to buy for Bitcoin, level editor.
 
 ---
 
@@ -279,6 +280,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R115 | カジュアルとランク戦のそれぞれに、オンラインの人数を表示する：ルームやマッチにいる人と、一覧を見ている人。1つのアカウントは1回だけ数える | server, ui | `social.test.ts`、2つのブラウザ |
 | R116 | 世界、地域、個人のチャットを、それぞれ新しい1,000件保存し、以前のものを読み込める。保存できなかったメッセージは、だれにも届かない | server, SQL, ui | `social.test.ts`、実際のPostgres上の `chat_lines` |
 | R117 | 不在のフレンドには個人メッセージが後から届き、どの端末でも同じ未読の印が付く | server, SQL, ui | 2つのブラウザ |
+| R118 | ゲームパッドで、滑走からメニューまですべて遊べる。「遊び方」に専用のページがある | game/pad, ui | `pad.test.ts`、模擬のゲームパッド |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
 | R92 | Googleアカウントを解除して別のものを連携でき、進行状況は残る。解除の前に、プレイヤーに引き継ぎコードを渡す。オンラインの写しの削除は、別のボタンにする | ui, server | `players.test.ts` |
 | R91 | すべてのプレイヤーに、公開の9桁の番号であるUIDがある。これで何かを開けるわけではない | server | 実際のPostgresでマイグレーションを実行 |
@@ -286,7 +288,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 ここに挙げたテストは、`packages/sim` または `apps/web` の `tests/` フォルダにある。
 
 ## 対象外
-ランキングの結果の検証、ボイスチャット、知らない人からの個人メッセージ、ビットコインで買えるもの、レベルエディター、ゲームパッド。
+ランキングの結果の検証、ボイスチャット、知らない人からの個人メッセージ、ビットコインで買えるもの、レベルエディター。
 
 ---
 
@@ -425,6 +427,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R115 | 休闲和排位分别显示各有多少玩家在线：在房间和对局中，或正在查看该类列表。每个账号只算一次 | server, ui | `social.test.ts`，两个浏览器 |
 | R116 | 保存世界、地区和私聊，各保留最新的 1,000 条消息，并可以加载更早的消息。无法保存的消息不会有任何人看到 | server, SQL, ui | `social.test.ts`，真实 Postgres 上的 `chat_lines` |
 | R117 | 不在的好友稍后会收到私聊消息，并有在每台设备上都一致的未读标记 | server, SQL, ui | 两个浏览器 |
+| R118 | 手柄可用于整个游戏：滑行和菜单，玩法说明中有专门的页面 | game/pad, ui | `pad.test.ts`，模拟手柄 |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
 | R92 | 可以解绑 Google 账号并绑定另一个，进度会保留：解绑之前玩家会得到一个转移码。删除在线副本是单独的按钮 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有一个 UID，即公开的九位数字。它不能用来打开任何东西 | server | 在真实的 Postgres 上运行迁移 |
@@ -432,7 +435,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 这里提到的测试位于 `packages/sim` 或 `apps/web` 的 `tests/` 文件夹中。
 
 ## 不在范围内
-核实排行榜上的成绩、语音聊天、来自陌生人的私聊消息、可用比特币购买的东西、关卡编辑器、手柄。
+核实排行榜上的成绩、语音聊天、来自陌生人的私聊消息、可用比特币购买的东西、关卡编辑器。
 
 ---
 
@@ -571,6 +574,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R115 | 休閒和排名各自顯示有多少玩家在線上：在房間和對戰中，或正在檢視該清單。一個帳號只算一次 | server, ui | `social.test.ts`、兩個瀏覽器 |
 | R116 | 世界、地區和私人聊天都會儲存，各保留最新的 1,000 則，並可載入較早的訊息。無法儲存的訊息沒有人會收到 | server, SQL, ui | `social.test.ts`、真正的 Postgres 上的 `chat_lines` |
 | R117 | 不在的好友之後會收到私人訊息，並有在每台裝置上都一致的未讀標記 | server, SQL, ui | 兩個瀏覽器 |
+| R118 | 手把可用於整個遊戲：滑行和選單，玩法說明中有專屬頁面 | game/pad, ui | `pad.test.ts`、模擬手把 |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |
 | R92 | Google 帳號可以解除連結並換成另一個，進度會保留：解除連結前，玩家會先得到轉移碼。刪除線上副本是另外一個按鈕 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有 UID，一個九位數的公開號碼。它不能用來開啟任何東西 | server | 在真正的 Postgres 上執行遷移 |
@@ -578,4 +582,4 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 這裡提到的測試位於 `packages/sim` 或 `apps/web` 的 `tests/` 資料夾。
 
 ## 不在範圍內
-排行榜成績的驗證、語音聊天、陌生人傳來的私人訊息、可用比特幣購買的東西、關卡編輯器、遊戲手把。
+排行榜成績的驗證、語音聊天、陌生人傳來的私人訊息、可用比特幣購買的東西、關卡編輯器。

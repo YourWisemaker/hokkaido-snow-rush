@@ -17,6 +17,7 @@ import { Leave, Pause, Results } from './Screens';
 import { Boot, Title, Wipe, type Cover } from './Title';
 import { Touch } from './Touch';
 import { isCalm, ui } from './meta';
+import { padMenu } from './padMenu';
 import { useCoarse, useKey } from './parts';
 
 /** How the camera films the skier. In the shop they share the space with Yuki, so they are smaller, and smaller still above an upright phone's sheet. */
@@ -79,6 +80,7 @@ export function App() {
     addEventListener('pointerdown', mark, true); addEventListener('keydown', mark, true);
     return () => { removeEventListener('pointerdown', mark, true); removeEventListener('keydown', mark, true); };
   }, []);
+  useEffect(padMenu, []);
   // Holding Enter must not press the button on the next screen.
   useKey((e) => { if (e.key === 'Enter' && (e.repeat || cover)) { e.preventDefault(); e.stopPropagation(); } }, true);
 

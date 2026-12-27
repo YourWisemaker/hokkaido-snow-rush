@@ -113,6 +113,13 @@ input[role=switch]:checked{background-color:var(--hot);background-position:29px 
 .demo-stick{position:absolute;left:12px;bottom:24px;width:128px;height:128px}.demo-stick .stick.rest{position:static;width:100%;height:100%}
 .demo-stick.picked i{animation:sway 1.6s ease-in-out infinite}
 @keyframes sway{25%{transform:translateX(-30px) rotate(-50deg)}75%{transform:translateX(30px) rotate(50deg)}}
+.pad-demo svg{position:absolute;inset:4px 0;width:100%;height:calc(100% - 8px)}
+.pad-demo .shell{fill:#f4f9ff;stroke:var(--ink);stroke-width:3}
+.pad-demo .part{fill:var(--ink);cursor:pointer}.pad-demo .idle{fill:#8fa3c2;cursor:default}
+.pad-demo .on{fill:var(--gold)}
+.pad-demo text{fill:#fff;font-size:14px;font-weight:900;text-anchor:middle}.pad-demo .small{font-size:11px}.pad-demo .on text{fill:var(--ink)}
+.pad-demo .cap{fill:rgba(255,255,255,.22)}.pad-demo .way{fill:none;stroke:#fff;stroke-width:3}.pad-demo .on .way{stroke:var(--ink)}
+.steps kbd.act{display:grid;place-items:center;padding:0;border:0;font-size:15px;font-weight:900}
 .steps{display:grid;gap:6px}.steps li:has([aria-pressed=true]){order:-1} /* next to the buttons, or it is off the screen */
 .steps button{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;width:100%;padding:8px 16px 8px 12px;background:#fff;clip-path:var(--cut-s);font-size:13px;line-height:1.35}
 .steps .act{width:44px;height:44px;padding:9px;border-radius:50%;color:#fff;background:var(--ink)}
