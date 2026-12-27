@@ -187,6 +187,21 @@ The best gear is won. The enemies above give some of it, and these missions give
 
 Attus, Ruunpe, Kaparamip and Chikarkarpe are robes of the Ainu, the indigenous people of Hokkaido. Their patterns are our own drawings in the traditional manner.
 
+## Run it with Docker
+The whole game and its race server are in one image, for Intel and ARM machines. With [Docker](https://www.docker.com) installed:
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
+```
+
+Then open http://localhost:8080. Ctrl+C stops it. Your progress stays in the browser. Single player and rooms work without an account. There is no database in the image, so the online boards, friends, world chat and linked accounts are missing, and rooms are gone when it stops.
+
+For another port or for other devices at home, say at which address the game is opened: `-p 9000:8080 -e ORIGINS=http://192.168.1.20:9000`. Without it, rooms refuse to open. To build the image from the source yourself:
+
+```bash
+docker build -t hokkaido-snow-rush .
+```
+
 ## Develop
 You need Node.js 24, and [Bun](https://bun.sh) 1.4 for the race server and its tests.
 

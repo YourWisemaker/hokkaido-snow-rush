@@ -189,6 +189,21 @@
 
 Attus、Ruunpe、Kaparamip 和 Chikarkarpe 是北海道原住民愛努人的長袍。上面的紋樣由我們參照傳統風格重新繪製。
 
+## 用 Docker 執行
+整個遊戲和比賽伺服器都在一個映像檔中，支援 Intel 和 ARM 電腦。安裝 [Docker](https://www.docker.com) 後執行：
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
+```
+
+然後開啟 http://localhost:8080。按 Ctrl+C 停止。進度保存在瀏覽器中。單人遊戲和房間不需要帳號。映像檔中沒有資料庫，因此沒有線上排行榜、好友、世界聊天和帳號連結，停止後房間也會消失。
+
+如需使用其他連接埠，或在家中的其他裝置上玩，請指明開啟遊戲的位址：`-p 9000:8080 -e ORIGINS=http://192.168.1.20:9000`。否則無法開啟房間。如需自己從原始碼建置映像檔：
+
+```bash
+docker build -t hokkaido-snow-rush .
+```
+
 ## 開發
 需要 Node.js 24。比賽伺服器及其測試還需要 [Bun](https://bun.sh) 1.4。
 

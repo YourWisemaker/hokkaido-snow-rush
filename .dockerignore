@@ -1,0 +1,16 @@
+.git
+.github
+.claude
+docs
+supabase
+**/node_modules
+**/dist
+**/shots
+**/.vite
+**/.vitest
+**/.turbo
+**/.env
+**/.env.*
+**/*.log
+**/.DS_Store
+**/__pycache__

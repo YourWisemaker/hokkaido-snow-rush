@@ -1,4 +1,5 @@
-export const SERVER: string = import.meta.env.VITE_SERVER || (import.meta.env.DEV ? 'http://localhost:3000' : 'https://hokkaido-snow-rush-server.onrender.com');
+const at: string = import.meta.env.VITE_SERVER || (import.meta.env.DEV ? 'http://localhost:3000' : 'https://hokkaido-snow-rush-server.onrender.com');
+export const SERVER = at === '/' ? location.origin : at; // '/': the same address as the game, in the Docker image
 const PATIENCE = 90_000; // ms. A sleeping server needs about a minute
 
 /** Wakes the server up. False when it does not answer, or nobody wants to know any more. */
