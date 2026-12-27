@@ -19,6 +19,15 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     density: { pine: 1, birch: 1.2, rock: 0.25, bank: 0.7, npc: 0.25, coin: 1, kicker: 0.25, courseTree: 0.45 },
     lanterns: false, scoreMul: 1.2,
   },
+  tomamu: {
+    id: 'tomamu', nameEn: 'Tomamu', nameJp: 'トマム',
+    taglineEn: 'Wide open runs above the towers in the forest', taglineJp: '森のタワーを望む、広い斜面',
+    altitudeTop: 1171, altitudeBase: 540, hour: 10.2,
+    weather: { snow: 0.06, fog: 0.16, wind: 0.14 },
+    terrain: { grade: 0.29, rollerAmp: 5, rollerLen: 220, halfWidth: 20, widthVar: 5, meander: 44, meanderLen: 500, bump: 0.9, groom: 1 },
+    density: { pine: 0.55, birch: 1.1, rock: 0.35, bank: 0.5, npc: 1.4, coin: 1.1, kicker: 0.6, courseTree: 0.12 },
+    lanterns: false, scoreMul: 1.2,
+  },
   rusutsu: {
     id: 'rusutsu', nameEn: 'Rusutsu Adventure', nameJp: 'ルスツ アドベンチャー',
     taglineEn: 'Steep, fast, golden hour', taglineJp: '黄昏の急斜面',
@@ -36,15 +45,6 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     terrain: { grade: 0.27, rollerAmp: 4, rollerLen: 230, halfWidth: 15, widthVar: 3, meander: 42, meanderLen: 460, bump: 1, groom: 0.9 },
     density: { pine: 0.8, birch: 0.5, rock: 0.35, bank: 0.4, npc: 0.5, coin: 1.2, kicker: 0.45, courseTree: 0.12 },
     lanterns: true, wolf: true, scoreMul: 1.3,
-  },
-  tomamu: {
-    id: 'tomamu', nameEn: 'Tomamu', nameJp: 'トマム',
-    taglineEn: 'Wide open runs above the towers in the forest', taglineJp: '森のタワーを望む、広い斜面',
-    altitudeTop: 1171, altitudeBase: 540, hour: 10.2,
-    weather: { snow: 0.06, fog: 0.16, wind: 0.14 },
-    terrain: { grade: 0.29, rollerAmp: 5, rollerLen: 220, halfWidth: 20, widthVar: 5, meander: 44, meanderLen: 500, bump: 0.9, groom: 1 },
-    density: { pine: 0.55, birch: 1.1, rock: 0.35, bank: 0.5, npc: 1.4, coin: 1.1, kicker: 0.6, courseTree: 0.12 },
-    lanterns: false, scoreMul: 1.2,
   },
   // Steepest pitch 36 degrees, as on the real course.
   teine: {
@@ -67,4 +67,5 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     lanterns: false, alpine: true, scoreMul: 1.6,
   },
 };
+/** Easiest first: the menus show them in this order. */
 export const LOCATION_IDS = Object.keys(LOCATIONS) as LocationId[];

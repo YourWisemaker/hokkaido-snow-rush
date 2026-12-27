@@ -141,7 +141,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R123 | Brightness can be set from 50 to 150 in Settings, changes the picture at once, also in a run, and is remembered | ui, render, state | `profile.test.ts` |
 | R124 | Every loading screen shows changing, playful words for what is going on, and a fact about the game or Hokkaido, in English and Japanese | ui | `loading.test.ts` |
 | R125 | Hirafu looks down on its town, with streets, hotels and snowy roofs, under a wide smooth Mount Yōtei | sky | screenshot |
-| R126 | Tomamu: a wide morning run above two mosaic towers and two dark ones in a frosted forest | config, sky, audio | `soak-tomamu.test.ts`, screenshots |
+| R126 | Tomamu: a wide morning run above two mosaic towers and two dark ones in a frosted forest, with lodges and an ice village at their feet and a ski mountain behind | config, sky, audio | `soak-tomamu.test.ts`, screenshots |
 | R127 | Sounkyo Kurodake: steep, crags beside the piste, one lift, hardly anybody | sim, sky, audio | `soak-kurodake.test.ts`, screenshots |
 | R128 | A snow storm on Kurodake hides the view, shoves the skier sideways and hunts like the avalanche. First win ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`, `__game.storm()` |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
@@ -298,7 +298,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R123 | 設定で明るさを50から150まで変えられる。滑走中でもすぐ反映され、次回も保たれる | ui, render, state | `profile.test.ts` |
 | R124 | どのロード画面にも、変わっていく遊び心のある言葉と、ゲームや北海道の豆知識が英語と日本語で出る | ui | `loading.test.ts` |
 | R125 | ヒラフのふもとに、通りやホテル、雪の屋根が並ぶ街が見え、その奥になだらかで大きな羊蹄山がそびえる | sky | スクリーンショット |
-| R126 | トマム：霧氷の森に立つモザイク柄の2本と黒い2本のタワーを見下ろす、朝の広いコース | config, sky, audio | `soak-tomamu.test.ts`、スクリーンショット |
+| R126 | トマム：霧氷の森に立つモザイク柄の2本と黒い2本のタワーを見下ろす、朝の広いコース。足元にロッジと氷の村、背後にスキー場の山 | config, sky, audio | `soak-tomamu.test.ts`、スクリーンショット |
 | R127 | 層雲峡 黒岳：急斜面で、コースのわきは岩だらけ。リフトは1本、人はほとんどいない | sim, sky, audio | `soak-kurodake.test.ts`、スクリーンショット |
 | R128 | 黒岳の猛吹雪は視界を奪い、横から押し、雪崩のように追ってくる。初めて抜けると¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
@@ -455,7 +455,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R123 | 可以在设置中把亮度调到 50 至 150，滑行中也会立即生效，并会被记住 | ui, render, state | `profile.test.ts` |
 | R124 | 每个加载画面都会显示不断变换的俏皮话，以及关于游戏或北海道的小知识，使用英语和日语 | ui | `loading.test.ts` |
 | R125 | 从 Hirafu 能俯瞰小镇的街道、酒店和积雪屋顶，后面是宽阔平缓的羊蹄山 | sky | 截图 |
-| R126 | Tomamu：早晨的宽阔雪道，俯瞰雾凇森林中两座马赛克高塔和两座深色高塔 | config, sky, audio | `soak-tomamu.test.ts`、截图 |
+| R126 | Tomamu：早晨的宽阔雪道，俯瞰雾凇森林中两座马赛克高塔和两座深色高塔，塔下有小屋和冰之村，背后是滑雪山 | config, sky, audio | `soak-tomamu.test.ts`、截图 |
 | R127 | 层云峡黑岳：坡陡，雪道旁是岩壁，只有一条缆椅，几乎没有人 | sim, sky, audio | `soak-kurodake.test.ts`、截图 |
 | R128 | 黑岳的暴风雪遮住视野，把滑雪者推向两侧，并像雪崩一样追赶。首次通过可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
@@ -612,7 +612,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R123 | 可以在設定中把亮度調到 50 至 150，滑行中也會立即生效，並會被記住 | ui, render, state | `profile.test.ts` |
 | R124 | 每個載入畫面都會顯示不斷變換的俏皮話，以及關於遊戲或北海道的小知識，使用英語和日語 | ui | `loading.test.ts` |
 | R125 | 從 Hirafu 能俯瞰小鎮的街道、飯店和積雪屋頂，後面是寬闊平緩的羊蹄山 | sky | 螢幕截圖 |
-| R126 | Tomamu：早晨的寬闊雪道，俯瞰霧淞森林中兩座馬賽克高塔和兩座深色高塔 | config, sky, audio | `soak-tomamu.test.ts`、螢幕截圖 |
+| R126 | Tomamu：早晨的寬闊雪道，俯瞰霧淞森林中兩座馬賽克高塔和兩座深色高塔，塔下有小屋和冰之村，背後是滑雪山 | config, sky, audio | `soak-tomamu.test.ts`、螢幕截圖 |
 | R127 | 層雲峽黑岳：坡陡，雪道旁是岩壁，只有一條纜椅，幾乎沒有人 | sim, sky, audio | `soak-kurodake.test.ts`、螢幕截圖 |
 | R128 | 黑岳的暴風雪遮住視野，把滑雪者推向兩側，並像雪崩一樣追趕。首次通過可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |

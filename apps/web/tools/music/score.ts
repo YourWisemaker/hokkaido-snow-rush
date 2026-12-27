@@ -44,17 +44,19 @@ export const GROOVES: Record<string, Record<string, string>> = {
   metal2: { kick: 'X.xxX.xxX.xxX.xx', snare: '....X.......X...', ride: 'X.x.X.x.X.x.X.x.' },
   chase: { kick: 'X.x.X.x.X.x.X.x.', snare: '..X...X...X...X.', hat: 'X...X...X...X...' },
   metalFill: { kick: 'XxxxXxxxX...X...', snare: '....X...x.x.....', high: '............X...', low: '..............X.', open: 'X...X...........' },
+  crush: { kick: 'X...X...X.xxX.x.', snare: '....X.x.X.xxxxXX', high: '........X.......', mid: '..........x.x...', low: '............X.X.', open: 'X...X...........' },
   end: { kick: 'X...............', low: 'X...............', snare: 'X...............' },
   soft: { kick: 'X......x..x.....', brush: '....X.......X...', tap: 'x...x...x...x...' },
   soft2: { kick: 'X......x..x....o', brush: '....X..o....X...', tap: 'x.o.x.o.x.o.x.o.' },
   lazy: { kick: 'X......x..x.....', brush: '....X.......X..o', sizzle: 'x...x.o.x...x.o.' },
   turn: { kick: 'X......x..x.....', brush: '....X...o.x.X.x.', tap: 'x...x...x.......' },
-  dusty: { kick: 'X......x..x.....', brush: '....X.......X..o', tap: 'x.oxx.oxx.oxx.ox' },
-  dusty2: { kick: 'X..x...x..x.....', brush: '....X..o.o..X...', tap: 'x.oxx.oxx.oxx.ox', tamb: '............x...' },
-  skip: { kick: 'X..x..x.X..x....', brush: '....X.......X..o', tap: 'x.oxx.oxx.oxx.ox', shake: 'x.xxx.xxx.xxx.xx', tamb: '....X.......X...' },
-  skip2: { kick: 'X..x..x.X.....x.', brush: '....X..o....X.o.', tap: 'x.oxx.oxx.oxx.ox', shake: 'x.xxx.xxx.xxx.xx', tamb: '....X.......X..x' },
-  skipTop: { crash: 'x...............', kick: 'X..x..x.X..x....', brush: '....X.......X..o', tap: 'x.oxx.oxx.oxx.ox', shake: 'x.xxx.xxx.xxx.xx', tamb: '....X.......X...' },
-  dustyFill: { kick: 'X..x..x.........', brush: '....X..o.oxxX.xx', tap: 'x.oxx.ox........', tamb: '....X.......x.xx' },
+  half: { kick: 'X.....x...X.....', clap: '........X.......', tap: 'x.x.x.x.x.x.x.xx', snap: '....x.......x..o' },
+  half2: { kick: 'X.....x...X..x..', clap: '........X.......', tap: 'x.x.xxx.x.x.xxxx', snap: '....x.......x...' },
+  house: { kick: 'X...X...X...X...', clap: '....X.......X...', open: '..x...x...x...x.', shake: 'x.xxx.xxx.xxx.xx' },
+  house2: { kick: 'X...X...X...X.x.', clap: '....X..o....X..x', open: '..x...x...x...x.', shake: 'x.xxx.xxx.xxx.xx', snap: '..........x..x..' },
+  build: { kick: 'X...X...X...X...', snare: 'o...x...o...x...', shake: 'x.xxx.xxx.xxx.xx' },
+  build2: { kick: 'X...X...X.......', snare: 'x.x.x.x.xxxxXXX.', clap: 'x...x...x.x.x...' },
+  drop: { kick: 'X...X...X.......', clap: '....X.......X.xX', open: '..x...x.........', shake: 'x.xxx.xx........' },
   stomp: { kick: 'X...X...X...X...', snare: '....X.......X...', open: 'X.x.X.x.X.x.X.x.' },
   stomp2: { kick: 'X...X...X..xX...', snare: '....X..x.x..X...', open: 'X.x.X.x.X.x.X.x.' },
   romp: { kick: 'X.xxX.x.X.xxX.x.', snare: '....X.......X...', open: 'X...X...X...X...' },
@@ -409,7 +411,6 @@ const escape: Song = {
   }],
 };
 
-// Tomamu, "Marshmallow Morning": F major, 108 BPM. Lofi and cute: a music box and electric piano over dusty swung drums.
 const GLOW_CHORDS = 'Fmaj9 | A7 | Dm9 | F7 | Bbmaj9 | Bbm7 | Am7 D7 | Gm9 C13';
 const GLOW = `5:3 6:1 1':2 3':4 2':2 1':4 | 2':3 1':1 7:2 5#:4 7:2 3':4 | 1':3 7:1 6:2 1':4 5:2 6:4 | 5:3 6:1 7b:2 5:4 _:6 |
   4:3 6:1 1':2 3':4 5':2 3':4 | 4':3 3b':1 1':2 6b:4 1':2 4':4 | 3':3 2':1 1':2 7:2 6:2 1#':2 3':4 | 4':3 3':1 2':2 1':2 7:4 5:4`;
@@ -417,95 +418,87 @@ const GLOW_HIGH = `5:3 6:1 1':2 3':4 5':2 3':4 | 2':3 3':1 2':2 5#:4 7:2 2':4 | 
   6':3 5':1 4':2 3':4 1':2 3':4 | 4':3 3b':1 1':2 4':4 3b':2 1':4 | 2':3 3':1 4':2 6':2 5':4 7:4 | 1':6 5:1 6:1 1':2 _:6`;
 const TWINKLE = `_:12 1':1 3':1 5':2 | _:12 2':1 3':1 7':2 | _:16 | _:10 5':1 3':1 1':1 7b:1 1':2 | _:32 | _:16 | _:16`;
 const GLOW_PARTS: Section['parts'] = [
-  ['epiano', 'X..x..x...x..x..'], ['bass', 'r..r..o.r..f.oa.r..r..f.o..r..ta'], ['strum', 'd..d.ud..ud..ud.'], ['chop', '....d..u....d..u'], ['highStrings', 'x...............'], ['lowStrings', 'x...............'],
+  ['saws', 'X..x..x.X..x..x.X..x..x...x.x.x.'], ['bass', 'r..r..r.r..r..o.r..r..r...f.o.a.'], ['chop', '....d..u....d..u'],
 ];
 const CHAT = `3:2 3:1 5:3 3:2 2:2 1:2 _:4 | 1:2 1:1 3:3 2:2 1:2 6,:2 _:4 | 4:2 4:1 6:3 4:2 3:2 2:2 _:4 | 3:2 3:1 4:3 3:2 2:4 _:4 |
   5:2 5:1 7:3 5:2 3:2 2:2 _:4 | 3:2 3:1 5:3 6:2 5:2 3:2 _:4 | 4:2 4:1 3:3 4:2 5:2 6:2 4:4 | 5:3 3:1 1:4 _:2 5:1 6:1 1':2 3':2`;
 const HUM = `6:2 _:1 6:3 5:2 6:2 1':2 3':4 | 4':2 _:1 4':3 3b':2 1':2 6b:2 1':4 | 7:2 _:1 1':3 2':2 3':2 2':2 1':4 | 2':2 _:1 3':3 4':2 5':6 _:2`;
 const DRIFT = `3':6 5':2 1':8 | 2':6 1':2 6:8 | 1':3 3':3 6:2 5:8 | 7:3 2':3 5':2 3':8 | 3':6 5':2 6':8 | 6':3 4#':3 2':2 4#':8 | 4':3 3':3 1':2 7:4 3':4 | 1#':4 3':4 5':8`;
-const glowTop: Section['lines'] = [['tines', `${GLOW} | ${GLOW_HIGH}`], ['bells', `${GLOW} | ${GLOW_HIGH}`, 12], ['lick', `${GLOW} | ${GLOW_HIGH}`], ['violins', `_:128 | ${GLOW_HIGH}`], ['vibes', `${TWINKLE} | ${TWINKLE}`]];
+// Tomamu, "Marshmallow Morning": F major, 124 BPM. Lo-fi electronic J-pop: wide chords that breathe with the kick, a pluck
+// with the tune, a sleepy guitar in the verse. One of them has the tune at a time, nobody doubles it.
 const tomamu: Song = {
-  bpm: 108, swing: 0.28, root: 65,
+  bpm: 124, swing: 0.1, root: 65,
   form: [
     {
-      name: 'intro', chords: 'Fmaj9 | D7 | Gm9 | C13', push: 0.85, lines: [['bells', `5':3 3':1 1':2 5':4 3':2 1':4 | 5':3 3':1 1#':2 5':4 3':2 1#':4 | 4':3 3':1 2':2 4':4 6':2 4':4 | 3':3 2':1 7:2 3':4 _:6`]],
-      parts: [['epiano', 'X..x..x...x..x..'], ['bass', 'r.......r.....a.'], ['strum', 'd.....d...d..u..']], drums: 'dusty:3 dustyFill',
+      name: 'intro', chords: 'Fmaj9 | D7 | Gm9 | C13', push: 0.85, lines: [['pluck', `5':3 3':1 1':2 5':4 3':2 1':4 | 5':3 3':1 1#':2 5':4 3':2 1#':4 | 4':3 3':1 2':2 4':4 6':2 4':4 | 3':3 2':1 7:2 3':4 _:6`]],
+      parts: [['keys', 'X..x..x...x..x..']], drums: 'count half half2 build2',
     },
     {
       name: 'verse', chords: 'Fmaj9 | Dm9 | Gm9 | C13 | Am7 | D7 | Gm9 C7sus | Fmaj9', push: 0.88,
-      lines: [['tines', CHAT], ['pianoTop', CHAT], ['bells', `_:12 1':1 3':1 5':2 | _:12 5':1 3':1 1':2 | _:12 2':1 4':1 6':2 | _:12 6':1 5':1 3':2 | _:12 2':1 3':1 5':2 | _:12 1#':1 3':1 6':2 | _:32`]],
-      parts: [['epiano', 'X......x..x.....'], ['bass', 'r..r....r..f..a.r..r..o.r..f.oa.'], ['strum', '...d..d....d..u.'], ['chop', '....d.......d..u'], ['lowStrings', 'x...............']], drums: 'dusty dusty2 dusty dusty2 dusty dusty2 dusty dustyFill',
+      lines: [['lick', CHAT], ['pluck', `_:12 1':1 3':1 5':2 | _:16 | _:12 2':1 4':1 6':2 | _:16 | _:12 2':1 3':1 5':2 | _:12 1#':1 3':1 6':2 | _:32`]],
+      parts: [['keys', 'X..x..x...x..x..'], ['bass', 'r.-...r.-.r.-a..'], ['chop', '....d.......d..u']], drums: 'half half2 half half2 half half2 half build2',
     },
     {
-      name: 'pre', chords: 'Bbmaj9 | Bbm7 | Am7 D7 | Gm9 C7sus', push: 0.92, lines: [['tines', HUM], ['bells', HUM, 12], ['lick', HUM], ['violins', `4:16 | 4:16 | 5:8 6:8 | 6:8 5:8`]],
-      parts: [['epiano', 'X..x..x.X..x..x.'], ['bass', 'r..r..r.r..r..a.'], ['strum', 'd..d.ud..ud..ud.'], ['highStrings', 'x...............']], drums: 'skip skip2 skip dustyFill',
+      name: 'pre', chords: 'Bbmaj9 | Bbm7 | Am7 D7 | Gm9 C7sus', push: 0.94, lines: [['pluck', HUM]],
+      parts: [['keys', 'X..x..x.X..x..x.'], ['saws', 'x...............'], ['bass', 'r...r...r...r.a.']], drums: 'build build build build2',
     },
-    { name: 'chorus', chords: GLOW_CHORDS, swell: true, lines: [['tines', GLOW], ['bells', GLOW, 12], ['lick', GLOW], ['vibes', TWINKLE], ['violins', `3:16 | 2:16 | 3:16 | 1:16 | 3:16 | 4:16 | 3:16 | 4:16`]], parts: GLOW_PARTS, drums: 'skipTop skip skip2 skip skipTop skip2 skip dustyFill' },
-    // Sun on the frosted trees: vibraphone with the electric piano, then the beat skips back in.
+    { name: 'chorus', chords: GLOW_CHORDS, swell: true, lines: [['pluck', GLOW], ['vibes', TWINKLE]], parts: GLOW_PARTS, drums: 'house house2 house drop house house2 house drop' },
+    // The kick steps out for four bars and everything floats, then it builds up again.
     {
-      name: 'bridge', chords: 'Dm9 | G7 | Bbmaj9 | C6 | Dm9 | G7 | Bbmaj9 C13 | D7', push: 0.84,
-      lines: [['vibes', DRIFT], ['tines', DRIFT], ['bells', `_:64 | _:8 3':1 5':1 6':2 _:4 | _:8 4#':1 6':1 7':2 _:4 | _:32`], ['violins', `_:64 | 3:16 | 4#:16 | 4:8 3:8 | 6:16`]],
-      parts: [['epiano', 'X.....x...x.....'], ['bass', 'r.......r..f..a.'], ['strum', 'd.....d...d..u..'], ['highStrings', 'x...............']], drums: 'dusty dusty2 dusty dustyFill skip skip2 skip dustyFill',
+      name: 'bridge', chords: 'Dm9 | G7 | Bbmaj9 | C6 | Dm9 | G7 | Bbmaj9 C13 | D7', push: 0.86,
+      lines: [['sing', DRIFT], ['pluck', `_:64 | _:8 3':2 5':2 6':4 | _:8 4#':2 6':2 7':4 | _:32`]],
+      parts: [['keys', 'X.....x...x.....'], ['saws', 'x...............'], ['bass', '-'.repeat(64) + 'r...r...r...r.a.'.repeat(4)]], drums: 'half half2 half half2 build build build build2',
     },
-    { name: 'chorus', chords: `${GLOW_CHORDS} | Fmaj9 | A7 | Dm9 | F7 | Bbmaj9 | Bbm7 | Gm9 C13 | F6`, swell: true, lift: 2, lines: glowTop, parts: GLOW_PARTS, drums: 'skipTop skip skip2 skip skipTop skip2 skip dustyFill skipTop skip skip2 skip skipTop skip2 skip dustyFill' },
+    {
+      name: 'chorus', chords: `${GLOW_CHORDS} | Fmaj9 | A7 | Dm9 | F7 | Bbmaj9 | Bbm7 | Gm9 C13 | F6`, swell: true, lift: 2,
+      lines: [['pluck', `${GLOW} | _:128`], ['sing', `_:128 | ${GLOW_HIGH}`, -12], ['vibes', `${TWINKLE} | ${TWINKLE}`]], parts: GLOW_PARTS, drums: 'house house2 house drop house house2 house drop house house2 house drop house house2 house drop',
+    },
   ],
 };
 
-/** The boogie of old rock and roll: eighths on a root and fifth, with the finger that keeps reaching for the sixth. */
-const boogie = (...bars: [root: string, fifth: string, sixth: string][]): Section['lines'] => [
-  ['chug', bars.map(([r]) => `${r}:2 `.repeat(8)).join('|'), -36], ['chug', bars.map(([, f, s]) => `${f}:2 ${f}:2 ${s}:2 ${f}:2 `.repeat(2)).join('|'), -36]];
 /** The same riff on guitars in fifths and on the bass. The riffs stay off the seventh, whose fifth is not in the scale. */
 const riff = (tune: string): Section['lines'] => [['heavy', tune, -36], ['heavy', above(tune, 4), -36], ['lowBass', tune, -48]];
 
-// Sounkyo Kurodake, "Black Peak Boogie": F minor, 176 BPM. Heavy rock and roll: a syncopated riff, a hammered piano, a brass section and a chorus to shout.
+// Sounkyo Kurodake, "Black Peak Boogie": F minor, 176 BPM. Heavy rock by four people: two guitars, bass and drums. The riff leads, the lead guitar only answers it, and the chorus is there to shout.
 const CRAG = `6:2 6:2 1':3 6:1 2':2 6:2 1':2 6:2 | 6:2 6:2 3':3 2':1 1':2 2':2 5:4 | 6:2 6:2 1':3 6:1 2':2 6:2 3':2 2':2`;
 const CRAG_RIFF = `${CRAG} | 4':6 4':2 5':6 5':2 | ${CRAG} | 3':6 3':2 3':4 3':4`;
-const HOWL = `_:64 | 3':12 2':2 1':2 | 2':4 1':4 6:8 | 3':12 4':2 3':2 | 2':4 3':4 5#':8`;
 const HYMN_CHORDS = 'Db | Ab | Eb | Fm | Db | Ab | Bbm | C7 | Db | Ab | Eb | Fm | Bbm | Db Eb | Fm | Fm';
 const HYMN_A = `1':6 6:2 1':4 2':4 | 3':8 5':4 3':4 | 2':6 1':2 2':4 3':4 | 1':4 6:8 _:4 | 1':6 6:2 1':4 2':4 | 3':6 4':2 5':8 | 4':6 3':2 2':4 4':4`;
 const HYMN_B = `4':6 3':2 4':4 5':4 | 5':8 3':4 1':4 | 5':6 4':2 2':4 5':4 | 3':6 2':2 1':4 3':4 | 4':4 4':2 5':2 4':4 2':4 | 4':4 3':2 1':2 2':4 5':4`;
 const HYMN_TAG = `6:2 6:2 1':3 6:1 2':2 6:2 1':2 6:2 | 6:2 6:2 3':3 2':1 1':6 _:2`;
 const HYMN = `${HYMN_A} | 3':4 2':4 7:4 5#:4 | ${HYMN_B} | ${HYMN_TAG}`;
 const HYMN_THIRDS = `${above(HYMN_A, 2)} | 5#':4 4':4 2':4 7:4 | ${above(HYMN_B, 2)} | ${HYMN_TAG}`;
-const PUNCH = `4:6 4:2 _:8 | _:8 5:2 5:2 3:4 | 2:6 2:2 _:8 | _:8 3:2 3:2 1:4 | 4:6 4:2 _:8 | _:8 5:2 5:2 3:4 | 4:6 4:2 _:8 | 3:6 3:2 5#:8`;
-const PUNCH_END = `4:6 4:2 _:8 | _:8 5:2 5:2 3:4 | 2:6 2:2 _:8 | _:8 3:2 3:2 1:4 | 2:6 2:2 _:8 | 4:8 5:8 | 6:6 6:2 _:8 | 6:6 6:2 _:8`;
-const GRIT = `_:2 6:2 6:2 1':2 6:2 5:2 3:4 | _:2 6:2 1':2 2':2 1':4 6:4 | _:2 1':2 1':2 2':2 3':4 1':4 | 2':6 7:2 5:4 _:4 |
-  _:2 6:2 6:2 1':2 6:2 5:2 3:4 | _:2 6:2 1':2 2':2 4#':4 2':4 | 4':4 3':2 1':2 6:4 1':4 | 7:4 2':2 7:2 5#:8`;
+const ANSWER = `_:16 | _:8 3':2 2':2 1':4 | _:16 | _:8 5:2 7:2 2':4 | _:16 | _:8 4#':2 2':2 1':4 | _:16 | _:4 5#':2 3':2 2':2 7:2 5#:4`;
 const CLIMB = `2':4 1':2 2':2 4':4 2':4 | 3':6 2':2 1':4 6:4 | 1':4 7:2 1':2 4':4 3':4 | 2':6 1':2 7:4 5:4 | 2':4 1':2 2':2 4':4 5':4 | 5':2 4':2 3':4 1':4 3':4 | 4':6 3':2 2':4 7b:4 | 7:4 2':4 5#':8`;
-const FM: [string, string, string] = ['6', "3'", "4#'"];
 const kurodakeChorus: Section = {
-  name: 'chorus', chords: HYMN_CHORDS, swell: true,
-  lines: [['lead', HYMN], ['pianoTop', HYMN], ['lead2', HYMN_THIRDS, -12], ['trumpets', `${PUNCH} | _:128`], ['trumpets', `_:128 | ${HYMN_B} | ${HYMN_TAG}`, -12], ['horns', `${PUNCH} | ${PUNCH_END}`, -12]],
-  parts: [['heavy', 'D..d..D.D..d..d.'], ['lowBass', 'r.r.r.r.r.o.f.a.r.r.o.r.r.r.f.a.'], ['piano', 'X.x.x.X.x.x.X.x.'], ['trombones', 'X..x..X.........'], ['highStrings', 'x...............']],
-  drums: 'romp romp2 romp metalFill romp romp2 romp metalFill romp romp2 romp metalFill romp romp2 metal metalFill',
+  name: 'chorus', chords: HYMN_CHORDS, swell: true, push: 1.05,
+  lines: [['lead', HYMN, -12], ['lead2', HYMN_THIRDS, -12]],
+  parts: [['heavy', 'D..d..D.D..d..d.D..d..D.D.d.D.d.'], ['wall', 'D.......D.......'], ['lowBass', 'r.r.r.r.r.r.f.r.r.r.r.r.r.r.f.a.']],
+  drums: 'romp romp2 romp metalFill romp romp2 romp crush romp romp2 romp metalFill romp romp2 metal crush',
 };
 const kurodake: Song = {
   bpm: 176, swing: 0, root: 68,
   form: [
+    // The riff alone, then the whole band falls in.
+    { name: 'intro', chords: 'Fm | Fm | Fm | Db Eb | Fm | Fm | Fm | C', lines: riff(CRAG_RIFF), parts: [['wall', '-'.repeat(64) + 'D.......D.......'.repeat(4)]], drums: 'stomp stomp2 stomp crush double double2 double metalFill' },
     {
-      name: 'intro', chords: 'Fm | Fm | Fm | Db Eb | Fm | Fm | Fm | C', lines: [...riff(CRAG_RIFF), ['lead', HOWL], ['trumpets', `6:4 _:12 | _:8 5:2 5:2 5:4 | 6:4 _:12 | 6:6 6:2 7:6 7:2 | 1':4 _:12 | _:8 7:2 7:2 7:4 | 1':4 _:12 | 5#:6 5#:2 7:8`]],
-      parts: [['piano', 'X.x.x.x.X.x.x.x.'], ['trombones', 'X...............']], drums: 'stomp stomp2 stomp metalFill double double2 double metalFill',
+      name: 'verse', chords: 'Fm | Fm | Ab | Eb | Fm | Bb7 | Db | C7', push: 0.94, lines: [['lead', ANSWER, -12]],
+      parts: [['chug', 'X.xxX.xxX.xxX.xxX.xxX.xx--------'], ['heavy', '------------------------D.d.D...'], ['wall', '------------------------D.......'], ['lowBass', 'r.rrr.rrr.rrr.rrr.rrr.rrr.r.f.a.']],
+      drums: 'double stomp2 double crush double stomp2 double metalFill',
     },
     {
-      name: 'verse', chords: 'Fm | Fm | Ab | Eb | Fm | Bb7 | Db | C7', push: 0.9,
-      lines: [...boogie(FM, FM, ["1'", "5'", "6'"], ['5', "2'", "3'"], FM, ["2'", "6'", "7'"], ["4'", "1''", "2''"], ["3'", "7'", "1#''"]), ['lead', GRIT], ['pianoTop', GRIT],
-        ['trumpets', `_:16 | _:12 1':2 3':2 | _:16 | _:12 2':2 5:2 | _:16 | _:12 2':2 4#':2 | _:16 | 3:2 _:2 3:2 _:2 5#:4 7:4`], ['horns', `_:16 | _:12 6:2 1':2 | _:16 | _:12 7:2 5:2 | _:16 | _:12 6:2 2':2 | 4:16 | 3:16`, -12]],
-      parts: [['lowBass', 'r.r.f.r.o.r.f.a.'], ['piano', '--x.--x.--x.--x.']], drums: 'double stomp2 double metalFill double stomp2 double metalFill',
-    },
-    {
-      name: 'pre', chords: 'Bbm | Fm | Db | Eb | Bbm | Fm | Gb | C7', push: 0.94, lines: [['lead', CLIMB], ['pianoTop', CLIMB], ['horns', `2:16 | 1:16 | 1:16 | 2:16 | 4:16 | 3:16 | 4:16 | 5#:16`], ['trumpets', `_:64 | 6:16 | 6:16 | 7b:16 | 7:8 2':8`]],
-      parts: [['heavy', 'D...............D.....d.D.....d.'], ['chug', '----X.x.X.x.X.x.----------------'], ['lowBass', 'r.r.r.r.r.r.f.a.'], ['piano', 'X.....x.....x...'], ['highStrings', 'x...............']],
-      drums: 'drive drive2 drive metalFill double double2 metal2 metalFill',
+      name: 'pre', chords: 'Bbm | Fm | Db | Eb | Bbm | Fm | Gb | C7', push: 0.96, lines: [['lead', CLIMB, -12]],
+      parts: [['heavy', 'D...............D.....d.D.....d.'], ['chug', '----X.x.X.x.X.x.----------------'], ['wall', 'D...............'], ['lowBass', 'r.r.r.r.r.r.f.a.']],
+      drums: 'stomp stomp2 stomp crush double double2 metal2 metalFill',
     },
     kurodakeChorus,
     // The guitar gets the summit to itself, over stops that turn into a gallop.
     {
       name: 'bridge', chords: 'Fm | Eb | Db | C7 | Fm | Ab | Bbm | C D',
       lines: [['lead', `6:2 1':2 2':2 2#':1 3':1 3':2 5':2 3':2 1':2 | 2':2 5':2 2':2 7:2 5:2 7:2 2':4 | 4':1 3':1 1':2 6:2 1':2 4':4 5':4 | 5#':4 3':2 2':2 7:2 2':2 3':4 |
-        3':1 2':1 1':1 6:1 3':1 2':1 1':1 6:1 5':1 3':1 2':1 1':1 5':1 3':1 2':1 1':1 | 5':6 3':2 1':2 2':2 3':4 | 4':2 4':1 3':1 2':2 4':2 5':2 4':2 2':4 | 3':2 2':2 3':2 5#':2 4#':4 1#':4`],
-        ['trumpets', `6:2 _:14 | 5:2 _:14 | 4:2 _:14 | 5#:2 _:14 | 6:16 | 1':16 | 2':16 | 7:8 4#:8`], ['horns', `_:64 | 1':16 | 3':16 | 4':16 | 3':8 4#':8`, -12]],
-      parts: [['heavy', 'D..d------D.d.--D..d------D.d.--D..d------D.d.--D..d------D.d.--D..d..D.D..d..d.D..d..D.D..d..d.D..d..D.D..d..d.D..d..D.D..d..d.'], ['lowBass', 'r.r.r.r.o.r.f.a.'], ['piano', 'X.x.x.X.x.x.X.x.'], ['trombones', 'X...............']],
-      drums: 'stomp stomp2 stomp metalFill metal2 metal2 metal2 metalFill',
+        3':1 2':1 1':1 6:1 3':1 2':1 1':1 6:1 5':1 3':1 2':1 1':1 5':1 3':1 2':1 1':1 | 5':6 3':2 1':2 2':2 3':4 | 4':2 4':1 3':1 2':2 4':2 5':2 4':2 2':4 | 3':2 2':2 3':2 5#':2 4#':4 1#':4`]],
+      parts: [['heavy', 'D..d------D.d.--D..d------D.d.--D..d------D.d.--D..d------D.d.--D..d..D.D..d..d.D..d..D.D..d..d.D..d..D.D..d..d.D..d..D.D..d..d.'], ['lowBass', 'r.r.r.r.o.r.f.a.'], ['wall', '-'.repeat(64) + 'D.......D.......'.repeat(4)]],
+      drums: 'stomp stomp2 stomp crush metal2 metal2 metal2 metalFill',
     },
     { ...kurodakeChorus, lift: 2 },
   ],

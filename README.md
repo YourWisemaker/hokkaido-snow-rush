@@ -128,9 +128,9 @@ No graphics card? The game notices and switches to **Very low** quality. Expect 
 |---|---|
 | Niseko Grand Hirafu | Clear morning, groomed runs, the town in the valley and Mount Yōtei ahead |
 | Furano Powder Forest | Deep snow between birch trees |
+| Tomamu | Wide sunny runs above four tall towers in a frosted forest |
 | Rusutsu Adventure | Steep and fast at golden hour |
 | Hokkaido Midnight | Moonlight, lanterns and falling snow |
-| Tomamu | Wide sunny runs above four tall towers in a frosted forest |
 | Sapporo Teine | Opens once you have skied Hirafu, Furano, Rusutsu and Midnight. Aurora, thundersnow, ghosts, the Yuki-onna and a shrine in the forest |
 | Sounkyo Kurodake | Opens after one run at Sapporo Teine. Steep and lonely: crags beside the piste, one lift, and a snow storm |
 

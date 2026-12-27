@@ -10,7 +10,7 @@ import { createDots } from './dots';
 import type { SkyUniforms } from './index';
 import { fbm2, gullies, value2 } from './noise';
 import { KEY, skyDir } from './timeline';
-import { createTown, createTowers, STREETS, type Town } from './town';
+import { createIce, createTown, createTowers, ROAD, STREETS, type Town } from './town';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>; type Float = Node<'float'>;
 
@@ -32,7 +32,7 @@ export const VIEWS: Record<LocationId, View> = {
   hirafu: { eye: 0.72, yotei: { az: -21, dist: 9.6, radius: 6.6, height: 2.6 }, haze: 0.05, lake: false, curve: 1.75, gully: 0.4, town: { x: 0.4, y: 4, r: 0.62 } },
   furano: { eye: 0.62, yotei: { az: 15, dist: 13, radius: 6.8, height: 3.3 }, haze: 0.11, lake: false },
   rusutsu: { eye: 0.78, yotei: { az: 21, dist: 15.5, radius: 7, height: 3.5 }, haze: 0.04, lake: true },
-  tomamu: { eye: 0.72, yotei: { az: -6, dist: 14.5, radius: 9, height: 1.5 }, haze: 0.085, lake: false, curve: 0.75, gully: 0.8, wooded: true, town: { x: 0.62, y: 3.1, r: 0.42, towers: true } }, // a long wooded ridge
+  tomamu: { eye: 0.72, yotei: { az: 3, dist: 9.2, radius: 5.4, height: 1.35 }, haze: 0.05, lake: false, curve: 0.95, gully: 0.45, wooded: true, town: { x: 0.62, y: 3.1, r: 0.42, towers: true } }, // the ski mountain behind the high-rises
   kurodake: { eye: 0.95, yotei: { az: 15, dist: 8.6, radius: 5.4, height: 2.35 }, haze: 0.04, lake: false, curve: 1.15, gully: 1.7 }, // no cone: a broken wall across the gorge
   teine: { eye: 0.7, yotei: { az: -15, dist: 14, radius: 6, height: 2.6 }, haze: 0.05, lake: false },
   midnight: { eye: 0.66, yotei: { az: 17, dist: 10.5, radius: 6.4, height: 3.0 }, haze: 0.06, lake: false },
@@ -44,6 +44,8 @@ const LAKE = { x: -1.1, y: 7.9, r: 4.7 };
 /** Where Yotei stands. The menu camera looks a little left and holds the mountain in the middle of the picture. */
 const MENU_AZ = 2;
 const stand = ({ yotei: { az, dist } }: View, menu: boolean, out = new THREE.Vector2()) => out.set(Math.sin((menu ? MENU_AZ : az) * Math.PI / 180), Math.cos((menu ? MENU_AZ : az) * Math.PI / 180)).multiplyScalar(dist);
+/** Ski runs cut through the forest of the wooded mountain, as kilometres right of the summit and away from it. */
+const RUNS = [[-0.5, 0, -1.4, -1], [-1.4, -1, -1.9, -2.3], [-1.9, -2.3, -1.2, -3.5], [-0.3, 0, -0.5, -1.3], [-0.5, -1.3, 0, -2.6], [0, -2.6, -0.1, -4.2], [0.5, 0, 0.3, -1.1], [0.3, -1.1, 0, -2.4], [0.9, 0, 1.3, -1.1], [1.3, -1.1, 1.8, -2.5], [1.8, -2.5, 1.2, -3.8], [2.4, -0.7, 1.7, -2.2]];
 const townsOf = (view: View) => TOWNS.filter(([x, y]) => (!view.lake || Math.hypot(x - LAKE.x, y - LAKE.y) > LAKE.r + 0.5)
   && [true, false].every((menu) => { const at = stand(view, menu); return Math.hypot(x - at.x, y - at.y) > view.yotei.radius * 0.75; }));
 const SPAN = 28, BACK = 4, FAR = 26; // the map covers x -14..14 and y -4..24
@@ -117,8 +119,14 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     const g = vec2(p.x.mul(0.86).sub(p.y.mul(0.5)), p.x.mul(0.5).add(p.y.mul(0.86))).mul(vec2(3.1, 5.3)).add(vec2(fbm2(p.mul(0.5), 3), fbm2(p.mul(0.5).add(20), 3)).mul(5)).toVar();
     const copse = smoothstep(0.5, 0.6, patch.mul(0.62).add(value2(p.mul(3.3)).mul(0.25)).add(fine.mul(0.18))), some = value2(g.floor().mul(7.31).add(3.3));
     const belt = smoothstep(0.065, 0.02, min(g.fract().x, g.fract().y.mul(0.6))).mul(smoothstep(0.38, 0.55, fine)).mul(smoothstep(0.4, 0.55, some)).mul(0.85);
-    const forest = view.wooded && view.town ? smoothstep(view.town.r * 0.9, view.town.r * 2, length(p.sub(vec2(view.town.x, view.town.y))).add(patch.sub(0.5).mul(1.2))).mul(smoothstep(0.62, 0.42, value2(p.mul(vec2(0.34, 0.5)).add(17)))).mul(fine.mul(0.5).add(0.7)) : 0;
+    const forest = view.wooded && view.town ? smoothstep(view.town.r * 0.6, view.town.r * 1.2, length(p.sub(vec2(view.town.x, view.town.y))).add(patch.sub(0.5).mul(0.7))).mul(smoothstep(0.62, 0.42, value2(p.mul(vec2(0.34, 0.5)).add(17)))).mul(fine.mul(0.5).add(0.7)) : 0;
     const wood = max(max(slope, forest), max(copse, belt)).mul(treeline).mul(smoothstep(1.2, 0.75, steep)).toVar();
+    if (view.wooded) {
+      const v = p.sub(uYotei as unknown as Vec2).add(vec2(patch, fine).sub(0.5).mul(0.35)).toVar(), run = float(9).toVar();
+      for (const [ax, ay, bx, by] of RUNS) { const a = v.sub(vec2(ax, ay)), b = vec2(bx - ax, by - ay); run.assign(min(run, length(a.sub(b.mul(clamp(dot(a, b).div(dot(b, b)), 0, 1)))))); }
+      const hill = smoothstep(1, 0.8, length(v).div(view.yotei.radius));
+      wood.assign(mix(wood, fine.mul(0.35).add(0.75), hill).mul(smoothstep(0.1, 0.16, run)));
+    }
     return vec4(mix(h.x, -0.01, step0(h.z)), gx, gy, mix(wood, -1, step0(h.z)));
   })());
   function step0(water: Float) { return smoothstep(0.4, 0.6, water); }
@@ -190,7 +198,7 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     for (const [x, y, r] of towns) town = max(town, smoothstep(r * 1.25, r * 0.4, length(spot.sub(vec2(x, y))).add(grain.r.sub(0.5).mul(r * 1.6)))) as unknown as Float;
     const roofs = texture(noise, spot.mul(vec2(23, 27))).a;
     ground.assign(mix(ground, mix(vec3(0.16, 0.15, 0.16), snow, smoothstep(0.4, 0.62, roofs)), town.mul(0.8)));
-    if (view.town) for (const [ax, ay, bx, by] of STREETS) {
+    if (view.town) for (const [ax, ay, bx, by] of view.town.towers ? ROAD : STREETS) {
       const { x, y, r } = view.town, a = spot.sub(vec2(x + ax * r, y + ay * r)), b = vec2((bx - ax) * r, (by - ay) * r), off = length(a.sub(b.mul(clamp(dot(a, b).div(dot(b, b)), 0, 1))));
       ground.assign(mix(ground, vec3(0.3, 0.31, 0.34), smoothstep(0.013, 0.007, off).mul(0.8)));
     }
@@ -228,7 +236,7 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
   mesh.frustumCulled = false; mesh.renderOrder = 998;
 
   const land = { u, view, uSun: uSun as unknown as Vec3, heightAt: (p: Vec2) => mapAt(p).x as unknown as Float, depth: (dist: Float) => mix(0.99993, 0.999995, dist.div(FAR)).sub(3e-7) as unknown as Float };
-  const built = view.town ? [createTown(land, view.town), ...(view.town.towers ? [createTowers(land, view.town)] : [])] : [];
+  const built = view.town ? [createTown(land, view.town), ...(view.town.towers ? [createIce(land, view.town), createTowers(land, view.town)] : [])] : [];
   let inMenu: boolean | undefined;
   const cast = new THREE.Vector3(NaN, 0, 0), aim = new THREE.Vector3();
   // Street lamps and windows, once it is dark: clusters in the towns, strings along the roads between them.

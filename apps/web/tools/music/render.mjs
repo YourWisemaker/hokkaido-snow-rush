@@ -70,7 +70,7 @@ const both = (dir) => [[`${dir}/cl`, 0.8], [`${dir}/oh`, 1]];
 
 /**
  * The band. play: instrument. off: seconds to die after the note. jitter: seconds of human timing. ahead: how early a
- * slow attack must start. tight: how long a drum may ring. fx: an ffmpeg chain for the whole track. loud: LUFS in the mix. verb: reverb send.
+ * slow attack must start. tight: how long a drum may ring. vibrato: semitones a held string is shaken. feel: how unevenly loud, 0.05 when not given. pump: how far it ducks under each kick. fx: an ffmpeg chain for the whole track. loud: LUFS in the mix. verb: reverb send.
  */
 const amp = (drive, cab) => `highpass=f=95,equalizer=f=750:t=q:w=0.8:g=4,volume=${drive}dB:precision=float,asoftclip=type=tanh:oversample=4,highpass=f=75,volume=3dB:precision=float,asoftclip=type=tanh:oversample=4,equalizer=f=115:t=q:w=1:g=2,equalizer=f=420:t=q:w=0.9:g=-3,equalizer=f=2700:t=q:w=0.9:g=4,lowpass=f=${cab},lowpass=f=${cab * 1.25}`;
 const kit = { kit: true, off: 0.05, jitter: 0.004 };
@@ -143,34 +143,67 @@ const HAUNTED = {
   tremolo: { ...ROCK.tremolo, loud: -27 },
   rock: { ...ROCK.rock, loud: -22 },
 };
-const SMALL = `${SAMPLES}/${VCSL}/Idiophones/Struck Idiophones`, hits = (...names) => ({ pick: () => names.map((n) => ({ mics: [[`${SMALL}/${n}.wav`, 1]], rate: 1 })) });
+const SMALL = `${SAMPLES}/${VCSL}/Idiophones/Struck Idiophones`, BODY = 'body_percussion/Samples/body',
+  body = (re) => ({ pick: (() => { let all; return () => all ??= files(BODY).filter((f) => re.test(f)).map((f) => ({ mics: [[f, 1]], rate: 1 })); })() }), hits = (...names) => ({ pick: () => names.map((n) => ({ mics: [[`${SMALL}/${n}.wav`, 1]], rate: 1 })) });
+
+// Electronic instruments, for the one song that is electronic. Two takes a note, so a repeated note is never a copy.
+const synth = (name, seconds, voice) => ({ pick: (midi) => [0, 1].map((take) => {
+  const key = `${name}-${midi}-${take}`;
+  if (!loaded.has(key)) {
+    const n = Math.round(seconds * SR), x = new Float32Array(n * 2), at = voice(440 * 2 ** ((midi - 69) / 12));
+    let peak = 0;
+    for (let i = 0; i < n; i++) { const [l, r] = at(i / SR); x[2 * i] = l; x[2 * i + 1] = r; peak = Math.max(peak, Math.abs(l), Math.abs(r)); }
+    loaded.set(key, { x, peak });
+  }
+  return { mics: [[key, 1]], rate: 1 };
+}) });
+/** A saw wave from phase and step, its corner rounded so high notes do not alias. */
+const saw = (p, d) => { const v = 2 * p - 1; if (p < d) { const t = p / d; return v - (2 * t - t * t - 1); } if (p > 1 - d) { const t = (p - 1) / d; return v - (t * t + 2 * t + 1); } return v; };
+const wave = (f, start = rand()) => { let p = start; const d = f / SR; return () => { p = (p + d) % 1; return saw(p, d); }; };
+const dark = () => { let a = 0, b = 0; return (x, hz) => { const k = 1 - Math.exp((-2 * Math.PI * hz) / SR); a += k * (x - a); b += k * (a - b); return b; }; };
+const sine = (f, t) => Math.sin(2 * Math.PI * f * t);
+const SAWS = synth('saws', 2.4, (f) => {
+  const all = [-0.16, -0.1, -0.045, 0, 0.05, 0.095, 0.155].map((cents, i) => ({ w: wave(f * 2 ** (cents / 12)), pan: ((i * 5) % 7) / 6 })), l = dark(), r = dark();
+  return (t) => { let a = 0, b = 0; for (const { w, pan } of all) { const v = w(); a += v * (1 - pan * 0.8); b += v * (0.2 + pan * 0.8); } const hz = 1500 + 4200 * Math.exp(-4 * t), e = Math.min(1, t / 0.008); return [l(a, hz) * e, r(b, hz) * e]; };
+});
+const PLUCK = synth('pluck', 1.4, (f) => { const start = rand(), w = wave(f, start), w2 = wave(f, (start + 0.3) % 1), v = wave(f * 1.004), lp = dark(); return (t) => { const y = (lp(w() - w2() + 0.6 * v(), 900 + 6500 * Math.exp(-13 * t)) + 0.35 * sine(2 * f, t) * Math.exp(-9 * t)) * Math.exp(-3.6 * t) * Math.min(1, t / 0.002); return [y, y]; }; });
+const SING = synth('sing', 3, (f) => { const w = wave(f), v = wave(f * 1.005), l = dark(), r = dark(); return (t) => { const a = w(), b = v(), hz = 1100 + 2600 * Math.min(1, t * 6), e = Math.min(1, t / 0.03); return [l(a + 0.5 * b, hz) * e, r(0.5 * a + b, hz) * e]; }; });
+const KEYS = synth('keys', 3, (f) => (t) => { const y = (sine(f, t) + 0.4 * sine(2 * f, t) * Math.exp(-2.5 * t) + 0.16 * sine(4 * f, t) * Math.exp(-9 * t)) * Math.exp(-1.5 * t) * Math.min(1, t / 0.006), sway = 0.22 * sine(4.6, t); return [y * (1 + sway), y * (1 - sway)]; });
+const SUB = synth('sub', 2.4, (f) => (t) => { const y = Math.tanh(1.6 * (sine(f, t) + 0.3 * sine(2 * f, t) + 0.14 * sine(3 * f, t))) * Math.min(1, t / 0.006); return [y, y]; });
+const THUMP = synth('thump', 0.5, () => (t) => { const y = Math.tanh(2 * Math.sin(2 * Math.PI * (47 * t + (150 / 34) * (1 - Math.exp(-34 * t)))) * Math.exp(-8 * t)) + 0.25 * (rand() * 2 - 1) * Math.exp(-420 * t); return [y, y]; });
+/** Old tape: it wavers a little and has lost its top. */
+const tape = (hz) => `vibrato=f=0.8:d=0.16,asoftclip=type=tanh:oversample=2,lowpass=f=${hz}`;
 const KAWAII = {
   ...COSY,
-  kick: { ...COSY.kick, loud: -23 },
-  brush: { ...COSY.brush, fx: COSY.brush.fx.replace('9000', '6500'), loud: -23 },
-  tap: { ...COSY.tap, loud: -34 },
-  crash: { ...ROCK.crash, fx: 'highpass=f=300,lowpass=f=9000', loud: -36 },
-  bass: { ...COSY.bass, quiet: 0.75, fx: COSY.bass.fx.replace('1100', '1800'), loud: -21 },
-  epiano: { ...COSY.epiano, loud: -24 },
-  tines: { ...COSY.epiano, strum: 0, off: 0.2, quiet: 0.62, fx: 'highpass=f=180,equalizer=f=800:t=q:w=0.8:g=3,lowpass=f=3400', loud: -18.5, pan: 0.05, verb: 0.24 },
-  bells: { ...COSY.bells, fx: 'highpass=f=500,lowpass=f=6000', loud: -28, pan: 0.15, verb: 0.3 },
-  pianoTop: { ...COSY.pianoTop, loud: -23 },
-  vibes: { play: pitched(`${VCSL}/Idiophones/Struck Idiophones/Vibraphone/Soft Mallets`, /_([A-G]#?\d)_(v\d)_/, ['v1', 'v2'], 12), off: 0.5, jitter: 0.008, fx: 'highpass=f=200', loud: -24, pan: -0.25, verb: 0.3 },
-  strum: { ...COSY.chop, short: 9, off: 0.12, fx: 'highpass=f=250,equalizer=f=2500:t=q:w=0.8:g=3,lowpass=f=7500', loud: -26, stem: 'hype' },
-  lick: { ...COSY.lick, quiet: 0.85, loud: -22, stem: 'hype' },
-  violins: { ...ROCK.violins, quiet: 0.6, loud: -26 },
-  highStrings: { ...COSY.highStrings, loud: -29 },
-  shake: { ...kit, jitter: 0.006, play: hits(...['Up', 'Down'].flatMap((d) => [1, 2].map((n) => `Shaker, Small/Mid_ShakerHighFaster_${d}_rr${n}`))), fx: 'highpass=f=1500,lowpass=f=9000', loud: -35, pan: -0.3, verb: 0.08, stem: 'hype' },
-  tamb: { ...kit, jitter: 0.006, play: hits(...[1, 2].map((n) => `Tambourine 1/Tamb1_Hit_v${n}_rr1_Mid`)), fx: 'highpass=f=800,lowpass=f=9000', loud: -33, pan: 0.35, verb: 0.15, stem: 'hype' },
-  swell: { ...ROCK.swell, loud: -35 },
+  kick: { ...kit, jitter: 0, play: THUMP, fx: 'highpass=f=38,equalizer=f=3000:t=q:w=0.8:g=4', loud: -22, verb: 0 },
+  snare: { ...ROCK.snare, jitter: 0.004, fx: 'highpass=f=220,lowpass=f=8000', loud: -31, verb: 0.2 },
+  clap: { ...kit, jitter: 0.007, play: [body(/handclap_vl2/), body(/handclap_vl1|fingerclap_vl2/)], double: true, fx: 'highpass=f=350,equalizer=f=1500:t=q:w=0.8:g=3', loud: -23, verb: 0.2 },
+  snap: { ...kit, jitter: 0.007, play: body(/\/snap_/), fx: 'highpass=f=500', loud: -29, pan: 0.3, verb: 0.2 },
+  tap: { ...COSY.tap, jitter: 0.005, loud: -32 },
+  open: { ...ROCK.open, jitter: 0.004, tight: 0.16, fx: 'highpass=f=2500,lowpass=f=11000', loud: -31, verb: 0.03, stem: 'hype' },
+  crash: { ...ROCK.crash, fx: 'highpass=f=300,lowpass=f=9000', loud: -35 },
+  shake: { ...kit, jitter: 0.005, play: hits(...['Up', 'Down'].flatMap((d) => [1, 2].map((n) => `Shaker, Small/Mid_ShakerHighFaster_${d}_rr${n}`))), fx: 'highpass=f=1500,lowpass=f=9000', loud: -34, pan: -0.3, verb: 0.08, stem: 'hype' },
+  bass: { play: SUB, off: 0.05, jitter: 0, fx: 'highpass=f=38,equalizer=f=180:t=q:w=0.8:g=4,lowpass=f=1200', loud: -23.5, pump: 0.85 },
+  keys: { play: KEYS, off: 0.2, jitter: 0.008, strum: 0.008, feel: 0.1, fx: tape(3600), loud: -21.5, verb: 0.18, pump: 0.45 },
+  saws: { play: SAWS, off: 0.09, jitter: 0.002, fx: 'highpass=f=170,' + tape(9500), loud: -17, verb: 0.16, pump: 0.8 },
+  pluck: { play: PLUCK, off: 0.12, jitter: 0.004, feel: 0.1, fx: tape(9000), loud: -18.5, pan: 0.05, verb: 0.2, echo: 0.22, pump: 0.25 },
+  sing: { play: SING, off: 0.12, jitter: 0.006, vibrato: 0.22, fx: tape(6500), loud: -19, verb: 0.26, echo: 0.16, pump: 0.3 },
+  vibes: { play: pitched(`${VCSL}/Idiophones/Struck Idiophones/Vibraphone/Soft Mallets`, /_([A-G]#?\d)_(v\d)_/, ['v1', 'v2'], 12), off: 0.5, jitter: 0.008, fx: 'highpass=f=200', loud: -27, pan: -0.3, verb: 0.3, stem: 'hype' },
+  lick: { ...COSY.lick, jitter: 0.012, feel: 0.12, vibrato: 0.15, quiet: 0.85, fx: `${COSY.lick.fx},${tape(4200)}`, loud: -20.5, pan: -0.1 },
+  chop: { ...COSY.chop, loud: -28, stem: 'hype' },
+  swell: { ...ROCK.swell, loud: -32 },
 };
 const PEAK = {
   ...METAL,
-  piano: { ...ROCK.piano, fx: ROCK.piano.fx.replace('f=160', 'f=260'), loud: -24, pan: -0.25 },
-  pianoTop: { ...ROCK.pianoTop, loud: -24 },
-  chug: { ...METAL.chug, loud: -20.5 },
-  trumpets: { ...ROCK.trumpets, loud: -23.5 },
-  trombones: { ...ROCK.trombones, loud: -26 },
+  // Less click and more room than the metal of the dangers: a kit in a hall, not a machine.
+  kick: { ...METAL.kick, jitter: 0.005, tight: 0.25, fx: METAL.kick.fx.replace('g=14', 'g=7'), loud: -22, verb: 0.05 },
+  snare: { ...METAL.snare, jitter: 0.006, loud: -19.5, verb: 0.22 },
+  heavy: { ...METAL.heavy, jitter: 0.009, fx: amp(24, 7200) + ',equalizer=f=3600:t=q:w=0.8:g=3', loud: -18.5, verb: 0.06 },
+  chug: { ...METAL.chug, jitter: 0.007, fx: amp(24, 6800) + ',equalizer=f=3600:t=q:w=0.8:g=3', loud: -19 },
+  wall: { ...METAL.heavy, jitter: 0.012, fx: amp(16, 6200), loud: -22, verb: 0.12, stem: 'hype' },
+  lowBass: { ...METAL.lowBass, loud: -20.5 },
+  lead: { ...METAL.lead, vibrato: 0.3, fx: amp(20, 5200) + ',highpass=f=130', loud: -21.5, verb: 0.2 },
+  lead2: { ...METAL.lead2, vibrato: 0.3, fx: amp(18, 5200) + ',highpass=f=130', loud: -23.5 },
 };
 const BANDS = {
   menu: { desk: COSY, room: 2.2, loud: -15 },
@@ -198,11 +231,13 @@ function hit(mics) {
   return s;
 }
 /** Adds a note, resampled with a cubic so it keeps its top end, faded in over 1 ms and out over `off` seconds. */
-function strike(track, { x }, at, rate, gain, pan, len, off) {
-  const start = Math.max(0, Math.round(at * SR)), n = x.length >> 1, total = Math.min(Math.floor((n - 3) / rate), Math.round((len + off) * SR), (track.length >> 1) - start);
+function strike(track, { x }, at, rate, gain, pan, len, off, vibrato = 0) {
+  const start = Math.max(0, Math.round(at * SR)), n = x.length >> 1, total = Math.min(Math.floor((n - 3) / rate) - (vibrato ? 200 : 0), Math.round((len + off) * SR), (track.length >> 1) - start);
   const hold = len * SR, fade = off * SR, l = gain * Math.min(1, 1 - pan), r = gain * Math.min(1, 1 + pan);
+  // The finger starts to shake the string once the note is held.
+  const turn = (2 * Math.PI * 5.4) / SR, sway = (vibrato * Math.log(2)) / 12 / turn;
   for (let i = 0; i < total; i++) {
-    const p = i * rate + 1, k = Math.floor(p), t = p - k;
+    const p = Math.max(1, (i + (sway ? sway * Math.min(1, Math.max(0, i / SR - 0.16) * 5) * Math.sin(i * turn) : 0)) * rate + 1), k = Math.floor(p), t = p - k;
     const env = Math.min(1, i / 44, (total - i) / 400) * (i > hold ? (1 - (i - hold) / fade) ** 2 : 1);
     for (let c = 0; c < 2; c++) {
       const a = x[2 * k - 2 + c], b = x[2 * k + c], d = x[2 * k + 2 + c], e = x[2 * k + 4 + c];
@@ -227,7 +262,7 @@ function perform(voice, desk, notes, beat, samples, report) {
   passes.forEach((pan, side) => {
     const play = Array.isArray(desk.play) ? desk.play[side] : desk.play, track = new Float32Array(samples * 2), chords = Map.groupBy(notes, (n) => n.at);
     for (const chord of chords.values()) {
-      const late = desk.jitter * wobble(), feel = 0.05 * wobble();
+      const late = desk.jitter * wobble(), feel = (desk.feel ?? 0.05) * wobble();
       chord.sort((a, b) => (a.stroke === 'up' ? b.midi - a.midi : a.midi - b.midi)).forEach((n, k) => {
         const vel = (n.vel + feel + 0.03 * wobble()) * (desk.quiet ?? 1), { sample, rate, id } = choose(play, n.midi, vel);
         if (id === previous) repeats++;
@@ -235,7 +270,7 @@ function perform(voice, desk, notes, beat, samples, report) {
         const at = 0.05 + n.at * beat + late + k * (desk.strum ?? 0) - (desk.ahead ?? 0) + 0.0015 * wobble();
         const ring = desk.choke ? (n.cut ? (n.cut - n.at) * beat : 1.5) : desk.tight ?? 6, len = desk.kit ? ring : Math.min(desk.short ?? 99, n.len * beat);
         // Layers were recorded at their real loudness; meet halfway so soft notes stay in the mix.
-        strike(track, sample, Math.max(0, at), rate, (0.45 + 0.55 * vel) * (0.35 / Math.max(0.08, sample.peak)) ** 0.6, desk.double || !pan ? 0 : pan, len + (desk.ahead ?? 0), desk.off);
+        strike(track, sample, Math.max(0, at), rate, (0.45 + 0.55 * vel) * (0.35 / Math.max(0.08, sample.peak)) ** 0.6, desk.double || !pan ? 0 : pan, len + (desk.ahead ?? 0), desk.off, desk.vibrato);
       });
     }
     // Each amp gets its own chord: the strings distort together, as they do through a real one.
@@ -261,6 +296,14 @@ function loudness(x) {
 const db = (x) => 10 ** (x / 20);
 const mixIn = (to, x, g) => { for (let i = 0; i < to.length; i++) to[i] += x[i] * g; };
 
+/** Steps back under every kick and swells up again behind it. */
+function duck(x, kicks, beat, depth) {
+  for (const k of kicks) for (let i = 0, from = Math.round((0.05 + k.at * beat) * SR); i < 0.34 * SR && 2 * (from + i) < x.length; i++) {
+    const t = i / SR, g = 1 - depth * Math.min(1, t / 0.004) * (1 - t / 0.34) ** 1.5;
+    x[2 * (from + i)] *= g; x[2 * (from + i) + 1] *= g;
+  }
+}
+
 /** A small wooden room: decorrelated noise that darkens as it dies. */
 function room(seconds) {
   const n = Math.round(seconds * SR), ir = new Float32Array(n * 2);
@@ -284,7 +327,9 @@ for (const [name, { desk, room: size, loud }] of Object.entries(BANDS)) {
   for (const [voice, part] of Object.entries(desk)) {
     const mine = notes.filter((n) => n.voice === voice);
     if (!mine.length) continue;
-    const x = perform(voice, part, mine, beat, samples, report), stem = part.stem ?? 'band', gain = db(part.loud - loudness(x).lufs);
+    const x = perform(voice, part, mine, beat, samples, report);
+    if (part.pump) duck(x, notes.filter((n) => n.voice === 'kick'), beat, part.pump);
+    const stem = part.stem ?? 'band', gain = db(part.loud - loudness(x).lufs);
     mixIn(stems[stem], x, gain);
     if (part.verb) mixIn(sends[stem], x, gain * part.verb);
     if (part.echo) mixIn(echoes, x, gain * part.echo);

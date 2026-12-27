@@ -3,7 +3,7 @@ import type { Ragdoll } from './ragdoll';
 
 // World axes: +y up, downhill is -z, +x is the skier's right. s = -z is distance down the hill in metres.
 
-export type LocationId = 'hirafu' | 'furano' | 'rusutsu' | 'midnight' | 'tomamu' | 'teine' | 'kurodake';
+export type LocationId = 'hirafu' | 'furano' | 'tomamu' | 'rusutsu' | 'midnight' | 'teine' | 'kurodake';
 
 export interface TerrainParams {
   grade: number; // average fall per metre

@@ -16,7 +16,7 @@ it('grades gear, scores and hills', () => {
   expect(GEAR.filter((g) => g.slot === 'skis').map(rarity)).toEqual([2, 2, 2, 2, 3, 3, 3, 4, 5, 5, 5]);
   expect(['fit-classic', 'fit-matsuri', 'fit-ninja', 'fit-aurora'].map((id) => rarity(GEAR.find((g) => g.id === id)!))).toEqual([2, 3, 4, 5]);
   expect([0, 2000, 5000, 10000].map(rankOf)).toEqual(['C', 'B', 'A', 'S']);
-  expect(LOCATION_IDS.map(difficulty)).toEqual([2, 3, 4, 4, 3, 5, 5]);
+  expect(LOCATION_IDS.map(difficulty)).toEqual([2, 3, 3, 4, 4, 5, 5]);
 });
 it('flags only what is new, and survives a bad save', () => {
   const p = parseProfile(null);

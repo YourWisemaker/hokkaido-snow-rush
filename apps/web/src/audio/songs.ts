@@ -13,7 +13,7 @@ export const SONGS: Record<SongId, Song> = {
   rusutsu: { bpm: 182, beats: 256, root: 67, lift: 192 },
   midnight: { bpm: 138, beats: 240, root: 69, lift: 176 },
   teine: { bpm: 150, beats: 256, root: 60, lift: 192 },
-  tomamu: { bpm: 108, beats: 192, root: 65, lift: 128 },
+  tomamu: { bpm: 124, beats: 192, root: 65, lift: 128 },
   kurodake: { bpm: 176, beats: 256, root: 68, lift: 192 },
   avalanche: { bpm: 192, beats: 192, root: 65 },
   escape: { bpm: 96, beats: 4, root: 62 },

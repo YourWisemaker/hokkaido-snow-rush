@@ -40,14 +40,14 @@ export const grooves = (s: string) => s.split(' ').flatMap((g) => { const [name,
 export const voicing = (tones: number[], low: number) => tones.map((t) => low + mod(t - low)).sort((a, b) => a - b);
 
 /** The lowest note each part may use. */
-const LOW: Record<string, number> = { epiano: 54, piano: 55, strum: 52, chop: 59, highStrings: 60, lowStrings: 43, tremolo: 62, ostinato: 57, celli: 36, trombones: 43, rock: 40, heavy: 38, chug: 38, organ: 48, harpsi: 57, bass: 28, lowBass: 26 };
+const LOW: Record<string, number> = { epiano: 54, keys: 53, saws: 57, piano: 55, strum: 52, chop: 59, highStrings: 60, lowStrings: 43, tremolo: 62, ostinato: 57, celli: 36, trombones: 43, rock: 40, heavy: 38, wall: 38, chug: 38, organ: 48, harpsi: 57, bass: 28, lowBass: 26 };
 const VEL: Record<string, number> = { X: 1, x: 0.78, o: 0.4, D: 1, d: 0.82, u: 0.68 };
 
 /** What a part's hand holds down for a chord. */
 function grip(voice: string, c: Chord): number[] {
   const low = LOW[voice];
   const r = low + mod(c.root - low);
-  if (voice === 'rock' || voice === 'heavy') return [r, r + 7, r + 12];
+  if (voice === 'rock' || voice === 'heavy' || voice === 'wall') return [r, r + 7, r + 12];
   if (voice === 'chug' || voice === 'trombones') return [r, r + 7];
   if (voice === 'lowStrings') return [r];
   // The bass has the root, so rich chords leave it out and stay clear.
