@@ -104,7 +104,7 @@ export function Account() {
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>
-      <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region, best results and multiplayer rank then also appear on the online board. We also store your internet address, to keep out people we had to ban.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p className="note">{token ? 'Linked. Your name, items, costumes, yen, challenges and records are saved on our server while you play.' : 'Your progress is only in this browser. Link it to save your name, items, costumes, yen, challenges and records on our server. Your name, region, best results and multiplayer rank then also appear on the online board. We also store your internet address, to keep out people we had to ban.'} <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a></p>
       {token && uid && <p className="linked"><b>UID {uid}</b><span lang="ja">プレイヤーID</span></p>}
       <RegionPick />
       {token && uid && !hasCode && !code && <p className="trouble">{google ? 'Get a transfer code too. If you ever lose your Google account, it is the way back to your progress.' : 'If you lose this device, your progress is gone. Link Google or get a transfer code.'}</p>}

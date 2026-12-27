@@ -15,6 +15,8 @@ const LOOK: Record<LocationId, { bloom: number; threshold: number; shafts: numbe
   teine: { bloom: 0.3, threshold: 0.9, shafts: 0.06, sat: 0.96, contrast: 0.1, vignette: 0.28 },
   midnight: { bloom: 0.3, threshold: 0.9, shafts: 0.08, sat: 1.0, contrast: 0.08, vignette: 0.24 },
 };
+/** The player's brightness, 0.5 to 1.5. It bends the middle tones: black stays black and snow keeps its detail. */
+export const uBright = uniform(1);
 const SHUTTER = 0.6; // blur length as a share of the distance moved in a 60th of a second. A film camera is 0.5, games run longer.
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>; type Vec4 = Node<'vec4'>;
@@ -40,7 +42,7 @@ const develop = (light: Vec3, look: (typeof LOOK)[LocationId], uTime: Node<'floa
   const l = luminance(c).toVar(), q = uv().sub(0.5).mul(vec2(1, 0.9));
   c.mulAssign(smoothstep(0.12, 0.62, q.dot(q).mul(1.6)).mul(look.vignette).mul(smoothstep(0.4, 0.85, l).mul(0.75).oneMinus()).oneMinus()); // snow at the edges must not turn grey
   const grain = rand(uv().add(uTime.mul(0.37).fract())).sub(0.5);
-  return vec4(c.add(grain.mul(mix(0.026, 0.008, smoothstep(0.35, 0.9, l)))), 1);
+  return vec4(max(c.add(grain.mul(mix(0.026, 0.008, smoothstep(0.35, 0.9, l)))), 0).pow(uBright.reciprocal()), 1);
 })();
 
 /** Gets a hidden object ready to be drawn in this pass without holding up a frame: a new shader takes the driver up to two seconds. */

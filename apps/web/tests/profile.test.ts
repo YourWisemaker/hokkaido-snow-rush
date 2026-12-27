@@ -163,3 +163,8 @@ it('the skier is a man or a woman, also for a friend who gets it as one short li
   expect(lookOf(gearIds(parseProfile(null))).body).toBeUndefined();
   expect(gearLook({ body: 'woman', equipped: { ...her.equipped, outfit: 'fit-yuki' } }).body).toBeUndefined();
 });
+
+it('keeps the brightness between a half and one and a half, and at one for older saves', () => {
+  const bright = (settings: object) => parseProfile(JSON.stringify({ settings })).settings.bright;
+  expect([bright({}), bright({ bright: 1.2 }), bright({ bright: 0 }), bright({ bright: 9 }), bright({ bright: 'x' })]).toEqual([1, 1.2, 0.5, 1.5, 1]);
+});

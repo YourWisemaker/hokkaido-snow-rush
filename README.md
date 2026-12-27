@@ -119,7 +119,7 @@ Why it works this way: [ADR 23](docs/adr/0023-ranked-multiplayer.md).
 
 What you earn stays in your browser until you link an account under **Settings**, with Google or a transfer code. From then on items, costumes, yen, challenges and records are saved while you play and can move to another device. Your name, region, best results, multiplayer rank, wins and losses then appear on the boards. A Google account can be unlinked and another one linked, and the progress stays. **Delete my online copy** removes everything from the server. Playing alone needs no server.
 
-No graphics card? The game notices and switches to **Very low** quality. Expect a loading time of up to two minutes and a choppy picture. On a slow computer it can also be picked under **Settings**.
+No graphics card? The game notices and switches to **Very low** quality. Expect a loading time of up to two minutes and a choppy picture. On a slow computer it can also be picked under **Settings**. Too dark or too bright? **Settings** has a brightness slider.
 
 ## Places
 | Place | What to expect |

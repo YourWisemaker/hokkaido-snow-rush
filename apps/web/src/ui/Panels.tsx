@@ -178,10 +178,10 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
   return (
     <>
       <Yuki cue={TIP} place="help" />
-      {([['music', 'Music', '音楽'], ['sfx', 'Sound', '効果音']] as const).map(([key, en, jp]) => (
+      {([['music', 'Music', '音楽', 0, 1], ['sfx', 'Sound', '効果音', 0, 1], ['bright', 'Brightness', '明るさ', 0.5, 1.5]] as const).map(([key, en, jp, min, max]) => (
         <label key={key} className="slider">
           <span>{en}<span lang="ja">{jp}</span></span>
-          <input type="range" min={0} max={1} step={0.05} value={s[key]} onChange={(e) => set({ [key]: +e.target.value })} />
+          <input type="range" min={min} max={max} step={0.05} value={s[key]} onChange={(e) => set({ [key]: +e.target.value })} />
           <output>{Math.round(s[key] * 100)}</output>
         </label>
       ))}

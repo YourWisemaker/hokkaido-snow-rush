@@ -11,7 +11,7 @@ import { createAtmosphere, sceneFog } from '../render/atmosphere';
 import { CameraRig } from '../render/camera';
 import { createForest } from '../render/forest';
 import { createFx } from '../render/fx';
-import { createPost } from '../render/post';
+import { createPost, uBright } from '../render/post';
 import { createProps } from '../render/props';
 import { createSkiers } from '../render/skier';
 import { createSky } from '../render/sky';
@@ -426,10 +426,12 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   const offProfile = profile.subscribe(() => {
     const p = profile.get();
     audio.setVolumes(p.settings.music, p.settings.sfx);
+    uBright.value = p.settings.bright;
     if (ctx.screen !== 'menu' || !game.get().ready) return;
     if (p.settings.quality !== builtFor) build(ctx.loc.id, 7); else dress();
   });
   audio.setVolumes(profile.get().settings.music, profile.get().settings.sfx);
+  uBright.value = profile.get().settings.bright;
 
   // Browsers only allow sound after a gesture, so the first one anywhere starts the menu music.
   const unlock = () => audio.unlock();
