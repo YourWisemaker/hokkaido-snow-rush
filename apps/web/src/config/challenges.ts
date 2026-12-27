@@ -1,11 +1,12 @@
 import type { LocationId } from '../contracts';
 import type { RunStats } from '@snow/sim/sim';
-import { LOCATION_IDS } from '@snow/sim/locations';
 
 export interface Challenge { id: string; nameEn: string; nameJp: string; goal: number; coins: number; loc?: LocationId; total?: boolean; tour?: boolean; every?: string[]; value: (s: RunStats) => number }
 /** Progress is the best single run, with `total` the sum of every run, with `tour` how many of the courses are done, each one both ways, with `every` how many of those challenges are done. Each pays coins once; some also unlock gear (see gear.ts). */
 /** The enemies of the day this was made. One that comes later is not added: nobody's reward moves away. */
 const FOES = ['avalanche-1', 'yeti-1', 'bear-1', 'snowmen-1', 'oni-1', 'onna-1', 'wolf-1', 'huri-1'];
+/** The same goes for the tour: these five open Sapporo Teine and make up the grand tour, whatever is built later. */
+export const TOUR: LocationId[] = ['hirafu', 'furano', 'rusutsu', 'midnight', 'teine'];
 export const CHALLENGES: Challenge[] = [
   { id: 'first-1000', nameEn: 'Ski 1,000 m in one run', nameJp: '1,000m滑走', goal: 1000, coins: 1000, value: (s) => s.distance },
   { id: 'speed-120', nameEn: 'Reach 120 km/h', nameJp: '時速120km到達', goal: 120, coins: 1500, value: (s) => s.topSpeed * 3.6 },
@@ -33,8 +34,11 @@ export const CHALLENGES: Challenge[] = [
   { id: 'huri-1', nameEn: 'Face what hunts from the sky on the way to the finish line', nameJp: 'ゴールへの空から狙うものと向き合う', goal: 1, coins: 8000, value: (s) => s.hurisDodged },
   { id: 'sweep-5', nameEn: 'Beat five rivals to the finish line', nameJp: 'ライバル5人に勝ってゴール', goal: 1, coins: 8000, value: (s) => s.sweeps },
   { id: 'sweep-5x3', nameEn: 'Beat five rivals to the finish line, 3 times', nameJp: 'ライバル5人に勝ってゴールを3回達成', goal: 3, coins: 12000, total: true, value: (s) => s.sweeps },
-  { id: 'grand-tour', nameEn: 'On every track: reach the finish line, and ski 1,000 m unlimited', nameJp: '全コースでゴール＆無制限1,000m滑走', goal: 2 * LOCATION_IDS.length, coins: 10000, tour: true, value: () => 0 },
+  { id: 'grand-tour', nameEn: 'Hirafu, Furano, Rusutsu, Midnight and Teine: reach the finish line, and ski 1,000 m unlimited, on each', nameJp: 'ヒラフ・富良野・ルスツ・真夜中・テイネの各コースでゴール＆無制限1,000m滑走', goal: 2 * TOUR.length, coins: 10000, tour: true, value: () => 0 },
   { id: 'midnight-2000', nameEn: 'Ski 2,000 m at Hokkaido Midnight', nameJp: '真夜中に2,000m', goal: 2000, coins: 2500, loc: 'midnight', value: (s) => s.distance },
+  { id: 'tomamu-2000', nameEn: 'Ski 2,000 m at Tomamu', nameJp: 'トマムで2,000m滑走', goal: 2000, coins: 2500, loc: 'tomamu', value: (s) => s.distance },
+  { id: 'kurodake-1000', nameEn: 'Ski 1,000 m at Sounkyo Kurodake', nameJp: '黒岳で1,000m滑走', goal: 1000, coins: 3000, loc: 'kurodake', value: (s) => s.distance },
+  { id: 'storm-1', nameEn: 'Come through the snow storm at Sounkyo Kurodake', nameJp: '黒岳の猛吹雪を抜ける', goal: 1, coins: 8000, loc: 'kurodake', value: (s) => s.stormsSurvived },
   // Last, so a win in this very run counts.
   { id: 'all-foes', nameEn: 'Beat all eight: Avalanche, Yeti, Bear, Jumping snowmen, Blue oni, Yuki-onna, Spirit Wolf and Huri', nameJp: '雪崩・イエティ・熊・雪だるま・青鬼・雪女・狼の霊・フリの全8種に勝つ', goal: FOES.length, coins: 15000, every: FOES, value: () => 0 },
 ];

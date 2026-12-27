@@ -33,15 +33,17 @@ const files = (dir) => readdirSync(`${SAMPLES}/${dir}`).map((f) => `${SAMPLES}/$
 /** Pitched set: `re` must capture note, velocity layer and (optionally) take. Layers are listed soft to loud. */
 function pitched(dirs, re, layers, shift = 0) {
   const zones = new Map();
-  for (const f of [].concat(dirs).flatMap(files)) {
+  // Read on the first note, so a song only needs the recordings of its own band.
+  const read = () => { for (const f of [].concat(dirs).flatMap(files)) {
     const m = re.exec(f.split('/').pop());
     if (!m || !layers.includes(m[2])) continue;
     const midi = midiOf(m[1]) + shift;
     if (!zones.has(midi)) zones.set(midi, layers.map(() => []));
     zones.get(midi)[layers.indexOf(m[2])].push([[f, 1]]);
-  }
+  } };
   // Sets with a single take per note borrow the neighbouring note's recording, so a repeated note is never a copy.
   return { pick: (midi, vel) => {
+    if (!zones.size) read();
     const [a, b] = [...zones.keys()].sort((x, y) => Math.abs(x - midi) - Math.abs(y - midi));
     const layer = (z) => { const full = zones.get(z).filter((l) => l.length); return full[Math.floor(vel * full.length)].map((mics) => ({ mics, rate: 2 ** ((midi - z) / 12) })); }, takes = layer(a);
     return takes.length > 1 || Math.abs(b - midi) > 5 ? takes : [...takes, ...layer(b)];
@@ -141,10 +143,40 @@ const HAUNTED = {
   tremolo: { ...ROCK.tremolo, loud: -27 },
   rock: { ...ROCK.rock, loud: -22 },
 };
+const SMALL = `${SAMPLES}/${VCSL}/Idiophones/Struck Idiophones`, hits = (...names) => ({ pick: () => names.map((n) => ({ mics: [[`${SMALL}/${n}.wav`, 1]], rate: 1 })) });
+const KAWAII = {
+  ...COSY,
+  kick: { ...COSY.kick, loud: -23 },
+  brush: { ...COSY.brush, fx: COSY.brush.fx.replace('9000', '6500'), loud: -23 },
+  tap: { ...COSY.tap, loud: -34 },
+  crash: { ...ROCK.crash, fx: 'highpass=f=300,lowpass=f=9000', loud: -36 },
+  bass: { ...COSY.bass, quiet: 0.75, fx: COSY.bass.fx.replace('1100', '1800'), loud: -21 },
+  epiano: { ...COSY.epiano, loud: -24 },
+  tines: { ...COSY.epiano, strum: 0, off: 0.2, quiet: 0.62, fx: 'highpass=f=180,equalizer=f=800:t=q:w=0.8:g=3,lowpass=f=3400', loud: -18.5, pan: 0.05, verb: 0.24 },
+  bells: { ...COSY.bells, fx: 'highpass=f=500,lowpass=f=6000', loud: -28, pan: 0.15, verb: 0.3 },
+  pianoTop: { ...COSY.pianoTop, loud: -23 },
+  vibes: { play: pitched(`${VCSL}/Idiophones/Struck Idiophones/Vibraphone/Soft Mallets`, /_([A-G]#?\d)_(v\d)_/, ['v1', 'v2'], 12), off: 0.5, jitter: 0.008, fx: 'highpass=f=200', loud: -24, pan: -0.25, verb: 0.3 },
+  strum: { ...COSY.chop, short: 9, off: 0.12, fx: 'highpass=f=250,equalizer=f=2500:t=q:w=0.8:g=3,lowpass=f=7500', loud: -26, stem: 'hype' },
+  lick: { ...COSY.lick, quiet: 0.85, loud: -22, stem: 'hype' },
+  violins: { ...ROCK.violins, quiet: 0.6, loud: -26 },
+  highStrings: { ...COSY.highStrings, loud: -29 },
+  shake: { ...kit, jitter: 0.006, play: hits(...['Up', 'Down'].flatMap((d) => [1, 2].map((n) => `Shaker, Small/Mid_ShakerHighFaster_${d}_rr${n}`))), fx: 'highpass=f=1500,lowpass=f=9000', loud: -35, pan: -0.3, verb: 0.08, stem: 'hype' },
+  tamb: { ...kit, jitter: 0.006, play: hits(...[1, 2].map((n) => `Tambourine 1/Tamb1_Hit_v${n}_rr1_Mid`)), fx: 'highpass=f=800,lowpass=f=9000', loud: -33, pan: 0.35, verb: 0.15, stem: 'hype' },
+  swell: { ...ROCK.swell, loud: -35 },
+};
+const PEAK = {
+  ...METAL,
+  piano: { ...ROCK.piano, fx: ROCK.piano.fx.replace('f=160', 'f=260'), loud: -24, pan: -0.25 },
+  pianoTop: { ...ROCK.pianoTop, loud: -24 },
+  chug: { ...METAL.chug, loud: -20.5 },
+  trumpets: { ...ROCK.trumpets, loud: -23.5 },
+  trombones: { ...ROCK.trombones, loud: -26 },
+};
 const BANDS = {
   menu: { desk: COSY, room: 2.2, loud: -15 },
   hirafu: { desk: ROCK, room: 1.5, loud: -13.8 }, furano: { desk: BRIGHT, room: 1.5, loud: -13.8 }, rusutsu: { desk: ROCK, room: 1.4, loud: -13.8 }, midnight: { desk: NIGHT, room: 1.8, loud: -13.8 },
   teine: { desk: HAUNTED, room: 2.6, loud: -13.8 },
+  tomamu: { desk: KAWAII, room: 1.9, loud: -13.8 }, kurodake: { desk: PEAK, room: 1.6, loud: -13.8 },
   avalanche: { desk: METAL, room: 1.3, loud: -13.8 }, escape: { desk: METAL, room: 2.4, loud: -14 },
 };
 

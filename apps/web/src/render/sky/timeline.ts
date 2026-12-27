@@ -27,6 +27,16 @@ const DAYS: Record<LocationId, Day> = {
     start: { zenith: '#386cb6', horizon: '#f4dabb', fog: '#c6c0ca', fogSun: '#ffcf8f', shadow: '#7e86b2', snow: '#ffefe6', az: -15, el: 9 },
     later: { zenith: '#364e8c', horizon: '#f2b88c', fog: '#b3a0ac', fogSun: '#ffb276', shadow: '#666fa2', snow: '#ffe0c4', az: -17, el: 6.5 },
   },
+  tomamu: {
+    night: 0, cover: 0.4, exposure: 0.82,
+    start: { zenith: '#2f74c6', horizon: '#c6dcf0', fog: '#c3d6ea', fogSun: '#fff4e2', shadow: '#8dabd6', snow: '#ffffff', az: -24, el: 17 },
+    later: { zenith: '#3a7dcb', horizon: '#d2e2f0', fog: '#cbdbeb', fogSun: '#fff8ec', shadow: '#90afd9', snow: '#ffffff', az: -20, el: 20 },
+  },
+  kurodake: {
+    night: 0, cover: 0.16, exposure: 0.8,
+    start: { zenith: '#0a3f98', horizon: '#93bce4', fog: '#a3c1e2', fogSun: '#fff0d8', shadow: '#7c98c9', snow: '#ffffff', az: 20, el: 14 },
+    later: { zenith: '#164488', horizon: '#c3cfdd', fog: '#a9bbd4', fogSun: '#ffe6c2', shadow: '#7389b8', snow: '#fff6ea', az: 24, el: 10 },
+  },
   teine: { // no moon: the key light is the aurora, high enough to stay out of the picture and slanted enough to show the bumps
     night: 1, cover: 0.38, exposure: 1.05,
     start: { zenith: '#050c1c', horizon: '#1b3349', fog: '#192e45', fogSun: '#1f3a4c', shadow: '#1a2d48', snow: '#7093a3', az: 27, el: 36 },

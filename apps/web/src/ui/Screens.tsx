@@ -112,7 +112,7 @@ export function Results({ before, onNext, onHome, onGacha }: { before: Set<strin
               {coins >= PULL_COST[1] && !race?.friends && <button className="quiet" onClick={onGacha}>Pull now</button>}
             </li>
           )}
-          {opened && <li className="won" style={{ '--i': 0 } as React.CSSProperties}><em lang="ja">解放</em><span>Sapporo Teine is open. The hardest one.</span></li>}
+          {opened && <li className="won" style={{ '--i': 0 } as React.CSSProperties}><em lang="ja">解放</em><span>{LOCATIONS[opened].nameEn} is open. Harder than all before.</span></li>}
           {done.map((c, i) => <li key={c.id} className="won" style={{ '--i': i } as React.CSSProperties}><em lang="ja">達成</em><span>{c.nameEn}</span><b>+<CountUp to={c.coins} delay={1000 + i * 120} /></b></li>)}
         </ul>
         {race?.friends && <RoomTalk />}

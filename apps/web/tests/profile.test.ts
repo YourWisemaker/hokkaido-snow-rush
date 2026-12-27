@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from 'vitest';
-import { CHALLENGES } from '../src/config/challenges';
+import { CHALLENGES, TOUR } from '../src/config/challenges';
 import { GEAR } from '../src/config/gear';
 import { LOCATION_IDS } from '@snow/sim/locations';
 import { addPlayTime, buy, equip, gearLook, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges, gearIds, lookOf } from '../src/state/profile';
@@ -7,7 +7,7 @@ import type { RunStats } from '@snow/sim/sim';
 
 const stats = (p: Partial<RunStats> = {}): RunStats => ({
   time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-  avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, sweeps: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
+  avalanchesSurvived: 0, stormsSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, sweeps: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0, ...p,
 });
 beforeEach(() => profile.set(parseProfile(null)));
 
@@ -67,7 +67,7 @@ it('the tour counts every track once each way, and only runs that got somewhere'
   const done = () => { updateChallenges(stats(), 'hirafu'); return profile.get().challenges['grand-tour']?.best ?? 0; };
   recordRun(stats({ distance: 900 }), 'hirafu', 1); recordRace(stats(), 'hirafu', 0, null); expect(done()).toBe(0); // too short, and never reached the line
   for (let n = 0; n < 3; n++) recordRun(stats({ distance: 1200 }), 'hirafu', 1); expect(done()).toBe(1);
-  tour(); expect(done()).toBe(2 * LOCATION_IDS.length);
+  tour(); expect(done()).toBe(2 * TOUR.length);
   expect(profile.get().owned).toContain('fit-chikarkarpe');
 });
 it('pays every challenge exactly once', () => {
@@ -78,6 +78,8 @@ it('pays every challenge exactly once', () => {
   expect(updateChallenges(full, 'midnight')).toEqual([]);
   expect(profile.get().owned).toContain('hat-bear');
   expect(updateChallenges(stats({ onnasBeaten: 1, distance: 500 }), 'teine').sort()).toEqual(['all-foes', 'onna-1', 'teine-500']); // the last of the eight enemies
+  expect(updateChallenges(stats({ distance: 2000 }), 'tomamu')).toEqual(['tomamu-2000']);
+  expect(updateChallenges(stats({ stormsSurvived: 1, distance: 1000 }), 'kurodake')).toEqual(['kurodake-1000', 'storm-1']);
   for (let n = 0; n < 4; n++) updateChallenges(stats({ flips: 5, sweeps: 1 }), 'hirafu');
   tour(); updateChallenges(stats(), 'hirafu');
   expect(profile.get().coins).toBe(CHALLENGES.reduce((n, c) => n + c.coins, 0));
@@ -108,8 +110,10 @@ it("Yuki's comments stay on unless switched off", () => {
 
 it('opens Sapporo Teine after a run on each of the other mountains, also for an older save', () => {
   profile.set({ played: [] });
-  for (const id of LOCATION_IDS.filter((x) => x !== 'teine')) { expect(isOpen(profile.get(), 'teine')).toBe(false); recordRace(stats(), id, 0, null); }
+  for (const id of TOUR.filter((x) => x !== 'teine')) { expect(isOpen(profile.get(), 'teine')).toBe(false); recordRace(stats(), id, 0, null); }
   expect(isOpen(profile.get(), 'teine')).toBe(true);
+  expect(isOpen(profile.get(), 'tomamu')).toBe(true); expect(isOpen(profile.get(), 'kurodake')).toBe(false);
+  recordRun(stats(), 'teine', 1); expect(isOpen(profile.get(), 'kurodake')).toBe(true);
   const run = { name: 'A', score: 1, distance: 1, topSpeed: 1, at: 1 };
   expect(parseProfile(JSON.stringify({ leaderboard: [{ ...run, loc: 'hirafu' }] })).played).toEqual(['hirafu']);
   expect(parseProfile(JSON.stringify({ setup: { finish: true, rivals: 99 } })).setup).toEqual({ finish: true, rivals: 5 });

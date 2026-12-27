@@ -37,7 +37,8 @@ test('one home is one visitor, and a new minute starts at nothing', () => {
 });
 
 test('an address that asks too much waits, the others do not', async () => {
-  const got = await Promise.all(Array.from({ length: 610 }, () => get('/health', '2.2.2.2').then((r) => r.status)));
+  const got: number[] = []; // 61 at a time: a busy computer refuses connections when all 610 knock at once
+  for (let i = 0; i < 10; i++) got.push(...await Promise.all(Array.from({ length: 61 }, () => get('/health', '2.2.2.2').then((r) => r.status))));
   expect([got.filter((s) => s === 200).length, got.filter((s) => s === 429).length]).toEqual([600, 10]);
   expect((await get('/health', '3.3.3.3')).status).toBe(200);
 });

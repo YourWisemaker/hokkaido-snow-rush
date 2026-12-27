@@ -10,11 +10,11 @@ The songs are original. They and the musical effects (coins, tricks, challenges)
 |---|---|---|---|
 | Drums and cymbals | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/HEAD/LICENSE) |
 | Electric guitars in the maps | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.emilyguitar/blob/HEAD/LICENSE) |
-| Rhythm guitars in the avalanche song | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
-| Clean guitar in the menu | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
+| Rhythm guitars in the avalanche and Kurodake songs | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
+| Clean guitar in the menu and Tomamu | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
 | Electric bass | [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.growlybass/blob/HEAD/LICENSE) |
 | Violins, violas, cellos, solo violin, horn, trumpet, trombone | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/HEAD/LICENSE) |
-| Grand piano, electric piano, glockenspiel, cymbal swell, pipe organ, harpsichord, tubular bells, wine glasses | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios and contributors | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
+| Grand piano, electric piano, glockenspiel, cymbal swell, pipe organ, harpsichord, tubular bells, wine glasses, vibraphone, shaker, tambourine | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios and contributors | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
 
 The recordings are not in this repository. To render the songs again, clone the seven repositories into one folder, each under its own repository name, and pass that folder as `--samples`.
 
@@ -44,11 +44,11 @@ The logo and the big letters in the trailer are drawn from [Dela Gothic One](htt
 |---|---|---|---|
 | ドラムとシンバル | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/HEAD/LICENSE) |
 | 各コースのエレキギター | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.emilyguitar/blob/HEAD/LICENSE) |
-| 雪崩の曲のリズムギター | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
-| メニューのクリーンギター | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
+| 雪崩と黒岳の曲のリズムギター | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
+| メニューとトマムの曲のクリーンギター | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
 | エレキベース | [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.growlybass/blob/HEAD/LICENSE) |
 | バイオリン、ビオラ、チェロ、独奏バイオリン、ホルン、トランペット、トロンボーン | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/HEAD/LICENSE) |
-| グランドピアノ、エレクトリックピアノ、グロッケンシュピール、シンバルのスウェル、パイプオルガン、チェンバロ、チューブラーベル、ワイングラス | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studiosと貢献者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
+| グランドピアノ、エレクトリックピアノ、グロッケンシュピール、シンバルのスウェル、パイプオルガン、チェンバロ、チューブラーベル、ワイングラス、ビブラフォン、シェイカー、タンバリン | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studiosと貢献者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
 
 録音はこのリポジトリに含まれていない。曲をもう一度レンダリングするには、7つのリポジトリをそれぞれのリポジトリ名のまま1つのフォルダにクローンし、そのフォルダを `--samples` で渡す。
 
@@ -78,11 +78,11 @@ The logo and the big letters in the trailer are drawn from [Dela Gothic One](htt
 |---|---|---|---|
 | 鼓和镲 | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/HEAD/LICENSE) |
 | 各雪场的电吉他 | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.emilyguitar/blob/HEAD/LICENSE) |
-| 雪崩歌曲中的节奏吉他 | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
-| 菜单中的清音吉他 | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
+| 雪崩和黑岳歌曲中的节奏吉他 | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
+| 菜单和 Tomamu 歌曲中的清音吉他 | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
 | 电贝斯 | [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.growlybass/blob/HEAD/LICENSE) |
 | 小提琴、中提琴、大提琴、独奏小提琴、圆号、小号、长号 | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/HEAD/LICENSE) |
-| 三角钢琴、电钢琴、钟琴、镲片渐强、管风琴、羽管键琴、管钟、玻璃酒杯 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios 和贡献者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
+| 三角钢琴、电钢琴、钟琴、镲片渐强、管风琴、羽管键琴、管钟、玻璃酒杯、颤音琴、沙锤、铃鼓 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios 和贡献者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
 
 这些录音不在本仓库中。要重新渲染歌曲，请把这七个仓库克隆到同一个文件夹中，各自保留原仓库名，并用 `--samples` 传入该文件夹。
 
@@ -112,11 +112,11 @@ The logo and the big letters in the trailer are drawn from [Dela Gothic One](htt
 |---|---|---|---|
 | 鼓和鈸 | [Big Rusty Drums](https://github.com/sfzinstruments/karoryfer.big-rusty-drums) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.big-rusty-drums/blob/HEAD/LICENSE) |
 | 各雪場的電吉他 | [Emilyguitar](https://github.com/sfzinstruments/karoryfer.emilyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.emilyguitar/blob/HEAD/LICENSE) |
-| 雪崩歌曲的節奏吉他 | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
-| 選單的清音吉他 | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
+| 雪崩和黑岳歌曲的節奏吉他 | [Black And Green Guitars](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.black-and-green-guitars/blob/HEAD/LICENSE) |
+| 選單和 Tomamu 歌曲的清音吉他 | [Shinyguitar](https://github.com/sfzinstruments/karoryfer.shinyguitar) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.shinyguitar/blob/HEAD/LICENSE) |
 | 電貝斯 | [Growlybass](https://github.com/sfzinstruments/karoryfer.growlybass) | Karoryfer Samples | [CC0 1.0](https://github.com/sfzinstruments/karoryfer.growlybass/blob/HEAD/LICENSE) |
 | 小提琴、中提琴、大提琴、獨奏小提琴、法國號、小號、長號 | [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE) | Versilian Studios | [CC0 1.0](https://github.com/sgossner/VSCO-2-CE/blob/HEAD/LICENSE) |
-| 平台鋼琴、電鋼琴、鐵琴、漸強鈸、管風琴、大鍵琴、管鐘、玻璃杯琴 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios 與貢獻者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
+| 平台鋼琴、電鋼琴、鐵琴、漸強鈸、管風琴、大鍵琴、管鐘、玻璃杯琴、顫音琴、沙鈴、鈴鼓 | [Versilian Community Sample Library](https://github.com/sgossner/VCSL) | Versilian Studios 與貢獻者 | [CC0 1.0](https://github.com/sgossner/VCSL/blob/HEAD/LICENSE) |
 
 這些錄音不在本儲存庫中。要重新算繪歌曲，請把七個儲存庫複製到同一個資料夾，各自使用原本的儲存庫名稱，並以 `--samples` 傳入該資料夾。
 

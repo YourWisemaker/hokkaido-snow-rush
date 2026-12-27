@@ -10,6 +10,7 @@ import { createDots } from './dots';
 import type { SkyUniforms } from './index';
 import { fbm2, gullies, value2 } from './noise';
 import { KEY, skyDir } from './timeline';
+import { createTown, createTowers, STREETS, type Town } from './town';
 
 type Vec2 = Node<'vec2'>; type Vec3 = Node<'vec3'>; type Float = Node<'float'>;
 
@@ -22,11 +23,17 @@ interface View {
   yotei: { az: number; dist: number; radius: number; height: number };
   haze: number; // share of light lost per kilometre
   lake: boolean;
+  curve?: number; // how hollow Yotei's flanks are, 2.35 unless given
+  gully?: number; // how deep water has cut Yotei, 1 unless given
+  wooded?: boolean; // forest from ridge to ridge, but for a clearing round the town
+  town?: Town; // a resort near enough to see its houses
 }
 export const VIEWS: Record<LocationId, View> = {
-  hirafu: { eye: 0.72, yotei: { az: -21, dist: 9.6, radius: 6.6, height: 2.95 }, haze: 0.05, lake: false },
+  hirafu: { eye: 0.72, yotei: { az: -21, dist: 9.6, radius: 6.6, height: 2.6 }, haze: 0.05, lake: false, curve: 1.75, gully: 0.4, town: { x: 0.4, y: 4, r: 0.62 } },
   furano: { eye: 0.62, yotei: { az: 15, dist: 13, radius: 6.8, height: 3.3 }, haze: 0.11, lake: false },
   rusutsu: { eye: 0.78, yotei: { az: 21, dist: 15.5, radius: 7, height: 3.5 }, haze: 0.04, lake: true },
+  tomamu: { eye: 0.72, yotei: { az: -6, dist: 14.5, radius: 9, height: 1.5 }, haze: 0.085, lake: false, curve: 0.75, gully: 0.8, wooded: true, town: { x: 0.62, y: 3.1, r: 0.42, towers: true } }, // a long wooded ridge
+  kurodake: { eye: 0.95, yotei: { az: 15, dist: 8.6, radius: 5.4, height: 2.35 }, haze: 0.04, lake: false, curve: 1.15, gully: 1.7 }, // no cone: a broken wall across the gorge
   teine: { eye: 0.7, yotei: { az: -15, dist: 14, radius: 6, height: 2.6 }, haze: 0.05, lake: false },
   midnight: { eye: 0.66, yotei: { az: 17, dist: 10.5, radius: 6.4, height: 3.0 }, haze: 0.06, lake: false },
 };
@@ -52,11 +59,11 @@ function shape(view: View, at: Vec2) {
     const v = p.sub(at).toVar(); v.addAssign(vec2(value2(v.mul(0.32).add(3)), value2(v.mul(0.32).add(9))).sub(0.5).mul(1.5).mul(smoothstep(0.4, 3, length(v))));
     const q = length(v).div(radius).toVar(), rim = value2(v.mul(2.3).add(41)).mul(0.016).add(0.066).toVar(), qr = max(q, rim);
     const flank = max(qr.oneMinus(), 0).toVar();
-    const cone = pow(flank, 2.35).mul(0.95).add(flank.mul(0.05)).sub(smoothstep(rim, rim.mul(0.3), q).mul(0.03)).mul(height);
+    const cone = pow(flank, view.curve ?? 2.35).mul(0.95).add(flank.mul(0.05)).sub(smoothstep(rim, rim.mul(0.3), q).mul(0.03)).mul(height);
     // Ranges closing the valley: ridged noise that grows with distance and at the sides.
     const n = fbm2(p.mul(0.24).add(vec2(5.2, 1.7)), 4).mul(2).sub(1).abs().oneMinus(), wall = smoothstep(9, 21, r.add(p.x.abs().mul(0.5))).toVar();
     const range = pow(n, 1.8).mul(1.35).mul(wall).mul(smoothstep(0.95, 1.5, q).mul(0.8).add(0.2));
-    const hills = fbm2(p.mul(0.55), 4).sub(0.42).max(0).mul(0.75).mul(smoothstep(1.5, 5, r));
+    const hills = fbm2(p.mul(0.55), 4).sub(0.42).max(0).mul(0.75).mul(smoothstep(1.5, 5, r)).mul(view.town ? smoothstep(view.town.r * 1.2, view.town.r * 2.6, length(p.sub(vec2(view.town.x, view.town.y)))) : 1);
     let h: Float = cone.add(range).add(hills).add(0.02), water: Float = float(0);
     if (view.lake) {
       // Toya: a drowned caldera. Steep wooded walls, highest on the far side, Nakajima's domes in the middle.
@@ -73,11 +80,12 @@ function shape(view: View, at: Vec2) {
 }
 
 /** Height field with erosion: every octave of gullies follows the slope left by the ones before it, so they branch like real drainage. */
-function erode(ground: (p: Vec2) => Vec3) {
+function erode(view: View, ground: (p: Vec2) => Vec3, at: Vec2) {
   return Fn(([p]: [Vec2]) => {
     const e = 0.06, base = ground(p).toVar();
     const g = vec2(ground(p.add(vec2(e, 0))).x, ground(p.add(vec2(0, e))).x).sub(base.x).div(e).toVar();
     const steep = length(g).toVar(), amount = smoothstep(0.05, 0.75, steep).mul(base.y.mul(0.35).oneMinus()).mul(min(base.z.mul(2.2), 1).oneMinus()).toVar();
+    if (view.gully !== undefined) amount.mulAssign(mix(view.gully, 1, smoothstep(0.85, 1.35, length(p.sub(at)).div(view.yotei.radius))));
     const h = float(0).toVar(), d = vec2(0).toVar(), f = float(1.5).toVar(), a = float(0.082).toVar();
     const wobble = vec2(value2(p.mul(1.7)), value2(p.mul(1.7).add(31))).sub(0.5).mul(0.22);
     Loop(6, () => {
@@ -97,7 +105,7 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
   const uSun = uniform(new THREE.Vector3()), uYotei = uniform(new THREE.Vector2());
 
   // Pass 1: height, slope x, slope y, woods.
-  const e = SPAN / size, field = erode(shape(view, uYotei as unknown as Vec2));
+  const e = SPAN / size, field = erode(view, shape(view, uYotei as unknown as Vec2), uYotei as unknown as Vec2);
   const relief = createBake(Fn(() => {
     const p = vec2(uv().x, uv().y).mul(SPAN).sub(vec2(SPAN / 2, BACK)).toVar();
     const h = field(p).toVar(), gx = field(p.add(vec2(e, 0))).x.sub(h.x).div(e), gy = field(p.add(vec2(0, e))).x.sub(h.x).div(e), steep = length(vec2(gx, gy));
@@ -109,7 +117,8 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     const g = vec2(p.x.mul(0.86).sub(p.y.mul(0.5)), p.x.mul(0.5).add(p.y.mul(0.86))).mul(vec2(3.1, 5.3)).add(vec2(fbm2(p.mul(0.5), 3), fbm2(p.mul(0.5).add(20), 3)).mul(5)).toVar();
     const copse = smoothstep(0.5, 0.6, patch.mul(0.62).add(value2(p.mul(3.3)).mul(0.25)).add(fine.mul(0.18))), some = value2(g.floor().mul(7.31).add(3.3));
     const belt = smoothstep(0.065, 0.02, min(g.fract().x, g.fract().y.mul(0.6))).mul(smoothstep(0.38, 0.55, fine)).mul(smoothstep(0.4, 0.55, some)).mul(0.85);
-    const wood = max(slope, max(copse, belt)).mul(treeline).mul(smoothstep(1.2, 0.75, steep)).toVar();
+    const forest = view.wooded && view.town ? smoothstep(view.town.r * 0.9, view.town.r * 2, length(p.sub(vec2(view.town.x, view.town.y))).add(patch.sub(0.5).mul(1.2))).mul(smoothstep(0.62, 0.42, value2(p.mul(vec2(0.34, 0.5)).add(17)))).mul(fine.mul(0.5).add(0.7)) : 0;
+    const wood = max(max(slope, forest), max(copse, belt)).mul(treeline).mul(smoothstep(1.2, 0.75, steep)).toVar();
     return vec4(mix(h.x, -0.01, step0(h.z)), gx, gy, mix(wood, -1, step0(h.z)));
   })());
   function step0(water: Float) { return smoothstep(0.4, 0.6, water); }
@@ -181,6 +190,10 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     for (const [x, y, r] of towns) town = max(town, smoothstep(r * 1.25, r * 0.4, length(spot.sub(vec2(x, y))).add(grain.r.sub(0.5).mul(r * 1.6)))) as unknown as Float;
     const roofs = texture(noise, spot.mul(vec2(23, 27))).a;
     ground.assign(mix(ground, mix(vec3(0.16, 0.15, 0.16), snow, smoothstep(0.4, 0.62, roofs)), town.mul(0.8)));
+    if (view.town) for (const [ax, ay, bx, by] of STREETS) {
+      const { x, y, r } = view.town, a = spot.sub(vec2(x + ax * r, y + ay * r)), b = vec2((bx - ax) * r, (by - ay) * r), off = length(a.sub(b.mul(clamp(dot(a, b).div(dot(b, b)), 0, 1))));
+      ground.assign(mix(ground, vec3(0.3, 0.31, 0.34), smoothstep(0.013, 0.007, off).mul(0.8)));
+    }
     const col = ground.mul(sun.add(sky)).toVar();
     if (view.lake) {
       // Toya never freezes: dark water, brighter where it mirrors the low sky, with the sun drawn out into a long broken path.
@@ -214,6 +227,8 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false; mesh.renderOrder = 998;
 
+  const land = { u, view, uSun: uSun as unknown as Vec3, heightAt: (p: Vec2) => mapAt(p).x as unknown as Float, depth: (dist: Float) => mix(0.99993, 0.999995, dist.div(FAR)).sub(3e-7) as unknown as Float };
+  const built = view.town ? [createTown(land, view.town), ...(view.town.towers ? [createTowers(land, view.town)] : [])] : [];
   let inMenu: boolean | undefined;
   const cast = new THREE.Vector3(NaN, 0, 0), aim = new THREE.Vector3();
   // Street lamps and windows, once it is dark: clusters in the towns, strings along the roads between them.
@@ -229,8 +244,9 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     dir: vec3(lamp.x, mapAt(lamp.xy as unknown as Vec2).x.add(0.012).sub(view.eye), lamp.y.negate()), size: float(1.25).add(lamp.z.mul(0.5)),
     color: mix(vec3(1, 0.5, 0.18), vec3(1, 0.82, 0.6), lamp.w).mul(lamp.z).mul(exp(reach.mul(-0.13).mul(u.uHaze))).mul(1.5), depth: mix(0.99993, 0.999995, reach.div(FAR)).sub(2e-6),
   });
+  const meshes = [mesh, ...built, lights].filter((m) => !!m);
   return {
-    meshes: lights ? [mesh, lights] : [mesh],
+    meshes,
     update(az: number, el: number, menu: boolean) {
       if (menu !== inMenu) { inMenu = menu; stand(view, menu, uYotei.value); relief.render(renderer, map); cast.x = NaN; }
       // The real sun stands almost behind the mountain. Turned a little to the side it models the gullies instead of flattening them.
@@ -238,6 +254,6 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
       if (aim.distanceTo(cast) < 0.02) return; // false while nothing is cast yet
       cast.copy(aim); uSun.value.copy(aim); shade.render(renderer, light);
     },
-    dispose() { for (const m of lights ? [mesh, lights] : [mesh]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } map.dispose(); light.dispose(); relief.dispose(); shade.dispose(); },
+    dispose() { for (const m of meshes) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } map.dispose(); light.dispose(); relief.dispose(); shade.dispose(); },
   };
 }

@@ -3,7 +3,6 @@ import { PITY, PULL_COST, RATES, REFUND } from './gacha';
 import { gearById } from './gear';
 import { MAX_RIVALS, PRIZE } from '@snow/sim/race';
 import { YETI_TIME } from '@snow/sim/yeti';
-import { LOCATIONS } from '@snow/sim/locations';
 
 /** Everything Yuki says. She is warm and playful, never pushes anyone to pull or to stay, and is never cross. */
 export type Mood = 'hello' | 'happy' | 'excited' | 'surprised' | 'worried' | 'proud' | 'sleepy';
@@ -57,12 +56,20 @@ export const LINES = {
     l('happy', 'Furano is all powder. Skis that float really help.', '富良野はぜんぶ深雪。浮く板だとぐっと楽になりますよ。'),
   ],
   rusutsu: [
-    l('excited', 'The steepest of the four, so hold on to your hat!', '夕暮れのルスツ。四つの中で一番急です。帽子に気をつけて！'),
+    l('excited', 'Steep and golden, so hold on to your hat!', '夕暮れのルスツ。急ですよ。帽子に気をつけて！'),
     l('happy', 'Windy today! And look at the light on Lake Tōya.', 'ルスツは風が強め。洞爺湖の光、見てください！'),
   ],
   midnight: [
     l('happy', 'My favourite. Please do not tell the others.', '実は一番好きなコースです。ほかのコースには内緒ですよ。'),
     l('hello', 'The moon is out. Follow the lanterns down.', '夜のコースに月が出ています。灯籠をたどれば大丈夫。'),
+  ],
+  tomamu: [
+    l('excited', 'Tomamu! See the towers? They look like stacked sweets.', 'トマムです！あのタワー、積み重ねたお菓子みたい。'),
+    l('happy', 'The birches are white with frost this morning.', '今朝の白樺は、霜でまっ白ですよ。'),
+  ],
+  kurodake: [
+    l('worried', 'Kurodake. Crags, gullies, and hardly a soul. Stay sharp!', '黒岳です。岩と沢ばかりで、人もいません。気をつけて！'),
+    l('hello', 'If the wind gets up, lean into it. It pushes!', '風が強くなったら、風上へ。押されますよ！'),
   ],
   teine: [
     l('worried', 'Sapporo Teine. Even I hold on to a tree here.', '札幌テイネです。私でも木につかまります。'),
@@ -318,6 +325,16 @@ export const LINES = {
     l('happy', 'The lanterns look like little moons.', '灯籠、小さな月みたい。'),
     l('sleepy', 'A bit past my bedtime. Worth it!', '寝る時間すぎちゃった。でも最高！'),
   ],
+  runTomamu: [
+    l('happy', 'Good morning, towers!', 'タワーさん、おはようございます！'),
+    l('happy', 'So wide! Go on, big turns.', '広い！のびのびターンしましょう。'),
+    l('hello', 'Families about. Give them room!', '家族連れもいますよ。間をあけてね！'),
+  ],
+  runKurodake: [
+    l('worried', 'Mind the crags at the edge!', 'はしの岩に気をつけて！'),
+    l('happy', 'Listen. Nobody here but us.', 'ほら、静か。わたしたちだけ。'),
+    l('hello', 'Steep and deep. Turn to slow down.', '急で深い雪。ターンで減速を。'),
+  ],
   runTeine: [
     l('surprised', 'Was that a ghost? It waved!', '今の、幽霊？手をふってた！'),
     l('happy', 'The aurora is dancing for you.', 'オーロラが踊ってますよ。'),
@@ -344,6 +361,14 @@ export const LINES = {
   ],
   runShieldGone: [
     l('surprised', 'The shield is gone. Careful!', 'シールドが消えちゃった。気をつけて！'),
+  ],
+  stormComing: [
+    l('worried', 'Snow storm! Lean into the wind!', '猛吹雪！風上へ体を傾けて！'),
+    l('surprised', 'I cannot see a thing! Stay on the piste!', '何も見えない！コースから出ないで！'),
+  ],
+  stormGone: [
+    l('excited', 'Blue sky! We came through!', '青空だ！抜けましたよ！'),
+    l('proud', 'Even the wind gave up on you.', '風のほうが先にあきらめました。'),
   ],
   slideComing: [
     l('worried', 'Boulders! Steer around them!', '岩だ！よけて！'),
@@ -499,7 +524,13 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: 
     l('surprised', `A Yeti on skis storms past, and you have ${YETI_TIME} seconds to overtake him. Tuck, boost, and go round him, not into him. If time runs out you take a fall. Beat him for the first time and you get ${yen(prize('yeti-1'))}.`, `スキーをはいたイエティが追い越していきます。${YETI_TIME}秒以内に抜き返して！ぶつからないように横から。間に合わないと転倒一回分。初めて勝つと${yen(prize('yeti-1'))}です。`),
   ] },
   { ask: 'How do I open Sapporo Teine?', askJp: '札幌テイネを開くには？', answers: [
-    l('worried', 'Finish a run on each of the other four mountains and it opens. It is the hardest one: steep, dark and full of moguls. A Yuki-onna, a snow ghost on skis, races you there and nowhere else. Overtake her and her sakura skis are yours.', 'ほかの四つのコースを一度ずつ滑り終えると開きます。急斜面にコブ、しかも夜。ここにだけ雪女が現れて勝負を挑んできます。追い抜けば桜のスキーがもらえますよ！'),
+    l('worried', 'Finish a run at Hirafu, Furano, Rusutsu and Midnight and it opens. It is one of the two hardest: steep, dark and full of moguls. A Yuki-onna, a snow ghost on skis, races you there and nowhere else. Overtake her and her sakura skis are yours.', 'ヒラフ、富良野、ルスツ、真夜中を一度ずつ滑り終えると開きます。急斜面にコブ、しかも夜。ここにだけ雪女が現れて勝負を挑んできます。追い抜けば桜のスキーがもらえますよ！'),
+  ] },
+  { ask: 'How do I open Sounkyo Kurodake?', askJp: '層雲峡 黒岳を開くには？', answers: [
+    l('worried', 'Finish one run at Sapporo Teine and it opens. It is steep and lonely, with crags beside the piste and a snow storm that comes over the top.', '札幌テイネを一度滑り終えると開きます。急で人のいない山です。コースのわきは岩だらけ、上からは猛吹雪も来ますよ。'),
+  ] },
+  { ask: 'What is the snow storm?', askJp: '猛吹雪って？', answers: [
+    l('worried', `It comes over the top of Sounkyo Kurodake and nowhere else. You can hardly see, and its gusts push you left and right. Keep your speed up, lean against the wind and stay on the piste. Its front follows you like an avalanche, and if it catches you that is one fall. Come through it for the first time and you get ${yen(prize('storm-1'))}.`, `層雲峡 黒岳だけに来る嵐です。前がほとんど見えず、突風が左右から押してきます。止まらずに、風上へ傾けて、コースの中に。追いつかれると転倒一回分。初めて抜けると${yen(prize('storm-1'))}です。`),
   ] },
   { ask: 'How do races work?', askJp: 'レースのしくみは？', answers: [
     l('excited', `Pick Finish line on the main screen, and up to ${MAX_RIVALS} computer skiers. There are no coins on the way. The prize at the end grows with every rival you beat, from ${yen(PRIZE[0])} to ${yen(PRIZE[MAX_RIVALS])}. Boost fills by itself there, but dangers come one after another. You have to reach the line to get it.`, `ホームで「ゴール」を選び、相手は最大${MAX_RIVALS}人。途中にコインはありません。抜いた人数が多いほど賞金が増え、${yen(PRIZE[0])}から${yen(PRIZE[MAX_RIVALS])}。ゴールしないともらえません。`),
@@ -529,7 +560,7 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: 
     l('excited', 'Narrow paths through the forest. Two signs mark the way in. Ride most of one for bonus points, a full boost bar and a line of coins. Three in one run wins you a fox hat!', '森の中の細い道です。入口に看板が二つ。しっかり滑ると得点とブースト満タン、コインの列も。一滑走で三つ見つけるとキツネの帽子がもらえます！'),
   ] },
   { ask: 'Tell me about Hokkaido', askJp: '北海道のことを教えて', answers: [
-    l('proud', `It is the northernmost of Japan's main islands. Cold wind crosses the sea from the continent, picks up water and drops it here as light, dry snow. My four places are ${LOCATIONS.hirafu.nameEn}, ${LOCATIONS.furano.nameEn}, ${LOCATIONS.rusutsu.nameEn} and ${LOCATIONS.midnight.nameEn}. This is a game version, so the real hills differ!`, '日本の主な島で一番北です。冷たい季節風が海で水分をもらい、軽く乾いた雪になって降ります。ゲームの四つのコースは、本物とは少し違いますよ！'),
+    l('proud', `It is the northernmost of Japan's main islands. Cold wind crosses the sea from the continent, picks up water and drops it here as light, dry snow. My places are modelled on Niseko, Furano, Rusutsu, Tomamu, Sapporo Teine and Kurodake in Daisetsuzan. This is a game version, so the real hills differ!`, '日本の主な島で一番北です。冷たい季節風が海で水分をもらい、軽く乾いた雪になって降ります。ゲームのコースは、本物とは少し違いますよ！'),
   ] },
   { ask: 'Who are you?', askJp: 'ユキってだれ？', answers: [
     l('happy', 'I am Yuki, a snow spirit. I look after this mountain, shape the drifts and cheer for skiers. If you prefer quiet, you can switch my comments off in Settings. I will not mind.', '雪の精のユキです。山を見守って、雪を整えて、みんなを応援しています。静かなほうがよければ設定でコメントを切れますよ。気にしません。'),

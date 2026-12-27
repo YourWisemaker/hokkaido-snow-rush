@@ -14,6 +14,7 @@ export const rankOf = (score: number): Rank => (score >= 10000 ? 'S' : score >= 
 /** Harder hills pay a higher score multiplier, so that is the difficulty. */
 export const difficulty = (id: LocationId) => Math.round(2 + (LOCATIONS[id].scoreMul - 1) * 5);
 
+export const SHORT_JP = { hirafu: 'ヒラフ', furano: '富良野', rusutsu: 'ルスツ', midnight: '真夜中', tomamu: 'トマム', teine: 'テイネ', kurodake: '黒岳' };
 export const clock = (hour: number) => `${String(Math.floor(hour)).padStart(2, '0')}:${String(Math.round((hour % 1) * 60)).padStart(2, '0')}`;
 export function weather(id: LocationId): { icon: 'snow' | 'wind' | 'sun'; en: string; jp: string } {
   const w = LOCATIONS[id].weather;

@@ -13,6 +13,8 @@ const DECKS: Record<LocationId, { base: number; top: number; puff: number; cirru
   hirafu: { base: 1.5, top: 3.3, puff: 1, cirrus: 0.5, size: 0.17 },
   furano: { base: 1.3, top: 2.3, puff: 0.5, cirrus: 0.3, size: 0.17 },
   rusutsu: { base: 1.9, top: 3.0, puff: 0.7, cirrus: 0.8, size: 0.16 },
+  tomamu: { base: 1.7, top: 2.8, puff: 0.7, cirrus: 0.6, size: 0.2 },
+  kurodake: { base: 1.9, top: 2.9, puff: 0.6, cirrus: 0.9, size: 0.16 },
   teine: { base: 1.6, top: 2.7, puff: 0.8, cirrus: 0.5, size: 0.16 },
   midnight: { base: 1.7, top: 2.7, puff: 0.7, cirrus: 0.4, size: 0.16 },
 };

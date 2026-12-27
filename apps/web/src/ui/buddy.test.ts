@@ -10,6 +10,8 @@ test('she speaks up when something happens in a run', () => {
   expect(runTopic(at({ toasts }), at({ toasts }))).toBe(null); // told once
   expect(runTopic(at({ avalanche: 0 }), at({ avalanche: 0.1, toasts }))).toBe('slideComing');
   expect(runTopic(at({ avalanche: 0.4 }), at({ avalanche: 0 }))).toBe('slideGone');
+  expect(runTopic(at({}), at({ avalanche: 0.1, storm: true }))).toBe('stormComing');
+  expect(runTopic(at({ avalanche: 0.4, storm: true }), at({ avalanche: 0 }))).toBe('stormGone');
   expect(runTopic(at({ avalanche: 0.4, fallsLeft: 3 }), at({ avalanche: 0, fallsLeft: 2 }))).toBe('runFell'); // caught, not escaped
   expect(runTopic(at({}), at({ yeti: 1 }))).toBe('yetiComing');
   expect(runTopic(at({ yeti: 0.4 }), at({ yetis: 1 }))).toBe('yetiGone');

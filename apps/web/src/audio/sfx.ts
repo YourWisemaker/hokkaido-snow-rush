@@ -80,8 +80,14 @@ export class Sfx {
       this.kit.note(this.out, 'crash', 0, t + 0.5, 0.25);
       for (let i = 0; i < 7; i++) this.kit.note(this.out, 'bell', this.key(i, 79), t + 0.55 + i * 0.07, 0.3, -0.5 + i * 0.16);
     },
-    avalancheStart: () => {
+    avalancheStart: ({ storm }) => {
       const t = this.now;
+      if (storm) { // the wind gets up: two long howls over a low rush
+        this.kit.burst(this.out, 'pink', 'bandpass', 520, 7, t, 1, 0.9, 2.2, -0.5, 0.5);
+        this.kit.burst(this.out, 'pink', 'bandpass', 760, 9, t + 0.9, 0.8, 0.8, 2.2, 0.5, -0.4);
+        this.kit.burst(this.out, 'brown', 'lowpass', 300, 0.5, t, 0.9, 0.6, 3);
+        return;
+      }
       this.kit.burst(this.out, 'brown', 'lowpass', 220, 0.5, t, 1, 0.15, 2.4);
       for (const [d, v] of [[0, 0.5], [0.4, 0.35], [0.65, 0.45]]) this.kit.thud(this.out, t + d, v, 0, 0.6);
     },

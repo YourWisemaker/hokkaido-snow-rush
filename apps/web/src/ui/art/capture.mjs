@@ -7,6 +7,8 @@ const SHOTS = [ // location, seconds into the seed 5 run, camera yaw,pitch,dist,
   ['furano', 16, '14,8,5.5,55'],
   ['rusutsu', 9, '14,3,5,58'],
   ['midnight', 10, '8,4,5,58'],
+  ['tomamu', 9, '0,4,6,46'],
+  ['kurodake', 26, '-6,3,6,58'],
   ['teine', 14, '8,4,5,58'],
 ];
 for (const [loc, sec, cam] of SHOTS) {

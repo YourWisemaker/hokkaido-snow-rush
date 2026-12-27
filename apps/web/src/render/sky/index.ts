@@ -41,7 +41,8 @@ export const createSky: VisualFactory = (ctx) => {
   const weather = { snow: 0, fog: 0, wind: 0, mist: 0 };
   const grey = new THREE.Color(), night = { storm: 0, flash: 0, strike: -1, az: 0 }, bolt = new THREE.Color(0.55, 0.65, 0.95), green = new THREE.Color(0.02, 0.16, 0.09);
   let struck = -1;
-  let baseY = NaN, first = true;
+  const pale = new THREE.Color('#dfe6ee'); // the inside of a snow storm
+  let baseY = NaN, first = true, gale = 0; // 0..1 how much of the snow storm is here
 
   const update: ReturnType<VisualFactory>['update'] = (c) => {
     // Everything here is a function of run time, so a skipped frame never loses state.
@@ -49,27 +50,33 @@ export const createSky: VisualFactory = (ctx) => {
     sample(t);
     weatherAt(loc.weather, seed, t, weather);
     if (wild) { wildAt(t, seed, night); weather.snow = Math.max(weather.snow, 0.62 * night.storm); weather.wind = Math.max(weather.wind, 0.6 * night.storm); }
+    const { active, storm: blizzard, intensity, gust } = c.sim.avalanche;
+    gale = damp(gale, active && blizzard && c.screen !== 'menu' ? intensity : 0, 1.1, c.dt);
+    weather.snow = Math.max(weather.snow, gale); weather.fog = Math.max(weather.fog, 0.8 * gale); weather.wind = Math.max(weather.wind, gale);
     const storm = smoothstep(loc.weather.snow, 1, weather.snow); // how much heavier than this place normally is
     atmos.uNight.value = day.night;
     atmos.uSunDir.value.copy(now.sunDir);
     atmos.uSunColor.value.copy(now.sun);
     atmos.uSkyZenith.value.copy(now.zenith); atmos.uSkyHorizon.value.copy(now.horizon);
+    now.fog.lerp(pale, 0.45 * gale);
     atmos.uShadowTint.value.copy(now.shadow); atmos.uFogColor.value.copy(now.fog); atmos.uFogSunColor.value.copy(now.fogSun);
     // Heavy weather pulls the palette towards its own fog, never towards grey.
     grey.copy(now.fog).lerp(now.shadow, 0.25);
     atmos.uSkyZenith.value.lerp(grey, storm * 0.75); atmos.uSkyHorizon.value.lerp(now.fog, storm * 0.7);
     atmos.uFogSunColor.value.lerp(now.fog, storm * 0.6); atmos.uShadowTint.value.lerp(now.fog, storm * 0.3);
-    atmos.uSunColor.value.multiplyScalar(1 - 0.45 * storm);
+    atmos.uSunColor.value.multiplyScalar((1 - 0.45 * storm) * (1 - 0.55 * gale));
+    for (const k of [atmos.uSkyZenith, atmos.uSkyHorizon, atmos.uFogSunColor]) k.value.lerp(now.fog, 0.9 * gale); // white all round
 
     // Density is set so the last strip of hill is always lost in air, whatever the draw distance.
-    atmos.uFogDensity.value = (1.35 + 2.4 * weather.fog * weather.fog + 1.2 * storm + 0.35 * weather.mist) / quality.viewDistance;
+    atmos.uFogDensity.value = (1.35 + 2.4 * weather.fog * weather.fog + 1.2 * storm + 0.35 * weather.mist) / quality.viewDistance + 0.005 * gale; // a storm is as thick on a slow computer
     baseY = Math.abs(baseY - c.skier.y) < 60 ? damp(baseY, c.skier.y, 4, c.dt) : c.skier.y;
     atmos.uFogBaseY.value = baseY;
     atmos.uSnowfall.value = weather.snow;
-    const gust = noise2(t / 5, 20.5, seed) * 0.35 + 1, dir = noise2(t / 50, 30.5, seed) * 0.7 + (seed % 2 ? 0.3 : Math.PI - 0.3);
-    atmos.uWind.value.set(Math.cos(dir), 0, Math.sin(dir)).multiplyScalar((0.6 + 13 * weather.wind) * gust);
+    const swell = noise2(t / 5, 20.5, seed) * 0.35 + 1, dir = noise2(t / 50, 30.5, seed) * 0.7 + (seed % 2 ? 0.3 : Math.PI - 0.3);
+    atmos.uWind.value.set(Math.cos(dir), 0, Math.sin(dir)).multiplyScalar((0.6 + 13 * weather.wind) * swell);
+    if (blizzard) atmos.uWind.value.x += gust * 5 * gale; // the flakes show which way it shoves
     u.uCover.value = clamp(day.cover + (weather.snow - loc.weather.snow) * (wild ? 0.25 : 0.9), 0, 1); // the storm leaves gaps for the aurora
-    u.uHaze.value = 1 + 5 * storm + 2 * weather.mist;
+    u.uHaze.value = 1 + 5 * storm + 2 * weather.mist + 40 * gale;
     land.update(now.az, now.el, c.screen === 'menu');
     if (first) { first = false; clouds.begin(atmos.uWind.value.x, atmos.uWind.value.z, u.uCover.value); }
     clouds.update(t, u.uCover.value);

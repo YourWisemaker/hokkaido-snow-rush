@@ -23,6 +23,7 @@ const PACK = 480; // m with snowmen on them once they turn up
 export const SHIELD_TIME = 15; // seconds
 const OFF = 2; // m past the edge of the piste where a shield still holds
 const BLOCKS = 6, FLIGHT = 1.5; // snow blocks in play, and seconds one is in the air
+const GUST = 3.2, PUSH = 4.5; // seconds one gust of the snow storm lasts, and how fast it shoves the skier at its height, m/s
 const RACE_FILL = 0.04; // boost a second that comes by itself in a race, where no coins fill the bar
 const DODGED = { bear: 'bearsDodged', oni: 'onisDodged', wolf: 'wolvesDodged', huri: 'hurisDodged' } as const;
 const WOLF_EVERY = 8000; // m between two visits of the wolf spirit, on the one hill he haunts
@@ -35,7 +36,7 @@ const BRAKE: InputState = { steer: 0, accel: false, brake: true, jump: false, bo
 
 export interface RunStats {
   time: number; distance: number; score: number; coins: number; topSpeed: number; tricks: number; flips: number; bestTrick: number;
-  nearMisses: number; shortcuts: number; avalanchesSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; hurisDodged: number; sweeps: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
+  nearMisses: number; shortcuts: number; avalanchesSurvived: number; stormsSurvived: number; yetisBeaten: number; onnasBeaten: number; bearsDodged: number; onisDodged: number; wolvesDodged: number; hurisDodged: number; sweeps: number; snowmenDodged: number; santaPhotos: number; falls: number; airTime: number; combo: number; comboTime: number; cleanDistance: number;
 }
 
 /** The whole game without a renderer: fixed step, no Three, no DOM. Tests and autopilot run this directly. */
@@ -46,10 +47,10 @@ export class Sim {
   readonly prev: SkierState = createSkier();
   readonly ragdoll = new Ragdoll();
   readonly npcs: NpcState[] = [];
-  readonly avalanche: AvalancheState = { active: false, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
+  readonly avalanche: AvalancheState = { active: false, storm: false, gust: 0, s: 0, speed: 0, intensity: 0, time: 0, blocks: Array.from({ length: BLOCKS }, () => ({ active: false, landed: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, r: 1 })) };
   readonly stats: RunStats = {
     time: 0, distance: 0, score: 0, coins: 0, topSpeed: 0, tricks: 0, flips: 0, bestTrick: 0, nearMisses: 0, shortcuts: 0,
-    avalanchesSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, sweeps: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
+    avalanchesSurvived: 0, stormsSurvived: 0, yetisBeaten: 0, onnasBeaten: 0, bearsDodged: 0, onisDodged: 0, wolvesDodged: 0, hurisDodged: 0, sweeps: 0, snowmenDodged: 0, santaPhotos: 0, falls: 0, airTime: 0, combo: 1, comboTime: 0, cleanDistance: 0,
   };
   readonly yeti = createYeti();
   readonly bear = createBear();
@@ -461,7 +462,7 @@ export class Sim {
       return;
     }
     if (this.s < this.nextEvent || (this.finish ? this.s > this.finish - RACE_LAST : this.s > Math.min(this.nextOni, this.nextWolf) - ONI_ROOM)) return;
-    const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.wild ? [this.startOnna] : []), ...(this.finish ? [this.startHuri] : [])];
+    const kinds = [this.startYeti, this.startAvalanche, this.startSnowmen, this.startBear, ...(this.terrain.loc.alpine ? [this.startStorm] : []), ...(this.terrain.loc.wild ? [this.startOnna] : []), ...(this.finish ? [this.startHuri] : [])];
     const start = kinds[this.turn % kinds.length];
     if (this.yeti.active && (start === this.startYeti || start === this.startOnna)) return; // he is busy with a rival
     this.turn++;
@@ -583,12 +584,14 @@ export class Sim {
     this.events.emit('yetiEnd', { passed, onna: this.yeti.onna });
   }
 
-  startAvalanche(): void {
+  startAvalanche(): void { this.startSlide(false); }
+  startStorm(): void { this.startSlide(true); }
+  private startSlide(storm: boolean): void {
     if (this.hunted) return;
-    Object.assign(this.avalanche, { active: true, s: this.s - 85, speed: 16, intensity: 0, time: 0 });
+    Object.assign(this.avalanche, { active: true, storm, gust: 0, s: this.s - 85, speed: 16, intensity: 0, time: 0 });
     this.nextBlock = 0;
     this.dangers++; face(this, this.avalanche.s + 3);
-    this.events.emit('avalancheStart', {});
+    this.events.emit('avalancheStart', { storm });
   }
 
   private stepAvalanche(): void {
@@ -602,10 +605,18 @@ export class Sim {
     a.speed = lerp(a.speed, a.time < 24 ? clamp(pace + gap * 0.09, pace - 1.5, 34) : 5, DT * 1.5);
     a.s += a.speed * DT;
     if (k.mode === 'crash') return; // settled when the skier stands up
+    if (a.storm) this.blow();
     if (gap < 3 && k.invuln <= 0 && !this.shield && a.time < 24) {
-      this.crash('avalanche');
+      this.crash(a.storm ? 'storm' : 'avalanche');
       this.endAvalanche(false);
     } else if (a.intensity <= 0 && a.time > 24) this.endAvalanche(true);
+  }
+
+  /** A gust swells and dies in GUST seconds, from either side. A shield keeps it off. */
+  private blow(): void {
+    const a = this.avalanche, n = Math.floor(a.time / GUST), side = hash(n + this.dangers * 31, 82, this.terrain.seed) < 0.5 ? -1 : 1;
+    a.gust = side * PUSH * a.intensity * Math.sin((a.time / GUST - n) * Math.PI) ** 2;
+    if (!this.shield) this.skier.x += a.gust * DT;
   }
 
   /** Lobbed over the skier to land well ahead, then slower than them: there are about two seconds to steer round it. */
@@ -622,7 +633,7 @@ export class Sim {
 
   private stepBlocks(): void {
     const a = this.avalanche, k = this.skier, t = this.terrain;
-    if (a.active && a.intensity === 1 && a.time < 22 && k.mode !== 'crash' && a.time > this.nextBlock) {
+    if (a.active && !a.storm && a.intensity === 1 && a.time < 22 && k.mode !== 'crash' && a.time > this.nextBlock) {
       const b = a.blocks.find((q) => !q.active);
       if (b) this.throwBlock(b);
       this.nextBlock = a.time + 2.2 + 1.6 * hash(Math.floor(this.s), 80, t.seed);
@@ -650,12 +661,13 @@ export class Sim {
   }
 
   private endAvalanche(survived: boolean): void {
-    this.avalanche.active = false; this.avalanche.intensity = 0;
+    const { storm } = this.avalanche;
+    this.avalanche.active = false; this.avalanche.intensity = this.avalanche.gust = 0;
     outlast(this);
     if (survived) {
-      this.stats.avalanchesSurvived++;
+      this.stats[storm ? 'stormsSurvived' : 'avalanchesSurvived']++;
       this.stats.score += Math.round(1500 * this.terrain.loc.scoreMul);
     }
-    this.events.emit('avalancheEnd', { survived });
+    this.events.emit('avalancheEnd', { survived, storm });
   }
 }

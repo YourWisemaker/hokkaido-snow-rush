@@ -10,7 +10,7 @@ import { PLACES } from '../game/lobby';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
 import { Card } from './Card';
-import { SHORT_JP } from './Panels';
+import { SHORT_JP } from './meta';
 import { Cta, Flag, Tabs, useCoarse } from './parts';
 import { PlayerCard } from './PlayerCard';
 import { byPresence } from './lastSeen';

@@ -22,6 +22,7 @@
 .tabs label:has(:checked)::before{background:linear-gradient(var(--gold),var(--gold)) 0 100%/100% 3px no-repeat var(--ink)}
 .tabs label:not(:has(:checked)):hover::before{background:#c0d6ec}
 .tabs label:active{transform:scale(.96)}
+@media (max-width:560px){.tabs:has(label:nth-of-type(6)){flex-wrap:wrap}.tabs:has(label:nth-of-type(6)) label{flex:1 0 23%}} /* seven mountains need two rows on a phone */
 .tabs label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:1px}
 
 .mark{position:absolute;z-index:-1;right:-70px;bottom:-90px;width:380px;height:380px;color:var(--ice-deep);opacity:.1;pointer-events:none}
@@ -200,6 +201,7 @@ input[role=switch]:checked{background-color:var(--hot);background-position:29px 
   .place-jp{font-size:12px}
   .place-best{font-size:15px;padding-top:3px}
   .place-no{font-size:36px}
+  .place-lock{inset:6px 0 44%;gap:1px}.place-lock .icon{font-size:26px}.place-lock b{font-size:18px}.place-lock small{font-size:12px}
   .places-foot{padding-top:6px;padding-bottom:calc(8px + var(--safe-b));gap:24px}
   .places-foot p span:first-child{font-size:16px}.places-foot p{font-size:12px}
   .places-foot .cta{width:280px;min-height:54px}

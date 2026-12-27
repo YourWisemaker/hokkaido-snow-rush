@@ -20,16 +20,17 @@ export function skiMix(f: Pick<FrameCtx, 'skier' | 'loc' | 'screen' | 'sim'>): S
   const run = Math.min(1, v * 1.6) * grounded * level;
   const air = k.mode === 'air' ? Math.min(1, k.airTime / 0.8) : 0;
   const gap = f.sim.s - a.s, near = a.active && live && f.screen !== 'menu' ? a.intensity * clamp(1 - (gap - 10) / 100, 0.15, 1) : 0;
+  const gale = a.storm ? near : 0;
   return {
     hiss: run * (0.035 + 0.06 * v) * (0.6 + 0.4 * groom + 0.3 * edge),
     hissTone: 1800 + 2600 * groom + 1400 * edge * groom,
     scrape: run * groom * (0.11 * edge * edge + 0.32 * slide * slide) + run * (1 - groom) * 0.06 * slide,
     powder: run * (1 - groom) * (0.16 + 0.22 * edge + 0.2 * slide),
-    wind: level * (0.3 * v * v * (1 + 0.6 * air) + 0.07 * air),
-    windTone: 260 + 900 * v + 350 * air,
+    wind: level * (0.3 * v * v * (1 + 0.6 * air) + 0.07 * air) + 0.5 * gale,
+    windTone: 260 + 900 * v + 350 * air + 45 * (a.gust || 0),
     pan: clamp(k.lean * 0.6, -0.5, 0.5),
-    rumble: near * 0.34,
-    roar: near * near * 0.3,
+    rumble: (near - gale * 0.7) * 0.34,
+    roar: (near - gale) * near * 0.3,
     boost: f.screen === 'playing' && k.boosting ? 0.16 : 0,
   };
 }

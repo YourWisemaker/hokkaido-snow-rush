@@ -12,6 +12,8 @@ const LOOK: Record<LocationId, { bloom: number; threshold: number; shafts: numbe
   hirafu: { bloom: 0.16, threshold: 1.35, shafts: 0.14, sat: 1.06, contrast: 0.16, vignette: 0.14 },
   furano: { bloom: 0.18, threshold: 1.35, shafts: 0.16, sat: 1.0, contrast: 0.1, vignette: 0.12 },
   rusutsu: { bloom: 0.2, threshold: 1.4, shafts: 0.22, sat: 1.04, contrast: 0.18, vignette: 0.16 },
+  tomamu: { bloom: 0.16, threshold: 1.35, shafts: 0.1, sat: 1.04, contrast: 0.12, vignette: 0.14 },
+  kurodake: { bloom: 0.16, threshold: 1.35, shafts: 0.12, sat: 1.06, contrast: 0.2, vignette: 0.18 },
   teine: { bloom: 0.3, threshold: 0.9, shafts: 0.06, sat: 0.96, contrast: 0.1, vignette: 0.28 },
   midnight: { bloom: 0.3, threshold: 0.9, shafts: 0.08, sat: 1.0, contrast: 0.08, vignette: 0.24 },
 };

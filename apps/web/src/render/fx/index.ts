@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { uniform } from 'three/tsl';
 import type { FrameCtx, VisualFactory } from '../../contracts';
-import { clamp } from '@snow/sim/math';
+import { clamp, damp } from '@snow/sim/math';
 import { Avalanche } from './avalanche';
 import { Fireworks } from './fireworks';
 import { Rescue } from './rescue';
@@ -63,7 +63,7 @@ export const createFx: VisualFactory = (ctx) => {
     events.on('yetiEnd', ({ passed }) => { if (!passed) return; const k = ctx.sim.skier; sparkle(34, k.x, k.y + 0.9, k.z, 7, 0.5, 0); }),
     events.on('shortcut', () => { const k = ctx.sim.skier; sparkle(26, k.x, k.y + 0.9, k.z, 6, 0.5, 0); }),
   ];
-  let boosting = false;
+  let boosting = false, gale = 0;
   const others = [...ctx.sim.npcs, ctx.sim.yeti];
   // The avalanche, the wind and the finds stay hidden until they are needed. Drawn empty in the first frames, their shaders are ready by then and do not stall the run.
   const hidden = [slide.body, slide.curls, slide.blocks, slide.slabs, lines.mesh, whiteout.mesh, fireworks.mesh, ...rescue.meshes];
@@ -82,7 +82,11 @@ export const createFx: VisualFactory = (ctx) => {
       const k = c.skier, start = k.boosting && !boosting;
       boosting = k.boosting;
       if (start && c.dt > 0) { spray.burst(k.x, k.z, k.vx * 0.7, k.vz * 0.7, 0.35, 0.7); sparkle(8, k.x, k.y + 0.3, k.z, 4, 0.36, 1); }
-      slide.update(c); fireworks.update(c); rescue.update(c); lines.update(c); whiteout.update(c, slide.threat, slide.inside, k.mode !== 'crash');
+      slide.update(c); fireworks.update(c); rescue.update(c); lines.update(c); 
+      // The snow storm has no body of its own: the air fills, and thickens as its front comes closer.
+      const a = c.sim.avalanche, on = a.active && a.storm && c.screen !== 'menu' && c.screen !== 'over';
+      gale = damp(gale, on ? a.intensity * (0.45 + 0.55 * clamp(1 - (-k.z - a.s - 6) / 85, 0, 1)) : 0, 1.5, c.dt);
+      whiteout.update(c, Math.max(slide.threat, gale), Math.max(slide.inside, gale * 0.3), k.mode !== 'crash');
       if (warm > 0) { warm--; for (const m of hidden) m.visible = true; }
       // One pixel in metres at one metre away, for grains that would otherwise flicker.
       kit.uPixel.value = (0.62 * Math.tan((c.camera.fov * Math.PI) / 360)) / (c.renderer.domElement.height / 2);

@@ -114,13 +114,13 @@ function Combo() {
 }
 
 function Avalanche() {
-  const a = useStore(game, (s) => s.avalanche);
+  const a = useStore(game, (s) => s.avalanche), storm = useStore(game, (s) => s.storm);
   if (a <= 0) return null;
   return (
     <div className={a > 0.6 ? 'aval close' : 'aval'} style={{ '--a': a } as React.CSSProperties}>
       <div className="aval-edge" />
-      <div className="aval-meter" role="meter" aria-label="Avalanche proximity" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a * 100)}>
-        <span>Avalanche<span lang="ja">雪崩</span></span><i><i style={{ transform: `scaleX(${a})` }} /></i>
+      <div className="aval-meter" role="meter" aria-label={storm ? 'Snow storm proximity' : 'Avalanche proximity'} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(a * 100)}>
+        <span>{storm ? 'Snow storm' : 'Avalanche'}<span lang="ja">{storm ? '猛吹雪' : '雪崩'}</span></span><i><i style={{ transform: `scaleX(${a})` }} /></i>
       </div>
     </div>
   );

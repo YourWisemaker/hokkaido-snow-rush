@@ -27,7 +27,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R6 | Hidden forest shortcuts | sim, props | test, screenshot of a trail mouth |
 | R7 | Avalanche chases | sim, fx, audio | `__game.avalanche()` |
 | R8 | Challenges that unlock skis and outfits | config, state, ui | test, UI walkthrough |
-| R9 | Five distinct locations, Sapporo Teine opens after the other four | config, all render | side-by-side screenshots |
+| R9 | Seven distinct locations. Sapporo Teine opens after Hirafu, Furano, Rusutsu and Midnight, Sounkyo Kurodake after one run at Teine | config, all render | side-by-side screenshots |
 | R10 | Mount Yōtei on the horizon | sky | screenshot |
 | R11 | Pines and white birches, deep powder | forest, snow | screenshot |
 | R12 | Villages, trail signs, cabins, lanterns | props | screenshot |
@@ -67,7 +67,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R46 | Rivals stay on the piste, fall like the player, and are out after three falls | sim, skier, ui | `tests/race.test.ts` |
 | R47 | Every danger that is dodged says so with a sign | sim, game | `tests/wild.test.ts` |
 | R48 | Every 5,000 m of an endless run a blue oni charges three times, like the bear | sim, skier, ui, audio | `tests/wild.test.ts`, screenshots |
-| R49 | Every danger on every map. The Yuki-onna races on Sapporo Teine only, first win gives sakura skis (SSR) | sim, skier, ui | `tests/yeti.test.ts`, `tests/wild.test.ts`, screenshots |
+| R49 | Every danger on every map, but two. The snow storm belongs to Kurodake, and the Yuki-onna races on Sapporo Teine only, first win gives sakura skis (SSR) | sim, skier, ui | `tests/yeti.test.ts`, `tests/wild.test.ts`, screenshots |
 | R50 | Santa's sleigh every 10,000 m of an endless run. Photographing it gives reindeer skis (SSR) | sim, sky, ui, audio | `tests/wild.test.ts`, photo run on both backends |
 | R51 | Records: hours played, race times, wins kept apart for Finish line and Unlimited. Leaderboard open from the start | state, ui | `tests/profile.test.ts`, `tests/race.test.ts` |
 | R52 | Yuki talks more while skiing: combos, distance, places won and lost, small talk for each map | ui | `src/ui/buddy.test.ts` |
@@ -140,6 +140,10 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R122 | The website has terms of use, linked beside the privacy page, and an address without a page leads back to the game | ui | `pages.test.ts` |
 | R123 | Brightness can be set from 50 to 150 in Settings, changes the picture at once, also in a run, and is remembered | ui, render, state | `profile.test.ts` |
 | R124 | Every loading screen shows changing, playful words for what is going on, and a fact about the game or Hokkaido, in English and Japanese | ui | `loading.test.ts` |
+| R125 | Hirafu looks down on its town, with streets, hotels and snowy roofs, under a wide smooth Mount Yōtei | sky | screenshot |
+| R126 | Tomamu: a wide morning run above two mosaic towers and two dark ones in a frosted forest | config, sky, audio | `soak-tomamu.test.ts`, screenshots |
+| R127 | Sounkyo Kurodake: steep, crags beside the piste, one lift, hardly anybody | sim, sky, audio | `soak-kurodake.test.ts`, screenshots |
+| R128 | A snow storm on Kurodake hides the view, shoves the skier sideways and hunts like the avalanche. First win ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`, `__game.storm()` |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -180,7 +184,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R6 | 森に隠された近道 | sim, props | テスト、隠しコース入口のスクリーンショット |
 | R7 | 雪崩からの逃走 | sim, fx, audio | `__game.avalanche()` |
 | R8 | 板とウェアが手に入るチャレンジ | config, state, ui | テスト、UIをひととおり操作 |
-| R9 | 特色の異なる5つのコース。サッポロテイネはほかの4つを滑ると開く | config、すべてのrender | 並べて比べるスクリーンショット |
+| R9 | 特色の異なる7つのコース。サッポロテイネはヒラフ、富良野、ルスツ、ミッドナイトを滑ると、層雲峡 黒岳はテイネを一度滑ると開く | config、すべてのrender | 並べて比べるスクリーンショット |
 | R10 | 地平線にそびえる羊蹄山 | sky | スクリーンショット |
 | R11 | 松と白樺、深いパウダースノー | forest, snow | スクリーンショット |
 | R12 | 村、コースの標識、山小屋、灯籠 | props | スクリーンショット |
@@ -220,7 +224,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R46 | ライバルは圧雪コースから外れず、プレイヤーと同じように転び、3回転ぶと脱落する | sim, skier, ui | `tests/race.test.ts` |
 | R47 | 危険をかわすと、必ず表示で知らせる | sim, game | `tests/wild.test.ts` |
 | R48 | 「無限」では5,000 mごとに青鬼が現れ、クマと同じように3回突進する | sim, skier, ui, audio | `tests/wild.test.ts`、スクリーンショット |
-| R49 | すべての危険がすべてのコースに現れる。雪女が競走するのはサッポロテイネだけで、初めて勝つと桜の板（SSR）がもらえる | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、スクリーンショット |
+| R49 | 危険は二つを除いてすべてのコースに現れる。猛吹雪は黒岳だけ、雪女が競走するのはサッポロテイネだけで、初めて勝つと桜の板（SSR）がもらえる | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、スクリーンショット |
 | R50 | 「無限」では10,000 mごとにサンタのソリが現れ、撮影するとトナカイの板（SSR）がもらえる | sim, sky, ui, audio | `tests/wild.test.ts`、両方のバックエンドで撮影まで滑走 |
 | R51 | 記録：プレイ時間、レースのタイム、「ゴール」と「無限」を分けた勝利数。順位表は最初から開いている | state, ui | `tests/profile.test.ts`、`tests/race.test.ts` |
 | R52 | 滑走中のユキがもっと話す：コンボ、距離、順位の上下、コースごとの雑談 | ui | `src/ui/buddy.test.ts` |
@@ -293,6 +297,10 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R122 | サイトに利用規約があり、プライバシーのページと並んでリンクされている。存在しないアドレスからもゲームに戻れる | ui | `pages.test.ts` |
 | R123 | 設定で明るさを50から150まで変えられる。滑走中でもすぐ反映され、次回も保たれる | ui, render, state | `profile.test.ts` |
 | R124 | どのロード画面にも、変わっていく遊び心のある言葉と、ゲームや北海道の豆知識が英語と日本語で出る | ui | `loading.test.ts` |
+| R125 | ヒラフのふもとに、通りやホテル、雪の屋根が並ぶ街が見え、その奥になだらかで大きな羊蹄山がそびえる | sky | スクリーンショット |
+| R126 | トマム：霧氷の森に立つモザイク柄の2本と黒い2本のタワーを見下ろす、朝の広いコース | config, sky, audio | `soak-tomamu.test.ts`、スクリーンショット |
+| R127 | 層雲峡 黒岳：急斜面で、コースのわきは岩だらけ。リフトは1本、人はほとんどいない | sim, sky, audio | `soak-kurodake.test.ts`、スクリーンショット |
+| R128 | 黒岳の猛吹雪は視界を奪い、横から押し、雪崩のように追ってくる。初めて抜けると¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
 | R92 | Googleアカウントを解除して別のものを連携でき、進行状況は残る。解除の前に、プレイヤーに引き継ぎコードを渡す。オンラインの写しの削除は、別のボタンにする | ui, server | `players.test.ts` |
 | R91 | すべてのプレイヤーに、公開の9桁の番号であるUIDがある。これで何かを開けるわけではない | server | 実際のPostgresでマイグレーションを実行 |
@@ -333,7 +341,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R6 | 隐藏的森林捷径 | sim, props | 测试，小径入口的截图 |
 | R7 | 雪崩追逐 | sim, fx, audio | `__game.avalanche()` |
 | R8 | 可解锁滑雪板和服装的挑战 | config, state, ui | 测试，走查 UI |
-| R9 | 五个各具特色的雪场，滑过其他四个后开放札幌手稻 | config, all render | 并排对比截图 |
+| R9 | 七个各具特色的雪场。滑过 Hirafu、富良野、留寿都和午夜后开放札幌手稻，在手稻滑过一次后开放层云峡黑岳 | config, all render | 并排对比截图 |
 | R10 | 地平线上的羊蹄山 | sky | 截图 |
 | R11 | 针叶树和白桦，厚厚的粉雪 | forest, snow | 截图 |
 | R12 | 村庄、雪道标志、小屋、灯笼 | props | 截图 |
@@ -373,7 +381,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R46 | 对手留在雪道上，像玩家一样摔倒，摔三次后出局 | sim, skier, ui | `tests/race.test.ts` |
 | R47 | 每次躲开危险，都会显示提示标志 | sim, game | `tests/wild.test.ts` |
 | R48 | 无限模式中每 5,000 m，蓝鬼会像棕熊那样冲三次 | sim, skier, ui, audio | `tests/wild.test.ts`、截图 |
-| R49 | 每个雪场都有各种危险。雪女只在札幌手稻比赛，首次获胜可得樱花滑雪板（SSR） | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、截图 |
+| R49 | 除两种外，每个雪场都有各种危险。暴风雪只属于黑岳，雪女只在札幌手稻比赛，首次获胜可得樱花滑雪板（SSR） | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、截图 |
 | R50 | 无限模式中每 10,000 m 出现圣诞老人的雪橇。拍下它可获得驯鹿滑雪板（SSR） | sim, sky, ui, audio | `tests/wild.test.ts`，在两种后端上实际拍照 |
 | R51 | 记录：游玩时数、比赛时间，终点模式和无限模式的胜场分开统计。排名从一开始就展开 | state, ui | `tests/profile.test.ts`、`tests/race.test.ts` |
 | R52 | Yuki 在滑行中说更多话：连击、距离、名次升降、每个雪场的闲聊 | ui | `src/ui/buddy.test.ts` |
@@ -446,6 +454,10 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R122 | 网站有使用条款，链接在隐私页面旁边。访问不存在的地址时，页面会引导玩家回到游戏 | ui | `pages.test.ts` |
 | R123 | 可以在设置中把亮度调到 50 至 150，滑行中也会立即生效，并会被记住 | ui, render, state | `profile.test.ts` |
 | R124 | 每个加载画面都会显示不断变换的俏皮话，以及关于游戏或北海道的小知识，使用英语和日语 | ui | `loading.test.ts` |
+| R125 | 从 Hirafu 能俯瞰小镇的街道、酒店和积雪屋顶，后面是宽阔平缓的羊蹄山 | sky | 截图 |
+| R126 | Tomamu：早晨的宽阔雪道，俯瞰雾凇森林中两座马赛克高塔和两座深色高塔 | config, sky, audio | `soak-tomamu.test.ts`、截图 |
+| R127 | 层云峡黑岳：坡陡，雪道旁是岩壁，只有一条缆椅，几乎没有人 | sim, sky, audio | `soak-kurodake.test.ts`、截图 |
+| R128 | 黑岳的暴风雪遮住视野，把滑雪者推向两侧，并像雪崩一样追赶。首次通过可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
 | R92 | 可以解绑 Google 账号并绑定另一个，进度会保留：解绑之前玩家会得到一个转移码。删除在线副本是单独的按钮 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有一个 UID，即公开的九位数字。它不能用来打开任何东西 | server | 在真实的 Postgres 上运行迁移 |
@@ -486,7 +498,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R6 | 隱藏的森林捷徑 | sim, props | 測試、小徑入口的螢幕截圖 |
 | R7 | 雪崩追逐 | sim, fx, audio | `__game.avalanche()` |
 | R8 | 可解鎖滑雪板和服裝的挑戰 | config, state, ui | 測試、介面走查 |
-| R9 | 五個各具特色的雪場，札幌手稻在滑過其他四個後開放 | config，所有 render | 並列比較的螢幕截圖 |
+| R9 | 七個各具特色的雪場。滑過 Hirafu、富良野、留壽都和午夜後開放札幌手稻，在手稻滑過一次後開放層雲峽黑岳 | config，所有 render | 並列比較的螢幕截圖 |
 | R10 | 地平線上的羊蹄山 | sky | 螢幕截圖 |
 | R11 | 松樹和白樺、厚厚的粉雪 | forest, snow | 螢幕截圖 |
 | R12 | 村莊、雪道標誌、小屋、燈籠 | props | 螢幕截圖 |
@@ -526,7 +538,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R46 | 對手留在雪道上，像玩家一樣會摔倒，摔三次就出局 | sim, skier, ui | `tests/race.test.ts` |
 | R47 | 每次躲開危險都會以標示告知 | sim, game | `tests/wild.test.ts` |
 | R48 | 無盡滑行中每 5,000 m，藍鬼會像棕熊一樣衝撞三次 | sim, skier, ui, audio | `tests/wild.test.ts`、螢幕截圖 |
-| R49 | 每個雪場都有每種危險。雪女只在札幌手稻比賽，首次獲勝可得到櫻花滑雪板（SSR） | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、螢幕截圖 |
+| R49 | 除兩種外，每個雪場都有每種危險。暴風雪只屬於黑岳，雪女只在札幌手稻比賽，首次獲勝可得到櫻花滑雪板（SSR） | sim, skier, ui | `tests/yeti.test.ts`、`tests/wild.test.ts`、螢幕截圖 |
 | R50 | 無盡滑行中每 10,000 m 出現聖誕老人的雪橇。拍下它可得到馴鹿滑雪板（SSR） | sim, sky, ui, audio | `tests/wild.test.ts`、在兩種後端上實際拍照 |
 | R51 | 紀錄：遊玩時數、比賽時間、終點和無限模式分開統計的勝場。排名從一開始就展開 | state, ui | `tests/profile.test.ts`、`tests/race.test.ts` |
 | R52 | Yuki 在滑雪時說更多話：連擊、距離、名次升降、每個雪場的閒聊 | ui | `src/ui/buddy.test.ts` |
@@ -599,6 +611,10 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R122 | 網站有使用條款，連結在隱私權頁面旁邊。造訪不存在的網址時，頁面會引導玩家回到遊戲 | ui | `pages.test.ts` |
 | R123 | 可以在設定中把亮度調到 50 至 150，滑行中也會立即生效，並會被記住 | ui, render, state | `profile.test.ts` |
 | R124 | 每個載入畫面都會顯示不斷變換的俏皮話，以及關於遊戲或北海道的小知識，使用英語和日語 | ui | `loading.test.ts` |
+| R125 | 從 Hirafu 能俯瞰小鎮的街道、飯店和積雪屋頂，後面是寬闊平緩的羊蹄山 | sky | 螢幕截圖 |
+| R126 | Tomamu：早晨的寬闊雪道，俯瞰霧淞森林中兩座馬賽克高塔和兩座深色高塔 | config, sky, audio | `soak-tomamu.test.ts`、螢幕截圖 |
+| R127 | 層雲峽黑岳：坡陡，雪道旁是岩壁，只有一條纜椅，幾乎沒有人 | sim, sky, audio | `soak-kurodake.test.ts`、螢幕截圖 |
+| R128 | 黑岳的暴風雪遮住視野，把滑雪者推向兩側，並像雪崩一樣追趕。首次通過可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |
 | R92 | Google 帳號可以解除連結並換成另一個，進度會保留：解除連結前，玩家會先得到轉移碼。刪除線上副本是另外一個按鈕 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有 UID，一個九位數的公開號碼。它不能用來開啟任何東西 | server | 在真正的 Postgres 上執行遷移 |

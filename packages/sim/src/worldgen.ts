@@ -35,7 +35,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
     if (collide > 0) obstacles.push({ kind: 'prop', x, y: ly, z, r: collide, h, rot, scale, variant });
   };
 
-  // Village: a cluster of houses, an onsen and a shrine beside the run. The wild mountain has only a big shrine there, among lanterns.
+  // Village: a cluster of houses, an onsen and a shrine beside the run. The wild mountain has only a big shrine there, among lanterns, the alpine one a single hut.
   const village = index >= 3 && (index - 4) % VILLAGE_EVERY < 2;
   const villageSide = hash(Math.floor((index - 4) / VILLAGE_EVERY), 51, seed) < 0.5 ? -1 : 1;
   if (village) {
@@ -43,7 +43,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
       const s = s0 + 32;
       land('shrine', terrain.center(s) + villageSide * (terrain.halfWidth(s) + 8), -s, villageSide > 0 ? -Math.PI / 2 : Math.PI / 2, 1.6, 6, 11);
     }
-    for (let i = 0; i < (loc.wild ? 0 : 5); i++) {
+    for (let i = 0; i < (loc.wild ? 0 : loc.alpine ? 1 : 5); i++) {
       const s = s0 + 6 + i * 11.5;
       const row = i % 2;
       const x = terrain.center(s) + villageSide * (terrain.halfWidth(s) + 13 + row * 15 + r() * 3);
@@ -53,7 +53,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
     for (let i = 0; i < 5; i++) {
       const s = s0 + 4 + i * 13;
       const x = terrain.center(s) + villageSide * (terrain.halfWidth(s) + 3.5);
-      if (terrain.offPiste(x, s) > 1.5) land('lantern', x, -s, 0, 1, 0.3, 2.6);
+      if (!loc.alpine && terrain.offPiste(x, s) > 1.5) land('lantern', x, -s, 0, 1, 0.3, 2.6);
     }
   } else if (index > 1 && hash(index, 52, seed) < 0.1) {
     const s = s0 + 30;
@@ -82,7 +82,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
   }
 
   // Chairlift line down the skier's left, one tower per chunk so spans join up.
-  if (loc.terrain.groom > 0.5) {
+  if (loc.terrain.groom > 0.5 || loc.alpine) {
     const s = s0 + 32;
     land('liftTower', terrain.center(s) - terrain.halfWidth(s) - 9, -s, 0, 1, 0.7, 12);
   }
@@ -93,6 +93,12 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
         if (terrain.offPiste(x, s) > 0.5) land('lantern', x, -s, 0, 1, 0.3, 2.6);
       }
     }
+  }
+
+  // Crags break through the snow beside the piste.
+  if (loc.alpine) for (let i = 0; i < 9; i++) {
+    const scale = lerp(2.4, 4.6, r()), s = s0 + r() * CHUNK, side = r() < 0.5 ? -1 : 1, x = terrain.center(s) + side * (terrain.halfWidth(s) + 2 + scale + r() ** 2 * 26);
+    if (terrain.offPiste(x, s) > scale + 1.5 && Math.abs(x - (terrain.center(s) - terrain.halfWidth(s) - 9)) > scale + 3) put('rock', x, -s, 0.9 * scale, 1.5 * scale, scale);
   }
 
   // Forest.
@@ -106,7 +112,7 @@ export function generateChunk(terrain: Terrain, index: number): ChunkContent {
     const d = terrain.offPiste(x, s);
     if (d < 2 || !free(x, -s, 1.6)) continue;
     if (village && side === villageSide && d < 40) continue;
-    if (loc.terrain.groom > 0.5 && Math.abs(x - (c - w - 9)) < 4) continue;
+    if ((loc.terrain.groom > 0.5 || loc.alpine) && Math.abs(x - (c - w - 9)) < 4) continue;
     const birch = r() > pineShare;
     const scale = birch ? lerp(0.8, 1.35, r()) : lerp(0.7, 1.7, r() ** 1.4);
     if (birch) put('birch', x, -s, 0.28 * scale, 9 * scale, scale);

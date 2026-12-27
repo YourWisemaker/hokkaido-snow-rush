@@ -245,7 +245,7 @@ export class Avalanche {
   update(c: FrameCtx): void {
     const { dt, sim, skier: k, camera } = c, a = sim.avalanche;
     this.roll(c);
-    if (a.active && c.screen !== 'menu' && c.screen !== 'over') {
+    if (a.active && !a.storm && c.screen !== 'menu' && c.screen !== 'over') {
       this.front = a.s; this.speed = a.speed;
       if (!this.live) { this.live = true; this.wings = 1; for (let i = 0; i < this.blocks.count; i++) this.launch(i, true); }
       this.power = damp(this.power, a.intensity, 3, dt);

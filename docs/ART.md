@@ -28,6 +28,8 @@ Everything below describes real winter light and snow. Judge the game against ho
 | Furano | 13:30, bright overcast with sun breaking through | pearl, pale jade, soft blue | hushed, deep, close trees, falling snow |
 | Rusutsu | 16:05, golden hour | amber and rose light, violet shadows | fast, dramatic, windblown |
 | Midnight | 22:30, moon and lanterns | indigo, moonlit blue snow, amber pools of light | calm, glowing, big soft flakes |
+| Tomamu | 10:10, fresh morning, high thin cloud | pale blue, white frost, two mosaic towers | wide, friendly, sparkling |
+| Kurodake | 14:10, alpine sun, wind | deep blue, hard white, black crag | steep, bare, lonely, until the storm takes the view |
 
 ## UI
 The world is realistic, the interface is the stylish layer on top: the polished, animated, collectible look of a modern Japanese action RPG menu. Gear costs the yen earned on the hill. The outfit gacha follows ADR 14: no real money, nothing timed, chances always on screen.
@@ -117,6 +119,8 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 | 富良野 | 13:30、日の差し込む明るい曇り空 | 真珠色、淡い翡翠色、柔らかい青 | 静けさ、深い雪、間近の木々、降る雪 |
 | ルスツ | 16:05、ゴールデンアワー | 琥珀色と薔薇色の光、紫の影 | 速い、劇的、吹きつける風 |
 | ミッドナイト | 22:30、月と灯籠 | 藍色、月明かりの青い雪、琥珀色の光だまり | 穏やか、ほのかな輝き、大きく柔らかい雪片 |
+| トマム | 10:10、さわやかな朝、高い薄雲 | 淡い青、白い霧氷、モザイク柄の2本のタワー | 広々、親しみやすい、きらめき |
+| 黒岳 | 14:10、高山の日差し、風 | 深い青、硬い白、黒い岩 | 急、むき出し、孤独。やがて猛吹雪が視界を奪う |
 
 ## UI
 世界はリアルに、インターフェースはその上に重なるスタイリッシュな層にする。現代の日本のアクションRPGのメニューのように、磨き上げられ、動きがあり、集めたくなる見た目を目指す。装備は斜面で稼いだ円で買う。ウェアのガチャはADR 14に従う：現実のお金は使わず、時間制限を設けず、確率は常に画面に出す。
@@ -206,6 +210,8 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 | 富良野 | 13:30，明亮的阴天，阳光穿透云层 | 珍珠色、浅玉色、柔和的蓝 | 寂静、幽深、树木贴近、飘雪 |
 | 留寿都 | 16:05，黄金时刻 | 琥珀色和玫瑰色的光，紫色影子 | 快速、壮观、风吹雪 |
 | 午夜 | 22:30，月亮和灯笼 | 靛蓝、月光下的蓝雪、一片片琥珀色的光 | 宁静、发光、柔软的大片雪花 |
+| Tomamu | 10:10，清新的早晨，高空薄云 | 淡蓝、白色雾凇、两座马赛克高塔 | 宽阔、亲切、闪亮 |
+| 黑岳 | 14:10，高山阳光，有风 | 深蓝、硬朗的白、黑色岩壁 | 陡峭、裸露、孤寂，直到暴风雪吞没视野 |
 
 ## UI
 世界是写实的，界面则是覆盖其上的时尚层：像现代日式动作 RPG 的菜单那样精致、有动感，让人想收集。装备用在山坡上赚到的日元购买。服装扭蛋遵循 ADR 14：没有真实货币，没有限时内容，概率始终显示在屏幕上。
@@ -295,6 +301,8 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 | 富良野 | 13:30，明亮的陰天，陽光破雲而出 | 珍珠白、淺玉綠、柔和的藍 | 靜謐、深厚、樹木緊密、飄雪 |
 | 留壽都 | 16:05，黃金時刻 | 琥珀色和玫瑰色的光、紫羅蘭色的影子 | 快速、戲劇性、狂風吹拂 |
 | 午夜 | 22:30，月光和燈籠 | 靛藍、月光下的藍色雪地、一片片琥珀色燈光 | 平靜、發光、大而柔軟的雪花 |
+| Tomamu | 10:10，清新的早晨，高空薄雲 | 淡藍、白色霧淞、兩座馬賽克高塔 | 寬闊、親切、閃亮 |
+| 黑岳 | 14:10，高山陽光，有風 | 深藍、硬朗的白、黑色岩壁 | 陡峭、裸露、孤寂，直到暴風雪吞沒視野 |
 
 ## 介面
 世界是寫實的，介面則是疊在上面的時尚圖層：現代日式動作角色扮演遊戲選單那種精緻、有動態、讓人想收集的外觀。裝備要花在山上賺到的日圓。服裝轉蛋遵循 ADR 14：沒有真實貨幣，沒有限時內容，機率始終顯示在畫面上。

@@ -3,7 +3,7 @@ import type { Ragdoll } from './ragdoll';
 
 // World axes: +y up, downhill is -z, +x is the skier's right. s = -z is distance down the hill in metres.
 
-export type LocationId = 'hirafu' | 'furano' | 'rusutsu' | 'midnight' | 'teine';
+export type LocationId = 'hirafu' | 'furano' | 'rusutsu' | 'midnight' | 'tomamu' | 'teine' | 'kurodake';
 
 export interface TerrainParams {
   grade: number; // average fall per metre
@@ -33,6 +33,7 @@ export interface LocationDef {
   lanterns: boolean;
   wolf?: boolean; // the wolf spirit haunts this hill
   wild?: boolean; // the ghost, the Yuki-onna and the shrine are here
+  alpine?: boolean; // crags beside the piste, and the snow storm
   scoreMul: number;
 }
 
@@ -95,7 +96,8 @@ export interface GhostState extends NpcState { time: number; fade: number }
 export interface SantaState { time: number; side: number; aim: number; x: number; y: number; z: number; yaw: number }
 /** who = the rival he races, null = the player. */
 export interface YetiState extends NpcState { who: NpcState | null; onna: boolean; mode: 'off' | 'coming' | 'chase' | 'beaten' | 'won'; left: number }
-export interface AvalancheState { active: boolean; s: number; speed: number; intensity: number; time: number; blocks: SnowBlock[] }
+/** storm: a snow storm instead. It hunts the same way, throws no slabs, and its gusts push the skier sideways: gust is that push in m/s, + = right. */
+export interface AvalancheState { active: boolean; storm: boolean; gust: number; s: number; speed: number; intensity: number; time: number; blocks: SnowBlock[] }
 /** A slab thrown over the skier by the avalanche. It lands ahead of them and knocks them down on touch. */
 export interface SnowBlock { active: boolean; landed: boolean; x: number; y: number; z: number; vx: number; vy: number; vz: number; r: number }
 
@@ -113,8 +115,8 @@ export interface GameEvents {
   crash: { speed: number; kind: string };
   respawn: Record<string, never>;
   shortcut: { points: number };
-  avalancheStart: Record<string, never>;
-  avalancheEnd: { survived: boolean };
+  avalancheStart: { storm: boolean };
+  avalancheEnd: { survived: boolean; storm: boolean };
   yetiStart: { onna: boolean }; // the Yuki-onna races just like the Yeti
   yetiEnd: { passed: boolean; onna: boolean };
   bearStart: { kind: Charger };

@@ -37,6 +37,15 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     density: { pine: 0.8, birch: 0.5, rock: 0.35, bank: 0.4, npc: 0.5, coin: 1.2, kicker: 0.45, courseTree: 0.12 },
     lanterns: true, wolf: true, scoreMul: 1.3,
   },
+  tomamu: {
+    id: 'tomamu', nameEn: 'Tomamu', nameJp: 'トマム',
+    taglineEn: 'Wide open runs above the towers in the forest', taglineJp: '森のタワーを望む、広い斜面',
+    altitudeTop: 1171, altitudeBase: 540, hour: 10.2,
+    weather: { snow: 0.06, fog: 0.16, wind: 0.14 },
+    terrain: { grade: 0.29, rollerAmp: 5, rollerLen: 220, halfWidth: 20, widthVar: 5, meander: 44, meanderLen: 500, bump: 0.9, groom: 1 },
+    density: { pine: 0.55, birch: 1.1, rock: 0.35, bank: 0.5, npc: 1.4, coin: 1.1, kicker: 0.6, courseTree: 0.12 },
+    lanterns: false, scoreMul: 1.2,
+  },
   // Steepest pitch 36 degrees, as on the real course.
   teine: {
     id: 'teine', nameEn: 'Sapporo Teine', nameJp: '札幌テイネ',
@@ -46,6 +55,16 @@ export const LOCATIONS: Record<LocationId, LocationDef> = {
     terrain: { grade: 0.4, rollerAmp: 8, rollerLen: 170, halfWidth: 19, widthVar: 3, meander: 24, meanderLen: 420, bump: 1.1, moguls: 0.4, groom: 0 },
     density: { pine: 1, birch: 0.2, rock: 0.25, bank: 0.3, npc: 0.2, coin: 1.2, kicker: 0.3, courseTree: 0.1 },
     lanterns: false, wild: true, scoreMul: 1.6,
+  },
+  // One lift, hardly anybody, and a storm that comes over the top.
+  kurodake: {
+    id: 'kurodake', nameEn: 'Sounkyo Kurodake', nameJp: '層雲峡 黒岳',
+    taglineEn: 'Crags, gullies and nobody to ask for the way', taglineJp: '岩と沢、人影のない高山の急斜面',
+    altitudeTop: 1520, altitudeBase: 670, hour: 14.2,
+    weather: { snow: 0.1, fog: 0.16, wind: 0.6 },
+    terrain: { grade: 0.41, rollerAmp: 8, rollerLen: 160, halfWidth: 13, widthVar: 3, meander: 40, meanderLen: 340, bump: 1.7, groom: 0.15 },
+    density: { pine: 0.42, birch: 0.42, rock: 0.9, bank: 0.7, npc: 0.17, coin: 1.3, kicker: 0.6, courseTree: 0.2 },
+    lanterns: false, alpine: true, scoreMul: 1.6,
   },
 };
 export const LOCATION_IDS = Object.keys(LOCATIONS) as LocationId[];

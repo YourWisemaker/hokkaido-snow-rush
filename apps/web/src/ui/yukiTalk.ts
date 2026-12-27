@@ -56,7 +56,7 @@ export function resultTopic(stats: Pick<RunStats, 'score' | 'avalanchesSurvived'
   return record ? 'record' : 'goodRun';
 }
 
-const PLACE_TALK: Record<LocationId, Topic> = { hirafu: 'runHirafu', furano: 'runFurano', rusutsu: 'runRusutsu', midnight: 'runMidnight', teine: 'runTeine' };
+const PLACE_TALK: Record<LocationId, Topic> = { hirafu: 'runHirafu', furano: 'runFurano', rusutsu: 'runRusutsu', midnight: 'runMidnight', tomamu: 'runTomamu', teine: 'runTeine', kurodake: 'runKurodake' };
 /** Small talk while nothing happens: now and then about this very mountain. */
 export const quietTopic = (loc: LocationId, rand = Math.random): Topic => (rand() < 0.3 ? PLACE_TALK[loc] : 'runQuiet');
 
@@ -66,7 +66,7 @@ export function runTopic(was: GameState, now: GameState): Topic | null {
   if (now.shield > 0 !== was.shield > 0) return now.shield ? 'runShield' : 'runShieldGone';
   if (now.fallsLeft > was.fallsLeft) return 'runHeart';
   if (now.fallsLeft < was.fallsLeft) return now.fallsLeft === 1 ? 'runLastFall' : 'runFell';
-  if (now.avalanche > 0 !== was.avalanche > 0) return now.avalanche > 0 ? 'slideComing' : 'slideGone';
+  if (now.avalanche > 0 !== was.avalanche > 0) return now.avalanche > 0 ? (now.storm ? 'stormComing' : 'slideComing') : was.storm ? 'stormGone' : 'slideGone';
   if (now.bears > was.bears) return 'bearGone';
   if (now.onis > was.onis) return 'oniGone';
   if (now.wolves > was.wolves) return 'wolfGone';

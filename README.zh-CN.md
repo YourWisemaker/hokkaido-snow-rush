@@ -24,6 +24,8 @@ docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
   <img src="docs/images/teine.jpg" alt="札幌手稻上空的极光" width="49%">
   <img src="docs/images/yeti.jpg" alt="与踩着滑雪板的雪怪比赛" width="49%">
   <img src="docs/images/avalanche.jpg" alt="雪崩抛出的巨石" width="49%">
+  <img src="docs/images/tomamu.jpg" alt="雾凇森林中的 Tomamu 四座高塔" width="49%">
+  <img src="docs/images/kurodake.jpg" alt="层云峡黑岳的陡坡" width="49%">
 </p>
 
 ## 操作方法
@@ -126,11 +128,13 @@ docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
 ## 雪场
 | 雪场 | 特点 |
 |---|---|
-| 二世古 Grand Hirafu | 晴朗的早晨，压好的雪道，正前方是羊蹄山 |
+| 二世古 Grand Hirafu | 晴朗的早晨，压好的雪道，山谷里是小镇，正前方是羊蹄山 |
 | 富良野粉雪森林 | 白桦林间的厚厚粉雪 |
 | 留寿都大冒险 | 夕阳下又陡又快的山坡 |
 | 北海道午夜 | 月光、灯笼和飘落的雪 |
-| 札幌手稻 | 滑过其他四个雪场后解锁。极光、雷雪、幽灵、雪女和森林里的神社 |
+| Tomamu トマム | 阳光下的宽阔雪道，雾凇森林中耸立着四座高塔 |
+| 札幌手稻 | 滑过 Grand Hirafu、富良野、留寿都和北海道午夜后解锁。极光、雷雪、幽灵、雪女和森林里的神社 |
+| 层云峡黑岳 | 在札幌手稻滑过一次后解锁。又陡又冷清：雪道旁是岩壁，只有一条缆椅，还有暴风雪 |
 
 ## 游戏方式
 - **Unlimited（无限）：** 能滑多远就滑多远，沿途收集日元。
@@ -149,11 +153,12 @@ docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
 <p align="center"><img src="docs/images/yuki-tea.jpg" alt="窗外下着雪，Yuki 在温暖的小屋里捧着一杯热绿茶" width="320"><br><sub>你的向导 Yuki（ユキ），正在喝茶休息</sub></p>
 
 ## 敌人
-除了只在札幌手稻出没的雪女和两位隐藏首领，其他敌人会在所有雪场出现，每次一种。成功逃脱可以获得额外分数，除雪崩外还会充满冲刺能量。被击中会失去一颗心，有护盾则可以抵挡。
+除了只在札幌手稻出没的雪女、只属于层云峡黑岳的暴风雪和两位隐藏首领，其他敌人会在所有雪场出现，每次一种。成功逃脱可以获得额外分数，除雪崩和暴风雪外还会充满冲刺能量。被击中会失去一颗心，有护盾则可以抵挡。
 
 | | 敌人 | 出现时机 | 获胜方法 | 首次获胜奖励 |
 |---|---|---|---|---|
 | <img src="docs/images/enemy-avalanche.jpg" alt="雪崩抛出的巨石" width="180"> | **雪崩** | 每 1,500 到 2,500 m 轮流出现 | 保持在雪浪前方，绕开巨石 | ¥2,000。一次滑行中两次：防弹护目镜（SR） |
+| <img src="docs/images/enemy-storm.jpg" alt="暴风雪中的滑雪者" width="180"> | **暴风雪** 猛吹雪 | 轮流出现，仅限层云峡黑岳 | 几乎看不见前方，阵风会把你推向两侧。迎风倾身，保持速度 | ¥8,000 |
 | <img src="docs/images/enemy-yeti.jpg" alt="踩着滑雪板的雪怪" width="180"> | **雪怪** イエティ | 轮流出现 | 30 秒内超过他 | ¥2,000 和 Snow Friends 服装 |
 | <img src="docs/images/enemy-bear.jpg" alt="向你扑来的棕熊" width="180"> | **棕熊** 熊 | 轮流出现 | 他先直立起来，然后冲三次。每次都要转向躲开 | ¥4,000 和 Higuma 羆熊帽（SR） |
 | <img src="docs/images/enemy-snowmen.jpg" alt="眼睛发光的雪人" width="180"> | **跳跳雪人** 雪だるま | 轮流出现 | 穿过雪人群，一个也不碰到 | ¥5,000 和夜视护目镜（SSR） |
@@ -189,7 +194,7 @@ docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
 | **Night Circuit** 電脳夜行（SSR 全身护甲，从头盔到雪靴，在黑暗中发光） | 先于五名对手到达终点，共 3 次 |
 | **Neo Susukino** ネオ・ススキノ（SSR 眼镜） | 先于五名对手到达终点 |
 | **Oni Kanabo** 鬼に金棒（SSR 长距离滑雪板，在黑暗中发光） | 一次滑行中收集 ¥60,000 |
-| **Chikarkarpe** チカㇻカㇻペ（SSR 服装） | 在每个雪场都到达终点，并在无限模式中滑行 1,000 m |
+| **Chikarkarpe** チカㇻカㇻペ（SSR 服装） | 在 Hirafu、富良野、留寿都、午夜和手稻都到达终点，并在无限模式中各滑行 1,000 m |
 | **Topknot Ronin** 丁髷浪人（SSR 服装） | 一次滑行完成 5 次空翻，在 5 次不同的滑行中达成 |
 | **Gakuran** 学ラン（SSR 服装） | 累计甩开 5 只棕熊 |
 | **Chonmage** 丁髷（帽子） | 一次滑行完成 5 次空翻 |

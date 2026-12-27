@@ -38,11 +38,12 @@ function items(ctx: FrameCtx, chunk: ChunkContent): Float64Array {
   const out: number[] = [];
   for (const o of chunk.obstacles) {
     if (o.kind === 'prop') continue;
-    const tall = o.kind === 'pine' || o.kind === 'birch' ? lerp(0.88, 1.14, hash(Math.round(o.x * 10), Math.round(o.z * 10), 92)) : 1;
+    const crag = o.kind === 'rock' && o.h > 1.2 * o.scale; // taller than a boulder, and sunk so its drift does not hang over the slope
+    const tall = o.kind === 'pine' || o.kind === 'birch' ? lerp(0.88, 1.14, hash(Math.round(o.x * 10), Math.round(o.z * 10), 92)) : crag ? (o.h / o.scale + 0.6) / 1.1 : 1;
     // Drifts trail downwind, so rocks and banks only wobble about that heading.
     const rot = o.kind === 'rock' || o.kind === 'snowbank' ? (o.rot - Math.PI) * 0.15 : o.rot;
     const rise = (dx: number, dz: number) => (ctx.terrain.height(o.x + dx, o.z + dz) - ctx.terrain.height(o.x - dx, o.z - dz)) / 2;
-    out.push(KIND[o.kind], o.variant, o.x, o.y, o.z, rot, o.scale, tall, rise(1, 0), rise(0, 1));
+    out.push(KIND[o.kind], o.variant, o.x, crag ? o.y - 0.6 * o.scale : o.y, o.z, rot, o.scale, tall, rise(1, 0), rise(0, 1));
   }
   clumps(ctx, chunk.index, out);
   return Float64Array.from(out);

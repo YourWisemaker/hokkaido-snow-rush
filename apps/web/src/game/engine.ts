@@ -3,7 +3,7 @@ import { WebGPURenderer } from 'three/webgpu';
 import { createAudio } from '../audio';
 import { GEAR, gearById } from '../config/gear';
 import { CHALLENGES } from '../config/challenges';
-import { LOCATIONS } from '@snow/sim/locations';
+import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import type { FrameCtx, GameApi, GameEvents, InputState, LocationId, PickupKind, PostStack, Quality, RivalNews, RunSetup, SkierState, VisualFactory, VisualModule } from '../contracts';
 import { Emitter } from '@snow/sim/events';
 import { lerp, wrapAngle } from '@snow/sim/math';
@@ -23,7 +23,7 @@ import { createSkier } from '@snow/sim/skier';
 import { YETI_TIME } from '@snow/sim/yeti';
 import { room, say, trails, type Race } from '../net/room';
 import { game, toast } from '../state/game';
-import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
+import { addPlayTime, gearLook, isOpen, lookOf, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
 import { gpuName, isSoftware, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
@@ -270,7 +270,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     game.set({
       kmh: Math.round(sim.skier.speed * 3.6), altitude: Math.round(sim.terrain.altitude(sim.skier.y)), distance: Math.round(st.distance), score: Math.round(st.score),
       coins: st.coins, boost: sim.skier.boost, fallsLeft: Math.max(0, sim.lives - st.falls), shield: Math.ceil(sim.shield), combo: st.combo, comboTime: st.comboTime / 6,
-      airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0,
+      airborne: sim.skier.mode === 'air', avalanche: av.active ? Math.min(1, Math.max(0.05, 1 - (sim.s - av.s) / 110)) : 0, storm: av.storm,
       yeti: !y.who && (y.mode === 'chase' || y.mode === 'coming') ? Math.max(0.01, y.left / YETI_TIME) : 0, yetis: st.yetisBeaten, onna: y.onna, onnas: st.onnasBeaten, bear: sim.bear.left, bears: st.bearsDodged, charger: sim.bear.kind, onis: st.onisDodged, wolves: st.wolvesDodged, huris: st.hurisDodged, santa: sim.santa.time > 0, toGo: sim.finish ? Math.max(0, Math.ceil(sim.finish - sim.s)) : 0,
       standings, place: (!setup.friends && sim.place) || standings.findIndex((r) => r.you) + 1,
     });
@@ -334,8 +334,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   };
   events.on('rival', ({ name, what }) => { const say = NEWS[what]; if (say) toast({ kind: 'info', en: `${name} ${say.en}`, jp: name + say.jp }); });
   events.on('shieldEnd', () => toast({ kind: 'info', en: 'Shield lost', jp: 'シールド消滅' }));
-  events.on('avalancheStart', () => toast({ kind: 'avalanche', en: 'Avalanche! Go!', jp: '雪崩だ！逃げろ！' }));
-  events.on('avalancheEnd', (e) => { if (e.survived) toast({ kind: 'avalanche', en: 'You outran it', jp: '生還！' }); });
+  events.on('avalancheStart', ({ storm }) => toast({ kind: 'avalanche', ...(storm ? { en: 'Snow storm! Hold your line', jp: '猛吹雪だ！風に負けるな！' } : { en: 'Avalanche! Go!', jp: '雪崩だ！逃げろ！' }) }));
+  events.on('avalancheEnd', (e) => { if (e.survived) toast({ kind: 'avalanche', en: e.storm ? 'You came through the storm' : 'You outran it', jp: e.storm ? '猛吹雪を抜けた！' : '生還！' }); });
   events.on('yetiStart', ({ onna }) => toast({ kind: 'avalanche', ...(onna ? { en: 'Yuki-onna! Overtake her', jp: '雪女だ！追い抜け！' } : { en: 'Yeti challenge! Overtake him', jp: 'イエティ勝負！追い抜け！' }) }));
   const RACED = { yeti: { won: { en: 'You beat the Yeti!', jp: 'イエティに勝った！' }, lost: { en: 'The Yeti got away', jp: 'イエティの勝ち' } }, onna: { won: { en: 'You beat the Yuki-onna!', jp: '雪女に勝った！' }, lost: { en: 'She vanished into the snow', jp: '雪女は雪に消えた' } } };
   events.on('yetiEnd', (e) => { const say = RACED[e.onna ? 'onna' : 'yeti']; toast(e.passed ? { kind: 'avalanche', ...say.won } : { kind: 'info', ...say.lost }); });
@@ -355,12 +355,12 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     const { friends } = setup;
     if (friends && !at) tellPose(0);
     const standings = table(), race = finish ? { place: at && standings.findIndex((r) => r.you) + 1, prize, standings, friends: !!friends } : null, won = !race && outran(standings, stats.distance);
-    const shut = !isOpen(profile.get(), LOCKED);
+    const shut = LOCATION_IDS.filter((id) => !isOpen(profile.get(), id));
     if (race) recordRace(stats, ctx.loc.id, prize, at ? { time: standings.find((r) => r.you)!.time, ...(friends ? { place: 1, of: 1 } : { place: at, of: standings.length }), at: Date.now() } : null); // wins are for beating the computer
     const place = race ? -1 : recordRun(stats, ctx.loc.id, Date.now(), won);
     checkChallenges(); // once more: this run may be the last one the tour of every track was waiting for
     hudAt = 0;
-    game.set({ leaving: false, result: { stats, place, reason, race, opened: shut && isOpen(profile.get(), LOCKED), won } });
+    game.set({ leaving: false, result: { stats, place, reason, race, opened: shut.find((id) => isOpen(profile.get(), id)), won } });
     setScreen('over');
   });
 
@@ -473,6 +473,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
       input: (p: Partial<InputState>) => Object.assign(input.touch, p),
       crash: () => ctx.sim.crash('test'),
       avalanche: () => ctx.sim.startAvalanche(),
+      storm: () => ctx.sim.startStorm(),
       yeti: () => ctx.sim.startYeti(),
       onna: () => ctx.sim.startOnna(),
       bear: () => ctx.sim.startBear(),

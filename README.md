@@ -22,6 +22,8 @@ docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
   <img src="docs/images/teine.jpg" alt="Aurora over Sapporo Teine" width="49%">
   <img src="docs/images/yeti.jpg" alt="A Yeti on skis to overtake" width="49%">
   <img src="docs/images/avalanche.jpg" alt="Boulders from an avalanche" width="49%">
+  <img src="docs/images/tomamu.jpg" alt="The four towers of Tomamu above a frosted forest" width="49%">
+  <img src="docs/images/kurodake.jpg" alt="A steep run at Sounkyo Kurodake" width="49%">
 </p>
 
 ## Play
@@ -124,11 +126,13 @@ No graphics card? The game notices and switches to **Very low** quality. Expect 
 ## Places
 | Place | What to expect |
 |---|---|
-| Niseko Grand Hirafu | Clear morning, groomed runs, Mount Yōtei ahead |
+| Niseko Grand Hirafu | Clear morning, groomed runs, the town in the valley and Mount Yōtei ahead |
 | Furano Powder Forest | Deep snow between birch trees |
 | Rusutsu Adventure | Steep and fast at golden hour |
 | Hokkaido Midnight | Moonlight, lanterns and falling snow |
-| Sapporo Teine | Opens once you have skied the other four. Aurora, thundersnow, ghosts, the Yuki-onna and a shrine in the forest |
+| Tomamu | Wide sunny runs above four tall towers in a frosted forest |
+| Sapporo Teine | Opens once you have skied Hirafu, Furano, Rusutsu and Midnight. Aurora, thundersnow, ghosts, the Yuki-onna and a shrine in the forest |
+| Sounkyo Kurodake | Opens after one run at Sapporo Teine. Steep and lonely: crags beside the piste, one lift, and a snow storm |
 
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
@@ -147,11 +151,12 @@ Hearts, shields and boosts lie on the piste to help. Yuki rides along in the cor
 <p align="center"><img src="docs/images/yuki-tea.jpg" alt="Yuki in a warm cabin, holding a cup of hot green tea while it snows outside" width="320"><br><sub>Yuki (ユキ), your guide, on her tea break</sub></p>
 
 ## Enemies
-All of them turn up on every map, one at a time, except the Yuki-onna, who haunts Sapporo Teine alone, and the two hidden bosses. Get away from one and you score extra points, and a full boost from all but the avalanche. A hit costs a heart, unless a shield takes it.
+All of them turn up on every map, one at a time, except the Yuki-onna, who haunts Sapporo Teine alone, the snow storm, which belongs to Sounkyo Kurodake, and the two hidden bosses. Get away from one and you score extra points, and a full boost from all but the avalanche and the storm. A hit costs a heart, unless a shield takes it.
 
 | | Enemy | When | How to win | First win |
 |---|---|---|---|---|
 | <img src="docs/images/enemy-avalanche.jpg" alt="Boulders thrown by an avalanche" width="180"> | **Avalanche** 雪崩 | In turn, every 1,500 to 2,500 m | Stay ahead of the snow and steer round the boulders | ¥2,000. Two in one run: Ballistic goggles (SR) |
+| <img src="docs/images/enemy-storm.jpg" alt="A skier in a whiteout" width="180"> | **Snow storm** 猛吹雪 | In turn, Sounkyo Kurodake only | Hardly any view, and gusts that shove you sideways. Lean against the wind and keep your speed up | ¥8,000 |
 | <img src="docs/images/enemy-yeti.jpg" alt="The Yeti on skis" width="180"> | **Yeti** イエティ | In turn | Overtake him within 30 seconds | ¥2,000 and the Snow Friends outfit |
 | <img src="docs/images/enemy-bear.jpg" alt="The bear leaping at you" width="180"> | **Bear** 熊 | In turn | He rears up, then charges three times. Turn away each time | ¥4,000 and the Higuma 羆 bear hat (SR) |
 | <img src="docs/images/enemy-snowmen.jpg" alt="A snowman with glowing eyes" width="180"> | **Jumping snowmen** 雪だるま | In turn | Get through the pack without touching one | ¥5,000 and the Night Vision goggles (SSR) |
@@ -187,7 +192,7 @@ The best gear is won. The enemies above give some of it, and these missions give
 | **Night Circuit** 電脳夜行 (SSR armour from helmet to boots, glows in the dark) | Beat five rivals to the finish line, 3 times |
 | **Neo Susukino** ネオ・ススキノ (SSR glasses) | Beat five rivals to the finish line |
 | **Oni Kanabo** 鬼に金棒 (SSR skis for long runs, glow in the dark) | Collect ¥60,000 in one run |
-| **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | On every track, reach the finish line and ski 1,000 m unlimited |
+| **Chikarkarpe** チカㇻカㇻペ (SSR outfit) | At Hirafu, Furano, Rusutsu, Midnight and Teine: reach the finish line, and ski 1,000 m unlimited |
 | **Topknot Ronin** 丁髷浪人 (SSR outfit) | Land 5 flips in one run, in 5 different runs |
 | **Gakuran** 学ラン (SSR outfit) | Shake off 5 bears in total |
 | **Chonmage** 丁髷 (hat) | Land 5 flips in one run |

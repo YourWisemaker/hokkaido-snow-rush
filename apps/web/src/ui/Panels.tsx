@@ -24,7 +24,7 @@ import { TouchHelp } from './TouchHelp';
 import { findPad } from '../game/pad';
 import { Yuki } from './Yuki';
 import { Crystal, GearArt, Icon } from './icons';
-import { levelOf, markSeen, news, ui } from './meta';
+import { levelOf, markSeen, news, SHORT_JP, ui } from './meta';
 import { Cta, Dialog, fmt, Tabs, useCoarse, useKey } from './parts';
 import type { Cue } from './yukiTalk';
 
@@ -164,7 +164,6 @@ function Records({ onGo, onTry }: Props) {
     </>
   );
 }
-export const SHORT_JP = { hirafu: 'ヒラフ', furano: '富良野', rusutsu: 'ルスツ', midnight: '真夜中', teine: 'テイネ' };
 
 const QUALITY: { id: Settings['quality']; en: string; jp: string }[] = [
   { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'lowest', en: 'Very low', jp: '最低' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },

@@ -9,7 +9,7 @@ const arg = (name, d) => { const i = argv.indexOf(`--${name}`); return i < 0 ? d
 const port = arg('port', 5188), out = arg('out', 'shots/audio'), wav = argv.includes('--wav');
 mkdirSync(out, { recursive: true });
 
-const LOCS = ['hirafu', 'furano', 'rusutsu', 'midnight', 'teine'];
+const LOCS = ['hirafu', 'furano', 'rusutsu', 'midnight', 'tomamu', 'teine', 'kurodake'];
 const TAKES = [
   ...LOCS.map((loc) => ({ name: `${loc}-run`, loc })),
   { name: 'menu-run', loc: 'hirafu', screen: 'menu' },

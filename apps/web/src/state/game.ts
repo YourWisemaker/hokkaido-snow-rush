@@ -14,6 +14,7 @@ export interface GameState {
   // HUD numbers, refreshed ~12 times a second by the engine
   kmh: number; altitude: number; distance: number; score: number; coins: number; boost: number;
   fallsLeft: number; shield: number; /* seconds left */ combo: number; comboTime: number; airborne: boolean; avalanche: number; // 0 none .. 1 on top of you
+  storm: boolean; // that avalanche is a snow storm
   yeti: number; // share of the time left to overtake him, 0 = he is not here
   yetis: number; // overtaken so far
   onna: boolean; onnas: number; // it is the Yuki-onna who races, and how many were beaten
@@ -28,12 +29,12 @@ export interface GameState {
   leaving: boolean; // asked whether to leave the friends
   toasts: Toast[];
   /** place is the position on the score board, -1 = not on it. race is there after a run to a finish line, with place 0 for whoever did not get there. */
-  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[]; friends: boolean } | null; opened: boolean; won: boolean } | null; // won: farthest of all in an endless run with rivals. opened: this run unlocked Sapporo Teine
+  result: { stats: RunStats; place: number; reason: 'falls' | 'quit' | 'finish'; race: { place: number; prize: number; standings: Standing[]; friends: boolean } | null; opened?: LocationId; won: boolean } | null; // won: farthest of all in an endless run with rivals. opened: the mountain this run unlocked
   fps: number;
 }
 export const game = createStore<GameState>({
   screen: 'menu', ready: false, covered: false, settled: true, failed: false, light: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
-  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], stands: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
+  fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, storm: false, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], stands: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
 });
 let id = 0;
 export function toast(t: Omit<Toast, 'id'>): void {

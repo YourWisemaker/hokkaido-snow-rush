@@ -1,4 +1,4 @@
-import { CHALLENGES } from '../config/challenges';
+import { CHALLENGES, TOUR } from '../config/challenges';
 import { draw, PITY, POOL, PULL_COST, type PullCount, type Pulled } from '../config/gacha';
 import { DEFAULT_EQUIPPED, forSale, GEAR, gearById, type GearSlot } from '../config/gear';
 import { LOCATION_IDS } from '@snow/sim/locations';
@@ -126,7 +126,7 @@ export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
 const before = new WeakMap<RunStats, Profile['challenges']>();
 
 /** Courses done, once for the finish line and once for a real run without one. The boards never lose a course, so they are the record. */
-const toured = (p: Profile) => new Set(p.races.map((r) => r.loc)).size + new Set(p.leaderboard.filter((r) => r.distance >= 1000).map((r) => r.loc)).size;
+const toured = (p: Profile) => new Set(p.races.filter((r) => TOUR.includes(r.loc)).map((r) => r.loc)).size + new Set(p.leaderboard.filter((r) => TOUR.includes(r.loc) && r.distance >= 1000).map((r) => r.loc)).size;
 
 /** Challenges this run has just completed. Pays out and unlocks gear at once, so quitting never loses them. */
 export function updateChallenges(stats: RunStats, loc: LocationId): string[] {
@@ -152,10 +152,10 @@ export function updateChallenges(stats: RunStats, loc: LocationId): string[] {
   return done;
 }
 const withPlayed = (p: Profile, loc: LocationId) => (p.played.includes(loc) ? p.played : [...p.played, loc]);
-/** Sapporo Teine opens once every other mountain has been skied. */
-export const LOCKED: LocationId = 'teine';
-export const toUnlock = (p: Pick<Profile, 'played'>) => LOCATION_IDS.filter((id) => id !== LOCKED && !p.played.includes(id));
-export const isOpen = (p: Pick<Profile, 'played'>, loc: LocationId) => loc !== LOCKED || toUnlock(p).length === 0;
+/** Mountains that open once these have been skied. */
+export const LOCKED: Partial<Record<LocationId, LocationId[]>> = { teine: TOUR.filter((id) => id !== 'teine'), kurodake: ['teine'] };
+export const toUnlock = (p: Pick<Profile, 'played'>, loc: LocationId) => (LOCKED[loc] ?? []).filter((id) => !p.played.includes(id));
+export const isOpen = (p: Pick<Profile, 'played'>, loc: LocationId) => toUnlock(p, loc).length === 0;
 /** Banks a finished run. Returns its place on the board for this location, 0 = first. */
 export function recordRun(stats: RunStats, loc: LocationId, at: number, won = false): number {
   const p = profile.get();

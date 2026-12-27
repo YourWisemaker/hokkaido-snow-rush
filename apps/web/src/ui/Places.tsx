@@ -2,18 +2,21 @@ import { useRef } from 'react';
 import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
-import { isOpen, profile, toUnlock } from '../state/profile';
+import { isOpen, LOCKED, profile, toUnlock } from '../state/profile';
 import furano from './art/furano.jpg';
 import hirafu from './art/hirafu.jpg';
+import kurodake from './art/kurodake.jpg';
 import midnight from './art/midnight.jpg';
 import rusutsu from './art/rusutsu.jpg';
 import teine from './art/teine.jpg';
+import tomamu from './art/tomamu.jpg';
 import { Icon } from './icons';
+import { SHORT_JP } from './meta';
 import { clock, difficulty, weather } from './meta';
 import { Cta, fmt, Stars, useKey } from './parts';
 
 /** Pictures of the game itself, made by art/capture.mjs. */
-export const ART: Record<LocationId, string> = { hirafu, furano, rusutsu, midnight, teine };
+export const ART: Record<LocationId, string> = { hirafu, furano, rusutsu, midnight, tomamu, teine, kurodake };
 
 export function LocFacts({ id }: { id: LocationId }) {
   const w = weather(id);
@@ -28,7 +31,7 @@ export function LocFacts({ id }: { id: LocationId }) {
 
 export function Places({ picked, onPick, onStart }: { picked: LocationId; onPick(id: LocationId): void; onStart(): void }) {
   const board = useStore(profile, (p) => p.leaderboard);
-  const p = useStore(profile, (x) => x), left = toUnlock(p).length, open = isOpen(p, picked);
+  const p = useStore(profile, (x) => x), open = isOpen(p, picked);
   const at = LOCATION_IDS.indexOf(picked), here = LOCATIONS[picked];
   const from = useRef<number | null>(null), swiped = useRef(false);
   const step = (d: number) => { const id = LOCATION_IDS[at + d]; if (id) onPick(id); };
@@ -58,7 +61,7 @@ export function Places({ picked, onPick, onStart }: { picked: LocationId; onPick
               <span className="place-card">
                 <img src={ART[id]} alt="" draggable={false} />
                 <span className="place-no" aria-hidden="true">0{i + 1}</span>
-                {!isOpen(p, id) ? <span className="place-lock"><Icon name="lock" /><b>{4 - left} / 4</b><small>Ski the other mountains<span lang="ja">他の4コースを滑ると解放</span></small></span> : best === undefined && <em className="tag">New<span lang="ja">未滑走</span></em>}
+                {!isOpen(p, id) ? <span className="place-lock"><Icon name="lock" /><b>{LOCKED[id]!.length - toUnlock(p, id).length} / {LOCKED[id]!.length}</b><small>Ski {LOCKED[id]!.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}<span lang="ja">{LOCKED[id]!.map((x) => SHORT_JP[x]).join('・')}を滑ると解放</span></small></span> : best === undefined && <em className="tag">New<span lang="ja">未滑走</span></em>}
                 <span className="place-text">
                   <span className="place-jp" lang="ja">{l.nameJp}</span><b>{l.nameEn}</b>
                   <LocFacts id={id} />
