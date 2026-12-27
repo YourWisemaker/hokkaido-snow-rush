@@ -24,7 +24,7 @@ import { YETI_TIME } from '@snow/sim/yeti';
 import { room, say, trails, type Race } from '../net/room';
 import { game, toast } from '../state/game';
 import { addPlayTime, gearLook, isOpen, LOCKED, lookOf, profile, recordRace, recordRun, skiStats, updateChallenges } from '../state/profile';
-import { gpuName, strongGpu } from './gpu';
+import { gpuName, isSoftware, strongGpu } from './gpu';
 import { Sharpness, evenly } from './pace';
 import { Input } from './input';
 import { frameLobby, idle, isClose, place, placesFor } from './lobby';
@@ -35,20 +35,23 @@ const MODULES: Record<string, VisualFactory> = { sky: createSky, snow: createSno
 // `?webgl` forces the WebGL2 backend.
 const query = new URLSearchParams(location.search);
 
-const TIERS: Record<Quality['tier'], Omit<Quality, 'tier'>> = {
+const TIERS: Record<Quality['tier'], Omit<Quality, 'tier' | 'bake'>> = {
   low: { pixelRatio: 1, shadowSize: 1024, viewDistance: 560, particles: 0.4, post: false },
   medium: { pixelRatio: 1, shadowSize: 1536, viewDistance: 800, particles: 0.7, post: true },
   high: { pixelRatio: 1.25, shadowSize: 2048, viewDistance: 980, particles: 1, post: true },
 };
-let autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
+/** For a computer without a graphics card, where the processor draws. bake: at full size the pictures painted at the start take it minutes. */
+const LOWEST: Quality = { tier: 'low', pixelRatio: 0.3, shadowSize: 0, viewDistance: 300, particles: 0.1, post: false, bake: 0.25 };
+let card: string | undefined, autoPick: Quality['tier'] | undefined; // the card does not change while the page is open
 const sharp = new Sharpness();
 /** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
 const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
-const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(gpuName()) ? 'high' : 'low');
+const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(card!) ? 'high' : 'low');
 function pickQuality(): Quality {
   const want = profile.get().settings.quality;
+  if (isSoftware(card ??= gpuName()) || want === 'lowest') return LOWEST; // without a card whatever the settings say
   const tier = want !== 'auto' ? want : autoTier();
-  return { tier, ...TIERS[tier] };
+  return { tier, bake: 1, ...TIERS[tier] };
 }
 
 const ALONE: RunSetup = { finish: false, rivals: 0 };
@@ -437,7 +440,11 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   addEventListener('blur', doze);
   document.addEventListener('visibilitychange', hide);
   let gone = false;
-  renderer.init().then(() => {
+  const light = isSoftware(card!), { onDeviceLost } = renderer;
+  game.set({ light });
+  // The browser may give up on a drawing that takes too long. Without this the loading screen would stay for ever.
+  renderer.onDeviceLost = (info) => { onDeviceLost.call(renderer, info); if (!gone && !game.get().ready) game.set({ failed: true }); };
+  renderer.init().then(() => light && new Promise((done) => setTimeout(done, 200))).then(() => { // the wait lets the loading screen say why it takes long
     if (gone) return;
     build(game.get().loc, 7);
     last = performance.now();

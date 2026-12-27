@@ -8,6 +8,9 @@ export function gpuName(): string {
   return name;
 }
 
+/** Drawn by the processor, because the computer has no graphics card or the browser may not use it. */
+export const isSoftware = (name: string): boolean => /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i.test(name);
+
 /** As fast as an RTX 4060 or faster. A card it does not know counts as slower: the player can still choose High. */
 export function strongGpu(name: string): boolean {
   const rtx = /RTX (\d)0(\d0)( ?Ti)?/i.exec(name);

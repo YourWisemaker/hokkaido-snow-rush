@@ -66,7 +66,7 @@ class Figure {
 
   constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number, private body: Body = 'man') {
     if (look.shapes.includes('yuki') || look.body) this.hair = new Hair();
-    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair));
+    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair, ctx.quality.bake < 1));
     this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
     this.poser.half = skiSize(look.shapes).half + 0.004;
     // Bones stay in figure space: float precision holds however far down the hill we are.

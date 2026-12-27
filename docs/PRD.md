@@ -136,6 +136,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R118 | A gamepad plays the whole game: the run and the menus, with its own page in How to play | game/pad, ui | `pad.test.ts`, a simulated pad |
 | R119 | A male or a female skier, chosen with icons on the profile, with a female version of every costume except Yuki's. Looks only, one item for both, seen by the others in a race and kept in the database | render/skier, ui, SQL | `skier.test.ts` and `profile.test.ts`, screenshots of both, the SQL on a real Postgres |
 | R120 | The game and its race server run at home from one Docker image, for Intel and ARM, published with every release | Dockerfile, server | `site.test.ts`, the image started and a room opened in it |
+| R121 | Without a graphics card the game loads and plays in Very low quality, chosen by itself. The same quality can be picked in Settings on a slow computer | game, render | `gpu.test.ts`, `plain.test.ts`, a race to the results with software drawing |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -285,6 +286,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R118 | ゲームパッドで、滑走からメニューまですべて遊べる。「遊び方」に専用のページがある | game/pad, ui | `pad.test.ts`、模擬のゲームパッド |
 | R119 | 男性か女性のスキーヤーを、プロフィールでアイコンから選べる。Yukiを除くすべてのコスチュームに女性版がある。変わるのは見た目だけで、アイテムは共通。レースのほかの人にも見え、データベースにも残る | render/skier, ui, SQL | `skier.test.ts` と `profile.test.ts`、両方のスクリーンショット、実際のPostgresでのSQL |
 | R120 | ゲームとレースサーバーを、1つのDockerイメージで手元のマシンで動かせる。IntelとARMに対応し、リリースごとに公開する | Dockerfile, server | `site.test.ts`、イメージを起動してルームを開く |
+| R121 | グラフィックカードがなくても、自動で最低画質（Very low）になり、読み込んで遊べる。遅いパソコンでは設定から同じ画質を選べる | game, render | `gpu.test.ts`, `plain.test.ts`、ソフトウェア描画で結果画面まで滑る |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
 | R92 | Googleアカウントを解除して別のものを連携でき、進行状況は残る。解除の前に、プレイヤーに引き継ぎコードを渡す。オンラインの写しの削除は、別のボタンにする | ui, server | `players.test.ts` |
 | R91 | すべてのプレイヤーに、公開の9桁の番号であるUIDがある。これで何かを開けるわけではない | server | 実際のPostgresでマイグレーションを実行 |
@@ -434,6 +436,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R118 | 手柄可用于整个游戏：滑行和菜单，玩法说明中有专门的页面 | game/pad, ui | `pad.test.ts`，模拟手柄 |
 | R119 | 可在个人资料中通过图标选择男性或女性滑雪者，除 Yuki 外每套服装都有女性版本。只影响外观，两种版本共用一件物品，比赛中的其他人看得到，并保存在数据库中 | render/skier, ui, SQL | `skier.test.ts` 和 `profile.test.ts`，两种版本的截图，在真实的 Postgres 上运行 SQL |
 | R120 | 游戏和比赛服务器可用一个 Docker 镜像在自己的电脑上运行，支持 Intel 和 ARM，随每次发布一起提供 | Dockerfile, server | `site.test.ts`，启动镜像并在其中打开房间 |
+| R121 | 没有显卡的电脑也能加载并游玩，游戏会自动使用最低画质（Very low）。较慢的电脑也可以在设置中选择这一画质 | game, render | `gpu.test.ts`, `plain.test.ts`，用软件渲染滑到结算画面 |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
 | R92 | 可以解绑 Google 账号并绑定另一个，进度会保留：解绑之前玩家会得到一个转移码。删除在线副本是单独的按钮 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有一个 UID，即公开的九位数字。它不能用来打开任何东西 | server | 在真实的 Postgres 上运行迁移 |
@@ -583,6 +586,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R118 | 手把可用於整個遊戲：滑行和選單，玩法說明中有專屬頁面 | game/pad, ui | `pad.test.ts`、模擬手把 |
 | R119 | 可在個人資料中用圖示選擇男性或女性滑雪者，除了 Yuki，每套服裝都有女性版本。只影響外觀，兩種版本共用一件物品，比賽中的其他人看得到，並保存在資料庫中 | render/skier, ui, SQL | `skier.test.ts` 和 `profile.test.ts`、兩種版本的截圖、在真正的 Postgres 上執行 SQL |
 | R120 | 遊戲和比賽伺服器可用一個 Docker 映像檔在自己的電腦上執行，支援 Intel 和 ARM，隨每次發行一起提供 | Dockerfile, server | `site.test.ts`、啟動映像檔並在其中開啟房間 |
+| R121 | 沒有顯示卡的電腦也能載入並遊玩，遊戲會自動使用最低畫質（Very low）。較慢的電腦也可以在設定中選擇這一畫質 | game, render | `gpu.test.ts`, `plain.test.ts`、用軟體算繪滑到結算畫面 |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |
 | R92 | Google 帳號可以解除連結並換成另一個，進度會保留：解除連結前，玩家會先得到轉移碼。刪除線上副本是另外一個按鈕 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有 UID，一個九位數的公開號碼。它不能用來開啟任何東西 | server | 在真正的 Postgres 上執行遷移 |

@@ -55,8 +55,8 @@ export interface Puffs { light: THREE.Texture; form: THREE.Texture }
 export const FRAMES = 16;
 const baked = new WeakMap<WebGPURenderer, Map<number, Puffs>>();
 
-/** Raymarches the puffs once per page, on the GPU, so every sprite later shows real light through a real volume. */
-export function bakePuffs(renderer: WebGPURenderer, noise: THREE.Data3DTexture, size: number): Puffs {
+/** Raymarches the puffs once per page, on the GPU, so every sprite later shows real light through a real volume. plain: flat ones, because a processor needs minutes for that. */
+export function bakePuffs(renderer: WebGPURenderer, noise: THREE.Data3DTexture, size: number, plain = false): Puffs {
   const mine = baked.get(renderer) ?? new Map<number, Puffs>();
   baked.set(renderer, mine);
   const done = mine.get(size);
@@ -100,9 +100,14 @@ export function bakePuffs(renderer: WebGPURenderer, noise: THREE.Data3DTexture, 
     light.assign(mix(sides.div(max(a, 1e-3)), vec4(1), bare));
     return vec4(mix(ends.xy.div(max(a, 1e-3)), vec2(1), bare), a, 1);
   });
+  const sketch = Fn(() => {
+    const torn = n(vec3(q.mul(0.3), age.mul(0.3)).add(off) as unknown as V).r, a = smoothstep(1, 0.3, length(q)).mul(smoothstep(0.3, 0.75, torn)).mul(age.mul(-0.5).add(1)).toVar();
+    light.assign(vec4(q.x, q.x.negate(), q.y, q.y.negate()).mul(0.25).add(0.75));
+    return vec4(0.75, 0.75, a, 1);
+  });
   const mat = new NodeMaterial(), target = new RenderTarget(size, size, { count: 2, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
   target.textures[0].name = 'form'; target.textures[1].name = 'light';
-  mat.fragmentNode = mrt({ form: film(), light }) as unknown as Node<'vec4'>;
+  mat.fragmentNode = mrt({ form: plain ? sketch() : film(), light }) as unknown as Node<'vec4'>;
   mat.depthTest = mat.depthWrite = false;
   const state = RendererUtils.resetRendererState(renderer, undefined as never);
   renderer.setRenderTarget(target); new QuadMesh(mat).render(renderer);

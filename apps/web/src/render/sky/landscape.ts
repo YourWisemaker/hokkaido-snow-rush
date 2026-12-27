@@ -90,7 +90,7 @@ function erode(ground: (p: Vec2) => Vec3) {
 }
 
 export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Texture, clouds: Clouds) {
-  const { renderer, quality, loc } = ctx, view = VIEWS[loc.id], towns = townsOf(view), low = quality.tier === 'low', size = low ? 1024 : 2048;
+  const { renderer, quality, loc } = ctx, view = VIEWS[loc.id], towns = townsOf(view), low = quality.tier === 'low', size = (low ? 1024 : 2048) * quality.bake;
   const linear = { depthBuffer: false, wrapS: THREE.MirroredRepeatWrapping, wrapT: THREE.MirroredRepeatWrapping };
   const map = new RenderTarget(size, size, { ...linear, type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: low ? 1 : 8 });
   const light = new RenderTarget(size / 2, size / 2, { ...linear, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: low ? 1 : 4 });

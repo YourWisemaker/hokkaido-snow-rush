@@ -15,6 +15,7 @@ import { CLIP, LOCKS } from './yukihair';
 import { COSTUMES } from './costumes';
 import { lettering, paintGear, type GearCanvas } from './gearpaint';
 import { PATTERNS, WHOLE } from './patterns';
+import { plainColours } from './plain';
 import { loadPrint } from './print';
 
 type F = Node<'float'>;
@@ -51,7 +52,8 @@ class SkierMaterial extends MeshPhysicalNodeMaterial {
   }
 }
 
-export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): { mat: THREE.Material; set: SkierUniforms } {
+/** plain: flat colours and nothing else, for the lowest quality. */
+export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair, plain = false): { mat: THREE.Material; set: SkierUniforms } {
   const color = (c: string) => uniform(new THREE.Color(c)) as unknown as V3;
   // Dyed cloth never reaches the purity of a screen colour, and white cloth stays a little darker than snow.
   const dyed = (c: string) => { const k = new THREE.Color(c), l = k.r * 0.21 + k.g * 0.72 + k.b * 0.07; return uniform(k.lerp(new THREE.Color(l, l, l), 0.07).multiplyScalar(0.8)) as unknown as V3; };
@@ -97,6 +99,14 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
     // The shortest turn from straight down to the way the lock runs now.
     const n = normalLocal, axis = cross(vec3(0, -1, 0), way), level = way.y.negate();
     mat.turn = mix(n, n.mul(level).add(cross(axis, n)).add(axis.mul(dot(axis, n)).div(level.add(1).max(0.05))), mine).normalize() as unknown as V3;
+  }
+
+  const set: SkierUniforms = { legs: legs.value, arms: arms.value, wind, clock, dust: dust.value, capA, capB, folds: costumeFolds, shade: costumeShade };
+  if (plain) {
+    const colours = uniformArray(plainColours(look), 'vec3');
+    mat.colorNode = vec4(varying(colours.element(int(round(meta.x.mul(255))))) as unknown as V3, 1) as unknown as Node<'vec4'>;
+    mat.roughnessNode = float(0.8);
+    return { mat, set };
   }
 
   // ---------- paint ----------
@@ -357,5 +367,5 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
     return shine.add(bounce).mul(open).add(kSheen.mul(a.uSunColor).mul(through).mul(1.6)).add(kGlow);
   })() as unknown as V3;
 
-  return { mat, set: { legs: legs.value, arms: arms.value, wind, clock, dust: dust.value, capA, capB, folds: costumeFolds, shade: costumeShade } };
+  return { mat, set };
 }

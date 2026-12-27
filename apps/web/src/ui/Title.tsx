@@ -1,17 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCATIONS } from '@snow/sim/locations';
 import type { LocationId } from '../contracts';
+import { useStore } from '../core/store';
 import { game } from '../state/game';
 import { Crystal, Logo } from './icons';
 import { useKey } from './parts';
 
 export function Boot({ failed }: { failed: boolean }) {
+  const light = useStore(game, (s) => s.light);
   return (
     <div className="boot" role={failed ? 'alert' : 'status'}>
       <Logo />
       {failed
         ? <p className="boot-msg"><b lang="ja">起動できませんでした</b>This game needs WebGL2, which this browser could not start. Turn on hardware acceleration, or open the page in a current version of Chrome, Safari, Firefox or Edge.</p>
         : <p className="boot-load"><Crystal /><span>Grooming the slope<small lang="ja">ゲレンデ整備中</small></span></p>}
+      {light && !failed && <p className="boot-msg boot-light">No graphics card found. Loading in very low quality, up to two minutes.<small lang="ja">グラフィックカードなし：最低画質で読み込み中（最大2分）</small></p>}
     </div>
   );
 }

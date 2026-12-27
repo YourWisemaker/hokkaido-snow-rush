@@ -13,9 +13,9 @@ import { bakePuffs, createNoise } from './textures';
 
 /** Spray, powder plume, avalanche, landing bursts, coin sparkle, speed streaks. */
 export const createFx: VisualFactory = (ctx) => {
-  const { scene, atmos, events, quality: { particles: q, tier } } = ctx;
+  const { scene, atmos, events, quality: { particles: q, tier, bake } } = ctx;
   const noise = createNoise();
-  const kit: Kit = { atmos, noise, puffs: bakePuffs(ctx.renderer, noise, tier === 'low' ? 512 : 1024), behind: sceneBehind(ctx.quality), uStep: uniform(0), uPixel: uniform(0.0012), uCamVel: uniform(new THREE.Vector3()) };
+  const kit: Kit = { atmos, noise, puffs: bakePuffs(ctx.renderer, noise, (tier === 'low' ? 512 : 1024) * bake, bake < 1), behind: sceneBehind(ctx.quality), uStep: uniform(0), uPixel: uniform(0.0012), uCamVel: uniform(new THREE.Vector3()) };
   const cap = (n: number) => Math.max(16, Math.round(n * q));
   const puffs = new Swarm('puff', cap(1000), kit);
   const grains = new Swarm('grain', cap(6000), kit);

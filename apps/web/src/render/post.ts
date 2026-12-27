@@ -57,7 +57,7 @@ function compile({ renderer, scene, camera }: FrameCtx, view: ReturnType<typeof 
 /** Phones: hardware anti-aliasing and the print, nothing that reads the frame twice. */
 function createBasic(ctx: FrameCtx): PostStack {
   const { renderer, scene, camera, atmos, loc } = ctx;
-  const pipe = new RenderPipeline(renderer), view = pass(scene, camera, { samples: 4 });
+  const pipe = new RenderPipeline(renderer), view = pass(scene, camera, { samples: ctx.quality.bake < 1 ? 0 : 4 });
   pipe.outputColorTransform = false;
   pipe.outputNode = develop(view.rgb, LOOK[loc.id], atmos.uTime);
   return { render: () => { freshFrame(renderer); pipe.render(); }, compile: (o) => compile(ctx, view, o), resize() {}, dispose() { view.dispose(); pipe.dispose(); } };

@@ -46,5 +46,5 @@ export class Fireworks {
   /** Lights them far down the hill from the winner: the camera looks downhill, so anything near would burst above the picture. */
   light({ x, y, z }: { x: number; y: number; z: number }, time: number): void { this.uAt.value.copy(this.mesh.position.set(x, y - 28, z)); this.start = time; }
   update(c: FrameCtx): void { this.mesh.visible = this.start >= 0; if (this.start >= 0) this.uAge.value = c.time - this.start; }
-  dispose(): void { this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
+  dispose(): void { this.mesh.removeFromParent(); this.mesh.geometry.dispose(); (this.mesh.material as THREE.Material).dispose(); }
 }

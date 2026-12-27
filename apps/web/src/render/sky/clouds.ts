@@ -43,7 +43,7 @@ const STRIPS = 220; // frames to repaint the sky once
  * Colour is applied when the sky is drawn. The panorama is repainted a strip a frame and the last two are cross-faded, so clouds drift and change shape.
  */
 export function createClouds(ctx: FrameCtx, u: SkyUniforms) {
-  const { renderer, quality, loc } = ctx, deck = DECKS[loc.id], low = quality.tier === 'low', w = low ? 1280 : 2560, h = low ? 320 : 640;
+  const { renderer, quality, loc } = ctx, deck = DECKS[loc.id], low = quality.tier === 'low', w = (low ? 1280 : 2560) * quality.bake, h = (low ? 320 : 640) * quality.bake;
   const make = () => new RenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, wrapS: THREE.RepeatWrapping });
   let shown = make(), next = make(), wet = make();
   const uDrift = uniform(new THREE.Vector2()), uCover = uniform(0), uSteps = uniform(40, 'int'), uSeed = uniform((ctx.terrain.seed % 97) * 3.1);
@@ -105,6 +105,7 @@ export function createClouds(ctx: FrameCtx, u: SkyUniforms) {
       uSteps.value = low ? 20 : 28; start(0, cover); full(shown); full(next); uSteps.value = low ? 26 : 44;
     },
     update(t: number, cover: number) {
+      if (quality.bake < 1) return; // without a graphics card the clouds stand still
       const strips = low ? STRIPS * 2 : STRIPS;
       if (strip === 0) start(t, cover);
       const x0 = Math.floor((strip / strips) * w), x1 = Math.floor(((strip + 1) / strips) * w);

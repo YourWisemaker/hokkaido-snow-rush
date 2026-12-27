@@ -167,13 +167,13 @@ function Records({ onGo, onTry }: Props) {
 export const SHORT_JP = { hirafu: 'ヒラフ', furano: '富良野', rusutsu: 'ルスツ', midnight: '真夜中', teine: 'テイネ' };
 
 const QUALITY: { id: Settings['quality']; en: string; jp: string }[] = [
-  { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },
+  { id: 'auto', en: 'Auto', jp: '自動' }, { id: 'lowest', en: 'Very low', jp: '最低' }, { id: 'low', en: 'Low', jp: '低' }, { id: 'medium', en: 'Medium', jp: '中' }, { id: 'high', en: 'High', jp: '高' },
 ];
 
 const TIP: Cue = { topic: 'tips' };
 function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): void }) {
   const back = useStore(online, (o) => !!o.token) && waiting(); // linked for a friend's room
-  const s = useStore(profile, (p) => p.settings), calm = useStore(ui, (x) => x.calm);
+  const s = useStore(profile, (p) => p.settings), calm = useStore(ui, (x) => x.calm), light = useStore(game, (g) => g.light);
   const set = (patch: Partial<Settings>) => profile.set({ settings: { ...profile.get().settings, ...patch } });
   return (
     <>
@@ -197,7 +197,7 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
       </label>
       <p className="group">Quality<span lang="ja">画質</span></p>
       <Tabs label="Quality" items={QUALITY} value={s.quality} onChange={(quality) => set({ quality })} />
-      <p className="note">{inRun ? 'A new quality setting applies from your next run.' : 'Auto picks High from an RTX 4060 or similar, and Low below that.'}</p>
+      <p className="note">{light ? 'No graphics card found: Very low is on, whatever you pick here.' : inRun ? 'A new quality setting applies from your next run.' : 'Auto picks High from an RTX 4060 or similar, Low below that, and Very low without a graphics card.'}</p>
       {!inRun && back && <Cta en="Join your friends" jp="参加する" onClick={() => onGo('friends')} />}
       {!inRun && <Account />}
     </>

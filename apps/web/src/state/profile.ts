@@ -11,7 +11,7 @@ const KEY = 'hokkaido-snow-rush/v1';
 export interface RunRecord { name: string; loc: LocationId; score: number; distance: number; topSpeed: number; at: number }
 /** A race over the line. Times are not comparable with scores, so they have a board of their own. */
 export interface RaceRecord { name: string; loc: LocationId; time: number; place: number; of: number; at: number }
-export interface Settings { music: number; sfx: number; quality: 'auto' | 'low' | 'medium' | 'high'; yuki: boolean }
+export interface Settings { music: number; sfx: number; quality: 'auto' | 'lowest' | 'low' | 'medium' | 'high'; yuki: boolean }
 export interface Profile {
   name: string; coins: number; owned: string[]; equipped: Record<GearSlot, string>;
   challenges: Record<string, { best: number; done: boolean }>; leaderboard: RunRecord[]; settings: Settings; runs: number;
@@ -69,7 +69,7 @@ export function parseProfile(raw: string | null): Profile {
       name: text(p.name, base.name),
       coins: num(p.coins), owned, equipped, challenges,
       leaderboard: trim(leaderboard),
-      settings: { music: vol(p.settings?.music, 0.6), sfx: vol(p.settings?.sfx, 0.8), quality: quality === 'low' || quality === 'medium' || quality === 'high' ? quality : 'auto', yuki: p.settings?.yuki !== false },
+      settings: { music: vol(p.settings?.music, 0.6), sfx: vol(p.settings?.sfx, 0.8), quality: quality === 'lowest' || quality === 'low' || quality === 'medium' || quality === 'high' ? quality : 'auto', yuki: p.settings?.yuki !== false },
       setup: { finish: p.setup?.finish === true, rivals: Math.min(MAX_RIVALS, Math.floor(num(p.setup?.rivals))) },
       played: LOCATION_IDS.filter((id) => (Array.isArray(p.played) && p.played.includes(id)) || leaderboard.some((r) => r.loc === id)), // older saves only have the board
       runs: num(p.runs), races: fastest(races), wins: { line: num(p.wins?.line), free: num(p.wins?.free) }, playTime: num(p.playTime), pity: Math.min(PITY - 1, Math.floor(num(p.pity))), body: p.body === 'woman' ? 'woman' : 'man',

@@ -13,6 +13,7 @@ export type * from '@snow/sim/types';
 
 export interface Quality {
   tier: 'low' | 'medium' | 'high';
+  bake: number; // share of the usual size for the pictures painted before the first frame
   pixelRatio: number;
   shadowSize: number; // 0 = no shadows
   viewDistance: number; // metres

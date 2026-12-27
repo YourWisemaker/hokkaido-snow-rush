@@ -6,8 +6,9 @@
   background:linear-gradient(115deg,transparent 62%,rgba(143,220,255,.12) 62% 66%,transparent 66% 69%,rgba(245,207,115,.2) 69% 69.4%,transparent 69.4%),linear-gradient(160deg,#17408a,var(--deep) 70%)}
 .boot-load{display:flex;align-items:center;gap:16px;text-align:left;font-weight:700}
 .boot-load .crystal{width:44px;height:44px;color:var(--ice);animation:spin 5s linear infinite;will-change:transform}
-.boot-load small{display:block;font-size:12px;font-weight:400}
+.boot-load small,.boot-msg small{display:block;font-size:12px;font-weight:400}
 .boot-msg{max-width:46ch;font-size:15px}
+.boot-light{max-width:92vw}
 .boot-msg b{display:block;margin-bottom:8px;font-size:20px;color:var(--gold)}
 
 .title{position:fixed;inset:0;isolation:isolate;background:radial-gradient(90% 70% at 50% 42%,rgba(var(--navy),.5),transparent),linear-gradient(0deg,rgba(var(--navy),.72),transparent 38%)}

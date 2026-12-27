@@ -58,7 +58,7 @@ export const createForest: VisualFactory = (ctx) => {
 
   const four = <T>(f: (v: number) => T) => [0, 1, 2, 3].map(f);
   const nearShapes = [four(geo.pineNear), four((v) => geo.birch(v, true))];
-  const pics = takePictures(ctx.renderer, nearShapes.flat(), detail ? 256 : 128);
+  const pics = takePictures(ctx.renderer, nearShapes.flat(), (detail ? 256 : 128) * quality.bake);
   const mats = {
     near: meshMaterial(shared, { in: always, out: b.near, pieces: 'out' }, detail),
     mid: meshMaterial(shared, { in: b.near, out: b.mid, pieces: 'in' }, false),

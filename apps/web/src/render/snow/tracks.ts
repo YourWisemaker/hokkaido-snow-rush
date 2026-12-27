@@ -162,7 +162,7 @@ export class Tracks {
   private clear = new THREE.Color();
 
   constructor(ctx: FrameCtx, noise: SnowNoise) {
-    const res = ctx.quality.tier === 'high' ? 2048 : ctx.quality.tier === 'medium' ? 1536 : 1024;
+    const res = ctx.quality.tier === 'high' ? 2048 : ctx.quality.tier === 'medium' ? 1536 : 1024 * ctx.quality.bake;
     const target = (w: number, h: number, type: THREE.TextureDataType) => new THREE.RenderTarget(w, h, {
       type, depthBuffer: false, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 8,
     });
@@ -221,6 +221,7 @@ export class Tracks {
   }
 
   update(c: FrameCtx): void {
+    if (c.quality.bake < 1 && this.frame) return; // thousands of small pieces: a processor paints them once and skis on without new ones
     if (c.dt > 0) this.record(c);
     const { uNear, uFar } = this.uniforms, r = c.renderer, p = c.camera.position;
     const grid = uNear.value.w * 16; // whole coarse texels, so the picture never swims

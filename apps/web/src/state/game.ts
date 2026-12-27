@@ -9,6 +9,7 @@ export interface GameState {
   ready: boolean;
   covered: boolean; settled: boolean; // a wipe hides the hill: a run waits behind it until everybody is dressed
   failed: boolean; // neither WebGPU nor WebGL2 could start
+  light: boolean; // no graphics card: the processor draws a lighter version
   loc: LocationId;
   // HUD numbers, refreshed ~12 times a second by the engine
   kmh: number; altitude: number; distance: number; score: number; coins: number; boost: number;
@@ -31,7 +32,7 @@ export interface GameState {
   fps: number;
 }
 export const game = createStore<GameState>({
-  screen: 'menu', ready: false, covered: false, settled: true, failed: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
+  screen: 'menu', ready: false, covered: false, settled: true, failed: false, light: false, loc: 'hirafu', kmh: 0, altitude: 0, distance: 0, score: 0, coins: 0, boost: 0,
   fallsLeft: 3, shield: 0, combo: 1, comboTime: 0, airborne: false, avalanche: 0, yeti: 0, yetis: 0, onna: false, onnas: 0, bear: 0, bears: 0, charger: 'bear', onis: 0, wolves: 0, huris: 0, santa: false, toGo: 0, place: 0, standings: [], stands: [], count: 0, leaving: false, toasts: [], result: null, fps: 60,
 });
 let id = 0;
