@@ -104,3 +104,15 @@ test('old tracks run on smoothly, stay on the piste and change from run to run',
   expect(drawn).toBeGreaterThan(20000);
   expect(visitors(LOCATIONS.rusutsu)).toBeGreaterThan(visitors(LOCATIONS.hirafu));
 });
+
+test('at the lowest quality the snow in front is drawn and the snow behind is not', () => {
+  const scene = new THREE.Scene(), ground = new Ground(scene, course, new THREE.Material(), true), camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 6000);
+  const s = 1000, x = course.center(s);
+  camera.position.set(x, course.height(x, -s) + 3, -s);
+  camera.lookAt(x, course.height(x, -s - 30), -s - 30);
+  camera.updateMatrixWorld();
+  ground.update({ camera, quality: { viewDistance: 300 } } as unknown as FrameCtx);
+  const shown = scene.children.filter((m) => m.visible).map((m) => -m.position.z);
+  expect(Math.min(...shown)).toBeGreaterThan(s - 2 * LEN);
+  for (let i = Math.floor(s / LEN); i * LEN < s + 200; i++) expect(shown).toContain(i * LEN);
+});

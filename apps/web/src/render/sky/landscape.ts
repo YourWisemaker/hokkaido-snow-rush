@@ -129,7 +129,7 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
   })());
 
   // Rings round the eye, far to near, finer ahead than behind.
-  const cols = low ? 420 : 700, rings = low ? 80 : 150, polar = new Float32Array((cols + 1) * (rings + 1) * 3), index: number[] = [];
+  const plain = quality.bake < 1, cols = plain ? 160 : low ? 420 : 700, rings = plain ? 44 : low ? 80 : 150, polar = new Float32Array((cols + 1) * (rings + 1) * 3), index: number[] = [];
   let v = 0;
   for (let j = 0; j <= rings; j++) {
     const k = 1 - j / rings, dist = k < 0.1 ? 0.9 + 21 * k : k < 0.85 ? 3 * Math.pow(5, (k - 0.1) / 0.75) : 15 * Math.pow(FAR / 15, (k - 0.85) / 0.15); // most rings between 3 and 15 km, where the eye goes

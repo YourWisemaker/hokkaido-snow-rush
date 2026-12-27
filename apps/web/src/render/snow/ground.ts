@@ -39,11 +39,11 @@ export function rowsOf(terrain: Terrain, i: number): { s: Float64Array; lip: num
   return { s, lip };
 }
 
-function indices(step: number): THREE.BufferAttribute {
+function indices(step: number, across: number): THREE.BufferAttribute {
   const idx: number[] = [];
-  for (let r = 0; r < ROWS / step; r++) for (let c = 0; c < COLS - 1; c++) {
+  for (let r = 0; r < ROWS / step; r++) for (let c = 0; c < COLS - 1; c += across) {
     const a = r * COLS + c, d = a + COLS;
-    idx.push(a, a + 1, d, a + 1, d + 1, d);
+    idx.push(a, a + across, d, a + across, d + across, d);
   }
   return new THREE.BufferAttribute(new Uint16Array(idx), 1);
 }
@@ -134,15 +134,30 @@ const lodFor = (d: number) => (d <= NEAR ? 0 : d <= MID ? 1 : 2);
 export class Ground {
   private live = new Map<number, { mesh: Strip; lod: number }>();
   private pools: Strip[][] = STEPS.map(() => []);
-  private index = STEPS.map(indices);
+  private index: THREE.BufferAttribute[];
+  private view = new THREE.Frustum(); private proj = new THREE.Matrix4(); private box = new THREE.Box3();
   private job: { job: StripJob; mesh: Strip } | null = null;
   private last = NaN;
   /** Changes whenever a strip does. */
   version = 0;
 
-  constructor(private scene: THREE.Scene, private terrain: Terrain, private mat: THREE.Material) {}
+  /** coarse: no strip at full detail, every second column left out, and nothing drawn outside the picture. */
+  constructor(private scene: THREE.Scene, private terrain: Terrain, private mat: THREE.Material, private coarse = false) { this.index = STEPS.map((step) => indices(step, coarse ? 2 : 1)); }
+
+  private lodAt(d: number): number { return this.coarse ? (d <= NEAR ? 1 : 2) : lodFor(d); }
+
+  /** A strip is over two kilometres wide, so the sphere Three culls with always touches the picture. Its box does not. */
+  private cull(camera: THREE.Camera): void {
+    this.view.setFromProjectionMatrix(this.proj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem);
+    for (const { mesh } of this.live.values()) mesh.visible = this.view.intersectsBox(this.box.copy(mesh.geometry.boundingBox!).translate(mesh.position));
+  }
 
   update(c: FrameCtx): void {
+    this.build(c);
+    if (this.coarse) this.cull(c.camera);
+  }
+
+  private build(c: FrameCtx): void {
     const at = Math.floor(-c.camera.position.z / LEN), end = at + Math.ceil(c.quality.viewDistance / LEN);
     const jumped = !(Math.abs(at - this.last) <= 1);
     this.last = at;
@@ -175,13 +190,13 @@ export class Ground {
   private pick(at: number, end: number): boolean {
     let best = -1, score = Infinity;
     for (let i = at - BEHIND; i <= end; i++) {
-      const d = Math.abs(i - at), want = lodFor(d), have = this.live.get(i);
+      const d = Math.abs(i - at), want = this.lodAt(d), have = this.live.get(i);
       if (have && have.lod === want) continue;
       const q = d + (have ? (want > have.lod ? 200 : 0) : d > MID ? 50 : -100);
       if (q < score) { score = q; best = i; }
     }
     if (score === Infinity) return false;
-    const lod = lodFor(Math.abs(best - at));
+    const lod = this.lodAt(Math.abs(best - at));
     const mesh = this.pools[lod].pop() ?? this.make(lod);
     const a = mesh.geometry.attributes;
     this.job = { mesh, job: new StripJob(this.terrain, best, lod, Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v.array])) as unknown as Arrays) };
@@ -195,6 +210,7 @@ export class Ground {
     mesh.position.set(job.x0, job.y0, -job.i * LEN);
     mesh.updateMatrix(); mesh.updateMatrixWorld(true);
     mesh.geometry.computeBoundingSphere();
+    if (this.coarse) mesh.geometry.computeBoundingBox();
     mesh.visible = true;
     this.live.set(job.i, { mesh, lod: job.lod });
     this.version++;

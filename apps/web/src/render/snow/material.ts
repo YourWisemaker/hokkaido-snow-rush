@@ -145,6 +145,18 @@ export function snowMaterial(ctx: FrameCtx, tracks: Tracks, noise: SnowNoise, ho
     })();
   }
 
+  if (quality.bake < 1) { // the lowest quality: sun, sky, soft swells and the edge of the piste, no more
+    mat.shadeSnow = (sun) => Fn(() => {
+      const rel = positionWorld.sub(cameraPosition).toVar(), dist = length(rel).toVar();
+      const swell = noiseAt(vec2(tile.x.mul(0.031).add(tile.y.div(64)), tile.y.div(32).sub(tile.x.mul(0.009)))).toVar(), off = smoothstep(-1.5, 3, vCourse.x.abs().sub(vCourse.y).add(swell.a.sub(0.5).mul(5)));
+      const N = upright(vSlope.add(swell.rg.sub(0.5).mul(mix(0.1, 0.5, off))));
+      const lane = smoothstep(0.1, 0.2, fract(vCourse.x.div(5.4)).sub(0.5).abs()).mul(off.oneMinus()).mul(inside(60, 160, dist)); // passes of the machine
+      const col = sun.mul(max(dot(N, L), 0)).add(atmos.uShadowTint.mul(swell.b.mul(0.16).add(0.92))).mul(lane.mul(0.05).add(0.95));
+      return applyAtmosphere(atmos, col, rel.div(dist), dist, positionWorld.y);
+    })() as V3;
+    return mat;
+  }
+
   mat.shadeSnow = (sun, shadow, rim, ao) => Fn(() => {
     const rel = positionWorld.sub(cameraPosition).toVar(), dist = length(rel).toVar(), view = rel.div(dist).toVar(), xz = positionWorld.xz;
     const u = vCourse.x, main = u.abs().sub(vCourse.y), cs = vCourse.z;

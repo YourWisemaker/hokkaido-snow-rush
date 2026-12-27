@@ -62,11 +62,13 @@ class Figure {
   readonly dressed: Promise<unknown>; // once the costume is on
   private worn: THREE.BufferGeometry[] = []; // [near, far], put together when first seen, then the costume
   private costume?: THREE.BufferGeometry; // has one level of detail
+  private plain: boolean; // the lowest quality: flat colours on the far geometry
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
   constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number, private body: Body = 'man') {
     if (look.shapes.includes('yuki') || look.body) this.hair = new Hair();
-    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair, ctx.quality.bake < 1));
+    this.plain = ctx.quality.bake < 1;
+    ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair, this.plain));
     this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
     this.poser.half = skiSize(look.shapes).half + 0.004;
     // Bones stay in figure space: float precision holds however far down the hill we are.
@@ -79,9 +81,9 @@ class Figure {
     // The plain outfit shows until the costume is here.
     this.dressed = !look.costume || (look.body && look.costume === 'gakuran') /* hers is a sailor suit */ ? Promise.resolve() : loadCostume(look.costume, look.body ? this.sew(lod) : this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (look.body) fit(g); if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
-  wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
+  wear(lod: number): THREE.BufferGeometry { if (this.plain) lod = 1; return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
   /** Whether this level of detail is there already. Putting one together takes up to 10 ms. */
-  sewn(lod: number): boolean { return !!(this.costume ?? this.worn[lod]); }
+  sewn(lod: number): boolean { return !!(this.costume ?? this.worn[this.plain ? 1 : lod]); }
   private cut(lod: number): THREE.BufferGeometry { const g = this.sew(lod); return this.look.body ? fit(g) : g; }
   /** Before the woman's cut: a costume takes away what it covers by where it lies on the man. */
   private sew(lod: number): THREE.BufferGeometry {
