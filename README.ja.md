@@ -6,6 +6,12 @@
 
 ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールは不要です。アカウントが必要なのはマルチプレイだけです。
 
+**[▶ ブラウザで遊ぶ](https://hokkaido-snow-rush.biz.id)**　または [Docker](#dockerで動かす) で動かして http://localhost:8080 を開きます：
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
+```
+
 <p align="center">
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4">▶ 49秒のトレーラーを見る(音声あり)</a>
@@ -232,6 +238,7 @@ npm run dev -w server   # レースサーバー http://localhost:3000
 | データベース | Supabase（Postgres）。サーバーだけが接続 |
 | ログイン | Google OpenID Connect、または引き継ぎコード |
 | ホスティング | ゲームは Vercel、サーバーは Render |
+| Dockerイメージ | ゲームとサーバーを1つに収録。[GitHub Packages](https://github.com/YourWisemaker/hokkaido-snow-rush/pkgs/container/hokkaido-snow-rush) で公開 |
 | リポジトリ | Turborepo、npm workspaces、GitHub Actions |
 | テスト | ゲームとルールは Vitest、サーバーは `bun test` |
 | 3Dモデル | Blender（`apps/web/tools/blender` の Python スクリプト） |

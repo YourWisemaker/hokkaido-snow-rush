@@ -6,6 +6,12 @@
 
 A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, and no account unless you race friends.
 
+**[▶ Play in your browser](https://hokkaido-snow-rush.biz.id)**, or run it at home with [Docker](#run-it-with-docker) and open http://localhost:8080:
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
+```
+
 <p align="center">
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4"><img src="docs/images/trailer.webp" alt="Play the trailer" width="98%"></a><br>
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4">▶ Watch the 49 second trailer with sound</a>
@@ -224,6 +230,7 @@ The race server runs without any settings. To save results, copy `apps/server/.e
 | Database | Supabase (Postgres), reached by the server only |
 | Login | Google OpenID Connect, or a transfer code |
 | Hosting | Vercel for the game, Render for the server |
+| Docker image | One for the game and the server, on [GitHub Packages](https://github.com/YourWisemaker/hokkaido-snow-rush/pkgs/container/hokkaido-snow-rush) |
 | Repository | Turborepo, npm workspaces, GitHub Actions |
 | Tests | Vitest for the game and the rules, `bun test` for the server |
 | 3D models | Blender, driven by Python scripts in `apps/web/tools/blender` |

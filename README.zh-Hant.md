@@ -8,6 +8,12 @@
 
 遊戲介面目前為英文和日文，下文保留按鈕的英文名稱，並附上中文說明。
 
+**[▶ 在瀏覽器中玩](https://hokkaido-snow-rush.biz.id)**，或用 [Docker](#用-docker-執行) 在自己的電腦上執行，然後開啟 http://localhost:8080：
+
+```bash
+docker run --rm -p 8080:8080 ghcr.io/yourwisemaker/hokkaido-snow-rush
+```
+
 <p align="center">
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4"><img src="docs/images/trailer.webp" alt="播放預告片" width="98%"></a><br>
   <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4">▶ 觀看 49 秒預告片（有聲音）</a>
@@ -226,6 +232,7 @@ npm run dev -w server   # 比賽伺服器 http://localhost:3000
 | 資料庫 | Supabase（Postgres），只有伺服器可以存取 |
 | 登入 | Google OpenID Connect 或轉移碼 |
 | 代管 | 遊戲在 Vercel，伺服器在 Render |
+| Docker 映像檔 | 遊戲和伺服器合為一個，發布在 [GitHub Packages](https://github.com/YourWisemaker/hokkaido-snow-rush/pkgs/container/hokkaido-snow-rush) |
 | 儲存庫 | Turborepo、npm workspaces、GitHub Actions |
 | 測試 | 遊戲和規則用 Vitest，伺服器用 `bun test` |
 | 3D 模型 | Blender，由 `apps/web/tools/blender` 中的 Python 指令稿產生 |
