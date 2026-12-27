@@ -46,7 +46,7 @@ let card: string | undefined, autoPick: Quality['tier'] | undefined; // the card
 const sharp = new Sharpness();
 /** The tiers are tuned at 1280x720. A bigger window is drawn a little softer, so that it does not cost more frames. */
 const pixels = (ratio: number, w: number, h: number) => Math.min(ratio, Math.max(0.7, ratio * Math.sqrt((1280 * 720) / (w * h))));
-const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(card!) ? 'high' : 'low');
+const autoTier = () => (autoPick ??= !matchMedia('(pointer: coarse)').matches && strongGpu(card!) ? 'medium' : 'low'); // High is only for who asks for it
 function pickQuality(): Quality {
   const want = profile.get().settings.quality;
   if (isSoftware(card ??= gpuName()) || want === 'lowest') return LOWEST; // without a card whatever the settings say
@@ -80,6 +80,7 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   let manual = false; // test hook: frames advance only through step()
   let warm = 24; // frames drawn behind the loading screen: the first ones are slow and the camera is still settling
   let prime = 0; // frames left that draw everything, see primed()
+  let weaving: typeof modules | null = null; // the scene whose shaders are being built in the background: nothing is drawn meanwhile
   const aimed = new THREE.Vector3();
   let acc = 0, last = performance.now(), hudAt = 0, challengeAt = 0, raf = 0, frames = 0, fpsAt = last, busy = 0; // busy: milliseconds spent on the frames since fpsAt
 
@@ -90,7 +91,8 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   } as unknown as FrameCtx;
 
   let setup = ALONE; // of the run on screen, so Retry repeats it
-  function build(id: LocationId, seed: number, how = ALONE): void {
+  /** Raises a new scene, one kind of thing at a time, so that whoever has time can let the page breathe in between. */
+  function* raise(id: LocationId, seed: number, how = ALONE): Generator<void> {
     for (const [, m] of modules) m.dispose();
     ctx.quality = pickQuality();
     const { quality } = profile.get().settings;
@@ -107,13 +109,16 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     ctx.dt = 1 / 60;
     rig.update(ctx);
     ctx.scene.fogNode = sceneFog(ctx.atmos);
-    modules = Object.entries(MODULES).map(([name, make]) => [name, make(ctx)]);
+    modules = [];
+    for (const [name, make] of Object.entries(MODULES)) { modules.push([name, make(ctx)]); yield; }
     post?.dispose();
     post = createPost(ctx);
-    prime = 3;
-    resize();
+    prime = 3; weaving = null; game.set({ built: false });
+    if (warm === 24) resize(); // later only once there is something new to draw, because a new size clears the picture
     game.set({ loc: id, stands: [] });
   }
+
+  const build = (id: LocationId, seed: number, how?: RunSetup): void => { for (const _ of raise(id, seed, how)); };
 
   const newSeed = () => (Date.now() ^ (performance.now() * 1000)) & 0xffffff;
   let banked = 0; // seconds of this run already added to the play time
@@ -245,9 +250,19 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     if (line) game.set({ stands: Array.from({ length: places }, (_, i) => { const at = spot(i, 1.85); return { x: at.x, top: at.y, mid: spot(i, 1).y, foot: spot(i, 0).y }; }) });
     for (const [, m] of modules) m.update(ctx);
     audio.update(ctx);
+    if (weaving === modules) return;
+    if (prime === 3 && !weaving && !manual) return weave();
+    if (prime === 3) resize();
     renderer.info.reset(); // several passes a frame, but info should describe the whole frame
-    if (prime) { prime--; primed(() => post.render(ctx)); } else post.render(ctx);
+    if (prime) { primed(() => post.render(ctx)); if (--prime === 0) game.set({ built: true }); } else post.render(ctx);
     hud();
+  }
+
+  /** Has the driver build the shaders of a new scene a few at a time. All in one frame they block the page until the browser calls it unresponsive. */
+  function weave(): void {
+    const mine = weaving = modules, done = () => { if (weaving === mine) weaving = []; }; // another map may have been built since
+    primed(() => { ctx.compile(ctx.scene).then(done, (e: unknown) => { console.warn('shaders', e); done(); }); });
+    setTimeout(done, 20_000); // a driver that never answers must not keep the player waiting: then they are built while drawing
   }
 
   /** Draws with nothing hidden or culled, so every shader is ready behind the wipe and none is built in the middle of a run. */
@@ -305,10 +320,10 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
     }
     frame(dt);
     busy += performance.now() - from;
-    const settled = modules.every(([, m]) => m.settled?.() ?? true);
+    const settled = prime === 0 && modules.every(([, m]) => m.settled?.() ?? true);
     if (settled !== game.get().settled) game.set({ settled });
     frames++;
-    if (warm > 0 && --warm === 0) game.set({ ready: true });
+    if (!prime && warm > 0 && --warm === 0) game.set({ ready: true });
   }
   function resize(): void {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
@@ -446,9 +461,9 @@ export function createGame(canvas: HTMLCanvasElement): GameHandle {
   game.set({ light });
   // The browser may give up on a drawing that takes too long. Without this the loading screen would stay for ever.
   renderer.onDeviceLost = (info) => { onDeviceLost.call(renderer, info); if (!gone && !game.get().ready) game.set({ failed: true }); };
-  renderer.init().then(() => light && new Promise((done) => setTimeout(done, 200))).then(() => { // the wait lets the loading screen say why it takes long
+  renderer.init().then(() => light && new Promise((done) => setTimeout(done, 200))).then(async () => { // the wait lets the loading screen say why it takes long
     if (gone) return;
-    build(game.get().loc, 7);
+    for (const _ of raise(game.get().loc, 7)) { await new Promise((next) => setTimeout(next)); if (gone) return; }
     last = performance.now();
     raf = requestAnimationFrame(loop);
   }, (e: unknown) => { console.error(e); game.set({ failed: true }); });

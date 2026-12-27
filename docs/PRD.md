@@ -59,7 +59,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R38 | README in English and Japanese with screenshots of menu, gameplay, shop and gacha | docs | read on GitHub |
 | R39 | Hearts (one more fall, five in hand at most), shields (no falls for 15 seconds, or until the skier leaves the piste) and bolts (a full boost bar), all rare: a find about every 300 m | sim, fx, ui | `tests/rescue.test.ts`, screenshots |
 | R40 | The avalanche throws snowy boulders that land ahead and knock the skier down | sim, fx | `tests/rescue.test.ts`, survival test in `tests/play.test.ts` |
-| R41 | Auto quality is Low below an RTX 4060 or its equal | game | `tests/gpu.test.ts` |
+| R41 | Auto quality is Medium from an RTX 4060 or its equal, Low below. High is only for who picks it | game | `tests/gpu.test.ts` |
 | R42 | Sapporo Teine's night has no moon: the aurora lights it, and burns on while thundersnow comes and goes with a few gentle flashes | sky, audio | `src/render/sky/timeline.test.ts`, screenshots |
 | R43 | Skiing 500 m on Sapporo Teine earns a pumpkin head | config, skier | `tests/gear.test.ts`, `tests/profile.test.ts` |
 | R44 | With a finish line, boost fills by itself, earned boost counts double, and dangers follow about every 500 m | sim | `tests/race.test.ts` |
@@ -144,6 +144,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R126 | Tomamu: a wide morning run above two mosaic towers and two dark ones in a frosted forest, with lodges and an ice village at their feet and a ski mountain behind | config, sky, audio | `soak-tomamu.test.ts`, screenshots |
 | R127 | Sounkyo Kurodake: steep, crags beside the piste, one lift, hardly anybody | sim, sky, audio | `soak-kurodake.test.ts`, screenshots |
 | R128 | A snow storm on Kurodake hides the view, shoves the skier sideways and hunts like the avalanche. First win ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`, `__game.storm()` |
+| R129 | A map loads in small steps behind the loading screen, so the browser never calls the page unresponsive | game | longest block of the page while loading |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -216,7 +217,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R38 | 英語と日本語のREADME。メニュー、ゲームプレイ、ショップ、ガチャのスクリーンショット付き | docs | GitHubで読む |
 | R39 | ハート（転べる回数が1回増える。持てるのは最大5つ）、シールド（15秒間、または圧雪コースから外れるまで転ばない）、稲妻（ブーストが満タンになる）。どれも珍しく、約300 mごとに1つ | sim, fx, ui | `tests/rescue.test.ts`、スクリーンショット |
 | R40 | 雪崩が雪まみれの岩を飛ばし、前方に落ちてスキーヤーを転倒させる | sim, fx | `tests/rescue.test.ts`、`tests/play.test.ts` の生存テスト |
-| R41 | RTX 4060または同等品より下の環境では、自動画質が「低」になる | game | `tests/gpu.test.ts` |
+| R41 | 自動画質はRTX 4060または同等品以上で「中」、それより下で「低」。「高」は自分で選んだときだけ | game | `tests/gpu.test.ts` |
 | R42 | サッポロテイネの夜には月がない。オーロラが照らし、雷雪が穏やかな稲光を数回見せて行き来する間も輝き続ける | sky, audio | `src/render/sky/timeline.test.ts`、スクリーンショット |
 | R43 | サッポロテイネで500 m滑ると「かぼちゃ頭」がもらえる | config, skier | `tests/gear.test.ts`、`tests/profile.test.ts` |
 | R44 | 「ゴール」ではブーストが自然にたまり、自分で稼いだブーストは2倍に数え、危険が約500 mごとに続く | sim | `tests/race.test.ts` |
@@ -301,6 +302,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R126 | トマム：霧氷の森に立つモザイク柄の2本と黒い2本のタワーを見下ろす、朝の広いコース。足元にロッジと氷の村、背後にスキー場の山 | config, sky, audio | `soak-tomamu.test.ts`、スクリーンショット |
 | R127 | 層雲峡 黒岳：急斜面で、コースのわきは岩だらけ。リフトは1本、人はほとんどいない | sim, sky, audio | `soak-kurodake.test.ts`、スクリーンショット |
 | R128 | 黒岳の猛吹雪は視界を奪い、横から押し、雪崩のように追ってくる。初めて抜けると¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
+| R129 | マップはロード画面の裏で少しずつ準備し、ブラウザに「応答なし」と表示させない | game | ロード中にページが止まる最長時間 |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
 | R92 | Googleアカウントを解除して別のものを連携でき、進行状況は残る。解除の前に、プレイヤーに引き継ぎコードを渡す。オンラインの写しの削除は、別のボタンにする | ui, server | `players.test.ts` |
 | R91 | すべてのプレイヤーに、公開の9桁の番号であるUIDがある。これで何かを開けるわけではない | server | 実際のPostgresでマイグレーションを実行 |
@@ -373,7 +375,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R38 | 英语和日语 README，附有菜单、游戏过程、商店和扭蛋的截图 | docs | 在 GitHub 上阅读 |
 | R39 | 心（多一次摔倒机会，最多同时持有五颗）、护盾（15 秒内不会摔倒，或到滑雪者离开雪道为止）和闪电（充满冲刺能量条），都很稀有：大约每 300 m 一个道具 | sim, fx, ui | `tests/rescue.test.ts`、截图 |
 | R40 | 雪崩抛出覆着雪的巨石，落在前方并把滑雪者撞倒 | sim, fx | `tests/rescue.test.ts`，`tests/play.test.ts` 中的生存测试 |
-| R41 | 低于 RTX 4060 或同等水平时，自动画质为 Low（低） | game | `tests/gpu.test.ts` |
+| R41 | RTX 4060 或同等水平及以上时自动画质为 Medium（中），低于此为 Low（低）。High（高）只在玩家自己选择时使用 | game | `tests/gpu.test.ts` |
 | R42 | 札幌手稻的夜晚没有月亮：由极光照亮，雷雪来去时极光始终不灭，只有几次柔和的闪光 | sky, audio | `src/render/sky/timeline.test.ts`、截图 |
 | R43 | 在札幌手稻滑行 500 m 可获得南瓜头 | config, skier | `tests/gear.test.ts`、`tests/profile.test.ts` |
 | R44 | 有终点时，冲刺能量自动恢复，赚取的冲刺能量加倍，大约每 500 m 出现一次危险 | sim | `tests/race.test.ts` |
@@ -458,6 +460,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R126 | Tomamu：早晨的宽阔雪道，俯瞰雾凇森林中两座马赛克高塔和两座深色高塔，塔下有小屋和冰之村，背后是滑雪山 | config, sky, audio | `soak-tomamu.test.ts`、截图 |
 | R127 | 层云峡黑岳：坡陡，雪道旁是岩壁，只有一条缆椅，几乎没有人 | sim, sky, audio | `soak-kurodake.test.ts`、截图 |
 | R128 | 黑岳的暴风雪遮住视野，把滑雪者推向两侧，并像雪崩一样追赶。首次通过可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
+| R129 | 地图在加载画面后面分小步准备，浏览器不会提示页面无响应 | game | 加载时页面停顿的最长时间 |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
 | R92 | 可以解绑 Google 账号并绑定另一个，进度会保留：解绑之前玩家会得到一个转移码。删除在线副本是单独的按钮 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有一个 UID，即公开的九位数字。它不能用来打开任何东西 | server | 在真实的 Postgres 上运行迁移 |
@@ -530,7 +533,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R38 | 英文和日文的 README，附選單、遊戲過程、商店和轉蛋的螢幕截圖 | docs | 在 GitHub 上閱讀 |
 | R39 | 心（多一次摔倒機會，手上最多五顆）、護盾（15 秒內或離開雪道之前不會摔倒）和閃電（充滿衝刺條），全都少見：大約每 300 m 有一個道具 | sim, fx, ui | `tests/rescue.test.ts`、螢幕截圖 |
 | R40 | 雪崩會拋出覆雪的巨石，落在前方並撞倒滑雪者 | sim, fx | `tests/rescue.test.ts`、`tests/play.test.ts` 中的存活測試 |
-| R41 | 低於 RTX 4060 或同級顯示卡時，自動畫質為 Low | game | `tests/gpu.test.ts` |
+| R41 | RTX 4060 或同級以上的顯示卡，自動畫質為 Medium，低於此為 Low。High 只在玩家自己選擇時使用 | game | `tests/gpu.test.ts` |
 | R42 | 札幌手稻的夜晚沒有月亮：極光照亮它，雷雪來去並伴隨幾次柔和的閃光時，極光依然持續 | sky, audio | `src/render/sky/timeline.test.ts`、螢幕截圖 |
 | R43 | 在札幌手稻滑行 500 m 可獲得南瓜頭 | config, skier | `tests/gear.test.ts`、`tests/profile.test.ts` |
 | R44 | 有終點線時，衝刺能量會自動充滿，賺到的衝刺能量加倍計算，危險大約每 500 m 出現一次 | sim | `tests/race.test.ts` |
@@ -615,6 +618,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R126 | Tomamu：早晨的寬闊雪道，俯瞰霧淞森林中兩座馬賽克高塔和兩座深色高塔，塔下有小屋和冰之村，背後是滑雪山 | config, sky, audio | `soak-tomamu.test.ts`、螢幕截圖 |
 | R127 | 層雲峽黑岳：坡陡，雪道旁是岩壁，只有一條纜椅，幾乎沒有人 | sim, sky, audio | `soak-kurodake.test.ts`、螢幕截圖 |
 | R128 | 黑岳的暴風雪遮住視野，把滑雪者推向兩側，並像雪崩一樣追趕。首次通過可得 ¥8,000 | sim, fx, sky, audio, ui | `storm.test.ts`、`__game.storm()` |
+| R129 | 地圖在載入畫面後面分小步準備，瀏覽器不會提示頁面沒有回應 | game | 載入時頁面停頓的最長時間 |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |
 | R92 | Google 帳號可以解除連結並換成另一個，進度會保留：解除連結前，玩家會先得到轉移碼。刪除線上副本是另外一個按鈕 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有 UID，一個九位數的公開號碼。它不能用來開啟任何東西 | server | 在真正的 Postgres 上執行遷移 |

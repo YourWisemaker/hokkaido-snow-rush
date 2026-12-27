@@ -63,10 +63,11 @@ export function Wipe({ cover, onDone }: { cover: Cover; onDone(): void }) {
     let timer = window.setTimeout(() => {
       game.set({ covered: true, settled: false }); // the engine says when
       cover.go();
-      const from = performance.now();
+      let from = performance.now();
       let last = from, quick = 0;
       const wait = () => {
         const now = performance.now();
+        if (!game.get().built) from = now; // the new map is still being prepared, there is nothing to show
         quick = game.get().settled && now - last < 80 ? quick + 1 : 0; last = now;
         if (quick < SMOOTH && now - from < LIMIT) { raf = requestAnimationFrame(wait); return; }
         game.set({ covered: false });

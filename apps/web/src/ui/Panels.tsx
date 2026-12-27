@@ -196,7 +196,7 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
       </label>
       <p className="group">Quality<span lang="ja">画質</span></p>
       <Tabs label="Quality" items={QUALITY} value={s.quality} onChange={(quality) => set({ quality })} />
-      <p className="note">{light ? 'No graphics card found: Very low is on, whatever you pick here.' : inRun ? 'A new quality setting applies from your next run.' : 'Auto picks High from an RTX 4060 or similar, Low below that, and Very low without a graphics card.'}</p>
+      <p className="note">{light ? 'No graphics card found: Very low is on, whatever you pick here.' : inRun ? 'A new quality setting applies from your next run.' : 'Auto picks Medium from an RTX 4060 or similar, Low below that, and Very low without a graphics card.'}</p>
       {!inRun && back && <Cta en="Join your friends" jp="参加する" onClick={() => onGo('friends')} />}
       {!inRun && <Account />}
     </>

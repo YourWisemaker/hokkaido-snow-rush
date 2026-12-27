@@ -45,7 +45,7 @@ const LAKE = { x: -1.1, y: 7.9, r: 4.7 };
 const MENU_AZ = 2;
 const stand = ({ yotei: { az, dist } }: View, menu: boolean, out = new THREE.Vector2()) => out.set(Math.sin((menu ? MENU_AZ : az) * Math.PI / 180), Math.cos((menu ? MENU_AZ : az) * Math.PI / 180)).multiplyScalar(dist);
 /** Ski runs cut through the forest of the wooded mountain, as kilometres right of the summit and away from it. */
-const RUNS = [[-0.5, 0, -1.4, -1], [-1.4, -1, -1.9, -2.3], [-1.9, -2.3, -1.2, -3.5], [-0.3, 0, -0.5, -1.3], [-0.5, -1.3, 0, -2.6], [0, -2.6, -0.1, -4.2], [0.5, 0, 0.3, -1.1], [0.3, -1.1, 0, -2.4], [0.9, 0, 1.3, -1.1], [1.3, -1.1, 1.8, -2.5], [1.8, -2.5, 1.2, -3.8], [2.4, -0.7, 1.7, -2.2]];
+const RUNS = [[-0.5, 0, -1.1, -0.9], [-1.1, -0.9, -1.5, -2.1], [-1.5, -2.1, -1.5, -3.4], [-1.5, -3.4, -1.2, -4.9], [-0.25, 0, -0.45, -1.2], [-0.45, -1.2, -0.3, -2.5], [-0.3, -2.5, -0.45, -4.9], [0.4, 0, 0.55, -1.2], [0.55, -1.2, 0.35, -2.4], [0.35, -2.4, 0.5, -3.6], [0.5, -3.6, 0.3, -4.9], [0.55, -1.2, 1.3, -2.3], [1.3, -2.3, 1.5, -3.6], [1.5, -3.6, 1.3, -4.9], [1.1, -0.3, 2.1, -1.6], [2.1, -1.6, 2.5, -3], [2.5, -3, 2.4, -4.4]];
 const townsOf = (view: View) => TOWNS.filter(([x, y]) => (!view.lake || Math.hypot(x - LAKE.x, y - LAKE.y) > LAKE.r + 0.5)
   && [true, false].every((menu) => { const at = stand(view, menu); return Math.hypot(x - at.x, y - at.y) > view.yotei.radius * 0.75; }));
 const SPAN = 28, BACK = 4, FAR = 26; // the map covers x -14..14 and y -4..24
@@ -122,10 +122,10 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     const forest = view.wooded && view.town ? smoothstep(view.town.r * 0.6, view.town.r * 1.2, length(p.sub(vec2(view.town.x, view.town.y))).add(patch.sub(0.5).mul(0.7))).mul(smoothstep(0.62, 0.42, value2(p.mul(vec2(0.34, 0.5)).add(17)))).mul(fine.mul(0.5).add(0.7)) : 0;
     const wood = max(max(slope, forest), max(copse, belt)).mul(treeline).mul(smoothstep(1.2, 0.75, steep)).toVar();
     if (view.wooded) {
-      const v = p.sub(uYotei as unknown as Vec2).add(vec2(patch, fine).sub(0.5).mul(0.35)).toVar(), run = float(9).toVar();
+      const v = p.sub(uYotei as unknown as Vec2).add(vec2(value2(p.mul(1.7)), value2(p.mul(1.7).add(31))).sub(0.5).mul(0.3)).toVar(), run = float(9).toVar();
       for (const [ax, ay, bx, by] of RUNS) { const a = v.sub(vec2(ax, ay)), b = vec2(bx - ax, by - ay); run.assign(min(run, length(a.sub(b.mul(clamp(dot(a, b).div(dot(b, b)), 0, 1)))))); }
       const hill = smoothstep(1, 0.8, length(v).div(view.yotei.radius));
-      wood.assign(mix(wood, fine.mul(0.35).add(0.75), hill).mul(smoothstep(0.1, 0.16, run)));
+      wood.assign(mix(wood, fine.mul(0.3).add(0.85), hill).mul(smoothstep(0.05, 0.085, run.sub(patch.sub(0.5).mul(0.09)))));
     }
     return vec4(mix(h.x, -0.01, step0(h.z)), gx, gy, mix(wood, -1, step0(h.z)));
   })());
@@ -189,9 +189,11 @@ export function createLandscape(ctx: FrameCtx, u: SkyUniforms, noise: THREE.Text
     const rock = smoothstep(1.12, 1.6, steep.add(grain.b.sub(0.55).mul(0.8)).add(fine.r.sub(0.5).mul(0.8))).mul(0.8);
     const snow = vec3(0.93, 0.95, 0.98), stone = vec3(0.13, 0.12, 0.125).mul(fine.b.add(0.5));
     // Snow lies between and on the trees, so a wood is a dark grain on white: spruce near black, bare birch grey.
-    const crowns = texture(noise, spot.mul(vec2(19.7, 13.1))).toVar(), cover = clamp(m.w, 0, 1);
+    // A whole mountain of trees would show the rows its one small picture repeats in: there two of them, turned and of other sizes, break each other up.
+    const turned = (c: number, sn: number, size: number) => texture(noise, vec2(spot.x.mul(c).sub(spot.y.mul(sn)), spot.x.mul(sn).add(spot.y.mul(c))).mul(size));
+    const crowns = (view.wooded ? turned(0.809, 0.588, 17.3).add(turned(0.454, -0.891, 10.7)).sub(1).mul(1.35).add(0.5) : texture(noise, spot.mul(vec2(19.7, 13.1)))).toVar(), cover = clamp(m.w, 0, 1);
     const wood = smoothstep(0.3, 0.85, cover.mul(0.85).add(fine.a.sub(0.5).mul(0.7)).add(crowns.r.sub(0.5).mul(0.9))).mul(smoothstep(0, 0.2, cover)).mul(0.86);
-    const trees = mix(vec3(0.05, 0.068, 0.078), vec3(0.3, 0.31, 0.335), smoothstep(0.42, 0.62, grain.g)).mul(crowns.g.mul(0.8).add(0.6));
+    const trees = mix(vec3(0.05, 0.068, 0.078), vec3(0.3, 0.31, 0.335), smoothstep(0.42, 0.62, grain.g).mul(view.wooded ? 0.3 : 1)).mul(crowns.g.mul(0.8).add(0.6));
     const ground = mix(mix(snow, stone, rock), trees, wood).toVar();
     // Towns by day: a grain of snowy roofs, dark walls and trees, too far off to be houses.
     let town: Float = float(0);
