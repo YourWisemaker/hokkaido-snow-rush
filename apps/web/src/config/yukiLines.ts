@@ -483,6 +483,9 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: 
   { ask: 'How do I earn coins?', askJp: 'コインの集め方は？', answers: [
     l('happy', `Pick them up on the hill, and look for them off jumps and on hidden trails. Challenges pay too: ${yen(prize('first-1000'))} for your first 1,000 m run. Falling never costs you any.`, `コースやジャンプ、隠しコースで拾えます。挑戦でも報酬が。1,000m滑走で${yen(prize('first-1000'))}。転んでも減りません。`),
   ] },
+  { ask: 'Can I ski as a woman?', askJp: '女性のスキーヤーにできますか？', answers: [
+    l('happy', 'Yes! Open your profile at the top left and choose Male or Female. Every outfit except mine has both versions, and you only buy it once. It never changes your speed.', 'はい！左上のプロフィールで男性か女性を選べます。私の服以外は両方の版があり、買うのは一度だけ。速さは変わりません。'),
+  ] },
   { ask: 'How does the gacha work?', askJp: 'ガチャのしくみは？', answers: [
     l('hello', `One pull is ${yen(PULL_COST[1])}, ten are ${yen(PULL_COST[10])} with at least one SR or better. Chances: SSR ${RATES.ssr}%, SR ${RATES.sr}%, R ${RATES.r}%. An SSR comes within ${PITY} pulls at the latest. Duplicates give back ${yen(REFUND.r)}, ${yen(REFUND.sr)} or ${yen(REFUND.ssr)}. It only takes coins from skiing, and outfits are just for looks.`, `1回${yen(PULL_COST[1])}、10回${yen(PULL_COST[10])}でSR以上が一つ確定。確率はSSR ${RATES.ssr}%、SR ${RATES.sr}%、R ${RATES.r}%。${PITY}回以内にSSRが必ず出ます。かぶると${yen(REFUND.r)}〜${yen(REFUND.ssr)}戻ります。使うのは滑って集めたコインだけです。`),
   ] },

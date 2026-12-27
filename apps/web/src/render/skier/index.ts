@@ -8,6 +8,7 @@ import type { Terrain } from '@snow/sim/terrain';
 import { shapeBody, TALL, type Body } from './body';
 import { Hair } from './hair';
 import { loadCostume, TIED } from './costume';
+import { fit } from './woman';
 import { dress, skiSize, type SkiSize } from './gear';
 import { Loose } from './loose';
 import { createSkierMaterial, type Outfit, type SkierUniforms } from './material';
@@ -64,7 +65,7 @@ class Figure {
   private low = 0; private all = 0; // snow on the clothes: thrown up by the skis, left by a fall
 
   constructor(private scene: THREE.Scene, private look: Outfit, ctx: FrameCtx, lod: number, private body: Body = 'man') {
-    if (look.shapes.includes('yuki')) this.hair = new Hair();
+    if (look.shapes.includes('yuki') || look.body) this.hair = new Hair();
     ({ mat: this.mat, set: this.set } = createSkierMaterial(look, ctx.atmos, this.hair));
     this.mesh = new THREE.SkinnedMesh(this.wear(lod), this.mat);
     this.poser.half = skiSize(look.shapes).half + 0.004;
@@ -76,13 +77,15 @@ class Figure {
     this.mesh.castShadow = this.mesh.receiveShadow = true;
     scene.add(this.mesh);
     // The plain outfit shows until the costume is here.
-    this.dressed = !look.costume ? Promise.resolve() : loadCostume(look.costume, this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
+    this.dressed = !look.costume || (look.body && look.costume === 'gakuran') /* hers is a sailor suit */ ? Promise.resolve() : loadCostume(look.costume, look.body ? this.sew(lod) : this.wear(lod), this.set.folds, this.set.shade).then((g) => { if (look.body) fit(g); if (this.gone) g.dispose(); else { this.worn.push(g); this.mesh.geometry = this.costume = g; } }, (e) => console.warn('costume', e));
   }
   wear(lod: number): THREE.BufferGeometry { return this.costume ?? (this.worn[lod] ??= this.cut(lod)); }
   /** Whether this level of detail is there already. Putting one together takes up to 10 ms. */
   sewn(lod: number): boolean { return !!(this.costume ?? this.worn[lod]); }
-  private cut(lod: number): THREE.BufferGeometry {
-    const g = dress(LODS[lod], lod, this.look.shapes), own = this.body === 'man' ? g : shapeBody(g, this.body, lod);
+  private cut(lod: number): THREE.BufferGeometry { const g = this.sew(lod); return this.look.body ? fit(g) : g; }
+  /** Before the woman's cut: a costume takes away what it covers by where it lies on the man. */
+  private sew(lod: number): THREE.BufferGeometry {
+    const g = dress(LODS[lod], lod, this.look.shapes, !!this.look.body, this.look.costume), own = this.body === 'man' ? g : shapeBody(g, this.body, lod);
     // Three widens these to 32 bits at upload. If it has to, the next change of mesh looks like a new layout and it writes the whole shader again, 35 ms in the middle of a run.
     own.setAttribute('skinIndex', new THREE.BufferAttribute(Uint32Array.from(own.getAttribute('skinIndex').array), 4));
     return own;

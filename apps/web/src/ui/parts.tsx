@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode, useId } from 'react';
 
 import { regionName } from '../net/online';
-import { Icon } from './icons';
+import { Icon, type IconName } from './icons';
 import { isCalm } from './meta';
 
 export const fmt = (n: number) => Math.round(n).toLocaleString('en-US');
@@ -97,7 +97,7 @@ export function Dialog({ label, className, children }: { label: string; classNam
   return <div ref={ref} className={className} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} onKeyDown={trap}>{children}</div>;
 }
 
-export function Tabs<T extends string>({ label, items, value, onChange }: { label: string; items: { id: T; en: string; jp: string; news?: boolean }[]; value: T; onChange(v: NoInfer<T>): void }) {
+export function Tabs<T extends string>({ label, items, value, onChange }: { label: string; items: { id: T; en: string; jp: string; news?: boolean; icon?: IconName }[]; value: T; onChange(v: NoInfer<T>): void }) {
   const name = useId(); // two rows with the same label may be on the page at once
   return (
     <fieldset className="tabs">
@@ -105,7 +105,7 @@ export function Tabs<T extends string>({ label, items, value, onChange }: { labe
       {items.map((t) => (
         <label key={t.id}>
           <input type="radio" name={name} checked={value === t.id} onChange={() => onChange(t.id)} />
-          <b>{t.en}</b><span lang="ja" aria-hidden="true">{t.jp}</span>{t.news && <i className="dot"><span className="sr">New</span></i>}
+          {t.icon && <Icon name={t.icon} />}<b>{t.en}</b><span lang="ja" aria-hidden="true">{t.jp}</span>{t.news && <i className="dot"><span className="sr">New</span></i>}
         </label>
       ))}
     </fieldset>

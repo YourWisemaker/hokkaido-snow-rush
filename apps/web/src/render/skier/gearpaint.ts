@@ -1,3 +1,4 @@
+import { BEAD, LONG, NAVY, RIBBON, TRIM, VELVET } from './woman';
 import { Color, Vector3 } from 'three';
 import {
   abs, cos, exp, float, floor, fract, int, length, max, min, mix, mx_noise_float, sin, smoothstep, step, uniformArray, vec2, vec3, If,
@@ -370,6 +371,14 @@ export function paintGear({ part, p, q, px, wear, head, top, accent, knit, tint,
     put(ink.mul(1.6), step(0.0805, f.x)); // the hinge and the strap buckle
   });
   // On its own: one more link in the chain above and Chrome refuses the shader (127 blocks deep at most).
+  If(part.equal(LONG), () => { // a woman's own hair: nearly black, warm where the light goes through
+    const strand = mx_noise_float(vec3(p.x.mul(420), p.y.mul(12), p.z.mul(420))).toVar(), lock = mx_noise_float(vec3(p.x.mul(70), p.y.mul(5), p.z.mul(70)));
+    c.assign(vec3(0.05, 0.027, 0.018).mul(strand.mul(0.7).add(lock.mul(0.5)).add(1))); h.assign(strand.mul(0.0006)); rough.assign(0.4); sheen.assign(vec3(0.07, 0.04, 0.025));
+  }).ElseIf(part.equal(RIBBON), () => { c.assign(vec3(0.5, 0.018, 0.035).mul(wear.mul(0.15).add(1))); rough.assign(0.36); sheen.assign(vec3(0.08, 0.006, 0.01)); })
+  .ElseIf(part.equal(NAVY), () => { const twill = sin(p.x.add(p.y).mul(2600)).mul(fine(0.0024)); c.assign(vec3(0.014, 0.022, 0.062).mul(twill.mul(0.25).add(wear.mul(0.12)).add(1))); rough.assign(0.86); sheen.assign(vec3(0.02, 0.026, 0.05)); })
+  .ElseIf(part.equal(TRIM), () => { const pile = mx_noise_float(p.mul(420)); c.assign(vec3(0.78, 0.77, 0.74).mul(pile.mul(0.12).add(0.95))); h.assign(pile.mul(0.0012)); rough.assign(0.95); sheen.assign(vec3(0.12)); })
+  .ElseIf(part.equal(BEAD), () => { c.assign(mix(vec3(0.008, 0.03, 0.12), vec3(0.02, 0.2, 0.3), smoothstep(0.1, 0.5, mx_noise_float(p.mul(60))))); rough.assign(0.12); coat.assign(1); })
+  .ElseIf(part.equal(VELVET), () => { const nap = mx_noise_float(p.mul(110)); c.assign(vec3(0.25, 0.003, 0.007).mul(nap.mul(0.16).add(wear.mul(0.1)).add(1))); rough.assign(0.93); sheen.assign(vec3(0.03, 0.001, 0.002)); });
   If(part.equal(101), () => { // the blue oni: his face at the shovel, his tiger skin, and his studded iron club to the tail
     const y = z.add(0.79).toVar(), a = abs(w).toVar(), ink = vec3(0.012, 0.014, 0.03), haze = mx_noise_float(p.mul(vec3(60, 20, 14))).toVar();
     const club = over(z.add(0.3) as unknown as F).toVar(), hide = over(z.add(0.56) as unknown as F).mul(club.oneMinus()).toVar();

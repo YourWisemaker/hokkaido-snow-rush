@@ -10,7 +10,7 @@ export const LOCKS = 90, CLIP = 91, SCARF = 92;
 const OPEN = 235;
 const HEAD = { y: 1.655, z: -0.003, rx: 0.099, top: 0.13, front: 0.114, back: 0.112 };
 /** A point on the hair of the head at angle `a` from the nose. Below the widest place it hangs straight down. */
-function scalp(a: number, y: number, out = 0): number[] {
+export function scalp(a: number, y: number, out = 0): number[] {
   const up = Math.max(0, (y - HEAD.y) / (HEAD.top + out)), r = Math.sqrt(Math.max(0, 1 - up * up)), c = Math.cos(a);
   return [Math.sin(a) * (HEAD.rx + out) * r, y, HEAD.z - c * ((c > 0 ? HEAD.front : HEAD.back) + out) * r];
 }

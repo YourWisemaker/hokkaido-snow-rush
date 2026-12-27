@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { LAMP } from './mecha';
+import { LONG, RIBBON } from './woman';
 import { floor,
   Fn, If, Loop, abs, atan, attribute, cameraPosition, cross, dFdx, dFdy, diffuseColor, dot, float, fract, fwidth, int, length, max, min, mix, modelPosition, mx_noise_float, normalLocal, normalView,
   normalWorld, normalize, positionLocal, positionPrevious, positionView, positionWorld, property, reflect, round, sin, smoothstep, step, texture, uniform,
@@ -85,7 +87,7 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
   mat.shift = (attribute('aTuck', 'vec3') as unknown as V3).mul(bend).add(normalLocal.mul(ripple)) as unknown as V3;
 
   if (hair) { // each lock follows its chain, on a smooth curve through the knots
-    const moved = uniformArray(hair.moved, 'vec3'), lengths = uniformArray(LENGTHS, 'float'), id = meta.x.mul(255), mine = step(LOCKS - 0.5, id).mul(step(id, CLIP + 0.5)), place = uv(), own = place.y;
+    const moved = uniformArray(hair.moved, 'vec3'), lengths = uniformArray(LENGTHS, 'float'), id = meta.x.mul(255), mine = step(LOCKS - 0.5, id).mul(step(id, CLIP + 0.5)).add(step(abs(id.sub(LONG)), 0.5)).add(step(abs(id.sub(RIBBON)), 0.5)).add(step(abs(id.sub(LAMP)), 0.5)), place = uv(), own = place.y;
     const chain = floor(place.x).toVar(), down = fract(place.x).mul(LINKS).toVar(), i = floor(down).toVar(), f = down.sub(i).toVar(), knot = (n: number) => moved.element(int(chain.mul(LINKS + 1).add(i.add(n).clamp(0, LINKS)))) as unknown as V3;
     const [k0, k1, k2, k3] = [-1, 0, 1, 2].map((n) => knot(n).toVar()), slack = own.sub(0.5).mul(0.24).add(1); // no two locks trail alike
     const c1 = k2.sub(k0).mul(0.5), c2 = k0.sub(k1.mul(2.5)).add(k2.mul(2)).sub(k3.mul(0.5)), c3 = k1.sub(k2).mul(1.5).add(k3.sub(k0).mul(0.5));
@@ -225,7 +227,7 @@ export function createSkierMaterial(look: Outfit, a: Atmosphere, hair?: Hair): {
         c.assign(mix(vec3(0.6, 0.36, 0.25), vec3(0.62, 0.25, 0.19), flush.clamp(0, 1).mul(0.55)));
         const lip = smoothstep(1.1, 0.8, length(vec2(f.x.div(0.025), f.y.add(0.0555).div(0.012)))).mul(step(f.z, -0.08));
         c.assign(mix(c, vec3(0.46, 0.17, 0.15), lip.mul(0.75)));
-        c.assign(mix(c, vec3(0.3, 0.19, 0.14), smoothstep(-0.05, -0.095, f.y).mul(mx_noise_float(p.mul(700)).mul(0.4).add(0.5)).mul(0.3))); // stubble
+        if (!look.body && !hair) c.assign(mix(c, vec3(0.3, 0.19, 0.14), smoothstep(-0.05, -0.095, f.y).mul(mx_noise_float(p.mul(700)).mul(0.4).add(0.5)).mul(0.3))); // stubble
         h.addAssign(mx_noise_float(p.mul(900)).mul(0.00006).mul(fine(0.002)));
         rough.assign(0.5); sheen.assign(vec3(0.12, 0.05, 0.03)); // stands in for light scattered under the skin
       }).ElseIf(part.equal(6), () => { // hair

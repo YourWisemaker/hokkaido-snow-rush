@@ -169,6 +169,10 @@
 <p align="center"><img src="docs/images/outfits.jpg" alt="在夜裡發光的 Night Circuit 護甲和薄野霓虹、木枯浪人、雪之嚮導 Yuki、雪武士、紅色巨鳥、丁髷浪人、學蘭、愛努長袍 Ruunpe 和聖誕老人" width="100%"></p>
 <p align="center"><img src="docs/images/gear.jpg" alt="帽子、護目鏡和 Night Circuit 頭盔，包括銀喉長尾山雀、毛腿漁鴞、蝦夷鹿、鮭魚圖案的針織帽，以及鑽石星塵、夕陽、黑百合和 Neo Susukino 護目鏡" width="100%"></p>
 
+**男性或女性滑雪者：** 點選選單左上角的個人資料即可選擇。除了 Yuki 的服裝，每套服裝都有兩種版本，只需購買一次。只改變外觀，不影響速度，其他玩家也看得到。
+
+<p align="center"><img src="docs/images/skiers.jpg" alt="男性和女性滑雪者穿著同樣的服裝：學蘭、聖誕老人、雪武士和羽織" width="100%"></p>
+
 最好的裝備要靠自己贏得。一部分來自上面的敵人，其餘來自這些挑戰：
 
 | 獎勵 | 挑戰 |

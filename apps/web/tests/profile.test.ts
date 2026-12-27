@@ -2,7 +2,7 @@ import { beforeEach, expect, it } from 'vitest';
 import { CHALLENGES } from '../src/config/challenges';
 import { GEAR } from '../src/config/gear';
 import { LOCATION_IDS } from '@snow/sim/locations';
-import { addPlayTime, buy, equip, gearLook, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges } from '../src/state/profile';
+import { addPlayTime, buy, equip, gearLook, isOpen, parseProfile, profile, recordRace, recordRun, updateChallenges, gearIds, lookOf } from '../src/state/profile';
 import type { RunStats } from '@snow/sim/sim';
 
 const stats = (p: Partial<RunStats> = {}): RunStats => ({
@@ -150,4 +150,16 @@ it('the oni skis take 60,000 yen in a single run', () => {
   expect(profile.get().owned).not.toContain('ski-oni');
   updateChallenges(stats({ coins: 60_000 }), 'hirafu');
   expect(profile.get().owned).toContain('ski-oni');
+});
+
+it('the skier is a man or a woman, also for a friend who gets it as one short line, and Yuki is always Yuki', () => {
+  expect(parseProfile('{"coins":5}').body).toBe('man');
+  expect(parseProfile('{"body":"robot"}').body).toBe('man');
+  const her = parseProfile('{"body":"woman"}');
+  expect(her.body).toBe('woman');
+  expect(lookOf(gearIds(her))).toEqual(gearLook(her));
+  expect(lookOf(gearIds(her)).body).toBe('woman');
+  expect(gearIds(her)).toMatch(/^[a-z0-9.-]{1,120}$/); // what the server lets through
+  expect(lookOf(gearIds(parseProfile(null))).body).toBeUndefined();
+  expect(gearLook({ body: 'woman', equipped: { ...her.equipped, outfit: 'fit-yuki' } }).body).toBeUndefined();
 });

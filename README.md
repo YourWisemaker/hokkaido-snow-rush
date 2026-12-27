@@ -167,6 +167,10 @@ Yen buys skis, goggles, hats and outfits, or a pull of the outfit gacha. There i
 <p align="center"><img src="docs/images/outfits.jpg" alt="Night Circuit armour and Susukino Neon glowing at night, Kogarashi Ronin, Snow Guide Yuki, Snow Samurai, Red Giant Bird, Topknot Ronin, Gakuran, the Ainu robe Ruunpe and Santa" width="100%"></p>
 <p align="center"><img src="docs/images/gear.jpg" alt="Hats and goggles, and the Night Circuit helmet, among them the Shima Enaga, Fish Owl, Ezo Deer and Salmon Run knits, and the Diamond Dust, Sunset Ridge, Black Lily and Neo Susukino goggles" width="100%"></p>
 
+**Male or female skier:** choose in your profile, the badge at the top left of the menu. Every outfit has both versions, except Yuki's, and you buy it once. It changes looks only, never speed, and other players see it.
+
+<p align="center"><img src="docs/images/skiers.jpg" alt="The same outfits on the male and the female skier: Gakuran, Santa, Snow Samurai and Snowflake Haori" width="100%"></p>
+
 The best gear is won. The enemies above give some of it, and these missions give the rest:
 
 | Reward | Mission |

@@ -111,13 +111,14 @@ function Challenges() {
 /** Play time in words short enough for one line. */
 export const hours = (s: number) => (s < 3600 ? `${Math.floor(s / 60)} min` : `${(s / 3600).toFixed(1)} hours`);
 
-function Records({ onGo }: Props) {
+function Records({ onGo, onTry }: Props) {
   const p = useStore(profile, (x) => x), lv = levelOf(p);
   const [loc, setLoc] = useState(game.get().loc);
   const [name, setName] = useState(p.name);
   const [mode, setMode] = useState<'free' | 'line'>(p.setup.finish ? 'line' : 'free');
   const country = useStore(online, (o) => o.country), [where, setWhere] = useState<'here' | 'world' | 'region'>('here'), { token, tally } = useStore(online, (o) => o), [side, setSide] = useState<'solo' | 'multi'>('solo');
   useEffect(() => { if (side === 'multi' && token) void me(); }, [side, token]);
+  useEffect(() => () => onTry(), [onTry]);
   const rows = p.leaderboard.filter((r) => r.loc === loc), races = p.races.filter((r) => r.loc === loc), empty = (mode === 'line' ? races : rows).length === 0;
   return (
     <>
@@ -133,6 +134,11 @@ function Records({ onGo }: Props) {
         <p><small>Next level</small><b>{fmt(lv.need - lv.into)}</b> EXP</p>
         <i className="exp"><i style={{ transform: `scaleX(${lv.into / lv.need})` }} /></i>
         <small className="pass-note">{fmt(p.runs)} runs, {hours(p.playTime)} on the snow. Runs, challenges and new gear give EXP.</small>
+      </div>
+      <div className="body-pick">
+        <p><b>Skier</b><span lang="ja">スキーヤー</span></p>
+        <Tabs label="Skier" value={p.body} onChange={(body) => { profile.set({ body }); onTry(p.equipped.outfit); /* they step into view */ }} items={[{ id: 'man', en: 'Male', jp: '男性', icon: 'man' }, { id: 'woman', en: 'Female', jp: '女性', icon: 'woman' }]} />
+        <small>Changes how you and your outfits look, never your speed. You keep all your gear.</small>
       </div>
       <Tabs label="Profile" value={side} onChange={setSide} items={[{ id: 'solo', en: 'Runs', jp: '滑走記録' }, { id: 'multi', en: 'Multiplayer Status', jp: '対戦成績' }]} />
       {side === 'multi' ? (token ? <><MultiStatus tally={tally} /><Ladder exp={tally.exp} /></> : <LinkFirst what="earn a rank" onSettings={() => onGo('settings')} />) : <>

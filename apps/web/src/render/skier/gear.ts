@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { GEAR as bytes } from '../baked';
 import { KNIT_NAMES } from '../../config/knits';
-import type { GearShape } from '../../contracts';
+import type { Costume, GearShape } from '../../contracts';
 import { HAIR, SHAVED, shave, tighten, topknot } from './chonmage';
 import { drifter } from './drifter';
 import { CHART } from './gearpaint';
@@ -11,6 +11,7 @@ import { mecha, undersuit } from './mecha';
 import { BONES, PIVOT } from './model';
 import { pumpkin } from './pumpkin';
 import { visor } from './visor';
+import { LONG, trimmings, tuckIn } from './woman';
 import { LOCKS, yukihair } from './yukihair';
 
 /** Baked by tools/blender/gear.py: every ski, hat and goggle that is not already part of the body in skier.bin. */
@@ -68,8 +69,8 @@ const OFF: Record<Slot, number[]> = { skis: [12, 13], hat: [7, 8], goggles: [9, 
 const OPEN: GearShape[] = ['night', 'coin', 'cyber', 'yuki', 'chonmage', 'kasa', 'matanpushi', 'yaregasa', 'mecha'];
 const SKIN = 5, HAT = 7, LIT = 215;
 
-/** The body wearing these shapes, as one geometry of its own. The caller disposes it. */
-export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape[]): THREE.BufferGeometry {
+/** The body wearing these shapes, as one geometry of its own. The caller disposes it. woman: with her hair, and what the costume has only for her; fit() in woman.ts does the cut. */
+export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape[], woman = false, costume?: Costume): THREE.BufferGeometry {
   const head = shapes.includes('pumpkin'), built = shapes.find((s) => s in BUILT), bare = !!built && !head && built !== 'yuki', shades = head ? undefined : shapes.find((s) => s in VISORS);
   const worn = shapes.flatMap((s) => (baked[s] && !(head && baked[s].slot === 'goggles') ? { ...baked[s], repaint: REPAINT[s]?.paint } : [])), // the pumpkin hides the body's own goggles, longer ones would stick out
     off = new Set([...worn.flatMap((e) => OFF[e.slot]), ...(built ? OFF.hat : []), ...(built === 'mecha' ? [PASS] : []), ...(shades ? OFF.goggles : [])]);
@@ -87,11 +88,13 @@ export function dress(body: THREE.BufferGeometry, lod: number, shapes: GearShape
     pos.setX(k, x + side * Math.sign(out) * wider * THREE.MathUtils.smoothstep(Math.abs(out), 0.034, 0.048));
   }
   const extra = worn.map((e) => { const g = unpack(e.lods[lod], e.repaint); if (bare && e.slot === 'goggles') tighten(g, () => true); return g; });
-  if (bare) { shave(base, built === 'chonmage' ? SHAVED : HAIR); tighten(base, (n) => OFF.goggles.includes(n)); }
+  if (bare) { shave(base, built === 'chonmage' && !woman ? SHAVED : HAIR); tighten(base, (n) => OFF.goggles.includes(n)); }
   if (shades) { const v = VISORS[shades]!(lod); if (bare) tighten(v, () => true); extra.push(v); }
   if (built === 'mecha') undersuit(base);
-  if (built === 'yuki') { const uv = base.getAttribute('uv') as THREE.BufferAttribute; for (let k = 0; k < pos.count; k++) if (meta[k * 4] === HAIR) { meta[k * 4] = LOCKS; uv.setXY(k, 0, 0); } } // uv says how loose a lock is: these are not
-  const g = mergeGeometries([base, ...extra, ...(built ? [(made[`${built}${lod}`] ??= BUILT[built]!(lod))] : [])])!;
+  const strands = built === 'yuki' ? LOCKS : woman && costume !== 'reindeer' ? LONG : HAIR; // the reindeer's hood takes off whatever is HAIR
+  if (strands !== HAIR) { const uv = base.getAttribute('uv') as THREE.BufferAttribute; for (let k = 0; k < pos.count; k++) if (meta[k * 4] === HAIR) { meta[k * 4] = strands; uv.setXY(k, 0, 0); } } // uv says how loose a lock is: these are not
+  if (woman && costume === 'gakuran') tuckIn(base);
+  const g = mergeGeometries([base, ...extra, ...(woman ? [trimmings(lod, shapes, costume)] : []), ...(built && !(woman && built === 'chonmage') ? [(made[`${built}${lod}`] ??= BUILT[built]!(lod))] : [])])!;
   g.boundingSphere = body.boundingSphere;
   return g;
 }

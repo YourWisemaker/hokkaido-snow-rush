@@ -22,6 +22,8 @@ import { useCoarse, useKey } from './parts';
 
 /** How the camera films the skier. In the shop they share the space with Yuki, so they are smaller, and smaller still above an upright phone's sheet. */
 const CLOSE = { dist: 5.2, fov: 32 };
+/** Beside the records the skier stands in the middle of what the panel leaves free. side, up: metres the camera looks past them. */
+const besideRecords = () => (matchMedia('(max-aspect-ratio:4/5)').matches ? { dist: 10, fov: 34, side: 0, up: -2 } : { ...CLOSE, side: 0.8 * innerWidth / innerHeight, up: 0 });
 const shopCam = () => (matchMedia('(max-aspect-ratio:4/5)').matches ? { dist: 8, fov: 63 } : matchMedia('(max-height:500px)').matches ? CLOSE : { dist: 6.5, fov: 43 });
 
 const doneIds = () => new Set(Object.entries(profile.get().challenges).filter(([, c]) => c.done).map(([id]) => id));
@@ -114,8 +116,9 @@ export function App() {
     api?.tryOn(id);
     if (!id || !handle) return;
     const from = performance.now(), calm = isCalm();
-    handle.rig.photo = { yaw: 2.5, pitch: 0.1, ...(panel === 'shop' ? shopCam() : CLOSE) };
-    const spin = (now: number) => { handle.rig.photo.yaw = 2.5 + (now - from) / 2600; turn.current = requestAnimationFrame(spin); };
+    const { side, up, ...cam } = { side: 0, up: 0, ...(panel === 'shop' ? shopCam() : panel === 'records' ? besideRecords() : CLOSE) };
+    handle.rig.photo = { yaw: 2.5, pitch: 0.1, aim: { x: 0, y: up, z: 0 }, ...cam };
+    const spin = (now: number) => { const { photo } = handle.rig, yaw = photo.yaw = 2.5 + (now - from) / 2600; photo.aim = { x: Math.cos(yaw) * side, y: up, z: -Math.sin(yaw) * side }; turn.current = requestAnimationFrame(spin); };
     if (!calm) turn.current = requestAnimationFrame(spin);
   }, [api, handle, panel]);
   // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.

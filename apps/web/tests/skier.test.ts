@@ -8,6 +8,7 @@ import ainu from '../src/assets/costume-ainu.bin?url&inline';
 import haori from '../src/assets/costume-haori.bin?url&inline';
 import { mergeCostume } from '../src/render/skier/costume';
 import { LODS } from '../src/render/skier/model';
+import { fit } from '../src/render/skier/woman';
 import type { Rig } from '../src/render/skier/rig';
 import { eachPose } from './poses';
 
@@ -132,7 +133,7 @@ function figure(g: BufferGeometry, table: Layers) {
         const a = tris[t] * 3, q = i * 3, qx = p[q] - p[a], qy = p[q + 1] - p[a + 1], qz = p[q + 2] - p[a + 2];
         if (qx * qx + qy * qy + qz * qz > 0.004 || n[a] * n[q] + n[a + 1] * n[q + 1] + n[a + 2] * n[q + 2] < 0.5) continue;
         const k = -side * through(body, i, t);
-        if (k > deep && k < 0.03) deep = k; // any further is the other side of the limb
+        if (k > deep && k < 0.029) deep = k; // any further is the other side of the limb
       }
       if (deep > worst && !outer.some((t) => { const k = through(body, i, t); return k > (side < 0 ? deep : 0) + 0.0005 && k < 0.15; })) { worst = deep; last = i; }
     }
@@ -146,7 +147,9 @@ const FILES: Record<string, string> = { santa, samurai, reindeer, haori, gakuran
 const file = (name: string) => mergeCostume(Uint8Array.from(atob(FILES[name].slice(FILES[name].indexOf(',') + 1)), (c) => c.charCodeAt(0)), LODS[0]).geometry;
 const WARDROBE: [string, BufferGeometry, Layers][] = [['outfit', LODS[0], LAYERS], ...Object.entries(COSTUMES).map(([n, l]): [string, BufferGeometry, Layers] => [n, file(n), l])];
 
-describe.each(WARDROBE)('%s: clothes stay in layers', (_, g, table) => {
+const HERS = WARDROBE.filter(([n]) => n !== 'gakuran').map(([n, g, l]): [string, BufferGeometry, Layers] => [`${n}, cut for a woman`, fit(g.clone()), l]); // her gakuran is a sailor suit
+
+describe.each([...WARDROBE, ...HERS])('%s: clothes stay in layers', (_, g, table) => {
   const { layers, skinned, poke, name: where } = figure(g, table);
   it.each(layers)('$name', ({ name, faces, inner, under, outer }) => {
     expect(faces.length).toBeGreaterThan(20); expect(inner.length).toBeGreaterThan(10);

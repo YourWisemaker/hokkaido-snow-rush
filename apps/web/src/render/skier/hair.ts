@@ -5,12 +5,13 @@ import type { Shape } from './rig';
 
 /** Links in a chain of hair. */
 export const LINKS = 5;
-/** Where each chain hangs in the bind pose, from its root down: the braid on her left, the lock on her right, the long hair in three parts. Knots are evenly spaced in height. */
+/** Where each chain hangs in the bind pose, from its root down: the braid on her left, the lock on her right, the long hair in three parts, a second braid on the right. Knots are evenly spaced in height. */
 const back = (x: number) => ({ top: 1.62, low: 1.0, line: [[x * 0.8, 1.62, 0.1], [x, 1.5, 0.125], [x, 1.36, 0.148], [x, 1.2, 0.168], [x, 1.0, 0.185]] });
 const REST = [
   { top: 1.635, low: 1.07, line: [[-0.1, 1.635, -0.022], [-0.126, 1.56, -0.066], [-0.137, 1.47, -0.122], [-0.13, 1.38, -0.156], [-0.122, 1.28, -0.162], [-0.112, 1.07, -0.176]] },
   { top: 1.63, low: 1.35, line: [[0.09, 1.63, -0.045], [0.101, 1.58, -0.066], [0.114, 1.5, -0.1], [0.116, 1.43, -0.135], [0.12, 1.35, -0.142]] },
   back(-0.09), back(0), back(0.09),
+  { top: 1.635, low: 1.07, line: [[0.1, 1.635, -0.022], [0.126, 1.56, -0.066], [0.137, 1.47, -0.122], [0.13, 1.38, -0.156], [0.122, 1.28, -0.162], [0.112, 1.07, -0.176]] },
 ];
 /** Middle of a chain at height `y` of the bind pose. */
 export function restAt(chain: number, y: number): THREE.Vector3 {
@@ -24,15 +25,15 @@ export function restAt(chain: number, y: number): THREE.Vector3 {
 export const hang = (chain: number, y: number) => clamp((REST[chain].top - y) / (REST[chain].top - REST[chain].low), 0, 0.999);
 export const LENGTHS = REST.map(({ top, low }) => top - low);
 
-/** Number of the braid's chain, of the lock's, and of the first of the three down the back. */
-export const BRAID = 0, LOCK = 1, BACK = 2;
+/** Number of the braid's chain, of the lock's, of the first of the three down the back, and of the right braid's. */
+export const BRAID = 0, LOCK = 1, BACK = 2, BRAID_R = 5;
 const STEP = 1 / 120, WIND = 1.25, m = new THREE.Matrix4(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3(), pull = new THREE.Vector3(), nape = new THREE.Vector3(), side = new THREE.Vector3(), out = new THREE.Vector3(), up = new THREE.Vector3();
 
 /** Long hair as chains with weight: they hang, trail in the wind, swing out in turns and lie on the back instead of going through it. */
 export class Hair {
   /** How far each knot is from where it hangs in the bind pose, as the head sees it. Read by the vertex shader. */
   readonly moved = REST.flatMap(() => Array.from({ length: LINKS + 1 }, () => new THREE.Vector3()));
-  private knots = REST.flatMap(({ top, low }, c) => Array.from({ length: LINKS + 1 }, (_, i) => ({ rest: restAt(c, top + ((low - top) * i) / LINKS), at: new THREE.Vector3(), was: new THREE.Vector3(), speed: new THREE.Vector3(), root: i === 0, i, link: 0, lies: false, back: c >= BACK })));
+  private knots = REST.flatMap(({ top, low }, c) => Array.from({ length: LINKS + 1 }, (_, i) => ({ rest: restAt(c, top + ((low - top) * i) / LINKS), at: new THREE.Vector3(), was: new THREE.Vector3(), speed: new THREE.Vector3(), root: i === 0, i, link: 0, lies: false, back: c >= BACK && c < BRAID_R })));
   private v = new THREE.Vector3(); private time = 0; private left = 0; private fresh = true;
 
   constructor() { this.knots.forEach((k, n) => { if (!k.root) k.link = k.rest.distanceTo(this.knots[n - 1].rest); }); }

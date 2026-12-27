@@ -20,10 +20,11 @@ export interface Profile {
   setup: RunSetup; // how the next run is played
   played: LocationId[]; // mountains with a finished run
   pity: number; // pulls since the last SSR
+  body: 'man' | 'woman'; // the skier's, and the cut of everything they wear
 }
 const fresh = (): Profile => ({
   name: 'Skier', coins: 0, owned: Object.values(DEFAULT_EQUIPPED), equipped: { ...DEFAULT_EQUIPPED },
-  challenges: {}, leaderboard: [], settings: { music: 0.6, sfx: 0.8, quality: 'auto', yuki: true }, runs: 0, races: [], wins: { line: 0, free: 0 }, playTime: 0, setup: { finish: false, rivals: 0 }, played: [], pity: 0,
+  challenges: {}, leaderboard: [], settings: { music: 0.6, sfx: 0.8, quality: 'auto', yuki: true }, runs: 0, races: [], wins: { line: 0, free: 0 }, playTime: 0, setup: { finish: false, rivals: 0 }, played: [], pity: 0, body: 'man',
 });
 
 /** Best ten per location, best first. */
@@ -71,7 +72,7 @@ export function parseProfile(raw: string | null): Profile {
       settings: { music: vol(p.settings?.music, 0.6), sfx: vol(p.settings?.sfx, 0.8), quality: quality === 'low' || quality === 'medium' || quality === 'high' ? quality : 'auto', yuki: p.settings?.yuki !== false },
       setup: { finish: p.setup?.finish === true, rivals: Math.min(MAX_RIVALS, Math.floor(num(p.setup?.rivals))) },
       played: LOCATION_IDS.filter((id) => (Array.isArray(p.played) && p.played.includes(id)) || leaderboard.some((r) => r.loc === id)), // older saves only have the board
-      runs: num(p.runs), races: fastest(races), wins: { line: num(p.wins?.line), free: num(p.wins?.free) }, playTime: num(p.playTime), pity: Math.min(PITY - 1, Math.floor(num(p.pity))),
+      runs: num(p.runs), races: fastest(races), wins: { line: num(p.wins?.line), free: num(p.wins?.free) }, playTime: num(p.playTime), pity: Math.min(PITY - 1, Math.floor(num(p.pity))), body: p.body === 'woman' ? 'woman' : 'man',
     };
   } catch { return base; }
 }
@@ -102,20 +103,22 @@ export function equip(id: string): boolean {
   profile.set({ equipped: { ...p.equipped, [g.slot]: id } });
   return true;
 }
-export function gearLook(p: Pick<Profile, 'equipped'>): GearLook {
+type Worn = Pick<Profile, 'equipped'> & Partial<Pick<Profile, 'body'>>;
+export function gearLook(p: Worn): GearLook {
   const c = (s: GearSlot) => gearById(p.equipped[s])!.colors;
   const outfit = gearById(p.equipped.outfit)!;
   const [jacket, jacketAccent, pants] = c('outfit'), [skis, skisAccent] = c('skis');
   const hat = outfit.shape ?? (outfit.ownHat ? 'pom' : gearById(p.equipped.hat)!.shape!); // under a costume's own headgear only the plain hat comes off cleanly
-  return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume,
+  return { jacket, jacketAccent, pants, skis, skisAccent, goggles: c('goggles')[0], hat: c('hat')[0], pattern: outfit.pattern, costume: outfit.costume, body: p.body === 'woman' && outfit.costume !== 'yuki' ? 'woman' : undefined, // Yuki is Yuki on everybody
+   
     shapes: (['skis', 'hat', 'goggles'] as const).map((s) => s === 'hat' ? hat : gearById(p.equipped[s])!.shape!) };
 }
 /** What somebody wears, short enough to send along, and back again. Unknown pieces turn into the plain ones. */
-export const gearIds = (p: Pick<Profile, 'equipped'>): string => Object.values(p.equipped).join('.');
+export const gearIds = (p: Worn): string => [...Object.values(p.equipped), ...(p.body === 'woman' ? ['woman'] : [])].join('.');
 export function lookOf(ids: string): GearLook {
   const equipped = { ...DEFAULT_EQUIPPED };
   for (const g of ids.split('.').map(gearById)) if (g) equipped[g.slot] = g.id;
-  return gearLook({ equipped });
+  return gearLook({ equipped, body: ids.split('.').includes('woman') ? 'woman' : 'man' });
 }
 export const skiStats = (p: Profile) => gearById(p.equipped.skis)!.stats!;
 
