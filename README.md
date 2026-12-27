@@ -125,10 +125,12 @@ What you earn stays in your browser until you link an account under **Settings**
 ## Ways to ski
 - **Unlimited:** ski as far as you can and collect yen on the way.
 - **Finish line:** two kilometres, no coins. The prize grows with every rival you beat, from ¥3,000 to ¥50,000. Boost fills by itself, and dangers come more often.
-- **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, and their name on the leaderboard has the same colour, so you never mistake them for anybody else on the hill. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
+- **A coloured arrow marks every rival,** green, blue, yellow, purple or cyan, and their name on the leaderboard has the same colour, so you never mistake them for anybody else on the hill. Japanese rivals have their names in Japanese, such as 弘樹 or 隼人, and Michael stays Michael. Now and then (5% of runs) one of them is a YETI. The rest dress at random, from plain clothes to SSR costumes.
 - **The hill stays open:** men, women, boys and girls ski there too, race or not. They have no arrow, and rivals ski around them.
 - **Rivals play by your rules:** they pick up coins, hearts, shields and boosts, so whoever gets there first has them. The bear, the oni, the avalanche and the snowmen go for them too, and Huri knocks down whoever is in her way. The Yeti and the Yuki-onna race one person at a time.
 - Alone or against up to five computer skiers, in both. They fall too, and are out after three falls.
+
+<p align="center"><img src="docs/images/race.jpg" alt="A race against five rivals: the speed dial, and the leaderboard with 弘樹, 翼, 圭太, Michael and 隼人" width="80%"></p>
 
 Finish first over the line to win a race. In an Unlimited run you win by being the farthest down when it ends, after 1,000 m or more. Records keeps the two apart, with the best scores, the fastest times and the hours you have skied.
 
