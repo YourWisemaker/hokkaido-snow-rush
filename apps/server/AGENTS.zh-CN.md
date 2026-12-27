@@ -24,6 +24,7 @@ Hokkaido Snow Rush 的后端。运行在 Bun 上的 Elysia 2，一个进程，�
 | `src/index.ts` | 读取环境变量并启动。其他地方都不读取环境变量。 |
 | `packages/sim/src/wire.ts` | 游戏与服务器之间的所有消息。两边要一起改。 |
 | `supabase/migrations/` | 数据库，以 SQL 编写。 |
+| `supabase/items.sql` | 写入 `items` 表的游戏物品，由 `gear.ts` 生成。 |
 
 ## 什么属于这里
 种子值、起跑信号、时间、名次、保存，以及玩家可能用来作弊的任何东西。绘制、输入和物理留在浏览器中：一次往返要 60 ms，而一帧只有 16。
@@ -44,6 +45,7 @@ Hokkaido Snow Rush 的后端。运行在 Bun 上的 Elysia 2，一个进程，�
 - 要按 UID 封禁某人，在 SQL 编辑器中运行：`insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` 要解除封禁，删除该行即可。同一移动网络上的手机经常共用一个地址，因此请先查看还有谁使用它：`select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - 令牌、转移码和 Google 账号编号只以哈希值的形式进入数据库。
 - 新的 SQL 要写成 `supabase/migrations/` 中的新文件：先在本地 Postgres 上试运行，然后在部署需要它的服务器之前，在 SQL 编辑器中运行。PostgREST 按参数名匹配函数。
+- 新增或修改物品后：在 `apps/web` 中运行 `npx vitest run tests/items.test.ts -u`，重新生成 `supabase/items.sql`，再在 SQL 编辑器中运行该文件。查看谁拥有什么：`select * from owned_items`。
 - 在 Elysia 2 中，schema 放在处理函数之前：`.get(path, schema, handler)`。
 - 在路由的 schema 中校验客户端发送的一切，给文本设定最大长度，给数字设定范围。
 - 新的 WebSocket 路由要用 `flood.ts` 中的 `lines()` 统计连接和消息，与 `/play` 和 `/chat` 一样。设置这些限制的原因：`docs/adr/0028-security.md`。

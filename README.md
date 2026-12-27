@@ -322,7 +322,7 @@ GitHub Actions tests, type-checks and builds everything on every push and pull r
 
 - **Game, on Vercel:** import the repo at vercel.com/new. `vercel.json` already holds the settings and there are no environment variables. Every push to `main` then goes live, and every pull request gets a preview.
 - **Race server, on Render:** `render.yaml` holds the settings. Set `ORIGINS` to the address of your game, as only pages from there may connect, and `VITE_SERVER` for the build of the game to the address of your server. It is replaced when its own code or the shared rules change on `main` and CI has passed.
-- **Results, in Supabase (optional):** run the files in `supabase/migrations/` in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your own OAuth client ID in `packages/sim/src/wire.ts`.
+- **Results, in Supabase (optional):** run the files in `supabase/migrations/`, then `supabase/items.sql`, in the SQL editor of a project, then give the race server `SUPABASE_URL` and `SUPABASE_SECRET_KEY`. Without them races are played but not saved, and there are no boards or accounts. For Google login, put your own OAuth client ID in `packages/sim/src/wire.ts`.
 
 ## Note
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.

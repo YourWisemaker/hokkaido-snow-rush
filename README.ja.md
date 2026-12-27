@@ -335,7 +335,7 @@ sequenceDiagram
 
 - **ゲーム（Vercel）：** vercel.com/new でこのリポジトリをインポートしてください。設定は `vercel.json` に含まれており、環境変数は不要です。`main` にプッシュすると本番環境に反映され、プルリクエストごとにプレビューが作成されます。
 - **レースサーバー（Render）：** 設定は `render.yaml` に含まれています。`ORIGINS` にはゲームのアドレスを指定してください。そのアドレスのページだけが接続できます。ゲーム側の接続先は、ビルド時の `VITE_SERVER` で指定します。サーバーのコードか共通のルールが `main` で変更され、CI が成功すると更新されます。
-- **レース結果（Supabase、任意）：** `supabase/migrations/` のファイルをプロジェクトの SQL エディターで実行し、レースサーバーに `SUPABASE_URL` と `SUPABASE_SECRET_KEY` を設定してください。設定しない場合もレースはできますが、結果は保存されず、ランキングとアカウント連携も使えません。Google 連携には、ご自身の OAuth クライアント ID を `packages/sim/src/wire.ts` に設定してください。
+- **レース結果（Supabase、任意）：** `supabase/migrations/` のファイル、続けて `supabase/items.sql` をプロジェクトの SQL エディターで実行し、レースサーバーに `SUPABASE_URL` と `SUPABASE_SECRET_KEY` を設定してください。設定しない場合もレースはできますが、結果は保存されず、ランキングとアカウント連携も使えません。Google 連携には、ご自身の OAuth クライアント ID を `packages/sim/src/wire.ts` に設定してください。
 
 ## ご注意
 個人によるファンプロジェクトであり、実在のスキー場とは提携しておらず、公認も受けていません。ゲーム内のコースは架空のもので、実際のコースを再現したものではありません。

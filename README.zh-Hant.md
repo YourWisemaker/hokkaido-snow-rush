@@ -324,7 +324,7 @@ sequenceDiagram
 
 - **遊戲（Vercel）：** 在 vercel.com/new 匯入儲存庫。設定已包含在 `vercel.json` 中，不需要環境變數。之後每次推送到 `main` 都會上線，每個拉取請求都有預覽。
 - **比賽伺服器（Render）：** 設定在 `render.yaml` 中。把 `ORIGINS` 設為你的遊戲網址，只有來自該網址的頁面可以連線。建置遊戲時把 `VITE_SERVER` 設為你的伺服器網址。當 `main` 上的伺服器程式碼或共用規則有改動且 CI 通過後，伺服器會更新。
-- **成績（Supabase，選用）：** 在專案的 SQL 編輯器中執行 `supabase/migrations/` 裡的檔案，然後為比賽伺服器設定 `SUPABASE_URL` 和 `SUPABASE_SECRET_KEY`。不設定也可以比賽，但不會儲存成績，也沒有排行榜和帳號。如需 Google 登入，請在 `packages/sim/src/wire.ts` 中填寫你自己的 OAuth 用戶端 ID。
+- **成績（Supabase，選用）：** 在專案的 SQL 編輯器中依序執行 `supabase/migrations/` 裡的檔案和 `supabase/items.sql`，然後為比賽伺服器設定 `SUPABASE_URL` 和 `SUPABASE_SECRET_KEY`。不設定也可以比賽，但不會儲存成績，也沒有排行榜和帳號。如需 Google 登入，請在 `packages/sim/src/wire.ts` 中填寫你自己的 OAuth 用戶端 ID。
 
 ## 說明
 這是一個獨立的同好專案，與任何滑雪場都沒有關聯，也未獲得其認可。遊戲中的山坡均為虛構，並非真實雪道。

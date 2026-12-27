@@ -24,6 +24,7 @@ From the root. Bun's version is in `.bun-version`.
 | `src/index.ts` | Reads the environment and starts. Nothing else reads it. |
 | `packages/sim/src/wire.ts` | Every message between game and server. Change both sides together. |
 | `supabase/migrations/` | The database, as SQL. |
+| `supabase/items.sql` | The items of the game for the `items` table, made from `gear.ts`. |
 
 ## What belongs here
 The seed, the start signal, the time, the places, saving, and anything a player could cheat with. Drawing, input and physics stay in the browser: a round trip is 60 ms and a frame is 16.
@@ -44,6 +45,7 @@ The seed, the start signal, the time, the places, saving, and anything a player 
 - To ban somebody by UID, in the SQL editor: `insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` To lift it, delete the row. Phones on one mobile network often share an address, so look first who else has it: `select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - Tokens, transfer codes and Google account numbers reach the database as hashes only.
 - New SQL is a new file in `supabase/migrations/`: try it on a local Postgres, then run it in the SQL editor before the server that needs it is deployed. PostgREST matches functions by argument names.
+- An item was added or changed: `npx vitest run tests/items.test.ts -u` in `apps/web` writes `supabase/items.sql` anew, then run that file in the SQL editor. Who owns what: `select * from owned_items`.
 - In Elysia 2 the schema comes before the handler: `.get(path, schema, handler)`.
 - Validate everything a client sends in the route's schema, and give it a maximum length, a number its limits.
 - A new WebSocket route counts its lines and messages with `lines()` from `flood.ts`, like `/play` and `/chat`. Why these limits: `docs/adr/0028-security.md`.

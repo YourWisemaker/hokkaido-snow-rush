@@ -24,6 +24,7 @@ Hokkaido Snow Rushのバックエンド。Bunで動くElysia 2、プロセスは
 | `src/index.ts` | 環境変数を読んで起動する。ほかのファイルは環境変数を読まない。 |
 | `packages/sim/src/wire.ts` | ゲームとサーバーの間のすべてのメッセージ。両側を一緒に変える。 |
 | `supabase/migrations/` | データベース（SQL）。 |
+| `supabase/items.sql` | `items` テーブルに入れるゲームのアイテム。`gear.ts` から作る。 |
 
 ## ここに置くもの
 シード値、スタートの合図、タイム、順位、保存、そしてプレイヤーが不正に使えるものすべて。描画、入力、物理はブラウザに残す。往復の通信には60 msかかり、1フレームは16 msしかない。
@@ -44,6 +45,7 @@ Hokkaido Snow Rushのバックエンド。Bunで動くElysia 2、プロセスは
 - UIDを指定してだれかを利用禁止にするには、SQLエディターで `insert into ip_ban_list (ip, reason) select register_ip, 'why' from players where uid = 123456789;` を実行する。解除するには、その行を削除する。同じ携帯電話網のスマートフォンは同じアドレスを共有していることが多いので、先にほかにだれが使っているかを見る：`select uid, name from players where register_ip = (select register_ip from players where uid = 123456789);`
 - トークン、引き継ぎコード、Googleのアカウント番号は、ハッシュの形でだけデータベースに届く。
 - 新しいSQLは `supabase/migrations/` の新しいファイルにする：ローカルのPostgresで試し、それを必要とするサーバーをデプロイする前に、SQLエディターで実行する。PostgRESTは、引数の名前で関数を照合する。
+- アイテムを追加、変更したとき：`apps/web` で `npx vitest run tests/items.test.ts -u` を実行すると `supabase/items.sql` が書き直されるので、そのファイルをSQLエディターで実行する。だれが何を持っているかは `select * from owned_items` で分かる。
 - Elysia 2では、スキーマがハンドラーより先に来る：`.get(path, schema, handler)`。
 - クライアントが送るものはすべてルートのスキーマで検証し、文字列には最大長、数値には範囲を設ける。
 - 新しいWebSocketのルートでは、`/play` や `/chat` と同じように、`flood.ts` の `lines()` で接続とメッセージを数える。この上限にした理由：`docs/adr/0028-security.md`。
