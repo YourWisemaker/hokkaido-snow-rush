@@ -7,8 +7,8 @@
 ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールは不要です。アカウントが必要なのはマルチプレイだけです。
 
 <p align="center">
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 49秒のトレーラーを見る(音声あり)</a>
+  <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4"><img src="docs/images/trailer.webp" alt="トレーラーを再生" width="98%"></a><br>
+  <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4">▶ 49秒のトレーラーを見る(音声あり)</a>
 </p>
 
 <p align="center">

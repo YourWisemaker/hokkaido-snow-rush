@@ -17,7 +17,7 @@ services:
         - .bun-version
     envVars:
       - key: ORIGINS
-        value: https://hokkaido-snow-rush.vercel.app
+        value: https://hokkaido-snow-rush.biz.id,https://hokkaido-snow-rush.click,https://hokkaido-snow-rush.vercel.app
       # Where finished races are saved. Without these two they are not.
       - key: SUPABASE_URL
         sync: false

@@ -9,8 +9,8 @@
 游戏界面目前为英语和日语，下文保留按钮的英文名称，并附上中文说明。
 
 <p align="center">
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4"><img src="docs/images/trailer.webp" alt="播放宣传片" width="98%"></a><br>
-  <a href="https://hokkaido-snow-rush.vercel.app/trailer.mp4">▶ 观看 49 秒宣传片（有声音）</a>
+  <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4"><img src="docs/images/trailer.webp" alt="播放宣传片" width="98%"></a><br>
+  <a href="https://hokkaido-snow-rush.biz.id/trailer.mp4">▶ 观看 49 秒宣传片（有声音）</a>
 </p>
 
 <p align="center">
