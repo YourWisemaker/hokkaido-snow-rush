@@ -20,15 +20,23 @@ export function Hud({ coarse, onPause }: { coarse: boolean; onPause(): void }) {
   const toGo = useStore(game, (s) => s.toGo);
   const [race] = useState(() => game.get().toGo > 0);
   const buddy = useStore(profile, (p) => p.settings.yuki);
-  const full = boost > 0.99;
+  const full = boost > 0.99, dash = `${Math.min(TOP_KMH, kmh)} ${TOP_KMH * 2}`;
   return (
     <div className={coarse ? 'hud coarse' : 'hud'}>
       <div className={kmh >= 100 ? 'speed fast' : 'speed'}>
         <svg viewBox="0 0 120 120" aria-hidden="true">
-          <path className="arc-plate" d={ARC} pathLength={100} />
-          <path className="arc-bg" d={ARC} pathLength={100} />
-          <path className="arc" d={ARC} pathLength={100} strokeDasharray={`${Math.min(100, (kmh / TOP_KMH) * 100)} 100`} />
-          <path className="arc-ticks" d={ARC} pathLength={100} />
+          <defs>
+            <radialGradient id="dial-glass"><stop offset=".2" stopColor="#1b2650" stopOpacity=".9" /><stop offset=".8" stopColor="#0c1230" stopOpacity=".84" /><stop offset="1" stopColor="#0c1230" stopOpacity=".68" /></radialGradient>
+            <linearGradient id="dial-arc" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="112" y2="0"><stop stopColor="#7fdcff" /><stop offset=".5" stopColor="#b7a8ff" /><stop offset=".8" stopColor="#ffd08a" /><stop offset="1" stopColor="#ff8a7a" /></linearGradient>
+          </defs>
+          <circle className="glass" cx="60" cy="60" r="59" />
+          <circle className="hair" cx="60" cy="60" r="59" /><circle className="hair thin" cx="60" cy="60" r="44" /><circle className="dust" cx="60" cy="60" r="55.700" pathLength={120} />
+          <g className="flake">{[0, 60, 120, 180, 240, 300].map((a) => <path key={a} transform={`rotate(${a} 60 60)`} d="M60 60V25M60 34l-6-5M60 34l6-5M60 43l-6-5M60 43l6-5" />)}</g>
+          <path className="arc-bg" d={ARC} />
+          <path className="arc-glow" d={ARC} pathLength={TOP_KMH} strokeDasharray={dash} /><path className="arc" d={ARC} pathLength={TOP_KMH} strokeDasharray={dash} />
+          <path className="marks" d={ARC} pathLength={TOP_KMH} />
+          <path className="tip" style={{ transform: `rotate(${(Math.min(kmh, TOP_KMH) / TOP_KMH) * 270 - 135}deg)` }} d={star(60, 8.5, 7.5)} />
+          <path className="gem" d={star(60, 111, 5)} />
         </svg>
         <p><b><Num v={kmh} /></b><small>km/h</small></p>
         <div className={full ? 'boost full' : 'boost'} role="meter" aria-label="Boost" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(boost * 100)}>
@@ -42,8 +50,8 @@ export function Hud({ coarse, onPause }: { coarse: boolean; onPause(): void }) {
       </div>
 
       <div className="course plate">
-        <p><small>{race ? 'To finish' : 'Distance'}</small><b><Num v={race ? toGo : distance} /> m</b></p>
-        <p><small>Altitude</small><b><Num v={altitude} /> m</b></p>
+        <p><Icon name={race ? 'challenges' : 'route'} /><small>{race ? 'To finish' : 'Distance'}</small><b><Num v={race ? toGo : distance} /> m</b></p>
+        <p><Icon name="peak" /><small>Altitude</small><b><Num v={altitude} /> m</b></p>
         <div className="guards" role="img" aria-label={`${falls} hearts left${shield ? `, shield on for ${shield} seconds` : ''}`}>
           {shield > 0 && <><b className="ward-time">{shield}</b><svg className="warded" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c3 2.4 6 3.4 10 3.4 0 11-2 17.600-10 22.600C4 22 2 15.400 2 4.400 6 4.400 9 3.400 12 1z" /><path d="M7 13.500l4 4 6.500-8" /></svg></>}
           {Array.from({ length: Math.max(3, falls) }, (_, i) => i).map((i) => <Guard key={i} on={i < falls} />)}
@@ -63,7 +71,8 @@ export function Hud({ coarse, onPause }: { coarse: boolean; onPause(): void }) {
     </div>
   );
 }
-const ARC = 'M 23.6 96.4 A 51.5 51.5 0 1 1 96.4 96.4';
+const ARC = 'M 23.6 96.4 A 51.5 51.5 0 1 1 96.4 96.4'; // from half past seven to half past four
+const star = (x: number, y: number, r: number) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}z`;
 
 /** Coins come one at a time: pickups in quick succession add up in one tag beside the total. */
 function Yen() {

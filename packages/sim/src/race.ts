@@ -15,9 +15,10 @@ export const PRIZE = [3000, 6000, 12000, 20000, 32000, 50000];
 /** The same against linked players, in Bitcoin. */
 export const bitcoins = (beaten: number): number => PRIZE[beaten]! / 100;
 const LENGTH = 2000;
+// Japanese names in Japanese, the others in their own alphabet
 const NAMES = [
-  'Haru', 'Sota', 'Kaito', 'Ren', 'Yuto', 'Riku', 'Takumi', 'Minato', 'Daiki', 'Shota', 'Hayato', 'Tsubasa', 'Kenta', 'Naoki', 'Ryota', 'Itsuki', 'Kazuki', 'Taiga', 'Makoto', 'Haruto', 'Hiroto', 'Yuma', 'Sosuke',
-  'Kota', 'Ryusei', 'Shun', 'Kenji', 'Takeru', 'Koki', 'Daisuke', 'Yusuke', 'Tomoya', 'Shinji', 'Ryo', 'Akira', 'Hiroki', 'Tatsuya', 'Masato', 'Keita', 'Jun', 'Michael', 'Lucas', 'Daniel', 'Oliver',
+  '陽', '颯太', '海斗', '蓮', '悠斗', '陸', '匠', '湊', '大輝', '翔太', '隼人', '翼', '健太', '直樹', '涼太', '樹', '和樹', '大河', '誠', '陽翔', '大翔', '悠真', '蒼介',
+  '航太', '流星', '駿', '健司', '武尊', '光輝', '大輔', '祐介', '智也', '真司', '亮', '彰', '弘樹', '達也', '真人', '圭太', '純', 'Michael', 'Lucas', 'Daniel', 'Oliver',
 ];
 const YETI_CHANCE = 0.05; // that one of them turns out to be a Yeti
 

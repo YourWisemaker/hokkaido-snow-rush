@@ -37,7 +37,7 @@ The world is realistic, the interface is the stylish layer on top: the polished,
 3. **Type.** Zen Kaku Gothic New: 900 slanted for names and numbers, 700 and 400 for text. English leads, Japanese sits beside it. 11 px is the smallest size on phones.
 4. **Motifs.** Snow crystal, four-point star, halftone dots, diagonal bands. Icons and gear drawings are our own SVGs in `icons.tsx`.
 5. **Motion.** Fast out, soft landing, staggered entrances, transform and opacity only. Diagonal bands cover the moment a world is built. The resting style is always the finished state, so `Calm menus` in Settings and the system's reduced motion setting can drop every animation.
-6. **HUD.** Readable first: white type on solid navy plates, checked on bright snow and at night. Readouts and call-outs keep to the edges and corners, never over the skier or the line ahead.
+6. **HUD.** Readable first: ivory type on dark navy glass that fades out towards the course, with pale gold hairlines and four-point stars. The glass stays dark behind the words, and is checked on bright snow and at night. The speed dial's arc runs from ice blue to orange. Places on the leaderboard sit in gems: gold, silver and bronze for the first three. Readouts and call-outs keep to the edges and corners, never over the skier or the line ahead.
 7. **Derived, not saved.** Player level, gear stars, difficulty and rank come from existing data (`meta.ts`). The interface keeps only what has been seen and the calm switch, under its own storage key.
 8. **Gacha.** Prices, chances, guarantee and refunds are read from `src/config/gacha.ts`, never typed into the screen. A pull is paid and saved before it plays: a cup throws dice, one for each outfit, that flicker and stop on the colour of the rarity, the best last, then one card at a time. No fake near misses, no flashing, Skip at every step.
 9. **Trying on.** Any outfit can be seen on the real skier before it is owned. Only a button that says so equips it.
@@ -126,7 +126,7 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 3. **文字：** Zen Kaku Gothic New。名前と数字は斜体の900、文章は700と400。英語を主とし、日本語を横に添える。スマートフォンでの最小サイズは11 px。
 4. **モチーフ：** 雪の結晶、四芒星、網点、斜めの帯。アイコンと装備の絵は、`icons.tsx` にある自作のSVGを使う。
 5. **動き：** 素早く出て柔らかく止まり、時間差で現れる。動かすのはtransformとopacityだけとする。ワールドを構築する間は、斜めの帯で覆う。静止時のスタイルは常に完成した状態にしておき、設定の `Calm menus` やシステムの「視差効果を減らす」設定で、すべてのアニメーションを省けるようにする。
-6. **HUD：** 読みやすさを最優先する。不透明な紺のプレートに白い文字を載せ、明るい雪の上と夜の両方で確認する。数値や通知は画面の端と隅に置き、スキーヤーや進む先のラインには決して重ねない。
+6. **HUD：** 読みやすさを最優先する。コースに向かって薄れていく濃紺のガラスにアイボリーの文字を載せ、淡い金の細い線と四つの角の星を添える。文字の後ろのガラスは必ず濃くし、明るい雪の上と夜の両方で確認する。速度計の弧は氷の青からオレンジへ変わる。順位表の順位は宝石に入れ、上位3人は金、銀、銅にする。数値や通知は画面の端と隅に置き、スキーヤーや進む先のラインには決して重ねない。
 7. **保存せず、導き出す：** プレイヤーレベル、装備の星、難易度、評価は既存のデータから求める（`meta.ts`）。インターフェースが自分のストレージキーに保存するのは、何を見たかと、演出を減らすスイッチだけとする。
 8. **ガチャ：** 価格、確率、保証、払い戻しは `src/config/gacha.ts` から読み、画面に直接書かない。ガチャは再生の前に支払いと保存を済ませる。カップからウェア1着につき1つのサイコロが投げられ、色を変えながら転がってレア度の色で止まる。最も良いものが最後に止まり、その後カードを1枚ずつ見せる。偽の「惜しい」演出も点滅も使わず、どの段階でもスキップできるようにする。
 9. **試着：** どのウェアも、手に入れる前に実際のスキーヤーに着せて見られる。装備するのは、そう書かれたボタンを押したときだけとする。
@@ -215,7 +215,7 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 3. **字体：** Zen Kaku Gothic New：名字和数字用倾斜的 900，正文用 700 和 400。以英语为主，日语放在旁边。手机上最小字号为 11 px。
 4. **图案元素：** 雪晶、四角星、网点、斜条纹。图标和装备图画都是我们自己的 SVG，位于 `icons.tsx` 中。
 5. **动效：** 快速启动，柔和落定，依次错开进入，只使用 transform 和 opacity。生成世界的那一刻用斜条纹遮住。静止样式始终就是最终状态，因此设置中的 `Calm menus`（平静菜单）和系统的减少动态效果设置可以去掉所有动画。
-6. **HUD：** 可读性第一：纯海军蓝面板上的白字，并在明亮的雪地和夜晚检查过。读数和提示都放在边缘和角落，绝不遮住滑雪者或前方路线。
+6. **HUD：** 可读性第一：象牙白的字放在深蓝玻璃上，玻璃朝雪道方向渐隐，配淡金细线和四角星。文字后面的玻璃始终保持深色，并在明亮的雪地和夜晚检查过。速度表的弧线从冰蓝过渡到橙色。排名的名次放在宝石里，前三名为金、银、铜。读数和提示都放在边缘和角落，绝不遮住滑雪者或前方路线。
 7. **推导而来，不另行保存：** 玩家等级、装备星级、难度和评级都由现有数据得出（`meta.ts`）。界面只保存哪些内容已经看过以及平静菜单的开关，使用自己的存储键。
 8. **扭蛋：** 价格、概率、保底和返还都从 `src/config/gacha.ts` 读取，绝不直接写在画面里。抽取在播放之前就已付款并保存：杯子掷出骰子，每件服装一颗，骰子不断变色，最后停在稀有度的颜色上，最好的最后停下，然后逐张翻开卡片。没有“差一点就中”的假象，没有闪烁，每一步都可以跳过。
 9. **试穿：** 任何服装在拥有之前，都可以在真实的滑雪者身上看到效果。只有明确写着装备的按钮才会装备它。
@@ -304,7 +304,7 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 3. **字體。** Zen Kaku Gothic New：名稱和數字用傾斜的 900，內文用 700 和 400。英文為主，日文在旁。手機上最小的字級是 11 px。
 4. **圖案元素。** 雪花結晶、四角星、半色調網點、斜向條帶。圖示和裝備圖是我們自己的 SVG，位於 `icons.tsx`。
 5. **動態。** 快速出發、柔和落定、依序進場，只使用 transform 和 opacity。建立世界的那段時間由斜向條帶遮住。靜止時的樣式永遠是完成狀態，因此設定中的 `Calm menus` 和系統的減少動態效果設定可以取消所有動畫。
-6. **HUD。** 可讀性優先：白色文字放在實心海軍藍面板上，在明亮的雪地和夜間都檢查過。讀數和提示留在邊緣和角落，絕不蓋住滑雪者或前方的路線。
+6. **HUD。** 可讀性優先：象牙白的文字放在深藍玻璃上，玻璃朝雪道方向漸隱，搭配淡金細線和四角星。文字後面的玻璃始終保持深色，在明亮的雪地和夜間都檢查過。速度表的弧線從冰藍漸變為橙色。排名的名次放在寶石裡，前三名為金、銀、銅。讀數和提示留在邊緣和角落，絕不蓋住滑雪者或前方的路線。
 7. **推算而來，不儲存。** 玩家等級、裝備星級、難度和評價都來自現有資料（`meta.ts`）。介面只在自己的儲存鍵下保留看過的內容和平靜選單的開關。
 8. **轉蛋。** 價格、機率、保底和返還都從 `src/config/gacha.ts` 讀取，絕不直接寫死在畫面裡。每次抽取都在播放前付款並儲存：杯子擲出骰子，每件服裝一顆，骰子不斷變色，最後停在稀有度的顏色上，最好的最後停下，然後一次翻開一張卡片。沒有假裝差一點就中的效果，沒有閃爍，每一步都有 Skip。
 9. **試穿。** 任何服裝在擁有之前都可以在真正的滑雪者身上看到。只有標明會裝備的按鈕才會裝備它。

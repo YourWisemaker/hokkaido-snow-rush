@@ -82,7 +82,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R61 | Fireworks over the hill for winning a race against rivals | fx | screenshots by day and night, both backends |
 | R62 | Kogarashi Ronin (SSR, gacha): torn bamboo hat, straw cape, indigo robe, striped hakama, two swords | config, skier | `tests/gacha.test.ts`, screenshots |
 | R63 | Long hair hangs, trails in the wind, swings in turns and lies on the back | skier | `tests/hair.test.ts`, screenshots |
-| R64 | A rival's name on the leaderboard has the colour of the arrow over their head | race, ui | screenshots |
+| R64 | A rival's name on the leaderboard has the colour of the arrow over their head. Japanese names are written in Japanese, foreign ones in their own alphabet | race, ui | screenshots |
 | R65 | How to play lists the controls in English and Japanese; the rest is in the full guide | ui | screenshots |
 | R66 | Night Circuit is a full suit of powered armour, helmet to boots, with light in its seams that shows by day and glows at night | config, skier | screenshots by day and night, both backends |
 | R67 | Trying outfits on in the shop: the one picked is made ready before any other, and the last five tried go back on at once | engine, skier | real clicks in the shop with a cold shader cache |
@@ -229,7 +229,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R61 | ライバルとのレースに勝つと、斜面の上に花火が上がる | fx | 昼と夜のスクリーンショット、両方のバックエンド |
 | R62 | 「木枯らし浪人」（SSR、ガチャ）：破れた竹の笠、蓑、藍色の着物、縞の袴、2本の刀 | config, skier | `tests/gacha.test.ts`、スクリーンショット |
 | R63 | 長い髪が垂れ、風になびき、ターンで揺れ、背中に沿う | skier | `tests/hair.test.ts`、スクリーンショット |
-| R64 | 順位表のライバルの名前は、頭上の矢印と同じ色にする | race, ui | スクリーンショット |
+| R64 | 順位表のライバルの名前は、頭上の矢印と同じ色にする。日本人の名前は日本語で、外国人の名前はアルファベットで書く | race, ui | スクリーンショット |
 | R65 | 「遊び方」には操作方法を英語と日本語で載せる。それ以外は完全版のガイドにある | ui | スクリーンショット |
 | R66 | 「電脳夜行」は、ヘルメットからブーツまで全身のパワードアーマー。継ぎ目の光は昼でも見え、夜には輝く | config, skier | 昼と夜のスクリーンショット、両方のバックエンド |
 | R67 | ショップでの試着：選んだウェアをほかより先に準備し、直近に試した5着はすぐに着直せる | engine, skier | シェーダーのキャッシュが空の状態で、ショップを実際にクリック |
@@ -376,7 +376,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R61 | 在有对手的比赛中获胜后，山坡上空会燃放烟花 | fx | 白天和夜晚的截图，两种后端 |
 | R62 | 木枯浪人（SSR，扭蛋）：破竹笠、蓑衣、靛蓝长袍、条纹袴、两把刀 | config, skier | `tests/gacha.test.ts`、截图 |
 | R63 | 长发会自然垂下、随风飘扬、在转弯时摆动，并贴在背上 | skier | `tests/hair.test.ts`、截图 |
-| R64 | 排名上对手名字的颜色与其头上的箭头相同 | race, ui | 截图 |
+| R64 | 排名上对手名字的颜色与其头上的箭头相同。日本名字用日文书写，外国名字用字母书写 | race, ui | 截图 |
 | R65 | How to play 用英语和日语列出操作方法；其余内容在完整指南中 | ui | 截图 |
 | R66 | Night Circuit 是从头盔到雪靴的全身动力护甲，接缝里有灯光，白天可见，夜晚发亮 | config, skier | 白天和夜晚的截图，两种后端 |
 | R67 | 在商店试穿服装：选中的那件最先准备好，最近试过的五件可以立刻再穿上 | engine, skier | 在着色器缓存为空时，在商店里真实点击 |
@@ -523,7 +523,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R61 | 在與對手的比賽中獲勝時，山上會放煙火 | fx | 日間和夜間的螢幕截圖，兩種後端 |
 | R62 | Kogarashi Ronin（SSR，轉蛋）：破損的竹笠、蓑衣、靛藍長袍、條紋袴、兩把刀 | config, skier | `tests/gacha.test.ts`、螢幕截圖 |
 | R63 | 長髮會垂下、隨風飄動、轉彎時擺動，並落在背上 | skier | `tests/hair.test.ts`、螢幕截圖 |
-| R64 | 排名上對手名字的顏色與他們頭上箭頭的顏色相同 | race, ui | 螢幕截圖 |
+| R64 | 排名上對手名字的顏色與他們頭上箭頭的顏色相同。日本名字用日文書寫，外國名字用字母書寫 | race, ui | 螢幕截圖 |
 | R65 | How to play 以英文和日文列出操作方式；其餘內容在完整指南中 | ui | 螢幕截圖 |
 | R66 | Night Circuit 是從頭盔到雪靴的全套動力護甲，接縫中有光，白天看得見，夜裡會發光 | config, skier | 日間和夜間的螢幕截圖，兩種後端 |
 | R67 | 在商店試穿服裝：選中的那件會先於其他服裝準備好，最近試穿的五件可以立即換回 | engine, skier | 在著色器快取為空時於商店中實際點擊 |
