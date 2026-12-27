@@ -1,6 +1,6 @@
 # ADR 14: Outfit gacha, paid with coins from skiing
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants a gacha for the skier's outfits, in three rarities, paid with the coins collected on the hill, in pulls of 1 and 10. It should make players want another run.
 
@@ -103,7 +103,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 14：服裝轉蛋，用滑雪得來的金幣支付
 

@@ -1,6 +1,6 @@
 # ADR 9: WebGPU through Three.js, with a WebGL2 fallback
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants PS3/PS4 realism, which needs contact shadows, light shafts, temporal anti-aliasing and motion blur in real time. Replaces ADR 1.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 9：透過 Three.js 使用 WebGPU，並以 WebGL2 作為備援
 

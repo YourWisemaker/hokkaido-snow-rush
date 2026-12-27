@@ -1,6 +1,6 @@
 # ADR 22: What we do when more people play
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Decided 2026-12-27. A plan, not work in progress: a step is taken when its sign shows, not before.
 
@@ -166,7 +166,7 @@ Servers can then also stand near the players, one for Asia and one for Europe. C
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 22：玩家變多時我們怎麼做
 

@@ -1,6 +1,6 @@
 # Hokkaido Snow Rush：エージェント向けガイド
 
-[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-Hant.md)
 
 ブラウザで動く3Dスキーゲーム。React + TypeScript + Vite + Three.jsの `WebGPURenderer` で、WebGL2をフォールバックに使う。npm workspacesを使ったTurborepoで、`apps/web` がゲーム、`apps/server` がレースサーバー、`packages/sim` が両者の共有するルール。ひとり用のモードは決してサーバーを待たない。サーバーを使うのは、友達とのレース、オンラインランキング、連携アカウント。仕様の範囲は `docs/PRD.md`、見た目に関わるものを触る前には `docs/ART.md`、今の形になっている理由は `docs/adr/` を読む。
 

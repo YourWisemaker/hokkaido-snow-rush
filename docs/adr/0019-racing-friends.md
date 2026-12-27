@@ -1,6 +1,6 @@
 # ADR 19: Racing friends, and saving the results
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants friends to race each other from the menu, results kept in a database, and single player left as it is.
 
@@ -133,7 +133,7 @@ Host              Race server (Elysia, Render)        Friend            Supabase
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 19：與好友比賽，並儲存成績
 

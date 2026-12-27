@@ -1,6 +1,6 @@
 # ADR 3: One pure height function, no origin rebasing
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Skis float or sink when the mesh and the physics disagree about the ground. Endless worlds also lose float precision far from the origin.
 
@@ -34,7 +34,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 3：單一的純高度函式，不重設原點
 

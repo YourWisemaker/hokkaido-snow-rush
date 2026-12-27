@@ -1,6 +1,6 @@
 # Contributing
 
-**English** | [日本語](CONTRIBUTING.ja.md) | [简体中文](CONTRIBUTING.zh-CN.md) | [繁體中文](CONTRIBUTING.zh-TW.md)
+**English** | [日本語](CONTRIBUTING.ja.md) | [简体中文](CONTRIBUTING.zh-CN.md) | [繁體中文](CONTRIBUTING.zh-Hant.md)
 
 Thanks for wanting to help. English and Japanese are both fine.
 
@@ -52,4 +52,4 @@ The maintainer reviews, may ask for changes, and squashes the pull request when 
 Talk about the work, never the person. Harassment, insults and discrimination are not accepted, and the maintainer can remove comments or block accounts for it.
 
 ## Licence
-What you contribute is published under the [MIT licence](LICENSE) (translations: [日本語](docs/LICENSE.ja.md), [简体中文](docs/LICENSE.zh-CN.md), [繁體中文](docs/LICENSE.zh-TW.md)) of this project.
+What you contribute is published under the [MIT licence](LICENSE) (translations: [日本語](docs/LICENSE.ja.md), [简体中文](docs/LICENSE.zh-CN.md), [繁體中文](docs/LICENSE.zh-Hant.md)) of this project.

@@ -1,6 +1,6 @@
 # 比赛服务器：编程代理指南
 
-[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-Hant.md)
 
 Hokkaido Snow Rush 的后端。运行在 Bun 上的 Elysia 2，一个进程，房间在内存中，成绩和玩家在 Supabase 中。根目录的 `AGENTS.md` 同样适用。流程图在 `docs/adr/` 中：`0019` 与好友比赛，`0020` 账号，`0025` 匹配，`0026` 谁在线，`0027` 聊天。
 

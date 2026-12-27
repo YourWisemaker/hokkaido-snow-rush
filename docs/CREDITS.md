@@ -1,6 +1,6 @@
 # Credits
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 ## Recorded instruments
 
@@ -88,7 +88,7 @@ Her short words in the game (`apps/web/src/audio/music/yuki.m4a`) and her lines 
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # 致謝
 

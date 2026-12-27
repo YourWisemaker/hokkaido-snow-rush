@@ -1,6 +1,6 @@
 # ADR 12: Clouds are raymarched into a panorama, a strip per frame
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Realistic clouds need raymarching, which is far too slow to do for the whole screen every frame on a laptop or phone.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 12：以光線步進將雲繪入全景圖，每幀一條
 

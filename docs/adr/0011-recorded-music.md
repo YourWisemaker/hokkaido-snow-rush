@@ -1,6 +1,6 @@
 # ADR 11: Original songs played with recorded instruments
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** The first music was synthesised in the browser and leaned on traditional Japan. Arief wanted upbeat rock and anime pop. Three rounds of better synthesis still sounded like DJ scratches and stutter, because short synthetic guitar notes and identical drum hits read that way.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 11：以真實錄音樂器演奏的原創歌曲
 

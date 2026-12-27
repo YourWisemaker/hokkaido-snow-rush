@@ -1,6 +1,6 @@
 # レースサーバー：エージェント向けガイド
 
-[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-Hant.md)
 
 Hokkaido Snow Rushのバックエンド。Bunで動くElysia 2、プロセスは1つ、ルームはメモリ上、結果とプレイヤーはSupabase。ルートの `AGENTS.md` も適用される。流れの図は `docs/adr/` にある：`0019` 友達とのレース、`0020` アカウント、`0025` マッチング、`0026` オンライン状況、`0027` チャット。
 

@@ -1,6 +1,6 @@
 # ゲーム：エージェント向けガイド
 
-[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | **日本語** | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-Hant.md)
 
 フロントエンド。グラフィック、軸、性能のルールはルートの `AGENTS.md` に、ネットワークに関わることはこのファイルにある。バックエンドには専用のガイド `apps/server/AGENTS.md` がある。
 

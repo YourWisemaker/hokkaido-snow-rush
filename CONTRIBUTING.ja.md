@@ -1,6 +1,6 @@
 # コントリビューションガイド
 
-[English](CONTRIBUTING.md) | **日本語** | [简体中文](CONTRIBUTING.zh-CN.md) | [繁體中文](CONTRIBUTING.zh-TW.md)
+[English](CONTRIBUTING.md) | **日本語** | [简体中文](CONTRIBUTING.zh-CN.md) | [繁體中文](CONTRIBUTING.zh-Hant.md)
 
 ご協力ありがとうございます。日本語でも英語でもかまいません。
 

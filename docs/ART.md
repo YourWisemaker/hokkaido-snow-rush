@@ -1,6 +1,6 @@
 # Art brief
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 One sentence: **a bluebird Hokkaido powder morning, as a PS4-era sports game would render it.**
 Everything below describes real winter light and snow. Judge the game against how a clear powder day looks.
@@ -265,7 +265,7 @@ The moon is the hero of Hokkaido Midnight. It has to hold up as a close-up in ph
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # 美術指引
 

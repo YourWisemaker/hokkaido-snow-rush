@@ -1,6 +1,6 @@
 # ADR 26: Who is online
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Decided 2026-12-27.
 
@@ -133,7 +133,7 @@ sequenceDiagram
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 26：誰在線上
 

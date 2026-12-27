@@ -1,6 +1,6 @@
 # ADR 27: The chat is saved
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Decided 2026-12-27. Replaces "Lines live in memory" and "both must be in the game" in ADR 21.
 
@@ -145,7 +145,7 @@ sequenceDiagram
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 27：儲存聊天
 

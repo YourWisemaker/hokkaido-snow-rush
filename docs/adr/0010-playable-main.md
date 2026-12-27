@@ -1,6 +1,6 @@
 # ADR 10: `main` stays playable while WebGPU is built beside it
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Moving to WebGPU (ADR 9) rewrites every custom shader. For a while the new version has missing scenery.
 
@@ -34,7 +34,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 10：在旁邊開發 WebGPU 的同時，`main` 保持可玩
 

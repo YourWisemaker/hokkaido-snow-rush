@@ -2,7 +2,7 @@
 
 # Hokkaido Snow Rush (北海道スノーラッシュ)
 
-**English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+**English** | [日本語](README.ja.md) | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md)
 
 A 3D skiing game that runs in the browser. Carve down an endless Hokkaido mountain, land tricks, collect yen and get away from avalanches, a Yeti, a bear, a blue oni and a ghost on skis. No install, and no account unless you race friends.
 
@@ -300,7 +300,7 @@ Everybody skis on their own machine, so steering never waits for the network. Th
 - Working rules for people and coding agents: `AGENTS.md`, for the game `apps/web/AGENTS.md`, for the server `apps/server/AGENTS.md`
 
 ## Contributing
-Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md), [简体中文](CONTRIBUTING.zh-CN.md), [繁體中文](CONTRIBUTING.zh-TW.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
+Everyone is welcome, in English or Japanese. Read [CONTRIBUTING.md](CONTRIBUTING.md) ([日本語](CONTRIBUTING.ja.md), [简体中文](CONTRIBUTING.zh-CN.md), [繁體中文](CONTRIBUTING.zh-Hant.md)) first. Questions and ideas go to [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions), bugs to [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues).
 
 ## Deploy
 GitHub Actions tests, type-checks and builds everything on every push and pull request.
@@ -313,4 +313,4 @@ GitHub Actions tests, type-checks and builds everything on every push and pull r
 This is an independent fan project. It is not affiliated with or endorsed by any ski resort. The slopes are invented and do not map real runs.
 
 ## Licence
-[MIT](LICENSE) (translations: [日本語](docs/LICENSE.ja.md), [简体中文](docs/LICENSE.zh-CN.md), [繁體中文](docs/LICENSE.zh-TW.md)). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.
+[MIT](LICENSE) (translations: [日本語](docs/LICENSE.ja.md), [简体中文](docs/LICENSE.zh-CN.md), [繁體中文](docs/LICENSE.zh-Hant.md)). The bundled fonts, Shippori Mincho and Zen Kaku Gothic New, keep their own SIL Open Font License.

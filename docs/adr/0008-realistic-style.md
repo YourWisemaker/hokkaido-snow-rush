@@ -1,6 +1,6 @@
 # ADR 8: Realism at PS3/PS4 level, forest layout kept
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** The first brief asked for stylised anime graphics. On 2026-12-25 Arief first chose a mix of anime shapes and realistic light, then the same day moved the target to realism at the level of PS3/PS4 games, without redoing the forest.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 8：PS3/PS4 等級的寫實感，保留森林配置
 

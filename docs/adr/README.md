@@ -1,6 +1,6 @@
 # Architecture decisions
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Short records: what we chose, why, what it costs. Decision-maker: Arief Fitranto. Accepted from 2026-12-25 on; later ones carry their own date.
 
@@ -20,7 +20,7 @@ Short records: what we chose, why, what it costs. Decision-maker: Arief Fitranto
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # 架構決策
 簡短的紀錄：我們選了什麼、為什麼、代價是什麼。決策者：Arief Fitranto。自 2026-12-25 起陸續採納，較晚的紀錄標有各自的日期。

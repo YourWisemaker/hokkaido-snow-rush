@@ -93,7 +93,7 @@
 - 如果沒有人完成比賽，成績不變。
 - 徽章、EXP、勝負場數和勝率在個人資料的 **Multiplayer Status（多人戰績）** 中。在房間裡點選玩家可以查看對方的戰績，**Ranking（排行）** 可查看世界和所在地區的排名。
 
-這樣設計的原因：[ADR 23](docs/adr/0023-ranked-multiplayer.md#zh-tw)
+這樣設計的原因：[ADR 23](docs/adr/0023-ranked-multiplayer.md#zh-hant)
 
 ## 排行榜與帳號
 **Records（紀錄）** 顯示世界和所在地區的最佳成績。第一次開啟遊戲時，會根據你的網路位址推測地區，只儲存國家或地區，可以在 **Settings（設定）** 中更改或隱藏。更改後，旗幟和排行榜上的成績也會隨之變化。
@@ -302,7 +302,7 @@ sequenceDiagram
 - 面向開發者和程式代理的工作規則：`AGENTS.md`，遊戲部分見 `apps/web/AGENTS.md`，伺服器部分見 `apps/server/AGENTS.md`
 
 ## 參與貢獻
-歡迎所有人參與，請使用英文或日文。請先閱讀 [貢獻指南](CONTRIBUTING.zh-TW.md)。問題和想法請發到 [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)，錯誤請提交到 [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues)。
+歡迎所有人參與，請使用英文或日文。請先閱讀 [貢獻指南](CONTRIBUTING.zh-Hant.md)。問題和想法請發到 [Discussions](https://github.com/YourWisemaker/hokkaido-snow-rush/discussions)，錯誤請提交到 [Issues](https://github.com/YourWisemaker/hokkaido-snow-rush/issues)。
 
 ## 部署
 每次推送和拉取請求時，GitHub Actions 都會測試、檢查類型並建置全部內容。
@@ -315,4 +315,4 @@ sequenceDiagram
 這是一個獨立的同好專案，與任何滑雪場都沒有關聯，也未獲得其認可。遊戲中的山坡均為虛構，並非真實雪道。
 
 ## 授權條款
-[MIT](LICENSE)（[中文參考譯文](docs/LICENSE.zh-TW.md)）。隨附的字型 Shippori Mincho 和 Zen Kaku Gothic New 適用各自的 SIL Open Font License。
+[MIT](LICENSE)（[中文參考譯文](docs/LICENSE.zh-Hant.md)）。隨附的字型 Shippori Mincho 和 Zen Kaku Gothic New 適用各自的 SIL Open Font License。

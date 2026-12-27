@@ -1,6 +1,6 @@
 # 游戏：编程代理指南
 
-[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-Hant.md)
 
 前端。根目录的 `AGENTS.md` 记录图形、坐标轴和性能的规则，本文件记录与网络有关的部分。后端有自己的指南，见 `apps/server/AGENTS.md`。
 

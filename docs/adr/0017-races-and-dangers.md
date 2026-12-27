@@ -1,6 +1,6 @@
 # ADR 17: Races, dangers and Sapporo Teine
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** The first game had one mode and one danger, the avalanche. Arief wanted rivals, a finish line, more dangers and a hardest map to unlock.
 
@@ -82,7 +82,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 17：比賽、危險與札幌手稻
 

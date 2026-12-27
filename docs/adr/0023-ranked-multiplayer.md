@@ -1,6 +1,6 @@
 # ADR 23: Ranks for multiplayer
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Decided 2026-12-27. Since [ADR 24](0024-casual-and-ranked.md), the same day, only ranked rooms count.
 
@@ -109,7 +109,7 @@ Decided 2026-12-27. Since [ADR 24](0024-casual-and-ranked.md), the same day, onl
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 23：多人遊戲的段位
 

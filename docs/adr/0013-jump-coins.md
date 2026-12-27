@@ -1,6 +1,6 @@
 # ADR 13: Coins fly to a skier in the air
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Jump coins hung on one fixed flight path. Measured on the real sim, a normal player caught 10 to 63 % of them. Slower, faster, off centre or pressing jump all missed. Arief called it too hard.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 13：滑雪者在空中時，金幣會飛向他
 

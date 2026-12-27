@@ -1,6 +1,6 @@
 # 贡献指南
 
-[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md) | **简体中文** | [繁體中文](CONTRIBUTING.zh-TW.md)
+[English](CONTRIBUTING.md) | [日本語](CONTRIBUTING.ja.md) | **简体中文** | [繁體中文](CONTRIBUTING.zh-Hant.md)
 
 感谢你愿意帮忙。讨论、问题和拉取请求请使用英语或日语。
 

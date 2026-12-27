@@ -2,7 +2,7 @@
 
 # 北海道スノーラッシュ (Hokkaido Snow Rush)
 
-[English](README.md) | **日本語** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md)
+[English](README.md) | **日本語** | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-Hant.md)
 
 ブラウザで遊べる3Dスキーゲームです。どこまでも続く北海道の雪山を滑り、トリックを決め、コインを集め、雪崩やイエティ、クマ、青鬼、雪女から逃げ切りましょう。インストールは不要です。アカウントが必要なのはマルチプレイだけです。
 

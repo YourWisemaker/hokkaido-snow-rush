@@ -1,6 +1,6 @@
 # ADR 16: Equipment changes the 3D model
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Every item only recoloured one shared model. Arief wants what you equip to change the skier's model.
 
@@ -40,7 +40,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 16：裝備會改變 3D 模型
 

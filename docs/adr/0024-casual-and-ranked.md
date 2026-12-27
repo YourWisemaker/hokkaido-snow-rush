@@ -1,6 +1,6 @@
 # ADR 24: Casual and ranked rooms
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Decided 2026-12-27.
 
@@ -76,7 +76,7 @@ Decided 2026-12-27.
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 24：休閒房間與排名房間
 

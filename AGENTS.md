@@ -1,6 +1,6 @@
 # Hokkaido Snow Rush: agent guide
 
-**English** | [日本語](AGENTS.ja.md) | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-TW.md)
+**English** | [日本語](AGENTS.ja.md) | [简体中文](AGENTS.zh-CN.md) | [繁體中文](AGENTS.zh-Hant.md)
 
 3D browser skiing game. React + TypeScript + Vite + Three.js `WebGPURenderer` with its WebGL2 fallback. A Turborepo with npm workspaces: `apps/web` is the game, `apps/server` the race server, `packages/sim` the rules both share. Single player never waits for the server. Races against friends, the online boards and linked accounts use it. Read `docs/PRD.md` for scope, `docs/ART.md` before touching anything visible, `docs/adr/` for why things are the way they are.
 

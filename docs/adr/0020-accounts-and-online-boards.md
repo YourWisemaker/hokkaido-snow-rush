@@ -1,6 +1,6 @@
 # ADR 20: Linking an account, and boards by region
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants a leaderboard by region, with the region taken from the address the first time and changeable, and progress that is saved online through Google or a code. Playing alone must not depend on any of it.
 
@@ -100,7 +100,7 @@ Game                         Race server                    Supabase
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 20：連結帳號，以及按地區劃分的排行榜
 

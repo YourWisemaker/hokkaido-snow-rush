@@ -20,7 +20,7 @@ npm test
 npm run build
 ```
 
-寫程式之前請先閱讀 [`AGENTS.zh-TW.md`](AGENTS.zh-TW.md)，裡面有專案的結構和容易踩雷的規則。`docs/PRD.md` 說明範圍，`docs/ART.md` 說明畫面風格，`docs/adr/` 記錄重大決策的原因（英文下方皆有中文譯文）。
+寫程式之前請先閱讀 [`AGENTS.zh-Hant.md`](AGENTS.zh-Hant.md)，裡面有專案的結構和容易踩雷的規則。`docs/PRD.md` 說明範圍，`docs/ART.md` 說明畫面風格，`docs/adr/` 記錄重大決策的原因（英文下方皆有中文譯文）。
 
 ## 拉取請求
 1. 複刻（fork）儲存庫，並從 `main` 建立分支。
@@ -52,4 +52,4 @@ npm run build
 討論作品，不要針對個人。不接受騷擾、侮辱和歧視，維護者可以因此刪除留言或封鎖帳號。
 
 ## 授權條款
-你貢獻的內容將以本專案的 [MIT 授權條款](LICENSE)（[中文參考譯文](docs/LICENSE.zh-TW.md)）發布。
+你貢獻的內容將以本專案的 [MIT 授權條款](LICENSE)（[中文參考譯文](docs/LICENSE.zh-Hant.md)）發布。

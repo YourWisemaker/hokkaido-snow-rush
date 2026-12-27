@@ -2,7 +2,7 @@
 
 # Hokkaido Snow Rush（北海道雪地狂飙）
 
-[English](README.md) | [日本語](README.ja.md) | **简体中文** | [繁體中文](README.zh-TW.md)
+[English](README.md) | [日本語](README.ja.md) | **简体中文** | [繁體中文](README.zh-Hant.md)
 
 一款在浏览器里运行的 3D 滑雪游戏。从没有尽头的北海道雪山一路滑下，做出特技动作，收集日元，甩开雪崩、雪怪、棕熊、蓝鬼和踩着滑雪板的幽灵。无需安装，只有和好友比赛时才需要账号。
 

@@ -1,6 +1,6 @@
 # ADR 7: Local save, validated on load
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** No backend. Players edit localStorage, and old saves outlive old code.
 
@@ -34,7 +34,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 7：本機存檔，載入時驗證
 

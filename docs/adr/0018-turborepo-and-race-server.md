@@ -1,6 +1,6 @@
 # ADR 18: One repository for game and race server
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants friends to race each other later. That needs a server, and the server has to know the same hill as the game.
 
@@ -52,7 +52,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 18：遊戲與比賽伺服器放在同一個儲存庫
 

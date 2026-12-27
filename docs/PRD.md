@@ -1,6 +1,6 @@
 # PRD: Hokkaido Snow Rush (北海道スノーラッシュ)
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 Owner: Arief Fitranto. Status: in build, 2026-12-25.
 
@@ -436,7 +436,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # PRD：Hokkaido Snow Rush（北海道スノーラッシュ）
 

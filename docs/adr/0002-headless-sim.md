@@ -1,6 +1,6 @@
 # ADR 2: Simulation is separate from rendering
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Physics tied to frame rate feels different on every machine and cannot be tested.
 
@@ -34,7 +34,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 2：模擬與算繪分離
 

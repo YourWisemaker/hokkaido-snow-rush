@@ -1,6 +1,6 @@
 # ADR 6: React for menus, a plain loop for the game
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Per-frame React updates drop frames.
 
@@ -34,7 +34,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 6：選單用 React，遊戲用單純的迴圈
 

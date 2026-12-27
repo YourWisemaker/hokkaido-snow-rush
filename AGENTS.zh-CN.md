@@ -1,6 +1,6 @@
 # Hokkaido Snow Rush：编程代理指南
 
-[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-TW.md)
+[English](AGENTS.md) | [日本語](AGENTS.ja.md) | **简体中文** | [繁體中文](AGENTS.zh-Hant.md)
 
 3D 浏览器滑雪游戏。React + TypeScript + Vite + Three.js `WebGPURenderer`，带有 WebGL2 后备。使用 npm workspaces 的 Turborepo：`apps/web` 是游戏，`apps/server` 是比赛服务器，`packages/sim` 是双方共用的规则。单人游戏从不等待服务器。与好友比赛、在线排行榜和绑定账号会用到服务器。范围见 `docs/PRD.md`，改动任何看得见的东西之前先读 `docs/ART.md`，想知道为什么是现在这样则看 `docs/adr/`。
 

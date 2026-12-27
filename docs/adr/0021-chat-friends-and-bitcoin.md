@@ -1,6 +1,6 @@
 # ADR 21: Chat, friends and Bitcoin
 
-**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-tw)
+**English** | [日本語](#ja) | [简体中文](#zh-cn) | [繁體中文](#zh-hant)
 
 **Context.** Arief wants chat for the world, a region and a room, friends by UID, a currency that only multiplayer wins pay, and a ranking. Children play this game, and nobody watches the chat all day.
 
@@ -64,7 +64,7 @@
 
 ---
 
-<a id="zh-tw"></a>
+<a id="zh-hant"></a>
 
 # ADR 21：聊天、好友與比特幣
 
