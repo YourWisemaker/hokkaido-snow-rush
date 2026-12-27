@@ -16,7 +16,7 @@
 .ladder+.note span{display:block;margin-top:4px}
 .haul .rank-gain{--badge:46px;padding-block:5px}.rank-gain p{flex:1;margin:0}.rank-gain .meter{margin:4px 0 0}.rank-gain:not(.won) .meter{background:rgba(143,220,255,.28)}.rank-gain em{margin-right:8px}
 .board .stand{display:flex;align-items:center;justify-content:flex-end;gap:6px;white-space:nowrap}.board .stand small{display:block;font-size:12px;font-weight:700;color:var(--ink-soft)}
-.tag-name .badge{--badge:22px;margin:-4px 4px -2px -6px}
+.tag-name .badge{--badge:18px;margin:-2px 0}.tag-name .flag{margin:0}
 .modes{display:grid;gap:12px}
 .modes button{--badge:84px;position:relative;isolation:isolate;display:grid;grid-template-columns:84px 1fr;align-items:center;gap:18px;padding:16px 22px 16px 18px;text-align:left;font-size:14px;line-height:1.4;transition:transform .16s var(--snap)}
 .modes button::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,var(--ice-deep) 4px,#fff 4px);clip-path:var(--cut)}

@@ -12,7 +12,7 @@
 .stands{display:contents;list-style:none}
 .stands li{position:fixed;width:max-content;max-width:15%;transform:translate(-50%,-100%);text-align:center;line-height:1.2;animation:arrive .5s var(--ease) backwards}
 .tag-name{position:relative;display:block;padding:4px 16px 5px;background:linear-gradient(var(--ice),var(--ice)) 0 100%/100% 2px no-repeat,rgba(var(--navy),.82);clip-path:var(--slant-s)}
-.tag-name b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tag-name small{display:block;font-size:11px;color:var(--ice);white-space:nowrap}
+.tag-name b{display:block;font-size:15px;line-height:1.15;overflow-wrap:anywhere;text-wrap:balance}.tag-name small{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px;font-size:11px;color:var(--ice);white-space:nowrap}.tag-name i{font-style:normal}
 .you .tag-name{background:var(--gold);color:var(--ink)}.you .tag-name small{color:inherit}
 .speech{position:absolute;z-index:1;left:50%;bottom:calc(100% + 10px);width:max-content;max-width:min(230px,13vw);margin:0;padding:7px 14px;font-size:13px;font-weight:700;text-align:left;overflow-wrap:anywhere;color:var(--ink);background:#fff;clip-path:polygon(8px 0,100% 0,100% calc(100% - 15px),calc(100% - 8px) calc(100% - 7px),calc(50% + 7px) calc(100% - 7px),50% 100%,calc(50% - 7px) calc(100% - 7px),0 calc(100% - 7px),0 8px);padding-bottom:14px;translate:-50% 0;animation:arrive .3s var(--ease)}
 .stands .free{width:auto;transform:translate(-50%,-50%)}
@@ -73,6 +73,8 @@ button.tag-name:is(:hover,:focus-visible){background:var(--ice-deep)}
 /* Phones: both buttons in one row, or they would cover the skiers */
 @media (max-height:500px),(max-aspect-ratio:4/5){
   .pair:not(.one){grid-template-columns:1fr 1fr;gap:4px}.pair:not(.one) .cta{padding:0 12px 0 22px}.pair:not(.one) .cta-text b{font-size:18px}.pair:not(.one) .cta>.icon{display:none}
+  /* No room for both: the badge goes with a role, the name of the rank stands alone */
+  .role span i,small:not(.role)>.badge{display:none}.tag-name .badge{--badge:15px}.tag-name small{gap:3px}
 }
 @media (max-height:500px){
   .hill{font-size:16px}
@@ -80,7 +82,7 @@ button.tag-name:is(:hover,:focus-visible){background:var(--ice-deep)}
   .lobby{grid-template-columns:minmax(0,280px) minmax(0,300px)}
   .room-name{top:calc(52px + var(--safe-t));left:calc(24px + var(--safe-l));padding:0;font-size:15px;line-height:28px;transform:none}
   .code{top:calc(7px + var(--safe-t))}.code button{min-height:42px}.code p{padding:5px 24px 5px 18px}.code b{font-size:20px}
-  .tag-name{padding:2px 11px 3px}.tag-name b{font-size:12px}.tag-name small{display:none}
+  .stands li{max-width:11.2%}.tag-name{padding:3px 8px 4px}.tag-name b{font-size:12px}.tag-name small{margin-top:0}
   .free button{width:46px;height:46px}
   .room-talk.full{padding:7px 12px 3px}.room-talk.full h3{display:none}.room-talk.full>div{height:40px}.room-talk.full p{font-size:13px}
   .go{gap:6px}.go .tabs label{min-height:42px}.go .tabs b{font-size:12px}.go .cta,.wait{min-height:52px}
@@ -93,9 +95,10 @@ button.tag-name:is(:hover,:focus-visible){background:var(--ice-deep)}
   .code{top:calc(64px + var(--safe-t));left:14px;right:14px}.code p{flex:1;flex-direction:column;gap:0;padding:5px 20px 5px 18px}.code small{font-size:11px}.code b{line-height:26px}.code button span{display:none}
   .stands li{max-width:30%}.speech{max-width:29vw;padding:5px 10px 12px;font-size:12px}.free .spot{width:22vw}
   .speech.old{display:none}
-  .tag-name{padding:3px 11px 4px}.tag-name b{font-size:13px}
-  /* Five or six in a line: every second name one step higher, or they would touch */
-  .many li:not(.free):is(:nth-child(2),:nth-child(3),:nth-child(6)){margin-top:-34px}.many .tag-name b{font-size:12px}.many .tag-name small{font-size:11px}.many .free button{width:44px;height:44px}
+  .tag-name{padding:4px 10px 5px}.many .tag-name{padding-inline:6px}.tag-name b{font-size:13px}
+  /* Three to six on a narrow screen: plates of one width in two rows, every second one in the upper row */
+  .many li:not(.free){width:27vw}.many li:not(.free):is(:nth-child(2),:nth-child(3),:nth-child(6)){margin-top:-46px}.many.long li:not(.free):is(:nth-child(2),:nth-child(3),:nth-child(6)){margin-top:-62px}
+  .many .tag-name{width:100%}.many .free button{width:44px;height:44px}
   .room-talk.full>div{height:62px}
   .invited{flex-wrap:wrap;justify-content:center;width:calc(100vw - 28px)}.invited p{width:100%;text-align:center}
 }

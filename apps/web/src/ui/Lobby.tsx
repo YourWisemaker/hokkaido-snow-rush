@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import { standOf } from '@snow/sim/rank';
 import type { Friend, Guest } from '@snow/sim/wire';
@@ -28,7 +28,7 @@ export function Lobby({ r: { code, you, host, loc, players, listed, title, ranke
   return (
     <div className="lobby">
       <h3 className="room-name">{title}</h3>
-      <ol className={stands.length > 4 ? 'stands many' : 'stands'} aria-label="In this room">
+      <ol className={`stands${all.length > 2 ? ' many' : ''}${all.some((q) => isLong(q.name)) ? ' long' : ''}`} aria-label="In this room">
         {stands.map(({ x, top, mid, foot }, i) => { const q = all[i]; return q
           ? <li key={q.id} className={q.id === you ? 'you' : undefined} style={{ left: `${x}%`, top: `${top}%` }}>
               {said[q.id] && <p key={said[q.id]} className={q.id === latest ? 'speech' : 'speech old'} aria-hidden="true">{said[q.id]}</p>}
@@ -64,7 +64,18 @@ function Search({ startAt, racing }: { startAt: number; racing: boolean }) {
   );
 }
 
-const Plate = ({ q, you, host }: { q: Guest; you: number; host: number }) => <><b>{q.tally && <Badge at={standOf(q.tally.exp).at} />}<Flag of={q.country} />{q.name}</b>{(q.id === you || q.id === host || q.tally) && <small>{[q.id === you && 'You', q.id === host && 'Host', q.tally && standOf(q.tally.exp).en].filter(Boolean).join(', ')}</small>}</>;
+/** The name has a line of its own, so that it is never cut. Everything small goes below it. */
+const Plate = ({ q, you, host }: { q: Guest; you: number; host: number }) => {
+  const role = [q.id === you && 'You', q.id === host && 'Host'].filter(Boolean).join(', '), stand = q.tally && standOf(q.tally.exp);
+  return (
+    <>
+      <b>{q.name.split(/(?<=[_.-])/).map((x, i) => <Fragment key={i}>{i > 0 && <wbr />}{x}</Fragment>)}</b>
+      {(role || stand || q.country) && <small className={role && 'role'}>{stand && <Badge at={stand.at} />}<Flag of={q.country} /><span>{role}{stand && <i>{role && ', '}{stand.en}</i>}</span></small>}
+    </>
+  );
+};
+/** Two lines on a narrow plate: Japanese and Chinese letters are twice as wide. */
+const isLong = (name: string) => name.length > (/[\u3000-\uffff]/.test(name) ? 7 : 12);
 
 /** The last thing everybody said, by player, for a few seconds. */
 function useBubbles(): Record<number, string> {
