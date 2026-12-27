@@ -1,10 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { LOCATIONS } from '@snow/sim/locations';
+import { another, DOING, FACTS, type Words } from '../config/loadingLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { game } from '../state/game';
 import { Crystal, Logo } from './icons';
 import { useKey } from './parts';
+
+/** A random entry, and another one every few seconds. */
+function useTurns(list: Words[], ms: number): Words {
+  const [at, setAt] = useState(() => Math.floor(Math.random() * list.length));
+  useEffect(() => { const t = setInterval(() => setAt((i) => another(list.length, i)), ms); return () => clearInterval(t); }, [list, ms]);
+  return list[at];
+}
+/** For the eyes only: a screen reader would read out every change. */
+function Doing() {
+  const { en, jp } = useTurns(DOING, 1800);
+  return <span className="doing" aria-hidden="true">{en}...<small lang="ja">{jp}</small></span>;
+}
+function Fact() {
+  const { en, jp } = useTurns(FACTS, 7000);
+  return <p className="fact" aria-hidden="true"><b>Did you know?</b>{en}<small lang="ja">{jp}</small></p>;
+}
 
 export function Boot({ failed }: { failed: boolean }) {
   const light = useStore(game, (s) => s.light);
@@ -13,8 +30,9 @@ export function Boot({ failed }: { failed: boolean }) {
       <Logo />
       {failed
         ? <p className="boot-msg"><b lang="ja">起動できませんでした</b>This game needs WebGL2, which this browser could not start. Turn on hardware acceleration, or open the page in a current version of Chrome, Safari, Firefox or Edge.</p>
-        : <p className="boot-load"><Crystal /><span>Grooming the slope<small lang="ja">ゲレンデ整備中</small></span></p>}
+        : <p className="boot-load"><Crystal /><span className="sr">Loading</span><Doing /></p>}
       {light && !failed && <p className="boot-msg boot-light">No graphics card found. Loading in very low quality, up to two minutes.<small lang="ja">グラフィックカードなし：最低画質で読み込み中（最大2分）</small></p>}
+      {!failed && <Fact />}
     </div>
   );
 }
@@ -62,7 +80,8 @@ export function Wipe({ cover, onDone }: { cover: Cover; onDone(): void }) {
   return (
     <div className={open ? 'wipe open' : 'wipe'} aria-hidden="true">
       <i /><i /><i />
-      <div className="wipe-card"><Crystal />{loc && <p><b>{loc.nameEn}</b><span lang="ja">{loc.nameJp}</span></p>}</div>
+      <div className="wipe-card"><Crystal />{loc && <p><b>{loc.nameEn}</b><span lang="ja">{loc.nameJp}</span></p>}<Doing /></div>
+      <Fact />
     </div>
   );
 }

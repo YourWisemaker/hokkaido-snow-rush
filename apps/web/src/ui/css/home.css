@@ -2,13 +2,20 @@
 .logo{margin:0;line-height:0;text-align:center}
 .logo img{width:min(88vw,82vh,780px);height:auto}
 
-.boot{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:7vh;color:#fff;text-align:center;padding:24px;isolation:isolate;overflow:hidden;
+.boot{position:fixed;inset:0;z-index:2;display:grid;place-content:center;justify-items:center;gap:5vh;color:#fff;text-align:center;padding:24px 24px calc(5vh + 90px);isolation:isolate;overflow:hidden;
   background:linear-gradient(115deg,transparent 62%,rgba(143,220,255,.12) 62% 66%,transparent 66% 69%,rgba(245,207,115,.2) 69% 69.4%,transparent 69.4%),linear-gradient(160deg,#17408a,var(--deep) 70%)}
+.boot .logo img{width:min(88vw,70vh,780px)}
 .boot-load{display:flex;align-items:center;gap:16px;text-align:left;font-weight:700}
 .boot-load .crystal{width:44px;height:44px;color:var(--ice);animation:spin 5s linear infinite;will-change:transform}
 .boot-load small,.boot-msg small{display:block;font-size:12px;font-weight:400}
 .boot-msg{max-width:46ch;font-size:15px}
 .boot-light{max-width:92vw}
+.doing{min-width:210px}
+.doing small,.fact small{display:block;font-size:12px;font-weight:400}
+.fact{position:absolute;left:24px;right:24px;bottom:calc(5vh + var(--safe-b));max-width:60ch;margin:auto;color:#fff;font-size:15px;line-height:1.45;text-align:center}
+.fact b{display:block;color:var(--gold);font-size:13px}
+/* A short cover opens again before anybody could read, so words come late. */
+.wipe :is(.fact,.doing){animation:fade .25s .6s backwards;will-change:opacity}
 .boot-msg b{display:block;margin-bottom:8px;font-size:20px;color:var(--gold)}
 
 .title{position:fixed;inset:0;isolation:isolate;background:radial-gradient(90% 70% at 50% 42%,rgba(var(--navy),.5),transparent),linear-gradient(0deg,rgba(var(--navy),.72),transparent 38%)}
@@ -34,7 +41,7 @@
 .wipe.open{pointer-events:none}
 .wipe.open>i{animation:none;transform:translateX(112%);transition:transform .42s cubic-bezier(.6,0,.4,1)}
 .wipe.open>i:nth-child(2){transition-delay:.03s}.wipe.open>i:nth-child(1){transition-delay:.06s}
-.wipe.open .wipe-card{opacity:0;transition:opacity .12s}
+.wipe.open :is(.wipe-card,.fact){opacity:0;transition:opacity .12s}
 
 /* Home. The left corner belongs to Yuki, the middle to the mountain and the skier, and everything to press is one column on the right that ends in Start run.
    Grid: --edge on all sides, --col for the column, steps of 8 px inside a group and 24 px between groups. The top line and the place name have no plates. */
@@ -181,6 +188,9 @@
 /* Phone held sideways: Gacha, Shop and the challenge move to the left, above Yuki */
 @media (max-height:500px){
   .title .logo{top:12vh}
+  .boot{gap:8px;padding:10px 24px 76px}.boot .logo img{width:min(60vw,68vh)}.boot-light{font-size:13px}
+  .fact{max-width:none;bottom:calc(10px + var(--safe-b));font-size:13px}
+  .wipe-card{gap:8px;padding-bottom:76px}.wipe-card .crystal{width:60px;height:60px}
   .scene.show{transform:translate(-17vw,-3vh) scale(1.36)}
   .tap{bottom:calc(7vh + var(--safe-b))}
   .home{--edge:12px;--pad:12px;--col:300px}

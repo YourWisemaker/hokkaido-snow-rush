@@ -139,6 +139,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R121 | Without a graphics card the game loads and plays in Very low quality, chosen by itself. The same quality can be picked in Settings on a slow computer | game, render | `gpu.test.ts`, `plain.test.ts`, a race to the results with software drawing |
 | R122 | The website has terms of use, linked beside the privacy page, and an address without a page leads back to the game | ui | `pages.test.ts` |
 | R123 | Brightness can be set from 50 to 150 in Settings, changes the picture at once, also in a run, and is remembered | ui, render, state | `profile.test.ts` |
+| R124 | Every loading screen shows changing, playful words for what is going on, and a fact about the game or Hokkaido, in English and Japanese | ui | `loading.test.ts` |
 | R90 | A linked player is on the boards without pressing anything. A device that was logged out is offered to log in, never to start a second account with the same progress | ui, net | two browsers |
 | R92 | A Google account can be unlinked and another one linked, and the progress stays: the player gets a transfer code before the unlinking. Deleting the online copy is a button of its own | ui, server | `players.test.ts` |
 | R91 | Every player has a UID, a public number of nine digits. It opens nothing | server | the migration on a real Postgres |
@@ -291,6 +292,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R121 | グラフィックカードがなくても、自動で最低画質（Very low）になり、読み込んで遊べる。遅いパソコンでは設定から同じ画質を選べる | game, render | `gpu.test.ts`, `plain.test.ts`、ソフトウェア描画で結果画面まで滑る |
 | R122 | サイトに利用規約があり、プライバシーのページと並んでリンクされている。存在しないアドレスからもゲームに戻れる | ui | `pages.test.ts` |
 | R123 | 設定で明るさを50から150まで変えられる。滑走中でもすぐ反映され、次回も保たれる | ui, render, state | `profile.test.ts` |
+| R124 | どのロード画面にも、変わっていく遊び心のある言葉と、ゲームや北海道の豆知識が英語と日本語で出る | ui | `loading.test.ts` |
 | R90 | 連携プレイヤーは、何も押さなくてもランキングに載る。ログアウトされた端末にはログインを案内し、同じ進行状況で2つ目のアカウントを作ることは決して勧めない | ui, net | 2つのブラウザ |
 | R92 | Googleアカウントを解除して別のものを連携でき、進行状況は残る。解除の前に、プレイヤーに引き継ぎコードを渡す。オンラインの写しの削除は、別のボタンにする | ui, server | `players.test.ts` |
 | R91 | すべてのプレイヤーに、公開の9桁の番号であるUIDがある。これで何かを開けるわけではない | server | 実際のPostgresでマイグレーションを実行 |
@@ -443,6 +445,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R121 | 没有显卡的电脑也能加载并游玩，游戏会自动使用最低画质（Very low）。较慢的电脑也可以在设置中选择这一画质 | game, render | `gpu.test.ts`, `plain.test.ts`，用软件渲染滑到结算画面 |
 | R122 | 网站有使用条款，链接在隐私页面旁边。访问不存在的地址时，页面会引导玩家回到游戏 | ui | `pages.test.ts` |
 | R123 | 可以在设置中把亮度调到 50 至 150，滑行中也会立即生效，并会被记住 | ui, render, state | `profile.test.ts` |
+| R124 | 每个加载画面都会显示不断变换的俏皮话，以及关于游戏或北海道的小知识，使用英语和日语 | ui | `loading.test.ts` |
 | R90 | 已绑定的玩家无需按任何按钮就会出现在排行榜上。已退出登录的设备会提供登录选项，绝不会让人用同一份进度创建第二个账号 | ui, net | 两个浏览器 |
 | R92 | 可以解绑 Google 账号并绑定另一个，进度会保留：解绑之前玩家会得到一个转移码。删除在线副本是单独的按钮 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有一个 UID，即公开的九位数字。它不能用来打开任何东西 | server | 在真实的 Postgres 上运行迁移 |
@@ -595,6 +598,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R121 | 沒有顯示卡的電腦也能載入並遊玩，遊戲會自動使用最低畫質（Very low）。較慢的電腦也可以在設定中選擇這一畫質 | game, render | `gpu.test.ts`, `plain.test.ts`、用軟體算繪滑到結算畫面 |
 | R122 | 網站有使用條款，連結在隱私權頁面旁邊。造訪不存在的網址時，頁面會引導玩家回到遊戲 | ui | `pages.test.ts` |
 | R123 | 可以在設定中把亮度調到 50 至 150，滑行中也會立即生效，並會被記住 | ui, render, state | `profile.test.ts` |
+| R124 | 每個載入畫面都會顯示不斷變換的俏皮話，以及關於遊戲或北海道的小知識，使用英語和日語 | ui | `loading.test.ts` |
 | R90 | 已連結帳號的玩家不用按任何東西就會列入排行榜。被登出的裝置會看到登入選項，絕不會用同一份進度建立第二個帳號 | ui, net | 兩個瀏覽器 |
 | R92 | Google 帳號可以解除連結並換成另一個，進度會保留：解除連結前，玩家會先得到轉移碼。刪除線上副本是另外一個按鈕 | ui, server | `players.test.ts` |
 | R91 | 每名玩家都有 UID，一個九位數的公開號碼。它不能用來開啟任何東西 | server | 在真正的 Postgres 上執行遷移 |
