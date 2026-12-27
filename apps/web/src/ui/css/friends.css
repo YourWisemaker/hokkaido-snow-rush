@@ -6,6 +6,7 @@
 .trouble{padding:10px 16px;font-size:14px;font-weight:700;color:var(--ink);background:#ffe1e7;border-left:4px solid var(--hot)}
 .own{display:grid;gap:8px}
 .part{margin-bottom:6px;font-size:17px;font-weight:900}.part span{margin-left:10px;font-size:12px}
+.kind{display:flex;align-items:center;justify-content:space-between}.kind .part{margin:0;font-size:22px}.kind .quiet span{margin-left:8px;font-size:11px}
 .own small{font-size:12px;text-align:right}
 .join{display:grid;grid-template-columns:1fr auto;gap:12px 18px;align-items:end}
 .join input{letter-spacing:.22em}

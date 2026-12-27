@@ -28,7 +28,7 @@ const SAY: Record<Trouble, string> = {
 const AGAIN = 5000; // ms
 let used = false; // the code from the link is offered once
 
-interface Choice { picked: LocationId; mode: Mode; onMode(m: Mode): void; onSettings(): void }
+interface Choice { picked: LocationId; mode: Mode; onChange(): void; onSettings(): void }
 
 export function Rooms(choice: Choice) {
   const r = useStore(room, (s) => s);
@@ -38,7 +38,7 @@ export function Rooms(choice: Choice) {
 }
 
 /** Outside: the public rooms, a room of your own, or a friend's code. */
-function Door({ picked, mode, onMode, trouble, onSettings }: Choice & { trouble: Trouble | null }) {
+function Door({ picked, mode, onChange, trouble, onSettings }: Choice & { trouble: Trouble | null }) {
   const name = useStore(profile, (p) => p.name), [code, setCode] = useState(used ? '' : invited), [kind, setKind] = useState<'public' | 'private'>('public'), [title, setTitle] = useState(''), ranked = mode === 'ranked', n = useHere();
   const guest = !used && !!invited, linked = useStore(online, (o) => !!o.token), [open, setOpen] = useState(false), off = !linked && !open;
   useEffect(() => { if (!linked) guestsWelcome().then(setOpen, () => {}); }, [linked]);
@@ -59,7 +59,7 @@ function Door({ picked, mode, onMode, trouble, onSettings }: Choice & { trouble:
       {trouble && <p className="trouble" role="alert">{SAY[trouble]}</p>}
       {off && <LinkFirst what={guest ? 'join your friends' : 'race in multiplayer'} onSettings={onSettings} />}
       {guest && join}
-      <Tabs label="Kind of race" value={mode} onChange={onMode} items={[{ id: 'casual', en: 'Casual', jp: 'カジュアル' }, { id: 'ranked', en: 'Ranked', jp: 'ランク戦' }]} />
+      <div className="kind"><h3 className="part">{MODES[mode].name}<span lang="ja">{MODES[mode].nameJp}</span></h3><button className="quiet" onClick={onChange}>Change<span lang="ja">変更</span></button></div>
       <p className="note"><Count n={n?.[mode]} /> {MODES[mode].en}<span lang="ja">{MODES[mode].jp}</span></p>
       <section className="own" aria-label="Quick match">
         <Cta en="Find a match" jp="対戦相手を探す" disabled={off} className={off ? 'off' : guest ? 'alt' : ''} onClick={() => go({ loc: picked, open: false, title: '', ranked, find: true })} />

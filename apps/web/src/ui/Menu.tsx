@@ -41,8 +41,8 @@ export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
   const dot = (id: PanelId) => (id === 'friends' ? mail : id === 'gacha' ? !seen.includes(id) : (id === 'shop' || id === 'challenges') && news[id](p).some((x) => !seen.includes(x)));
   // The unfinished challenge closest to its goal.
   const next = CHALLENGES.filter((c) => !p.challenges[c.id]?.done).map((c) => ({ c, best: p.challenges[c.id]?.best ?? 0 })).sort((a, b) => b.best / b.c.goal - a.best / a.c.goal)[0];
-  const tile = (id: PanelId & IconName, run = () => onPanel(id)) => { const m = PANELS.find((x) => x.id === id)!; return (
-    <li key={id}><button onClick={run}><Icon name={id} /><b>{m.en}</b><span lang="ja" aria-hidden="true">{m.jp}</span>{dot(id) && <em className="dot"><span className="sr">New</span></em>}</button></li>
+  const tile = (id: PanelId & IconName, big = false) => { const m = PANELS.find((x) => x.id === id)!; return (
+    <li key={id}><button onClick={() => onPanel(id)}>{big && <i className="emblem"><Icon name={id} /></i>}<Icon name={id} /><b>{m.en}</b><span lang="ja" aria-hidden="true">{m.jp}</span>{dot(id) && <em className="dot"><span className="sr">New</span></em>}</button></li>
   ); };
   return (
     <main ref={root} className="home" hidden={!!panel}>
@@ -73,7 +73,7 @@ export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
           <span className="meter"><i style={{ transform: `scaleX(${next ? next.best / next.c.goal : 1})` }} /></span>
           {dot('challenges') && <em className="dot"><span className="sr">New</span></em>}
         </button>
-        <ul className="side">{tile('gacha')}{tile('shop')}{tile('friends')}</ul>
+        <ul className="side">{tile('gacha', true)}{tile('shop', true)}{tile('friends', true)}</ul>
       </nav>
 
       <section className="depart" aria-label="Next run">

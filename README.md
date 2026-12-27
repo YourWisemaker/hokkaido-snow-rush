@@ -62,7 +62,7 @@ The buttons change their symbol as you take off. How to play in the menu shows t
 ## Race your friends
 Choose **Multiplayer** on the home screen. Two to six people race to the finish line, each on their own computer or phone. Rooms need a linked account, with Google or a transfer code, so that whoever is reported or removed stays out.
 
-- **Casual or ranked:** you choose every time you open Multiplayer, and then see only rooms and matches of that kind. Tabs above the rooms switch. Casual is for fun and leaves your rank, wins and losses alone. Ranked races count. A room is one or the other for as long as it is open, and each kind has its own list. Both pay Bitcoin.
+- **Casual or ranked:** you choose every time you open Multiplayer, and then see only rooms and matches of that kind. **Change** above the rooms lets you pick again. Casual is for fun and leaves your rank, wins and losses alone. Ranked races count. A room is one or the other for as long as it is open, and each kind has its own list. Both pay Bitcoin.
 - **Find a match** puts you into a race with other players who are looking. It starts by itself, 20 seconds after two are there, or after four seconds once all six are.
 - **Parties:** the people in your room are your party. The host taps **Find a match** and everybody goes into the same race, never split up. After the race the party is back in its own room.
 - **Public rooms** are in a list that everybody can join from. A new room is public and called after its host, unless you give it another name.

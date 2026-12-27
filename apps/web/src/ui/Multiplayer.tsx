@@ -26,15 +26,15 @@ const TALK: Record<Page, Topic> = { race: 'multiRace', chat: 'multiChat', friend
 export function Multiplayer({ picked, onGo }: { picked: LocationId; onGo(p: 'settings'): void }) {
   const settings = () => onGo('settings');
   const [page, setPage] = useState<Page>('race'), token = useStore(online, (o) => o.token), unread = useStore(chat, (c) => c.unread.length), [mate, setMate] = useState<Mate | null>(null);
-  const inside = useStore(room, (r) => r.stage !== 'out'), trouble = useStore(room, (r) => r.trouble), kind = useStore(room, (r) => (r.stage !== 'in' ? null : r.ranked ? 'ranked' : 'casual')), [mode, setMode] = useState<Mode | null>(null);
+  const inside = useStore(room, (r) => r.stage !== 'out'), trouble = useStore(room, (r) => r.trouble), kind = useStore(room, (r) => (r.stage !== 'in' ? null : r.ranked ? 'ranked' : 'casual')), [mode, setMode] = useState<Mode | null>(); // null: they tapped Change
   useEffect(() => { if (kind) setMode(kind); }, [kind]); // out of a room, back to rooms like it
   useEffect(() => { if (token) void me(); }, [token]);
   useEffect(() => { if (inside) setPage('race'); }, [inside]);
   const joined = useStore(chat, (c) => c.stage === 'in');
   useEffect(() => { if (joined && mode && !inside) look(mode === 'ranked'); return () => look(null); }, [joined, mode, inside]); // counts as online in this kind
-  const choosing = !mode && !trouble && !waiting(); // an invitation goes first, and so does what went wrong with it
+  const choosing = mode === null || (!mode && !trouble && !waiting()); // an invitation goes first, and so does what went wrong with it
   const cue = useMemo<Cue>(() => ({ topic: choosing ? 'multiMode' : TALK[page] }), [page, choosing]);
-  const rooms = <Rooms picked={picked} mode={mode ?? 'casual'} onMode={setMode} onSettings={settings} />;
+  const rooms = <Rooms picked={picked} mode={mode ?? 'casual'} onChange={() => setMode(null)} onSettings={settings} />;
   if (inside) return rooms; // in a room there is only the room
   if (choosing) return <><Yuki cue={cue} place="friends" /><Modes onPick={setMode} /></>;
   return (

@@ -9,7 +9,7 @@ export const MODES: Record<Mode, { name: string; nameJp: string; en: string; jp:
   ranked: { name: 'Ranked', nameJp: 'ランク戦', en: 'Every race counts. Win EXP and climb, or lose some.', jp: '勝てばEXPでランクアップ。負けると減ることも。' },
 };
 
-/** The first thing in Multiplayer, every time. After that only rooms and matches of that kind, until the tabs above them switch. */
+/** The first thing in Multiplayer, every time. After that only rooms and matches of that kind, until Change asks again. */
 export const Modes = ({ onPick }: { onPick(m: Mode): void }) => {
   const n = useHere();
   return <div className="modes">

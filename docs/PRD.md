@@ -125,7 +125,7 @@ Someone with five minutes and a laptop or phone. No install, no account, no tuto
 | R107 | Seven ranks with a badge each: Snowflake, Hare, Fox, Crane, Eagle, Bear, Aurora. The first six have three steps | sim, ui | `rank.test.ts`, screenshots |
 | R108 | The player profile has a tab Multiplayer Status with badge, EXP, wins, losses and win rate. A tap on somebody in a room shows the same. The lobby shows badges, the results what the race changed | ui | two browsers, screenshots at three sizes |
 | R109 | A room is casual or ranked for as long as it is open. A casual race pays the same Bitcoin and leaves rank, wins and losses alone. Saved results say which it was | server, SQL | `app.test.ts`, two browsers |
-| R110 | Opening Multiplayer asks for casual or ranked every time, tabs above the rooms switch later. Rooms and matches are of that kind only, and each list shows only its own kind. An invitation or a code opens either kind, and the lobby says which it is | server, ui | `app.test.ts`, two browsers, screenshots at three sizes |
+| R110 | Opening Multiplayer asks for casual or ranked every time, and then shows only that kind. Change above the rooms asks again. Rooms and matches are of that kind only, and each list shows only its own kind. An invitation or a code opens either kind, and the lobby says which it is | server, ui | `app.test.ts`, two browsers, screenshots at three sizes |
 | R111 | Find a match puts a player, or everybody in the room of a host, into a race with others who are looking: never split up, casual and ranked apart, in ranked the closest level first | server | `app.test.ts`, three browsers |
 | R112 | A match has no host. It starts 20 seconds after the second player came, or 4 seconds after the sixth. Until then anybody can take their party back | server, ui | `room.test.ts`, `app.test.ts` |
 | R113 | After the race of a match every party is back in its own room, with the same host and code. While it is away nobody can join it | server | `app.test.ts`, three browsers |
@@ -272,7 +272,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R107 | それぞれバッジを持つ7つのランク：雪の結晶、ユキウサギ、キタキツネ、タンチョウ、オオワシ、ヒグマ、オーロラ。最初の6つは3段階に分かれる | sim, ui | `rank.test.ts`、スクリーンショット |
 | R108 | プレイヤーのプロフィールに「対戦成績」タブがあり、バッジ、EXP、勝ち、負け、勝率を表示する。ルームで人をタップしても同じものが見られる。ロビーにはバッジ、結果画面にはレースによる変化を表示する | ui | 2つのブラウザ、3つのサイズのスクリーンショット |
 | R109 | ルームは、開いている間ずっとカジュアルかランク戦のどちらか一方。カジュアルのレースでは同じだけビットコインがもらえ、ランク、勝ち、負けは変わらない。保存した結果には、どちらだったかを残す | server, SQL | `app.test.ts`、2つのブラウザ |
-| R110 | マルチプレイを開くたびに、カジュアルかランク戦かをたずね、後からルームの上のタブで切り替えられる。ルームとマッチは選んだ種類だけになり、それぞれの一覧にも同じ種類だけが出る。招待とコードではどちらの種類にも入れ、ロビーにはどちらなのかを表示する | server, ui | `app.test.ts`、2つのブラウザ、3つのサイズのスクリーンショット |
+| R110 | マルチプレイを開くたびに、カジュアルかランク戦かをたずね、その後は選んだ種類だけを表示する。ルームの上の「Change（変更）」で選び直せる。ルームとマッチは選んだ種類だけになり、それぞれの一覧にも同じ種類だけが出る。招待とコードではどちらの種類にも入れ、ロビーにはどちらなのかを表示する | server, ui | `app.test.ts`、2つのブラウザ、3つのサイズのスクリーンショット |
 | R111 | 「対戦相手を探す」で、1人のプレイヤー、またはホストのルームにいる全員が、同じように探している人たちとのレースに入る。決して分けず、カジュアルとランク戦は別々にし、ランク戦ではレベルの近い相手を優先する | server | `app.test.ts`、3つのブラウザ |
 | R112 | マッチにはホストがいない。2人目が来てから20秒後、または6人目が来てから4秒後に始まる。それまでは、だれでも自分のパーティーを連れて戻れる | server, ui | `room.test.ts`、`app.test.ts` |
 | R113 | マッチのレースが終わると、どのパーティーも、同じホストと同じコードのまま自分たちのルームに戻る。離れている間、そのルームにはだれも入れない | server | `app.test.ts`、3つのブラウザ |
@@ -419,7 +419,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R107 | 七个段位，各有徽章：雪花、雪兔、狐狸、丹顶鹤、海雕、棕熊、极光。前六个各分三级 | sim, ui | `rank.test.ts`、截图 |
 | R108 | 玩家个人资料中有 Multiplayer Status（多人战绩）标签页，显示徽章、EXP、胜场、负场和胜率。在房间里点击某人会显示同样的内容。大厅显示徽章，结算画面显示比赛带来的变化 | ui | 两个浏览器，三种尺寸的截图 |
 | R109 | 房间在开放期间始终是休闲或排位。休闲赛发放同样多的比特币，不影响段位和胜负。保存的成绩会注明是哪一类 | server, SQL | `app.test.ts`，两个浏览器 |
-| R110 | 每次打开 Multiplayer 都会询问休闲或排位，之后可用房间列表上方的标签切换。房间和对局只属于该类，每个列表只显示自己的一类。邀请或房间码对两类都有效，大厅会说明是哪一类 | server, ui | `app.test.ts`，两个浏览器，三种尺寸的截图 |
+| R110 | 每次打开 Multiplayer 都会询问休闲或排位，之后只显示所选的一类，点房间列表上方的 Change（更改）可以重新选择。房间和对局只属于该类，每个列表只显示自己的一类。邀请或房间码对两类都有效，大厅会说明是哪一类 | server, ui | `app.test.ts`，两个浏览器，三种尺寸的截图 |
 | R111 | Find a match（寻找对局）让一名玩家，或房主房间里的所有人，与其他正在寻找的人一起比赛：绝不拆开，休闲和排位分开，排位优先匹配水平最接近的 | server | `app.test.ts`，三个浏览器 |
 | R112 | 对局没有房主。它在第二名玩家加入 20 秒后，或第六名玩家加入 4 秒后开始。在此之前，任何人都可以把自己的队伍带回去 | server, ui | `room.test.ts`、`app.test.ts` |
 | R113 | 对局的比赛结束后，每支队伍都回到自己的房间，房主和房间码不变。队伍离开期间，没有人可以加入 | server | `app.test.ts`，三个浏览器 |
@@ -566,7 +566,7 @@ Checked results on the boards, voice chat, private messages from strangers, thin
 | R107 | 七個段位，各有一枚徽章：雪花、雪兔、狐狸、丹頂鶴、海雕、棕熊、極光。前六個各有三級 | sim, ui | `rank.test.ts`、螢幕截圖 |
 | R108 | 玩家個人資料有 Multiplayer Status 分頁，顯示徽章、EXP、勝場、負場和勝率。在房間裡點選某人會顯示同樣的內容。大廳顯示徽章，結算顯示這場比賽帶來的變化 | ui | 兩個瀏覽器、三種尺寸的螢幕截圖 |
 | R109 | 房間從開啟到關閉都是休閒或排名其中一種。休閒比賽發放同樣的比特幣，但不影響段位和勝負場數。儲存的成績會註明是哪一種 | server, SQL | `app.test.ts`、兩個瀏覽器 |
-| R110 | 每次開啟多人遊戲都會詢問休閒或排名，之後可用房間清單上方的分頁標籤切換。房間和對戰只屬於該類型，每份清單只顯示自己的類型。邀請或代碼可以開啟任一種，大廳會註明是哪一種 | server, ui | `app.test.ts`、兩個瀏覽器、三種尺寸的螢幕截圖 |
+| R110 | 每次開啟多人遊戲都會詢問休閒或排名，之後只顯示所選的一種，點房間清單上方的 Change（變更）可以重新選擇。房間和對戰只屬於該類型，每份清單只顯示自己的類型。邀請或代碼可以開啟任一種，大廳會註明是哪一種 | server, ui | `app.test.ts`、兩個瀏覽器、三種尺寸的螢幕截圖 |
 | R111 | 尋找對戰會把一名玩家，或房主房間裡的所有人，與其他正在尋找的人安排進同一場比賽：絕不拆散，休閒和排名分開，排名時優先選擇實力最接近的 | server | `app.test.ts`、三個瀏覽器 |
 | R112 | 對戰沒有房主。第二名玩家加入後 20 秒開始，或第六名加入後 4 秒開始。在那之前，任何人都可以把自己的隊伍帶回去 | server, ui | `room.test.ts`、`app.test.ts` |
 | R113 | 對戰的比賽結束後，每支隊伍都會回到自己的房間，房主和代碼不變。隊伍不在時沒有人可以加入 | server | `app.test.ts`、三個瀏覽器 |

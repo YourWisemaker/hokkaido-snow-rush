@@ -57,14 +57,14 @@
 /* Small things: an icon and a name, no plate until pointed at */
 .more{display:flex}
 .more button{position:relative;isolation:isolate;display:grid;grid-template-columns:auto auto;column-gap:8px;align-content:center;align-items:center;height:48px;padding:0 13px 0 11px;line-height:1.2;transition:transform .16s var(--snap)}
-.more button::before,.side button::before{content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--slant-s);transition:background .15s}
+.more button::before{content:'';position:absolute;inset:0;z-index:-1;clip-path:var(--slant-s);transition:background .15s}
 .more .icon{grid-row:1/3;font-size:20px;color:var(--ice)}
 .more b{font-size:13px;white-space:nowrap}
 .more span[lang]{font-size:11px}
-:is(.more,.side) button:hover{color:var(--ink)}
-:is(.more,.side) button:hover::before{background:#fff}
-:is(.more,.side) button:hover .icon{color:var(--hot)}
-:is(.more,.side,.goods) button:active{transform:scale(.96)}
+.more button:hover{color:var(--ink)}
+.more button:hover::before{background:#fff}
+.more button:hover .icon{color:var(--hot)}
+:is(.more button,.aim):active{transform:scale(.96)}
 
 .goods{position:absolute;right:calc(var(--edge) + var(--safe-r));bottom:calc(var(--edge) + 372px + var(--safe-b));width:var(--col);display:grid;gap:16px;animation:from-r .5s .08s var(--ease) backwards}
 .aim{position:relative;display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:0 12px;align-items:center;width:100%;height:52px;padding:0 4px 8px 0;line-height:1.25}
@@ -76,17 +76,34 @@
 .aim-far{text-align:right}
 .aim .meter{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(143,220,255,.4)}
 .aim:hover b{color:var(--gold)}
-.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.side button{position:relative;isolation:isolate;display:grid;grid-template-columns:34px auto;column-gap:14px;align-content:center;align-items:center;width:100%;height:72px;padding:0 20px 0 26px;transition:transform .16s var(--snap)}
-.side button::before{background:linear-gradient(100deg,#1b2f6b,#2f58a6);clip-path:var(--slant)}
-.side .icon{grid-row:1/3;font-size:34px;color:var(--ice)}
+/* Jewelled plates: a gold frame with a gem at each end, blue enamel under gloss, and a thick gold edge below that goes down when pressed. --lean is their slant. */
+.side{--lean:-12deg;--edge-h:5px;--metal:linear-gradient(180deg,#fff6d2,#f0c860 22%,#a86f1c 50%,#ffe9a6 74%,#c08a2e);display:grid;grid-template-columns:1fr 1fr;gap:15px 10px;margin-bottom:5px}
+.side li{position:relative}
+.side li::before,.side li::after{content:'';position:absolute;z-index:1;top:50%;width:13px;height:17px;margin-top:-8.5px;pointer-events:none;background:linear-gradient(135deg,#fff 12%,#9fe6ff 38%,#1f7fd6 62%,#0b2f7a) 50%/7px 10px no-repeat,var(--metal);clip-path:var(--gem)}
+.side li::before{left:1px}.side li::after{right:1px}
+.side button{position:relative;isolation:isolate;display:grid;grid-template-columns:42px auto;column-gap:10px;align-content:center;align-items:center;width:100%;height:72px;padding:0 18px 0 24px;transition:transform .12s var(--snap),filter .15s}
+.side button::before,.side button::after,.side .emblem{content:'';position:absolute;z-index:-1;border-radius:5px;transform:skewX(var(--lean))}
+.side button::before{inset:0 7px;border:3px solid transparent;transition:box-shadow .12s;
+  background:radial-gradient(75% 62% at 50% -8%,rgba(255,255,255,.62),rgba(255,255,255,.14) 92%,transparent 97%) padding-box,radial-gradient(70px 60px at 36px 52%,rgba(120,220,255,.85),transparent) padding-box,linear-gradient(115deg,transparent 58%,rgba(143,220,255,.2) 58% 66%,transparent 66% 70%,rgba(143,220,255,.14) 70% 73%,transparent 73%) padding-box,linear-gradient(180deg,#2f6fd0,#1c3f9a 52%,#122a72) padding-box,var(--metal) border-box;
+  box-shadow:0 0 0 1px #3b2405,0 var(--edge-h) 0 #8a5a14,0 var(--edge-h) 0 1px #3b2405,0 calc(var(--edge-h) + 5px) 12px rgba(3,10,30,.6),inset 0 0 0 1px #0a1d55,inset 0 0 0 2px rgba(190,235,255,.55),inset 0 -10px 16px rgba(6,16,60,.55)}
+/* The light that runs over the face, now and then */
+.side button::after{inset:4px 11px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent) -80px 0/60px 100% no-repeat;animation:gleam 5s 1.5s ease-in-out infinite}
+.side li:nth-child(2) button::after{animation-delay:1.9s}.side li:nth-child(3) button::after{animation-delay:2.3s}
+@keyframes gleam{0%{background-position:-80px 0}22%,100%{background-position:460px 0}}
+/* The same emblem again, large and faint, cut off by the frame, among three sparkles */
+.side .emblem{inset:5px 12px;overflow:hidden;background:radial-gradient(1.6px 8px,#fff 30%,transparent),radial-gradient(8px 1.6px,#fff 30%,transparent),radial-gradient(1.4px 6px,#fff 30%,transparent),radial-gradient(6px 1.4px,#fff 30%,transparent),radial-gradient(1.2px 5px,#fff 30%,transparent),radial-gradient(5px 1.2px,#fff 30%,transparent);background-size:16px 16px;background-repeat:no-repeat;background-position:calc(100% - 12px) 8px,calc(100% - 12px) 8px,calc(100% - 34px) calc(100% - 6px),calc(100% - 34px) calc(100% - 6px),46px 4px,46px 4px}
+.side .emblem .icon{position:absolute;right:-8px;top:50%;font-size:84px;color:#bfeaff;opacity:.3;filter:none;transform:translateY(-50%) skewX(calc(var(--lean)*-1)) rotate(-8deg)}
+.side button>.icon path:first-child{fill:#ffd873;opacity:1}
+.side button>.icon{grid-row:1/3;font-size:42px;color:#fffbe8;filter:drop-shadow(0 1px 0 #7a4a08) drop-shadow(0 2px 2px rgba(5,14,50,.8)) drop-shadow(0 0 7px rgba(150,230,255,.9))}
 /* Multiplayer, over the whole width: the one tile that is about other people */
 .side li:nth-child(3){grid-column:1/-1}
-.side li:nth-child(3) button{height:56px;grid-template-columns:34px auto auto;justify-content:start}
-.side li:nth-child(3) .icon{grid-row:auto;font-size:28px}
-.side b{font-size:20px;line-height:1.15}
-.side span[lang]{font-size:12px;line-height:1.35}
-.side button:hover{transform:translateY(-3px)}
+.side li:nth-child(3) button{height:58px;grid-template-columns:42px auto auto;justify-content:start}
+.side li:nth-child(3) button>.icon{grid-row:auto;font-size:36px}
+.side b,.side span[lang]{text-shadow:0 1px 0 #0a1d55,1px 0 0 #0a1d55,-1px 0 0 #0a1d55,0 -1px 0 #0a1d55,0 2px 3px rgba(3,10,40,.9)}
+.side b{font-size:21px;line-height:1.15}
+.side span[lang]{font-size:12px;font-weight:700;line-height:1.35;color:#ffe9a6}
+.side button:hover{filter:brightness(1.14) saturate(1.1);transform:translateY(-2px)}
+.side button:active{--edge-h:1px;transform:translateY(4px)}
 .dot{position:absolute;right:10px;top:-5px;width:14px;height:14px;background:var(--hot);outline:2px solid transparent;clip-path:var(--gem)}
 .more .dot{right:4px;top:4px;width:11px;height:11px}
 .aim .dot{left:17px;top:4px;width:11px;height:11px}
@@ -140,18 +157,21 @@
   .home{--col:min(320px,33vw)}
   .scene.menu{width:130vw;transform:translateX(-15vw)}
   .scene.show{transform:translate(-32vw,2vh) scale(1.15)}
-  .side button{padding:0 12px 0 20px;column-gap:10px}
+  .side button{padding:0 10px 0 18px;column-gap:6px;grid-template-columns:36px auto}.side button>.icon{font-size:36px}.side b{font-size:18px}
   .depart .cta kbd{display:none}
 }
-/* On a phone the three tiles are the same size and cut on two corners, so no name touches a slanted edge. The small things are round buttons with the name below. */
+/* On a phone the three plates are the same size and stand upright, so no name touches a slanted edge. The small things are round buttons with the name below. */
 @media (max-height:500px),(max-aspect-ratio:4/5){
-  .side{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.side li:nth-child(3){grid-column:auto}
-  .side button,.side li:nth-child(3) button{height:66px;grid-template-columns:auto;justify-items:center;justify-content:center;align-content:end;padding:0 4px 7px;line-height:1.1;overflow:hidden;clip-path:var(--cut-s)}
-  .side button:not(:hover)::before{clip-path:none;background:radial-gradient(90% 80% at 50% 12%,var(--lit),transparent 72%),linear-gradient(170deg,var(--from),var(--to));box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
-  .side button{--lit:#6fb4ee;--from:#2f58a6;--to:#1b2f6b}
-  .side .icon,.side li:nth-child(3) .icon{grid-row:auto;font-size:32px;margin-bottom:3px;color:#fff;filter:drop-shadow(0 2px 3px rgba(var(--navy),.6))}
+  .side{--lean:0deg;--edge-h:4px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.side li:nth-child(3){grid-column:auto}
+  .side li::before,.side li::after{left:50%;right:auto;margin:0;width:17px;height:11px;transform:translateX(-50%);background-size:10px 6px,auto}
+  .side li::before{top:-4px}.side li::after{top:auto;bottom:-4px}
+  .side button,.side li:nth-child(3) button{height:66px;grid-template-columns:auto;justify-items:center;justify-content:center;align-content:end;padding:0 4px 9px;line-height:1.1}
+  .side button::before{inset:0;border-width:2.5px;background:radial-gradient(75% 62% at 50% -8%,rgba(255,255,255,.62),rgba(255,255,255,.14) 92%,transparent 97%) padding-box,radial-gradient(50px 36px at 50% 38%,rgba(120,220,255,.85),transparent) padding-box,linear-gradient(180deg,#2f6fd0,#1c3f9a 52%,#122a72) padding-box,var(--metal) border-box}
+  .side button::after{inset:3px}
+  .side .emblem{inset:4px;background-position:calc(100% - 3px) 5px,calc(100% - 3px) 5px,4px 14px,4px 14px,-20px 0,-20px 0}.side .emblem .icon{right:-14px;font-size:70px}
+  .side button>.icon,.side li:nth-child(3) button>.icon{grid-row:auto;font-size:33px;margin-bottom:2px}
   .side b,.side li:nth-child(3) b{font-size:13px}.side span[lang]{display:none}
-  .side li{position:relative}.side .dot{right:7px;top:6px;width:12px;height:12px}
+  .side .dot{z-index:2;right:-3px;top:-5px}
   .more button{grid-template-columns:auto;justify-items:center;row-gap:3px;padding:0 6px;height:56px}
   .more .icon{grid-row:auto;box-sizing:border-box;width:34px;height:34px;padding:8px;border-radius:50%;background:rgba(var(--navy),.7);box-shadow:inset 0 0 0 1.5px rgba(143,220,255,.6)}
   .more b{font-size:11px}.more span[lang]{display:none}
