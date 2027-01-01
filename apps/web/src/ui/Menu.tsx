@@ -4,6 +4,7 @@ import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { chat } from '../net/chat';
+import { hasOnline } from '../net/server';
 import { profile } from '../state/profile';
 import { PANELS, type PanelId } from './Panels';
 import { ART, LocFacts } from './Places';
@@ -73,7 +74,7 @@ export function Menu({ picked, onStart, onPhoto, panel, onPanel }: Props) {
           <span className="meter"><i style={{ transform: `scaleX(${next ? next.best / next.c.goal : 1})` }} /></span>
           {dot('challenges') && <em className="dot"><span className="sr">New</span></em>}
         </button>
-        <ul className="side">{tile('gacha', true)}{tile('shop', true)}{tile('friends', true)}</ul>
+        <ul className="side">{tile('gacha', true)}{tile('shop', true)}{hasOnline && tile('friends', true)}</ul>
       </nav>
 
       <section className="depart" aria-label="Next run">

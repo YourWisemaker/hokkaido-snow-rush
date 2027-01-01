@@ -5,6 +5,7 @@ import type { LocationId } from '../contracts';
 import type { RunStats } from '@snow/sim/sim';
 import type { GameState } from '../state/game';
 import { poolComplete, type Profile } from '../state/profile';
+import { hasOnline } from '../net/server';
 import { rankOf } from './meta';
 
 /** What Yuki should talk about. A new object means a new line, even on the same topic. */
@@ -14,7 +15,7 @@ const MEMORY = 12;
 const recent: Line[] = [];
 /** A fitting line that was not said lately. With one line left to choose from it may come again, but never straight after itself if there is another. */
 export function pick(topic: Topic, touch: boolean, rand = Math.random, said = recent): Line {
-  const fits = (LINES[topic] as Line[]).filter((x) => !x.only || x.only === (touch ? 'touch' : 'keys'));
+  const fits = (LINES[topic] as Line[]).filter((x) => !x.only || (x.only === 'online' ? hasOnline : x.only === (touch ? 'touch' : 'keys')));
   const fresh = fits.filter((x) => !said.includes(x)), other = fits.filter((x) => x !== said[said.length - 1]);
   const from = fresh.length ? fresh : other.length ? other : fits;
   const line = from[Math.floor(rand() * from.length)];

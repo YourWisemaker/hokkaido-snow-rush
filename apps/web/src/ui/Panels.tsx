@@ -3,12 +3,13 @@ import { CHALLENGES } from '../config/challenges';
 import type { Pulled } from '../config/gacha';
 import { GEAR, type GearItem } from '../config/gear';
 import { LOCATIONS, LOCATION_IDS } from '@snow/sim/locations';
-import { QUESTIONS } from '../config/yukiLines';
+import { QUESTIONS as ALL } from '../config/yukiLines';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { WIN_FROM } from '@snow/sim/race';
 import { me, online, regionName } from '../net/online';
 import { room, waiting } from '../net/room';
+import { hasOnline } from '../net/server';
 import { game } from '../state/game';
 import { profile, type Settings } from '../state/profile';
 import { Fitting, Gacha, PullShow } from './Gacha';
@@ -65,7 +66,7 @@ export function Panel({ id, onClose, ...rest }: Omit<Props, 'onBought' | 'onPull
           <button className="back" data-autofocus={id === 'places' ? undefined : true} onClick={onClose} aria-label={inRoom ? undefined : `Close ${meta.en}`}><Icon name="prev" />{inRoom ? 'Leave room' : <kbd>Esc</kbd>}</button>
           <h2 className={inRoom ? 'sr' : undefined}>{meta.en}<span lang="ja">{meta.jp}</span></h2>
           {(id === 'shop' || id === 'gacha') && <p className="yen"><Icon name="coin" /><span className="sr">Your yen</span><b>{fmt(coins)}</b></p>}
-          {id === 'shop' && <p className="yen btc" title="Won in multiplayer races"><Icon name="bitcoin" /><span className="sr">Your Bitcoin, won in multiplayer races</span><b>{fmt(token ? btc : 0)}</b></p>}
+          {id === 'shop' && hasOnline && <p className="yen btc" title="Won in multiplayer races"><Icon name="bitcoin" /><span className="sr">Your Bitcoin, won in multiplayer races</span><b>{fmt(token ? btc : 0)}</b></p>}
         </header>
         <Crystal className="mark" />
         <div className="sheet-body"><Body {...rest} last={last} covered={!!(bought || pulled || fit)} onBought={setBought} onPulled={setPulled} onFit={setFit} /></div>
@@ -140,9 +141,9 @@ function Records({ onGo, onTry }: Props) {
         <Tabs label="Skier" value={p.body} onChange={(body) => { profile.set({ body }); onTry(p.equipped.outfit); /* they step into view */ }} items={[{ id: 'man', en: 'Male', jp: '男性', icon: 'man' }, { id: 'woman', en: 'Female', jp: '女性', icon: 'woman' }]} />
         <small>Changes how you and your outfits look, never your speed. You keep all your gear.</small>
       </div>
-      <Tabs label="Profile" value={side} onChange={setSide} items={[{ id: 'solo', en: 'Runs', jp: '滑走記録' }, { id: 'multi', en: 'Multiplayer Status', jp: '対戦成績' }]} />
+      {hasOnline && <Tabs label="Profile" value={side} onChange={setSide} items={[{ id: 'solo', en: 'Runs', jp: '滑走記録' }, { id: 'multi', en: 'Multiplayer Status', jp: '対戦成績' }]} />}
       {side === 'multi' ? (token ? <><MultiStatus tally={tally} /><Ladder exp={tally.exp} /></> : <LinkFirst what="earn a rank" onSettings={() => onGo('settings')} />) : <>
-      <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'here', en: 'My runs', jp: '自分' }, { id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />
+      {hasOnline && <Tabs label="Board" value={where} onChange={setWhere} items={[{ id: 'here', en: 'My runs', jp: '自分' }, { id: 'world', en: 'World', jp: '世界' }, ...(country ? [{ id: 'region' as const, en: regionName(country), jp: '地域' }] : [])]} />}
       <Tabs label="Mode" value={mode} onChange={setMode} items={[{ id: 'free', en: 'Unlimited', jp: '無限' }, { id: 'line', en: 'Finish line', jp: 'ゴール' }]} />
       {where === 'here' && <p className="wins"><Icon name="records" /><b>{fmt(p.wins[mode])}</b> {p.wins[mode] === 1 ? 'win' : 'wins'} against rivals<small>{mode === 'line' ? 'First over the line' : `Farthest down when your run ends, after ${fmt(WIN_FROM)} m`}</small></p>}
       <Tabs label="Location" items={LOCATION_IDS.map((id) => ({ id, en: id[0].toUpperCase() + id.slice(1), jp: SHORT_JP[id] }))} value={loc} onChange={setLoc} />
@@ -198,7 +199,7 @@ function SettingsBody({ inRun, onGo }: { inRun: boolean; onGo(p: 'friends'): voi
       <Tabs label="Quality" items={QUALITY} value={s.quality} onChange={(quality) => set({ quality })} />
       <p className="note">{light ? 'No graphics card found: Very low is on, whatever you pick here.' : inRun ? 'A new quality setting applies from your next run.' : 'Auto picks Medium from an RTX 4060 or similar, Low below that, and Very low without a graphics card.'}</p>
       {!inRun && back && <Cta en="Join your friends" jp="参加する" onClick={() => onGo('friends')} />}
-      {!inRun && <Account />}
+      {!inRun && hasOnline && <Account />}
     </>
   );
 }
@@ -217,11 +218,12 @@ function Help({ inRun, onGo }: Props) {
       <Yuki cue={TIP} place="help">{!inRun && <button className="ask-btn" onClick={() => onGo('ask')}>Ask Yuki<span lang="ja">ユキに聞く</span></button>}</Yuki>
       <Tabs label="Play with" items={[{ id: 'main', ...main }, { id: 'pad', en: 'Gamepad', jp: 'ゲームパッド' }]} value={by} onChange={setBy} />
       {by === 'pad' ? <PadHelp /> : coarse ? <TouchHelp /> : <dl className="keys">{CONTROLS.map(([what, jp, keys]) => <div key={what}><dt>{what}<span lang="ja">{jp}</span></dt><dd>{keys}</dd></div>)}</dl>}
-      <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>
+      {hasOnline && <p className="guide"><a href="./guide.html" target="_blank">Full guide</a> · <a href="./guide-ja.html" target="_blank" lang="ja">遊び方ガイド</a></p>}
     </>
   );
 }
 
+const QUESTIONS = ALL.filter((q) => hasOnline || !q.online);
 const HELLO: Cue = { line: { en: 'Ask me anything on this list. Snow spirits know a lot about snow.', jp: 'リストから何でも聞いてください。雪のことなら得意です。', mood: 'hello' } };
 function Ask() {
   const coarse = useCoarse(), [at, setAt] = useState<number | null>(null);

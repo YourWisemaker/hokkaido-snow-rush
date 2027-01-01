@@ -6,7 +6,7 @@ import { YETI_TIME } from '@snow/sim/yeti';
 
 /** Everything Yuki says. She is warm and playful, never pushes anyone to pull or to stay, and is never cross. */
 export type Mood = 'hello' | 'happy' | 'excited' | 'surprised' | 'worried' | 'proud' | 'sleepy';
-export interface Line { en: string; jp: string; mood: Mood; only?: 'keys' | 'touch' }
+export interface Line { en: string; jp: string; mood: Mood; only?: 'keys' | 'touch' | 'online' }
 
 const yen = (n: number) => `¥${n.toLocaleString('en-US')}`;
 const gear = (id: string) => gearById(id)!;
@@ -484,7 +484,7 @@ export const LINES = {
     l('happy', 'Snowflake, Hare, Fox, Crane, Eagle, Bear, Aurora. Which badge will you reach?', '雪の結晶からオーロラまで七つのランク。どこまで行けるかな？'),
   ],
   tips: [
-    l('excited', 'Racing friends is fun! Look under Multiplayer.', '友達とのレースも楽しいですよ！「マルチプレイ」へどうぞ。'),
+    l('excited', 'Racing friends is fun! Look under Multiplayer.', '友達とのレースも楽しいですよ！「マルチプレイ」へどうぞ。', 'online'),
     l('hello', 'Hold Space, then let go to jump. Longer is higher.', 'スペースを長押しでため、離すとジャンプ。長いほど高く。', 'keys'),
     l('hello', 'Hold Jump, then let go. Longer is higher.', 'ジャンプを長押しでため、離すと跳びます。長いほど高く。', 'touch'),
     l('happy', 'Hold W to tuck. Less wind, more speed.', 'Wで前かがみ。風が減って速くなります。', 'keys'),
@@ -500,7 +500,7 @@ export const LINES = {
 export type Topic = keyof typeof LINES;
 
 /** "Ask Yuki". Prices, chances and rewards come from the config, so an answer cannot go stale. */
-export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: true }[] = [
+export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: true; online?: true }[] = [
   { ask: 'How do I jump?', askJp: 'ジャンプのしかたは？', answers: [
     l('hello', 'Hold Space to load, then let go. In the air, A and D spin, W and S flip, Shift grabs. Come down with your skis pointing the way you are going.', 'スペースを長押しして離します。空中ではA・Dで回転、W・Sで宙返り、Shiftでグラブ。板を進む向きに戻して着地です。', 'keys'),
     l('hello', 'Hold Jump, then let go. In the air, drag to spin, Tuck and Brake flip, Boost grabs. Come down with your skis pointing the way you are going.', 'ジャンプを長押しして離します。空中ではドラッグで回転、滑降と制動で宙返り、加速でグラブ。板を進む向きに戻して着地です。', 'touch'),
@@ -535,22 +535,22 @@ export const QUESTIONS: { ask: string; askJp: string; answers: Line[]; badges?: 
   { ask: 'How do races work?', askJp: 'レースのしくみは？', answers: [
     l('excited', `Pick Finish line on the main screen, and up to ${MAX_RIVALS} computer skiers. There are no coins on the way. The prize at the end grows with every rival you beat, from ${yen(PRIZE[0])} to ${yen(PRIZE[MAX_RIVALS])}. Boost fills by itself there, but dangers come one after another. You have to reach the line to get it.`, `ホームで「ゴール」を選び、相手は最大${MAX_RIVALS}人。途中にコインはありません。抜いた人数が多いほど賞金が増え、${yen(PRIZE[0])}から${yen(PRIZE[MAX_RIVALS])}。ゴールしないともらえません。`),
   ] },
-  { ask: 'How do I play with others?', askJp: 'みんなで遊ぶには？', answers: [
+  { online: true, ask: 'How do I play with others?', askJp: 'みんなで遊ぶには？', answers: [
     l('excited', 'Link your account first, then open Multiplayer on the main screen. Pick Casual for fun or Ranked for your badge. Find a match puts you together with others. Or join a room from the public list, or create your own for up to six. A private room is not in the list: friends join with its code, the link or an invitation. The host picks the mountain and starts, and the first over the finish line wins.', 'まずアカウントを連携して、ホームの「マルチプレイ」へ。気軽なカジュアルか、バッジを目指すランク戦を選びます。公開ルームに入るか、六人までのルームを作れます。非公開ルームは一覧に出ず、コードかリンク、招待で入ります。ホストがコースを選んでスタート、最初にゴールした人の勝ちです。'),
   ] },
-  { ask: 'How do I add friends?', askJp: 'フレンドを追加するには？', answers: [
+  { online: true, ask: 'How do I add friends?', askJp: 'フレンドを追加するには？', answers: [
     l('happy', 'Link your account first, then open Multiplayer, Friends and type in their UID, a number of nine digits. Once they accept you can write to each other, and they find your message even if they were away. In a room, tap Invite friends to call them. The green dot shows who is online, and for the others you see when they last were.', 'まずアカウントを連携。「マルチプレイ」の「フレンド」で相手のUID（9桁の数字）を入れます。承認されるとチャットができ、相手がいなくてもあとで届きます。ルームの「招待」で呼べます。緑の印がオンラインの人。ほかの人は、最後にいた時期が見えますよ。'),
   ] },
-  { ask: 'How does matchmaking work?', askJp: 'マッチングのしくみは？', answers: [
+  { online: true, ask: 'How does matchmaking work?', askJp: 'マッチングのしくみは？', answers: [
     l('excited', 'Your room is your party! The host taps Find a match, and all of you go into the same race. Alone works too. It starts 20 seconds after two of you are there, or sooner when all six are. In Ranked I look for your level. Afterwards you are back in your own room.', 'ルームのみんながパーティーです！ホストが「対戦相手を探す」を押すと、全員が同じレースへ。ひとりでも大丈夫。2人そろって20秒後、6人ならすぐに始まります。ランク戦では近いレベルを探します。終わったら自分のルームに戻りますよ。'),
   ] },
-  { ask: 'Casual or ranked?', askJp: 'カジュアルとランク戦の違いは？', answers: [
+  { online: true, ask: 'Casual or ranked?', askJp: 'カジュアルとランク戦の違いは？', answers: [
     l('happy', 'Casual is for fun: nothing happens to your rank, win or lose. In Ranked every race brings or takes EXP and counts as a win or a loss. Both pay Bitcoin. Each has its own rooms, and you switch at the top of Multiplayer.', 'カジュアルは気軽に遊ぶ部屋。勝っても負けてもランクは変わりません。ランク戦ではEXPが増減し、勝敗も記録されます。ビットコインはどちらでももらえます。部屋は別々で、「マルチプレイ」の上で切り替えられますよ。'),
   ] },
-  { ask: 'What are all the ranks?', askJp: 'ランクを全部見せて！', badges: true, answers: [
+  { online: true, ask: 'What are all the ranks?', askJp: 'ランクを全部見せて！', badges: true, answers: [
     l('proud', 'Seven ranks, from Snowflake to Aurora! A ranked race brings 10 EXP for every player behind you and takes 10 for every one ahead. The winner gets 10 more. A rank you reach is yours to keep!', '雪の結晶からオーロラまで七つ！ランク戦で後ろの人数×10 EXPをもらい、前の人数×10を失います。1位はさらに+10。到達したランクは下がりません！'),
   ] },
-  { ask: 'What is Bitcoin for?', askJp: 'ビットコインって？', answers: [
+  { online: true, ask: 'What is Bitcoin for?', askJp: 'ビットコインって？', answers: [
     l('proud', 'It is play money of this game and has no value outside. Finish a multiplayer race and you get 30. It grows with every player you beat, up to 500 for beating five. The shop does not sell anything for it yet, so keep them safe!', 'このゲームだけのお金で、外では価値がありません。マルチプレイで完走すると30枚、勝った人数が多いほど増えて、5人に勝つと500枚です。まだショップでは使えないので、大事にためておいてくださいね！'),
   ] },
   { ask: 'When does a run end?', askJp: 'いつ終わるの？', answers: [
