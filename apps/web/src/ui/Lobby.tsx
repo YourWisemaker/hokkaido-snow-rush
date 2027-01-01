@@ -5,7 +5,7 @@ import type { Friend, Guest } from '@snow/sim/wire';
 import { useStore } from '../core/store';
 import { chat, tell } from '../net/chat';
 import { friends, online } from '../net/online';
-import { inviteLink, room, say, type RoomState, type Said } from '../net/room';
+import { inviteLink, links, room, say, type RoomState, type Said } from '../net/room';
 import { PLACES } from '../game/lobby';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
@@ -97,8 +97,9 @@ function Invite({ code, onClose }: { code: string; onClose(): void }) {
   const [list, setList] = useState<Friend[] | null>(null), [failed, setFailed] = useState(false), [asked, setAsked] = useState<number | null>(null), [rest, setRest] = useState(false), [sent, setSent] = useState(false);
   useEffect(() => { chat.set({ note: null }); if (token) friends().then((f) => setList(f.filter((x) => x.state === 'friend').sort(byPresence)), () => setFailed(true)); }, [token]);
   useEffect(() => { if (!rest) return; const t = setTimeout(() => setRest(false), PAUSE); return () => clearTimeout(t); }, [rest]);
+  const [url, setUrl] = useState(() => inviteLink(code));
+  useEffect(() => { links.make(code).then(setUrl, () => {}); }, [code]); // before the tap: browsers only copy right after one
   const share = async () => {
-    const url = inviteLink(code);
     try {
       if (coarse && navigator.share) await navigator.share({ title: 'Hokkaido Snow Rush', text: `Race me! Room ${code}`, url });
       else { await navigator.clipboard.writeText(url); setSent(true); }

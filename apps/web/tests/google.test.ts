@@ -35,3 +35,22 @@ it('puts the invitation to a room back into the address, only with our own state
     if (times === 2) expect(put).toHaveBeenLastCalledWith(null, '', '/?room=ABC234');
   }
 });
+
+it('on PlayerTwo takes the login only from its own window, its own page and with its own state', async () => {
+  const HOME = 'https://hokkaido-snow-rush.biz.id', win = {}, open = vi.fn((_: string) => win as object | null);
+  let hear = (_: unknown) => {};
+  vi.stubGlobal('PlayerTwo', {});
+  vi.stubGlobal('location', { hash: '', pathname: '/', search: '' });
+  vi.stubGlobal('open', open); vi.stubGlobal('window', { open });
+  vi.stubGlobal('addEventListener', (_: string, f: typeof hear) => { hear = f; }); vi.stubGlobal('removeEventListener', () => {});
+  const g = await import('../src/net/google');
+  g.askGoogle();
+  const ask = new URL(open.mock.calls[0]![0]).searchParams, good = { origin: HOME, source: win, data: { state: ask.get('state'), login: 't' } };
+  expect(ask.get('redirect_uri')).toBe(`${HOME}/login.html`);
+  for (const bad of [{ ...good, origin: 'https://evil.example' }, { ...good, source: {} }, { ...good, data: { state: 'x', login: 't' } }]) { hear(bad); expect(g.takeLogin()).toBeUndefined(); }
+  hear(good);
+  expect([g.takeLogin(), g.takeLogin()]).toEqual(['t', undefined]);
+  open.mockReturnValue(null); // the browser blocked the window
+  g.askGoogle();
+  expect(g.takeLogin()).toBeNull();
+});

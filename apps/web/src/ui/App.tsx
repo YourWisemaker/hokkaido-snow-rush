@@ -4,8 +4,7 @@ import { useStore } from '../core/store';
 import type { GameHandle } from '../game/engine';
 import { hangUp, listen } from '../net/chat';
 import { guessRegion, online, sync } from '../net/online';
-import { cameBack } from '../net/google';
-import { hasOnline } from '../net/server';
+import { cameBack, login } from '../net/google';
 import { connect, invited, leave, room } from '../net/room';
 import { game } from '../state/game';
 import { isOpen, profile } from '../state/profile';
@@ -73,7 +72,7 @@ export function App() {
     // A focused button would fire again on Space during the run.
     if (screen === 'playing') (document.activeElement as HTMLElement | null)?.blur();
   }, [screen, api]);
-  useEffect(() => { if (hasOnline) { void guessRegion(); void sync(); } }, []);
+  useEffect(() => { void guessRegion(); void sync(); }, []);
   const token = useStore(online, (o) => o.token);
   useEffect(() => { void listen(); return hangUp; }, [token]);
   useEffect(() => { document.documentElement.classList.toggle('calm', calm); }, [calm]);
@@ -124,7 +123,8 @@ export function App() {
   }, [api, handle, panel]);
   // The menu canvas is wider than an upright phone (see .scene.menu), so the engine has to measure it again.
   useLayoutEffect(() => { dispatchEvent(new Event('resize')); }, [screen === 'menu', lobby]);
-  const home = screen === 'menu' && titled;
+  const home = screen === 'menu' && titled, back = useStore(login, (l) => l.token !== undefined);
+  useEffect(() => { if (home && back) setPanel('settings'); }, [home, back]); // the account there takes the login
   const pose = lobby ? ' stand' : screen !== 'menu' ? '' : ' menu' + (!home ? '' : panel === 'shop' ? ' aside' : panel ? '' : ' show');
   return (
     <>

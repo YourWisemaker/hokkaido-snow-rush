@@ -7,7 +7,7 @@ import { players } from './players';
 import { saver } from './save';
 import { site } from './site';
 
-const origins = (process.env.ORIGINS ?? 'https://hokkaido-snow-rush.biz.id,https://hokkaido-snow-rush.click,https://hokkaido-snow-rush.vercel.app,http://localhost:5173').split(','); // our own game and its dev server, unless told otherwise
+const origins = (process.env.ORIGINS ?? 'https://hokkaido-snow-rush.biz.id,https://hokkaido-snow-rush.click,https://hokkaido-snow-rush.vercel.app,https://hokkaido-snow-rush.playertwo.cc,http://localhost:5173').split(','); // our own game and its dev server, unless told otherwise
 const { SUPABASE_URL, SUPABASE_SECRET_KEY } = process.env;
 const db = SUPABASE_URL && SUPABASE_SECRET_KEY ? rpc(SUPABASE_URL, SUPABASE_SECRET_KEY) : undefined; // without them races are played and forgotten
 let talk: ReturnType<typeof chat> | undefined;

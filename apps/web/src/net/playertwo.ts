@@ -1,9 +1,12 @@
 import type { LocationId } from '../contracts';
 import { game, type GameState } from '../state/game';
 import { profile, type Profile } from '../state/profile';
+import { inviteLink, inviteTo, links } from './room';
 
 /** What we use of the SDK that playertwo.plus puts into the page itself. Everywhere else it is missing and nothing here runs. */
 interface P2 {
+  params: Record<string, string> | null;
+  invite(params: { room: string }): Promise<string>;
   loading: { done(): void };
   gameplay: { start(): void; stop(): void };
   trophies: { list(): Promise<{ trophies: { key: string; earned: unknown }[] }>; unlock(key: string): Promise<unknown> };
@@ -23,6 +26,8 @@ export function entry(result: GameState['result']): { board: 'score' | 'finish-t
 }
 
 function play(p2: P2): void {
+  if (p2.params?.room) inviteTo(p2.params.room);
+  links.make = (code) => p2.invite({ room: code }).catch(() => inviteLink(code));
   const had = new Set<string>();
   let busy = true, loaded = false, screen: GameState['screen'] = 'menu';
   /** One that is refused (offline, too soon, too many at once) is tried again at the next change of screen. */

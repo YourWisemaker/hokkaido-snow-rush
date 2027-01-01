@@ -4,7 +4,7 @@ import type { BoardRow, Claimed } from '@snow/sim/wire';
 import type { LocationId } from '../contracts';
 import { useStore } from '../core/store';
 import { listen } from '../net/chat';
-import { askGoogle, hasGoogle, takeLogin } from '../net/google';
+import { askGoogle, hasGoogle, login as arrived, takeLogin } from '../net/google';
 import { board, linkGoogle, look, me, online, quit, Refused, regionName, REGIONS, setRegion, take, transferCode, unlinkGoogle, type Way } from '../net/online';
 import { parseProfile, profile } from '../state/profile';
 import { Crystal } from './icons';
@@ -99,8 +99,9 @@ export function Account() {
   });
   useEffect(() => { if (token) void me(); }, [token]);
   const here = useRef<HTMLElement>(null);
+  const back = useStore(arrived, (l) => l.token !== undefined);
   // Just back from Google: progress is there already, or this one goes there. The scroll waits until the panel has taken the focus, which puts it back to the top.
-  useEffect(() => { const login = takeLogin(); if (login === undefined) return; requestAnimationFrame(() => here.current?.scrollIntoView()); if (login) void find({ google: login }); else setLost(true); }, []);
+  useEffect(() => { const login = takeLogin(); if (login === undefined) return; setLost(false); requestAnimationFrame(() => here.current?.scrollIntoView()); if (login) void find({ google: login }); else setLost(true); }, [back]);
   return (
     <section ref={here} className="account">
       <p className="group">Link account<span lang="ja">アカウント連携</span></p>

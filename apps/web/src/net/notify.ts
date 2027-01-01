@@ -1,5 +1,7 @@
+import { onPlayerTwo } from './server';
+
 /** A message from the system while the game is in a hidden tab. Through a worker, because Android allows it no other way. */
-const can = 'Notification' in window && 'serviceWorker' in navigator;
+const can = !onPlayerTwo && 'Notification' in window && 'serviceWorker' in navigator;
 export const mayAsk = (): boolean => can && Notification.permission === 'default';
 export async function askNotify(): Promise<void> { if (can) await Notification.requestPermission(); }
 

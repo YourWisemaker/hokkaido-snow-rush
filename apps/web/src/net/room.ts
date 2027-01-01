@@ -4,7 +4,7 @@ import { ACCOUNT, BANNED, BUSY, GONE, KICKED, MOVED, SHUT, TWICE, type FromPlaye
 import { createStore } from '../core/store';
 import { gearIds, profile } from '../state/profile';
 import { online } from './online';
-import { awake, SERVER } from './server';
+import { awake, HOME, onPlayerTwo, SERVER } from './server';
 import { Trail } from './trail';
 
 const SLOW = 2500; // ms after which the wait gets an explanation
@@ -34,10 +34,15 @@ export const room = createStore<RoomState>(OUT);
 export const trails = new Map<number, Trail>();
 
 /** The code in the link somebody was sent. */
-export const invited = new URLSearchParams(location.search).get('room')?.toUpperCase().match(/^[A-Z0-9]{6}$/)?.[0] ?? '';
+const codeIn = (search: string) => new URLSearchParams(search).get('room')?.toUpperCase().match(/^[A-Z0-9]{6}$/)?.[0] ?? '';
+export let invited = codeIn(location.search);
+/** An invitation that came another way than in the address. */
+export function inviteTo(code: string): void { history.replaceState(null, '', `${location.pathname}?${new URLSearchParams({ room: code })}`); invited = codeIn(location.search); }
 /** True until that code was used. */
 export const waiting = (): boolean => !!invited && location.search.includes('room=');
-export const inviteLink = (code: string): string => `${location.origin}${location.pathname}?room=${code}`;
+export const inviteLink = (code: string): string => `${onPlayerTwo ? `${HOME}/` : location.origin + location.pathname}?room=${code}`;
+/** Where the game runs inside another site, that one makes the link. */
+export const links: { make(code: string): Promise<string> } = { make: async (code) => inviteLink(code) };
 
 /** Rooms whose host sent this player away. The server knows accounts only, a guest is kept out here. */
 export const barred = new Set<string>();

@@ -1,6 +1,12 @@
 import { expect, it, vi } from 'vitest';
+
+vi.hoisted(() => {
+  const location = { hash: '', pathname: '/', search: '' };
+  Object.assign(globalThis, { location, history: { replaceState: (_: unknown, __: string, to: string) => { location.search = new URL(to, 'https://game').search; } } });
+});
 import { CHALLENGES } from '../src/config/challenges';
 import { entry, owed, startPlayerTwo } from '../src/net/playertwo';
+import { invited, links, waiting } from '../src/net/room';
 import { game, type GameState } from '../src/state/game';
 import { profile } from '../src/state/profile';
 
@@ -19,9 +25,10 @@ it('owes only what is finished and not there yet', () =>
 
 it('tells PlayerTwo about a run, and tries a refused trophy again', async () => {
   const unlock = vi.fn().mockRejectedValueOnce(new Error('too soon')).mockResolvedValue({}), submit = vi.fn().mockResolvedValue({});
-  const p2 = { loading: { done: vi.fn() }, gameplay: { start: vi.fn(), stop: vi.fn() }, trophies: { list: async () => ({ trophies: [{ key: 'bear-1', earned: {} }] }), unlock }, scores: { submit } };
+  const p2 = { params: { room: 'abc234' }, invite: async ({ room }: { room: string }) => `https://p2/${room}`, loading: { done: vi.fn() }, gameplay: { start: vi.fn(), stop: vi.fn() }, trophies: { list: async () => ({ trophies: [{ key: 'bear-1', earned: {} }] }), unlock }, scores: { submit } };
   startPlayerTwo({ init: async () => p2, on: () => {} });
   await vi.waitFor(() => expect(unlock).not.toHaveBeenCalled());
+  expect([invited, waiting(), await links.make('XYZ789')]).toEqual(['ABC234', true, 'https://p2/XYZ789']);
   game.set({ ready: true }); game.set({ fps: 59 });
   expect(p2.loading.done).toHaveBeenCalledTimes(1);
   game.set({ screen: 'playing' });

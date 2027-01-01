@@ -28,7 +28,7 @@ Game                         Race server                    Supabase
 
 **Rejected.** Supabase Auth: it brings a client library and sessions for one button. Replaying runs on the server to check them: the arithmetic differs between browsers, so honest runs would fail.
 
-**Cost.** The boards believe the game within limits (nobody is faster than 60 m/s), so a determined cheater can get on. Two devices cannot play the same progress side by side. Google login works only on the live address, the one its client is registered for. An empty `GOOGLE_CLIENT` in `packages/sim/src/wire.ts` hides it.
+**Cost.** The boards believe the game within limits (nobody is faster than 60 m/s), so a determined cheater can get on. Two devices cannot play the same progress side by side. Google login works only on the live address, the one its client is registered for. On PlayerTwo the game runs in a frame, which Google refuses, so the login opens in a window of its own and `login.html` on the live address hands it back to the game. An empty `GOOGLE_CLIENT` in `packages/sim/src/wire.ts` hides it.
 
 ---
 
@@ -62,7 +62,7 @@ Game                         Race server                    Supabase
 
 **見送った案：** Supabase Auth。ボタン1つのために、クライアントライブラリとセッションを持ち込むことになる。サーバーで滑走を再生して検証する案。ブラウザによって計算結果が異なるので、正直な滑走まで不合格になる。
 
-**代償：** ランキングは、一定の範囲内（60 m/sより速い人はいない）でゲームの申告を信じるので、本気で不正をする人は載ることができる。2台の端末で、同じ進行状況を同時に遊ぶことはできない。Googleログインが動くのは、クライアントを登録した公開中のアドレスだけである。`packages/sim/src/wire.ts` の `GOOGLE_CLIENT` を空にすると、非表示になる。
+**代償：** ランキングは、一定の範囲内（60 m/sより速い人はいない）でゲームの申告を信じるので、本気で不正をする人は載ることができる。2台の端末で、同じ進行状況を同時に遊ぶことはできない。Googleログインが動くのは、クライアントを登録した公開中のアドレスだけである。PlayerTwoではゲームがフレームの中で動き、Googleはフレーム内の表示を拒むので、ログインは別のウィンドウで開き、公開中のアドレスの `login.html` がゲームに渡す。`packages/sim/src/wire.ts` の `GOOGLE_CLIENT` を空にすると、非表示になる。
 
 ---
 
@@ -96,7 +96,7 @@ Game                         Race server                    Supabase
 
 **未采纳的方案：** Supabase Auth：为了一个按钮，要引入客户端库和会话。在服务器上重放滑行来核实：不同浏览器的算术结果有差异，诚实的滑行也会通不过。
 
-**代价：** 排行榜在一定限度内相信游戏（没有人能快过 60 m/s），因此执意作弊的人仍能上榜。两台设备不能同时用同一份进度玩。Google 登录只在正式地址上有效，因为它的客户端是为那个地址注册的。把 `packages/sim/src/wire.ts` 中的 `GOOGLE_CLIENT` 留空，就会隐藏 Google 登录。
+**代价：** 排行榜在一定限度内相信游戏（没有人能快过 60 m/s），因此执意作弊的人仍能上榜。两台设备不能同时用同一份进度玩。Google 登录只在正式地址上有效，因为它的客户端是为那个地址注册的。在 PlayerTwo 上，游戏在框架里运行，而 Google 拒绝在框架中显示，所以登录在单独的窗口中打开，再由正式地址上的 `login.html` 交还给游戏。把 `packages/sim/src/wire.ts` 中的 `GOOGLE_CLIENT` 留空，就会隐藏 Google 登录。
 
 ---
 
@@ -130,4 +130,4 @@ Game                         Race server                    Supabase
 
 **未採納的方案。** Supabase Auth：為了一個按鈕就帶來一個用戶端函式庫和工作階段。在伺服器上重播滑行過程來檢查：不同瀏覽器的運算結果有差異，所以誠實的成績也會通不過。
 
-**代價。** 排行榜在一定限度內相信遊戲（沒有人比 60 m/s 更快），所以執意作弊的人還是能上榜。兩台裝置不能同時玩同一份進度。Google 登入只在正式網址上有效，也就是用戶端註冊的那個網址。`packages/sim/src/wire.ts` 中的 `GOOGLE_CLIENT` 留空就會隱藏它。
+**代價。** 排行榜在一定限度內相信遊戲（沒有人比 60 m/s 更快），所以執意作弊的人還是能上榜。兩台裝置不能同時玩同一份進度。Google 登入只在正式網址上有效，也就是用戶端註冊的那個網址。在 PlayerTwo 上，遊戲在框架裡執行，而 Google 拒絕在框架中顯示，所以登入在獨立的視窗中開啟，再由正式網址上的 `login.html` 交還給遊戲。`packages/sim/src/wire.ts` 中的 `GOOGLE_CLIENT` 留空就會隱藏它。
